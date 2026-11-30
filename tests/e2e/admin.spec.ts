@@ -35,6 +35,8 @@ async function gotoAdmin(page: Page) {
       /* 저장 불가 브라우저 */
     }
   });
+  // 입장 확인(AdminGate) 통과 상태로 — 비밀번호 확인 자체는 아래 별도 테스트
+  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '924592b9b103f14f'));
   await page.goto('./#/admin');
   await expect(tid(page, 'admin-page')).toBeVisible();
 }
@@ -110,6 +112,7 @@ test.describe('E2E-ADM 관리자 모드', () => {
       expect(Object.keys(body.files)).toEqual(expect.arrayContaining(['equipment-types.json', 'diagram.json']));
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, sha: 'abc', url: 'https://github.com/moonkj/lse-product/commit/abc' }) });
     });
+    await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '924592b9b103f14f'));
     await page.goto('./#/');
     await tid(page, 'admin-link').click();
     await expect(page.getByRole('heading', { name: '계통도 관리자 모드' })).toBeVisible();
@@ -301,4 +304,33 @@ test.describe('E2E-ADM-SPEC 사양 검수 (v1.2)', () => {
     await tid(page, 'admin-spec-undo').click();
     await expect(tid(page, 'admin-spec-variant-e2e-opt')).toHaveCount(0);
   });
+
+test.describe('관리자 입장 확인 · 기능 설정 (2026-11-27)', () => {
+  test('비밀번호가 틀리면 못 들어가고, 맞으면 관리자 화면 · 기능 설정에서 계통 구성 사고 시뮬레이션을 미리 켜면 버튼이 보임', async ({ page }) => {
+    await page.goto('./#/admin');
+    await expect(page.getByTestId('admin-gate')).toBeVisible();
+    await expect(page.getByTestId('admin-page')).toHaveCount(0);
+    await page.getByTestId('admin-gate-input').fill('wrong-pass');
+    await page.getByTestId('admin-gate-submit').click();
+    await expect(page.getByRole('alert')).toContainText('맞지 않습니다');
+    await page.getByTestId('admin-gate-input').fill('01234567');
+    await page.getByTestId('admin-gate-submit').click();
+    await expect(page.getByTestId('admin-page')).toBeVisible();
+
+    // 기본: 계통 구성 화면에 사고 시뮬레이션 버튼 없음
+    await page.goto('./#/builder');
+    await expect(page.getByTestId('draw-canvas')).toBeVisible();
+    await expect(page.getByTestId('draw-sim')).toHaveCount(0);
+
+    // 관리자 기능 설정 → 이 브라우저에서만 미리 보기
+    await page.goto('./#/admin');
+    await expect(page.getByTestId('admin-page')).toBeVisible(); // 같은 탭에선 다시 묻지 않음
+    await page.getByTestId('admin-tab-features').click();
+    await page.getByTestId('admin-feature-drawSim').check();
+    await expect(page.getByTestId('admin-feature-publish')).toBeEnabled();
+    await page.getByTestId('admin-feature-preview-drawSim').click();
+    await page.goto('./#/builder');
+    await expect(page.getByTestId('draw-sim')).toBeVisible();
+  });
+});
 });

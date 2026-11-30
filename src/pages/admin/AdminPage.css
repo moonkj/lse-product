@@ -1555,3 +1555,16 @@
   font: inherit;
   font-weight: var(--fw-bold);
 }
+
+/* 기능 설정 (2026-11-27) */
+.admin-feat { max-width: 760px; margin: 24px auto; padding: 0 20px; }
+.admin-feat h2 { margin: 0 0 6px; font-size: 20px; }
+.admin-feat__desc { color: var(--color-text-muted); margin: 0 0 14px; }
+.admin-feat__list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
+.admin-feat__item { padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.admin-feat__row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.admin-feat__row input { margin-top: 4px; width: 18px; height: 18px; }
+.admin-feat__sub { display: block; color: var(--color-text-muted); font-size: 13px; }
+.admin-feat__state { display: block; font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+.admin-feat__btns { display: flex; gap: 6px; margin-top: 8px; padding-left: 28px; }
+

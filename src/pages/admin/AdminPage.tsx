@@ -48,13 +48,14 @@ import SpecReview from './SpecReview';
 import AdminCanvas, { type CanvasHandle, type PlaceTarget, type Tool } from './AdminCanvas';
 import EquipmentForm from './EquipmentForm';
 import PublishDialog from './PublishDialog';
+import FeatureSettings from './FeatureSettings';
 import { ChangesPanel, CheckPanel, EquipmentList, SelectionPanel, equipmentLabel } from './AdminPanels';
 import './AdminPage.css';
 
 type Selection = { type: 'node' | 'edge'; id: string } | null;
 type LeftView = { kind: 'list' } | { kind: 'new' } | { kind: 'edit'; id: string };
 type RightTab = 'selection' | 'changes' | 'check';
-type AdminView = 'diagram' | 'specs';
+type AdminView = 'diagram' | 'specs' | 'features';
 type PlaceKind = 'equipment' | 'ref' | 'bus' | 'endpoint';
 const PLACE_KIND_LABELS: Record<PlaceKind, string> = { equipment: '기기', ref: '참조 타일', bus: '모선', endpoint: '끝점' };
 
@@ -468,6 +469,7 @@ export default function AdminPage() {
               [
                 ['diagram', '계통도 편집'],
                 ['specs', '사양 검수'],
+                ['features', '기능 설정'],
               ] as [AdminView, string][]
             ).map(([k, label]) => (
               <button
@@ -589,7 +591,9 @@ export default function AdminPage() {
         )}
       </header>
 
-      {view === 'specs' ? (
+      {view === 'features' ? (
+        <FeatureSettings onPublish={(files) => setPublishFiles(files)} />
+      ) : view === 'specs' ? (
         <SpecReview />
       ) : (
       <div className="admin__body">
@@ -940,7 +944,7 @@ export default function AdminPage() {
       {publishFiles && (
         <PublishDialog
           files={publishFiles}
-          defaultMessage={changes.length ? `${changes.length}건 수정` : '사진 정보 수정'}
+          defaultMessage={view === 'features' ? '기능 설정 변경' : changes.length ? `${changes.length}건 수정` : '사진 정보 수정'}
           onClose={() => setPublishFiles(null)}
           onDone={() => info(`사이트 반영 요청 완료 — 약 4분 뒤 모두에게 보입니다`)}
         />

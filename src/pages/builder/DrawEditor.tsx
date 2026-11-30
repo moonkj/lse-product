@@ -73,6 +73,7 @@ import { decodeDiagram, diagramShareUrl, encodeDiagram } from '../../lib/draw/sh
 import { diagramSvgWithImages } from '../../lib/draw/exportSvg';
 import DiagramManager from './DiagramManager';
 import { isBreaker, simulate, type SimGraph, type SimNodeState } from '../../lib/diagram/sim';
+import { useFeature } from '../../lib/features';
 
 /** 반 안의 주 차단기 (사고 시뮬레이션에서 반을 차단기처럼 다룸) */
 const PANEL_MAIN_EQ = ['vcb', 'acb', 'mccb', 'lbs', 'alts'];
@@ -245,7 +246,10 @@ export default function DrawEditor() {
   };
 
   // ── 사고 시뮬레이션 (2026-11-27: 내 단선도에서도) — 상자 누르기 = 차단기(반은 주 차단기) 열기/닫기, 그 밖은 사고
-  const [simOn, setSimOn] = useState(false);
+  // 관리자 '기능 설정'에서 켜야 보임 (2026-11-27 — 기본 숨김)
+  const simEnabled = useFeature('drawSim');
+  const [simOnRaw, setSimOn] = useState(false);
+  const simOn = simEnabled && simOnRaw;
   const [simOpen, setSimOpen] = useState<Set<string>>(() => new Set());
   const [simFault, setSimFault] = useState<Set<string>>(() => new Set());
   const simGraph = useMemo<SimGraph>(() => {
@@ -547,6 +551,7 @@ export default function DrawEditor() {
           지우기
         </button>
         <span className="drw-bar__sep" aria-hidden="true" />
+        {simEnabled && (
         <button
           type="button"
           className={`btn btn--sm ${simOn ? 'btn--primary drw-sim-on' : 'btn--secondary'}`}
@@ -563,6 +568,7 @@ export default function DrawEditor() {
         >
           ⚠ 사고 시뮬레이션
         </button>
+        )}
         <button type="button" className="btn btn--secondary btn--sm" onClick={st.undo} disabled={!st.past.length} title="Ctrl+Z" data-testid="draw-undo">
           ↶ 되돌리기
         </button>

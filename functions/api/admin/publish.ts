@@ -22,7 +22,7 @@ export interface PublishContext {
   env: Env;
 }
 
-export const ALLOWED = ['equipment-types.json', 'diagram.json', 'diagram-dc.json', 'equipment-images.json', 'specs.json'] as const;
+export const ALLOWED = ['equipment-types.json', 'diagram.json', 'diagram-dc.json', 'equipment-images.json', 'specs.json', 'features.json'] as const;
 export const MAX_FILE_BYTES = 2_000_000;
 const DATA_DIR = 'src/data/';
 const GH = 'https://api.github.com';

@@ -99,6 +99,8 @@ test.describe('사고 시뮬레이션', () => {
 
   test('내 단선도(계통 구성)에서 사고 시뮬레이션: 예시 단선도 → 반 열기 → 하류 정전 · 처음으로', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
+    // 관리자 '기능 설정'에서 켜야 보이는 기능 — 이 브라우저 미리 보기로 켬
+    await page.addInitScript(() => localStorage.setItem('lse-features-preview', JSON.stringify({ drawSim: true })));
     await page.goto('./#/builder');
     await tid(page, 'draw-preset').selectOption('substation');
     await tid(page, 'draw-sim').click();

@@ -39,6 +39,7 @@ export function prefetchPages(): void {
 }
 // 관리자 편집 화면 — 별도 청크 (일반 사용자 번들에 포함되지 않음), 앱 레이아웃 밖 전체 화면
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
+const AdminGate = lazy(() => import('./pages/admin/AdminGate'));
 
 export default function App() {
   return (
@@ -47,7 +48,9 @@ export default function App() {
         path="admin"
         element={
           <Suspense fallback={<p role="status">관리자 화면을 불러오는 중…</p>}>
-            <AdminPage />
+            <AdminGate>
+              <AdminPage />
+            </AdminGate>
           </Suspense>
         }
       />
