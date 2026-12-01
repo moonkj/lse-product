@@ -233,3 +233,20 @@ describe('뉴스는 최근 7일 이내만 (대시보드 인용 기준)', () => {
   });
 });
 
+describe('뉴스 ↔ 기기 연계 재확인 (2026-12-01, 최근 7일 뉴스 251건 전수 점검)', () => {
+  const sw = (t: string) => newsIds(t).filter((x) => /swgr|gis/.test(x)).sort();
+  it('중압·변전소·SF6 배전반은 특고압 수배전반 (저압 아님)', () => {
+    expect(sw('HM POWER: 전 세계 탄소중립 목표를 앞당기는 중국 SF6-프리 중압 배전반 제조사')).toEqual(['mv-swgr']);
+    expect(sw('GE Vernova, 변전소 면적을 최소 50% 줄이도록 설계된 SF₆ 무가스 소형 배전반 공개')).toEqual(['mv-swgr']);
+  });
+  it('중압 배전용 가스절연 개폐장치는 특고압 수배전반 (초고압 GIS 아님)', () => {
+    expect(sw('중국 대기압 밀폐형 가스절연 개폐장치 공급업체가 친환경 중압 배전을 새롭게 정의하다')).toEqual(['mv-swgr']);
+    expect(sw('초고압 가스절연개폐장치 수주 확대')).toEqual(['ehv-gis', 'gis-154']);
+  });
+  it('기관차 견인 변압기·부품(다이오드) 시장은 기기에 붙이지 않음, 아파트 변압기는 배전용', () => {
+    expect(newsIds('기관차 견인 변압기 시장 2035년 전망')).toEqual([]);
+    expect(newsIds('2035년 쇼트키 다이오드 시장: 전기차 충전기·서버 전원의 SiC 수요')).toEqual([]);
+    expect(newsIds('아파트 변압기 이상 징후 미리 찾는다').sort()).toEqual(['cast-tr', 'oil-tr']);
+  });
+});
+
