@@ -76,11 +76,26 @@ const LATIN_TAIL = '(?:s|es|ing|er|ers|ed|ion|ions|or|ors)?';
  * 영문 약어(4자 이하)는 정확히 단어 경계로, 그보다 긴 영문 말은 앞은 단어 경계·뒤는 흔한 꼬리까지만
  * (2026-12-01: 'drive'⊂'driven', 'ability'⊂'capability' 오연결). 한글은 그대로 포함 검사.
  */
-function contains(text: string, term: string): boolean {
-  if (/^[a-z0-9-]{1,4}$/.test(term)) return new RegExp(`(^|[^a-z0-9])${esc(term)}([^a-z0-9]|$)`).test(text);
-  if (/^[a-z0-9 \-]+$/.test(term)) return new RegExp(`(^|[^a-z0-9])${esc(term)}${LATIN_TAIL}(?=[^a-z0-9]|$)`).test(text);
-  return text.includes(term);
+// 말마다 정규식을 한 번만 만든다 (긴 파일 분석에서 줄마다 수백 개를 새로 만들어 화면이 멈추던 문제, 2026-12-01)
+const reCache = new Map<string, RegExp | null>();
+function termRe(term: string): RegExp | null {
+  let re = reCache.get(term);
+  if (re === undefined) {
+    if (/^[a-z0-9-]{1,4}$/.test(term)) re = new RegExp(`(^|[^a-z0-9])${esc(term)}([^a-z0-9]|$)`);
+    else if (/^[a-z0-9 \-]+$/.test(term)) re = new RegExp(`(^|[^a-z0-9])${esc(term)}${LATIN_TAIL}(?=[^a-z0-9]|$)`);
+    else if (WORD_START.has(term)) re = new RegExp(`(^|[^가-힣])${esc(term)}`);
+    else re = null;
+    reCache.set(term, re);
+  }
+  return re;
 }
+function contains(text: string, term: string): boolean {
+  const re = termRe(term);
+  return re ? re.test(text) : text.includes(term);
+}
+
+/** 앞에 한글이 붙으면 다른 낱말인 짧은 말 (예: '한전' ⊂ '대한전력전자', 2026-12-01) — 사전 wordStart */
+const WORD_START = new Set<string>((dict as { wordStart?: string[] }).wordStart ?? []);
 
 /** 제목에 이 말이 있으면 그 기기는 빼는 문맥 (예: '중압' 배전반 → 저압 배전반 아님) — 사전 exclude */
 const EXCLUDE: Record<string, string[]> = (dict as { exclude?: Record<string, string[]> }).exclude ?? {};
@@ -89,6 +104,18 @@ const EXCLUDE: Record<string, string[]> = (dict as { exclude?: Record<string, st
 export const BODY_WEIGHT = 0.4;
 /** 본문에서만 찾은 제품군은 본문 원점수가 이만큼은 돼야 남김 (일반어 한 번 스친 것은 버림) */
 export const BODY_MIN_RAW = 3;
+
+/** 자사 라인업에 아예 없는 제품 종류 (정류기 등) — 사양 분석에서 '개발 필요'로 판정 (2026-12-01) */
+export interface NotInLineup {
+  id: string;
+  label: string;
+  terms: string[];
+}
+export const NOT_IN_LINEUP: NotInLineup[] = (dict as { notInLineup?: NotInLineup[] }).notInLineup ?? [];
+export function findNotInLineup(input: string): NotInLineup[] {
+  const t = norm(input);
+  return NOT_IN_LINEUP.filter((k) => k.terms.some((term) => contains(t, term)));
+}
 
 export function matchText(input: string): MatchResult {
   return matchParts(input, '');

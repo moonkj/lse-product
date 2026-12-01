@@ -1,6 +1,6 @@
 /* 경쟁 대응 (/counter) — 2026-11-26 */
 .cnt-input { display: flex; flex-direction: column; gap: var(--space-2); }
-.cnt-input__label { font-weight: 700; font-size: 14px; }
+.cnt-input__label { font-weight: 700; font-size: 16px; } /* 사양 카드 제목(.cnt-spec__h)과 같은 크기 */
 .cnt-input__box {
   width: 100%;
   padding: 10px 12px;

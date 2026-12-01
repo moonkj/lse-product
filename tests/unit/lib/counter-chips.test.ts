@@ -46,3 +46,12 @@ describe('함께 구성되는 자사 제품 (ESS → PCS)', () => {
   });
 });
 
+describe('짧은 고유 약칭은 낱말 앞에서만 (한전)', () => {
+  it("'대한전력전자'는 한전(송배전 프로젝트)이 아님, '한전'·'한전이'는 그대로", () => {
+    const grid = (t: string) => matchText(t).projects.some((p) => p.id === 'grid');
+    expect(grid('이종근 대한전력전자 대표, 장학금 기탁')).toBe(false);
+    expect(grid('한전, 변전소 증설 발표')).toBe(true);
+    expect(grid('한전이 송전망 투자 확대')).toBe(true);
+  });
+});
+

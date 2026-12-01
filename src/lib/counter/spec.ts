@@ -13,7 +13,7 @@
 import { resolveProducts, type SpecsMap } from '../../data/load';
 import type { AppData } from '../../data/load';
 import type { EquipmentType, Product, SpecItem } from '../schema';
-import { matchText } from './match';
+import { findNotInLineup, matchText, type NotInLineup } from './match';
 
 export type SpecField = 'current' | 'frame' | 'breaking' | 'voltage' | 'poles' | 'power' | 'capacity' | 'sensitivity';
 
@@ -112,6 +112,12 @@ export interface SpecSearch {
   results: ProductResult[];
   /** 제품 종류는 찾았지만 사양 데이터가 있는 자사 제품이 없음 */
   noSpecData: EquipmentType[];
+  /** 입력의 제품 종류가 자사 라인업에 없음 (예: 정류기) — 이때 다른 자사 제품은 '참고'일 뿐 대응 제품이 아님 */
+  notInLineup: NotInLineup[];
+  /** 기기 id → 그 기기를 찾은 말 (화면 '읽은 내용') */
+  found: Record<string, string[]>;
+  /** 사양 데이터가 없는 자사 제품 (이것 때문에 '개발 필요'라 단정하지 않음) */
+  unspecified: Product[];
 }
 
 const UNIT_TEXT: Record<SpecField, (n: number) => string> = {
@@ -143,18 +149,29 @@ const order = (a: { verdict: Verdict; closeness: number }, b: { verdict: Verdict
 const closenessOf = (cs: FieldCheck[]) => (cs.length ? cs.reduce((p, c) => p * c.closeness, 1) : 0);
 const combine = (cs: FieldCheck[]): Verdict => (cs.some((c) => c.verdict === 'fail') ? 'fail' : cs.every((c) => c.verdict === 'ok') ? 'ok' : 'unknown');
 
-export function searchBySpec(q: string, specs: SpecsMap, data: AppData): SpecSearch {
-  const requests = parseSpecs(q);
-  const hits = matchText(q).hits.filter((h) => !h.adjacentTo && !h.companionOf);
-  const equipment = hits.map((h) => data.equipmentTypeById.get(h.eq)).filter((e): e is EquipmentType => !!e);
+export function searchBySpec(
+  q: string,
+  specs: SpecsMap,
+  data: AppData,
+  over?: { equipment?: EquipmentType[]; requests?: SpecRequest[]; found?: Record<string, string[]>; notInLineup?: NotInLineup[] },
+): SpecSearch {
+  const requests = over?.requests ?? parseSpecs(q);
+  const notInLineup = over?.notInLineup ?? findNotInLineup(q);
+  const hits = over?.equipment ? [] : matchText(q).hits.filter((h) => !h.adjacentTo && !h.companionOf);
+  const equipment = over?.equipment ?? hits.map((h) => data.equipmentTypeById.get(h.eq)).filter((e): e is EquipmentType => !!e);
+  const found: Record<string, string[]> = over?.found ?? Object.fromEntries(hits.map((h) => [h.eq, h.terms]));
   const results: ProductResult[] = [];
   const noSpecData: EquipmentType[] = [];
+  const unspecified: Product[] = [];
   for (const eq of equipment) {
-    let found = 0;
+    let n = 0;
     for (const product of resolveProducts(eq, data)) {
       const sp = specs.get(product.id);
-      if (!sp) continue;
-      found += 1;
+      if (!sp) {
+        unspecified.push(product);
+        continue;
+      }
+      n += 1;
       const opts = sp.variants?.length ? sp.variants.map((v) => ({ id: v.id, label: v.label, items: [...sp.items, ...v.items] })) : [{ id: undefined, label: undefined, items: sp.items }];
       const options: OptionResult[] = opts
         .map((o) => {
@@ -164,51 +181,215 @@ export function searchBySpec(q: string, specs: SpecsMap, data: AppData): SpecSea
         .sort(order);
       results.push({ product, eq, options, verdict: options[0]?.verdict ?? 'unknown', closeness: options[0]?.closeness ?? 0 });
     }
-    if (found === 0) noSpecData.push(eq);
+    if (n === 0) noSpecData.push(eq);
   }
   results.sort(order);
-  return { requests, equipment, results, noSpecData };
+  return { requests, equipment, results, noSpecData, notInLineup, found, unspecified };
 }
 
 // ───────── 여러 줄·파일 분석 ─────────
 
 export type ItemVerdict = 'ok' | 'unknown' | 'dev' | 'incomplete';
 export interface SpecLineResult {
-  /** 원문 줄 (전체 분석이면 '파일 전체') */
+  /** 원문 줄 (문서 하나로 판단하면 '문서 전체') */
   line: string;
   search: SpecSearch;
   verdict: ItemVerdict;
 }
+/**
+ * 분석 방식
+ *  - single   : 한 줄 입력
+ *  - list     : 견적·사양 목록 — 제품 종류(구체어)와 사양 숫자가 함께 있는 줄을 항목마다 판단
+ *  - document : 사양서·카탈로그 한 부 — 가장 많이 나온 제품 종류를 주 제품으로, 사양은 문서에 나온 최대값(그 제품이 감당하는 범위)
+ */
+export interface SpecAnalysis {
+  mode: 'single' | 'list' | 'document';
+  items: SpecLineResult[];
+  lineCount: number;
+  /** document: 주 제품을 고른 이유 */
+  why?: string;
+}
 
 /** 한 검색 결과의 판정: 대응 가능 / 확인 필요 / 개발 필요 / 종류·사양 부족 */
-export function verdictOf(s: SpecSearch): ItemVerdict {
+/** 분류 대표 항목(예: '저압 소프트스타터' BBB008001) — 개별 모델이 아님 */
+const isCategoryEntry = (id: string) => /^[A-Z]{3}\d{3,}$/.test(id);
+
+export function verdictOf(s: SpecSearch, mode: SpecAnalysis['mode'] = 'single'): ItemVerdict {
+  // 자사 라인업에 없는 종류(정류기 등)가 주제면, 문서에 함께 나온 다른 자사 제품이 사양을 맞춰도 대응 제품이 아님 → 개발 필요
+  if (s.notInLineup.length > 0) return 'dev';
   if (s.equipment.length === 0 || s.requests.length === 0) return 'incomplete';
   if (s.results.some((r) => r.verdict === 'ok')) return 'ok';
-  if (s.results.some((r) => r.verdict === 'unknown') || (s.noSpecData.length > 0 && s.equipment.some((e) => e.coverage === 'owned' || e.coverage === 'partial'))) return 'unknown';
+  const owned = s.equipment.some((e) => e.coverage === 'owned' || e.coverage === 'partial');
+  if (s.results.some((r) => r.verdict === 'unknown') || (s.noSpecData.length > 0 && owned)) return 'unknown';
+  // 사양서·카탈로그 한 부는 문서 최대값과 비교한 근사 — 자사 보유 제품군이면 '개발 필요'라 단정하지 않고 확인 필요
+  if (mode === 'document' && owned) return 'unknown';
+  // 사양 데이터가 없는 개별 모델이 있으면 그 모델이 충족할 수도 있음
+  if (s.unspecified.some((p) => !isCategoryEntry(p.id))) return 'unknown';
   return 'dev';
 }
 
-/**
- * 붙여 넣은 글·파일 글자 분석. 줄마다 제품 종류와 사양 숫자가 함께 있으면 그 줄을 한 항목으로 (견적·사양 목록),
- * 그런 줄이 없으면 글 전체를 한 제품의 사양서로 보고 한 번에 판단.
- */
-export function analyzeSpecText(text: string, specs: SpecsMap, data: AppData, maxItems = 60): SpecLineResult[] {
+// ── 문서 모드 보조 ──
+/** 자사 제품명 → 기기 (예: 'susol acb' → acb, 'xgipam' → 보호계전기). 사양서·카탈로그의 표지·파일명에서 주 제품을 찾는 데 씀 */
+let ownIndex: { key: string; eqs: string[] }[] | null = null;
+/** 낱말 경계를 살린 정규화 ('Susol_ACB' → ' susol acb ') — 짧은 제품명이 다른 낱말 안에 걸리지 않게 */
+const nameKey = (s: string) => ` ${s.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9가-힣]+/g, ' ').trim()} `;
+function ownNames(data: AppData) {
+  if (ownIndex) return ownIndex;
+  const m = new Map<string, Set<string>>();
+  for (const e of data.equipmentTypes)
+    for (const pr of resolveProducts(e, data)) {
+      const k = nameKey(pr.name);
+      if (k.trim().length < 3 || /^\s*\d+\s*$/.test(k)) continue;
+      const set = m.get(k) ?? new Set<string>();
+      set.add(e.id);
+      m.set(k, set);
+    }
+  ownIndex = [...m.entries()].map(([key, eqs]) => ({ key, eqs: [...eqs] })).sort((a, b) => b.key.length - a.key.length);
+  return ownIndex;
+}
+/** 정격이 아닌 줄 (임펄스·내전압·절연·시험·주파수·EMC 등) — 문서 최대값에서 뺌 */
+const NOT_RATING = /(임펄스|impulse|withstand|내전압|절연|insulation|dielectric|시험|test|\bbil\b|uimp|\bui\b|주파수|frequency|lightning|뇌|surge immunity|esd|emc|정전기|discharge|creepage|altitude|고도|온도|temperature|humidity|습도|진동|vibration)/i;
+/** 이 말이 있는 줄의 값이 그 항목의 정격 (예: '정격전압 Ue 690V') */
+const RATING_KEY: Partial<Record<SpecField, RegExp>> = {
+  voltage: /(정격\s*전압|사용\s*전압|rated\s*(operational\s*)?voltage|operational voltage|\bue\b|\bur\b)/i,
+  current: /(정격\s*전류|rated\s*(normal\s*)?current|\bin\s*[:=(]|\bir\b)/i,
+  breaking: /(차단\s*(전류|용량)|breaking|\bicu\b|\bics\b|\bisc\b)/i,
+};
+const isPlaceholder = (t: string) => /^9{3,}(\.9+)?/.test(t.replace(/[^\d.]/g, ''));
+const PLAUSIBLE: Record<SpecField, (v: number) => boolean> = {
+  current: (v) => v <= 10000,
+  frame: (v) => v <= 10000,
+  breaking: (v) => v <= 300,
+  voltage: (v) => v <= 800000,
+  poles: (v) => v >= 1 && v <= 4,
+  power: (v) => v <= 100000,
+  capacity: (v) => v <= 2000000,
+  sensitivity: (v) => v <= 1000,
+};
+
+const HAS_SPEC = /\d\s*(?:ka|ma|af|a|at|kv|v|kw|kva|mva|p|극)(?![a-z])/i;
+
+/** 줄에서 '구체적인' 자사 범위 제품 종류만 (점수 3 이상, 사업 범위 밖·연관·함께 쓰는 기기 제외) */
+function strongHits(line: string, data: AppData) {
+  return matchText(line).hits.filter((h) => !h.adjacentTo && !h.companionOf && h.score >= 3 && data.equipmentTypeById.get(h.eq)?.coverage !== 'na');
+}
+
+export function analyzeSpecText(text: string, specs: SpecsMap, data: AppData, opts: { title?: string; maxItems?: number } = {}): SpecAnalysis {
+  const maxItems = opts.maxItems ?? 60;
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.replace(/[,;](?!\d{3})/g, ' ').replace(/\s+/g, ' ').trim())
-    .filter((l) => l.length >= 3 && l.length <= 300);
+    .filter((l) => l.length >= 2 && l.length <= 300)
+    .slice(0, 3000);
+  if (lines.length <= 1) {
+    const search = searchBySpec(text, specs, data);
+    return { mode: 'single', items: [{ line: text.trim(), search, verdict: verdictOf(search) }], lineCount: lines.length };
+  }
+  // 목록 후보: 사양 숫자 + (구체 제품 종류 또는 라인업 밖 종류)가 같은 줄에
+  const cands: string[] = [];
   const seen = new Set<string>();
-  const items: SpecLineResult[] = [];
   for (const line of lines) {
-    if (seen.has(line) || items.length >= maxItems) continue;
-    const search = searchBySpec(line, specs, data);
-    if (search.equipment.length > 0 && search.requests.length > 0) {
+    if (seen.has(line) || !HAS_SPEC.test(line)) continue;
+    if (strongHits(line, data).length > 0 || findNotInLineup(line).length > 0) {
       seen.add(line);
-      items.push({ line, search, verdict: verdictOf(search) });
+      cands.push(line);
     }
   }
-  if (items.length > 0) return items;
-  const whole = text.replace(/\s+/g, ' ').slice(0, 20000);
-  const search = searchBySpec(whole, specs, data);
-  return [{ line: lines.length > 1 ? '입력 전체' : whole, search, verdict: verdictOf(search) }];
+  const isList = cands.length >= 2 && (lines.length <= 80 || cands.length >= lines.length * 0.3);
+  const docNot = findNotInLineup(text);
+  if (isList) {
+    const items = cands.slice(0, maxItems).map((line) => {
+      let search = searchBySpec(line, specs, data);
+      // 문서가 라인업 밖 제품(정류기 등)의 사양서면, 구체어 없이 일반어로만 걸린 줄은 그 제품 사양으로 본다
+      if (docNot.length > 0 && search.notInLineup.length === 0 && strongHits(line, data).length === 0) search = { ...search, notInLineup: docNot };
+      return { line, search, verdict: verdictOf(search) };
+    });
+    return { mode: 'list', items, lineCount: lines.length };
+  }
+  // 문서 하나: 주 제품 = 가장 많이 나온 구체 제품 종류 (앞 10줄 = 제목·표지는 3배)
+  const count = new Map<string, { n: number; terms: Set<string> }>();
+  let notScore = 0;
+  lines.forEach((line, i) => {
+    const w = i < 10 ? 3 : 1;
+    for (const h of strongHits(line, data)) {
+      const c = count.get(h.eq) ?? { n: 0, terms: new Set<string>() };
+      c.n += w;
+      h.terms.forEach((t) => c.terms.add(t));
+      count.set(h.eq, c);
+    }
+    if (findNotInLineup(line).length > 0) notScore += w;
+  });
+  // 자사 제품명: 파일명·표지(앞 15줄)에 있으면 결정적, 본문에도 나오면 조금 더
+  const fileKey = nameKey(opts.title ?? '');
+  const head = nameKey(lines.slice(0, 15).join(' '));
+  const bodyKey = nameKey(lines.slice(15, 400).join(' '));
+  const ownHit = new Map<string, string>();
+  for (const { key, eqs } of ownNames(data)) {
+    const inFile = !!fileKey && fileKey.includes(key);
+    const inHead = inFile || head.includes(key);
+    const inBody = !inHead && key.trim().length >= 5 && bodyKey.includes(key);
+    if (!inHead && !inBody) continue;
+    for (const id of eqs) {
+      if (data.equipmentTypeById.get(id)?.coverage === 'na') continue;
+      const c = count.get(id) ?? { n: 0, terms: new Set<string>() };
+      // 파일명의 자사 제품명이 가장 확실, 그다음 표지 — 본문에 되풀이되는 일반어(VCB·분전반 등)보다 무겁게
+      c.n += inFile ? 300 : inHead ? 100 : 2;
+      count.set(id, c);
+      if (!ownHit.has(id)) ownHit.set(id, key);
+    }
+  }
+  // 파일명의 기기 종류 말도 표지처럼 무겁게
+  if (opts.title)
+    for (const h of strongHits(opts.title, data)) {
+      const c = count.get(h.eq) ?? { n: 0, terms: new Set<string>() };
+      c.n += 30;
+      h.terms.forEach((t) => c.terms.add(t));
+      count.set(h.eq, c);
+    }
+  const top = [...count.entries()].sort((a, b) => b[1].n - a[1].n)[0];
+  // 사양 = 줄마다 읽은 값 중 최대 (그 제품군이 감당하는 범위)
+  const max = new Map<SpecField, SpecRequest>();
+  // 정격 표기가 있는 줄의 값을 우선 (없으면 정격 아닌 줄을 뺀 나머지 중 최대)
+  const keyed = new Map<SpecField, SpecRequest>();
+  for (const line of lines) {
+    if (NOT_RATING.test(line)) continue;
+    for (const r of parseSpecs(line)) {
+      if (isPlaceholder(r.text) || !PLAUSIBLE[r.field](r.value)) continue;
+      const cur = max.get(r.field);
+      if (!cur || r.value > cur.value) max.set(r.field, r);
+      const kw = r.field === 'voltage' ? RATING_KEY.voltage : undefined;
+      if (kw && kw.test(line)) {
+        const k = keyed.get(r.field);
+        if (!k || r.value > k.value) keyed.set(r.field, r);
+      }
+    }
+  }
+  for (const [f, r] of keyed) max.set(f, r);
+  const requests = [...max.values()].filter((r) => r.field !== 'sensitivity' || top?.[0] === 'elcb');
+  if (docNot.length > 0 && (!top || notScore >= top[1].n)) {
+    const search = searchBySpec('', specs, data, { equipment: [], requests, found: {}, notInLineup: docNot });
+    return { mode: 'document', items: [{ line: '문서 전체', search, verdict: 'dev' }], lineCount: lines.length, why: `${docNot.map((k) => k.label).join(', ')} — 문서에서 가장 많이 나온 제품 종류` };
+  }
+  const eq = top ? data.equipmentTypeById.get(top[0]) : undefined;
+  // 문서 모드: 그 기기의 자사 사양 데이터에 있는 항목만 비교 (ACB 카탈로그의 kW·kVA 같은 곁가지 숫자는 뺌)
+  if (eq) {
+    const fields = new Set<SpecField>();
+    for (const pr of resolveProducts(eq, data)) {
+      const sp = specs.get(pr.id);
+      if (!sp) continue;
+      for (const it of [...sp.items, ...(sp.variants ?? []).flatMap((v) => v.items)]) if (KEY_FIELD[it.key]) fields.add(KEY_FIELD[it.key]);
+    }
+    if (fields.size > 0) for (let i = requests.length - 1; i >= 0; i--) if (!fields.has(requests[i].field)) requests.splice(i, 1);
+  }
+  const search = searchBySpec('', specs, data, { equipment: eq ? [eq] : [], requests, found: eq ? { [eq.id]: [...top![1].terms, ...(ownHit.has(eq.id) ? [ownHit.get(eq.id)!] : [])] } : {}, notInLineup: [] });
+  return {
+    mode: 'document',
+    items: [{ line: '문서 전체', search, verdict: verdictOf(search, 'document') }],
+    lineCount: lines.length,
+    why: eq
+      ? ownHit.has(eq.id) && (fileKey.includes(ownHit.get(eq.id)!) || head.includes(ownHit.get(eq.id)!))
+        ? `${eq.name} — 파일명·표지의 자사 제품명으로 판단`
+        : `${eq.name} — 문서에서 가장 많이 나온 제품 종류${top![1].terms.size ? ` (찾은 말: ${[...top![1].terms].slice(0, 4).map((t) => `'${t}'`).join(', ')})` : ''}`
+      : undefined,
+  };
 }

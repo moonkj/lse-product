@@ -47,8 +47,35 @@ test.describe('사양으로 자사 대응 제품 찾기', () => {
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.goto('./#/counter');
       await page.getByTestId('spec-file').setInputFiles(`tests/fixtures/spec/${file}`);
-      await expect(page.getByTestId('spec-file-state')).toContainText('분석했습니다');
+      await expect(page.getByTestId('spec-file-state')).toContainText('읽었습니다');
+      await expect(page.getByTestId('spec-mode')).toContainText('목록으로 판단');
       await expect(page.getByTestId('spec-summary')).toContainText(`${n}개 항목`);
     });
   }
+
+  test('파일을 끌어다 놓기 → 읽어서 분석 (화면이 멈추지 않고 분석 중 표시 후 결과)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/counter');
+    const box = page.getByTestId('spec-finder');
+    await box.evaluate((el) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([['품목,사양', 'ACB,4P 4000A 100kA', 'MCCB,3P 250A 50kA', ''].join(String.fromCharCode(10))], 'drop.csv', { type: 'text/csv' }));
+      for (const type of ['dragenter', 'dragover', 'drop']) el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+    });
+    await expect(page.getByTestId('spec-file-state')).toContainText('drop.csv');
+    await expect(page.getByTestId('spec-summary')).toContainText('2개 항목');
+    await expect(page.getByTestId('spec-input')).toHaveValue('');
+  });
+
+  test('분석 방법 안내와 읽은 내용(제품 종류·찾은 말·사양)이 보임', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/counter');
+    await expect(page.getByTestId('spec-how')).toContainText('제품 종류');
+    await page.getByTestId('spec-sample').filter({ hasText: 'MCCB 3P 250A 50kA' }).click();
+    const read = page.getByTestId('spec-read');
+    await expect(read).toContainText('MCCB');
+    await expect(read).toContainText("찾은 말");
+    await expect(read).toContainText('정격전류 250A');
+  });
 });
+

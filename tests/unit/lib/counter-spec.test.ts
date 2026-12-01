@@ -36,3 +36,41 @@ describe('searchBySpec (실제 사양 데이터)', async () => {
     expect(first).toBeGreaterThanOrEqual(5000);
   });
 });
+
+describe('자사 라인업에 없는 제품 (정류기)', async () => {
+  const { analyzeSpecText } = await import('../../../src/lib/counter/spec');
+  const specs = await loadSpecs();
+  it('렉티파이어 사양서 → 개발 필요, DC 스위치 등 함께 나온 제품은 대응 제품이 아님', () => {
+    const text = ['Rectifier (정류기) 사양서', 'DC power output 125V 200A', 'AC input 380V 3P', 'DC switch disconnector 포함'].join(String.fromCharCode(10));
+    const { items } = analyzeSpecText(text, specs, getData());
+    expect(items.length).toBeGreaterThan(0);
+    for (const it of items.filter((i) => i.search.notInLineup.length > 0)) expect(it.verdict).toBe('dev');
+    expect(items.some((i) => i.search.notInLineup.some((k) => k.id === 'rectifier'))).toBe(true);
+    // 'DC power output 125V 200A' 줄도 정류기 사양 → 개발 필요 (DC 스위치 디스커넥터로 대응 가능이라 하지 않음)
+    expect(items.every((i) => i.verdict === 'dev')).toBe(true);
+  });
+  it('견적 목록에 정류기와 ACB 가 섞여 있으면 ACB 줄은 그대로 판단', () => {
+    const { items } = analyzeSpecText(['정류기 125V 200A 1EA', 'ACB 4P 4000A 100kA 2EA'].join(String.fromCharCode(10)), specs, getData());
+    expect(items.map((i) => i.verdict)).toEqual(['dev', 'ok']);
+  });
+  it('렉티파이어 한 줄 입력 → 개발 필요', () => {
+    const [it] = analyzeSpecText('렉티파이어 125V 100A', specs, getData()).items;
+    expect(it.verdict).toBe('dev');
+  });
+});
+
+describe('사양서·카탈로그 한 부 (문서 모드)', async () => {
+  const { analyzeSpecText } = await import('../../../src/lib/counter/spec');
+  const specs = await loadSpecs();
+  it('자사 소프트 스타터 카탈로그 → 주 제품 소프트 스타터, 개발 필요라 단정하지 않음(확인 필요), 우연히 나온 전동기 줄은 항목이 아님', () => {
+    const lines = ['Low Voltage Soft Starter', 'LVSS 시리즈', 'Soft Starter 사용 장점', '• Energy Cost 저감 전동기 효율 향상 • DIN rail (60A까지)', '모터 전압 2.3-13.8 kV', 'LV SSC Series (200~575Vac 18~200A)', 'LV SSM Series (200~690Vac 24~1250A)'];
+    for (let i = 0; i < 30; i++) lines.push(`정격 표 ${i}`);
+    const a = analyzeSpecText(lines.join(String.fromCharCode(10)), specs, getData());
+    expect(a.mode).toBe('document');
+    expect(a.why).toContain('소프트 스타터');
+    expect(a.items).toHaveLength(1);
+    expect(a.items[0].search.equipment.map((e) => e.id)).toEqual(['soft-starter']);
+    expect(a.items[0].verdict).not.toBe('dev');
+  });
+});
+

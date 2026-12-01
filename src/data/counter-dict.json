@@ -1306,6 +1306,21 @@
       "dvr",
       "sag-protector",
       2
+    ],
+    [
+      "분전반용 차단기",
+      "branch-mccb",
+      4
+    ],
+    [
+      "분전반용 배선",
+      "branch-mccb",
+      4
+    ],
+    [
+      "분전반용",
+      "branch-mccb",
+      3
     ]
   ],
   "series": [
@@ -1928,6 +1943,9 @@
       "태양광 인버터",
       "solar inverter",
       "pv inverter"
+    ],
+    "panelboard": [
+      "분전반용"
     ]
   },
   "companion": {
@@ -1937,5 +1955,20 @@
   },
   "companionRole": {
     "ess": "ESS를 구성할 때 배터리와 계통 사이에서 직류·교류를 바꿔 주는"
-  }
+  },
+  "wordStart": [
+    "한전"
+  ],
+  "notInLineup": [
+    {
+      "id": "rectifier",
+      "label": "정류기(렉티파이어)",
+      "terms": [
+        "정류기",
+        "rectifier",
+        "렉티파이어",
+        "렉티화이어"
+      ]
+    }
+  ]
 }

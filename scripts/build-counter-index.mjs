@@ -16,6 +16,7 @@
  *   generic: { equipmentId: [equipmentId] },  // 일반어 기기 → 구체 기기: 구체 기기가 걸리고 일반어 점수 ≤ 2 면 일반어 제외 (2026-11-27 추가)
  *   companion: { equipmentId: [equipmentId] },  // 걸린 기기와 함께 구성되는 자사 기기(ESS→PCS), 직접 안 걸렸을 때만 점수 −0.6 으로 추가 (2026-12-01)
  *   companionRole: { equipmentId: '…' },
+ *   wordStart: [word],  // 이 말은 앞에 한글이 붙어 있으면 걸리지 않음 (한전 ⊂ 대한전력전자) (2026-12-01)
  *   exclude: { equipmentId: [word] },  // 제목에 이 말이 있으면 그 기기 제외 (2026-12-01 추가)
  *   (2026-12-01) 5자 이상 영문 말도 앞은 단어 경계, 뒤는 s|es|ing|er|ers|ed|ion|ions|or|ors 꼬리까지만. 'PCs' 는 personal computers 로 바꾼 뒤 비교
  *   examples: [{ q, competitors[], top?[], includes?[], excludes?[], projects?[] }],  // 매칭 기준 예시
@@ -77,6 +78,8 @@ const out = {
   adjacentRole: dict.adjacentRole ?? {},
   generic: dict.generic ?? {},
   exclude: dict.exclude ?? {},
+  wordStart: dict.wordStart ?? [],
+  notInLineup: dict.notInLineup ?? [],
   companion: dict.companion ?? {},
   companionRole: dict.companionRole ?? {},
   // 기준 예시 — 받는 쪽 매칭 구현이 제품맵과 같은 결과를 내는지 테스트용
