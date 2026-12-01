@@ -1,0 +1,84 @@
+/* 계통도 비주얼라이제이션 보강 (2026-12-01) — 미니맵 · 개요 요약 · 시장 신호 · 호버 미리보기 */
+
+/* 개요 단계(크게 축소) 계층 요약 — 평소엔 숨김 */
+.doverview { position: absolute; inset: 0; pointer-events: none; display: none; }
+.diagram__inner[data-zoom='overview'] .doverview { display: block; }
+.doverview__card { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.doverview__name { font-size: 96px; font-weight: 800; color: var(--band-accent); letter-spacing: -2px; background: color-mix(in srgb, var(--color-surface) 88%, transparent); padding: 0 32px; border-radius: 24px; }
+.doverview__pct { font-size: 60px; font-weight: 700; color: var(--color-text); background: color-mix(in srgb, var(--color-surface) 85%, transparent); padding: 4px 28px; border-radius: 999px; }
+
+/* 시장 신호 배지 */
+.dmarket { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.dmarket__badge { position: absolute; display: inline-flex; gap: 4px; transform: translateX(-100%); pointer-events: auto; }
+.dmarket__badge b, .dmarket__badge i { padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; font-style: normal; line-height: 18px; white-space: nowrap; color: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
+.dmarket__badge b { background: #c2410c; }
+.dmarket__badge i { background: #1d4ed8; }
+
+/* 호버 미리보기 */
+.dhover {
+  position: fixed;
+  z-index: 60;
+  width: 280px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+  font-size: 13px;
+  animation: dhover-in 0.14s ease-out;
+}
+@keyframes dhover-in { from { opacity: 0; transform: translateY(4px); } }
+.dhover__head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.dhover__cov { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 11px; color: #fff; background: var(--cov-na); }
+.dhover__cov--owned { background: var(--cov-owned); }
+.dhover__cov--partial { background: var(--cov-partial); }
+.dhover__cov--missing { background: var(--cov-missing); }
+.dhover__cov--affiliate { background: var(--cov-affiliate); }
+.dhover__cov--sourced { background: var(--cov-sourced); }
+.dhover__cov--developing { background: var(--cov-developing); }
+.dhover__products { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dhover__products li { display: grid; gap: 3px; text-align: center; }
+.dhover__pic { display: grid; place-items: center; height: 56px; border-radius: 6px; background: var(--color-surface-2, #f2f4f7); }
+.dhover__pic img { max-width: 100%; max-height: 52px; object-fit: contain; }
+.dhover__pic i { font-size: 10px; color: var(--color-text-muted); font-style: normal; }
+.dhover__name { font-size: 11px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dhover__none { margin: 8px 0 0; color: var(--color-text-muted); }
+.dhover__hint { margin: 6px 0 0; font-size: 11px; color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .dhover { animation: none; } }
+@media print { .dmarket, .dhover { display: none; } }
+
+/* 발표 모드 · 계층 투어 */
+.dtour {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  z-index: 40;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--color-header-bg, #0b2a6b);
+  color: #fff;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.3);
+}
+.dtour__btn { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.16); color: #fff; font-size: 16px; cursor: pointer; }
+.dtour__btn:disabled { opacity: 0.35; cursor: default; }
+.dtour__info { display: grid; gap: 1px; min-width: 220px; text-align: center; }
+.dtour__step { font-size: 12px; opacity: 0.8; }
+.dtour__name { font-size: 20px; }
+.dtour__stat { font-size: 13px; opacity: 0.9; }
+.dtour__close { height: 34px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 0.5); border-radius: 999px; background: none; color: #fff; cursor: pointer; }
+/* 발표 중: 메뉴·사이드바를 숨기고 계통도만 크게 */
+.is-presenting .app-header,
+.is-presenting .layer-nav,
+.is-presenting .dtool,
+.is-presenting .detail-panel { display: none !important; }
+@media print { .dtour { display: none; } }
+.is-presenting .app-shell { grid-template-areas: 'main' !important; grid-template-columns: 1fr !important; grid-template-rows: 1fr !important; height: 100dvh; }
+.is-presenting .detail-panel-rail,
+.is-presenting .panel-resizer,
+.is-presenting .admin-corner,
+.is-presenting .compare-tray { display: none !important; }

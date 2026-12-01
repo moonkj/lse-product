@@ -13,6 +13,7 @@ import { buildGapCsv, countCoverage, diagramHref, downloadText, gapMemo, nodeFor
 import { GROWTH_LABELS, GROWTH_SYMBOLS, MarketGrowthSchema, growthByEquipment } from '../lib/market/annual';
 import './pages.css';
 import './GapPage.css';
+import GapHeatmap from './GapHeatmap';
 
 /**
  * 라인업 현황 (/gap) — 2026-11-23 전면 재설계 (사용자: "어떤 구조인지 알아볼 수 없음, 너무 어렵게 표현됨").
@@ -244,6 +245,9 @@ export default function GapPage() {
           ))}
         </ul>
       </section>
+
+      {/* ②-2 보유율 히트맵 (2026-12-01) */}
+      <GapHeatmap equipment={equipment} onPick={pickLayer} active={layer} />
 
       {/* ③ 무엇을 볼까 */}
       <section className="pg-card gx-card" aria-labelledby="gx-list-h" ref={listRef}>

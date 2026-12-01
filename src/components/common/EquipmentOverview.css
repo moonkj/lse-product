@@ -43,3 +43,4 @@
     row-gap: 2px;
   }
 }
+.ov-point__this { color: var(--color-text); font-weight: var(--fw-bold); background: var(--color-accent-soft, rgba(0,94,184,.1)); padding: 0 3px; border-radius: 3px; }

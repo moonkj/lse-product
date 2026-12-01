@@ -13,7 +13,9 @@ const tid = (page: Page, id: string) => page.getByTestId(id);
 const EMPTY_STATE = { cookies: [], origins: [] };
 
 async function gotoHome(page: Page, query = '') {
-  await page.goto(`./#/${query}`);
+  // 휴대폰 세로는 단계별이 기본(2026-12-01) — 계통맵을 쓰는 테스트는 view=map 을 붙여 연다
+  const q = query.includes('view=') ? query : query ? `${query}&view=map` : '?view=map';
+  await page.goto(`./#/${q}`);
   await expect(tid(page, 'diagram')).toBeVisible();
 }
 

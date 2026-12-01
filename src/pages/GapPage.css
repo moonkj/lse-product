@@ -155,3 +155,16 @@ button.gx-kpi:hover { box-shadow: var(--shadow-md); }
   .gx-layer__gap { grid-area: gap; }
   .gx-item { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
+
+/* 보유율 히트맵 (2026-12-01) */
+.gx-heat__wrap { overflow-x: auto; }
+.gx-heat { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 13px; }
+.gx-heat th { font-weight: 600; color: var(--color-text-muted); text-align: center; white-space: nowrap; }
+.gx-heat tbody th { text-align: left; color: var(--color-text); }
+.gx-heat tr.is-active th { color: var(--color-link); }
+.gx-heat__cell { display: grid; place-items: center; width: 100%; min-width: 64px; height: 48px; border: 0; border-radius: 8px; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; text-shadow: 0 1px 2px rgb(0 0 0 / 0.35); }
+.gx-heat__cell small { font-weight: 500; font-size: 11px; opacity: 0.95; }
+.gx-heat__cell:hover { outline: 2px solid var(--color-text); outline-offset: 1px; }
+.gx-heat__empty { background: repeating-linear-gradient(45deg, transparent 0 6px, var(--color-surface-2, #f2f4f7) 6px 12px); border-radius: 8px; }
+.gx-heat__scale { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--color-text-muted); }
+.gx-heat__scale i { width: 180px; height: 10px; border-radius: 999px; }

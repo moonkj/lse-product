@@ -30,6 +30,8 @@ import DiagramToolbar from './DiagramToolbar';
 import DiagramLegend from './DiagramLegend';
 import FlowLayer from './FlowLayer';
 import SimPanel from './SimPanel';
+import { HoverPreview, MarketBadges, OverviewSummary } from './VizLayers';
+import TourBar from './TourBar';
 import { useSimResult } from './useSim';
 import { isBreaker, useSimActions, useSimState } from '../../lib/diagram/sim';
 import PlanLayer from '../market/PlanLayer';
@@ -669,6 +671,8 @@ export default function DiagramCanvas() {
                 <DiagramNode key={n.id} item={n} mode={mode} selected={n.id === selectedId} onActivate={onActivate} />
               ))}
               <AltBadges badges={model.altBadges} activeEdges={selectedEdges} />
+              <MarketBadges model={model} />
+              <OverviewSummary model={model} />
               <PlanLayer model={model} />
               <FocusOverlay model={model} />
             </div>
@@ -676,6 +680,8 @@ export default function DiagramCanvas() {
         </div>
         <DiagramLegend mode={mode} />
         <SimPanel />
+        <TourBar model={model} />
+        <HoverPreview model={model} hostRef={innerRef} />
       </div>
     </section>
   );

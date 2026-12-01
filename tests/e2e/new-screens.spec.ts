@@ -324,7 +324,7 @@ test.describe('UX 3차 묶음 (2026-11-23)', () => {
 
   test('휴대폰 계통도: 도구 줄은 접혀 있고 "도구"로 펼침', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('./#/');
+    await page.goto('./#/?view=map');
     await expect(tid(page, 'zoom-in')).toBeHidden();
     await tid(page, 'dtool-more').click();
     await expect(tid(page, 'zoom-in')).toBeVisible();

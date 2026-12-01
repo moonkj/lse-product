@@ -143,10 +143,19 @@ export function parseHomeView(v: string | null): HomeView {
   return v === 'stage' ? 'stage' : 'map';
 }
 
+/** 휴대폰 세로 화면 (shellLayout PORTRAIT_PHONE_QUERY 와 같은 조건) */
+const PHONE_PORTRAIT = '(max-width: 600px) and (orientation: portrait)';
+
 export function useHomeView(): HomeView {
   const [params] = useSearchParams();
   const { pathname } = useLocation();
-  return pathname === '/' ? parseHomeView(params.get('view')) : 'map';
+  const phone = useMediaQuery(PHONE_PORTRAIT);
+  if (pathname !== '/') return 'map';
+  const v = params.get('view');
+  // 2026-12-01 UX/UI 토론(모바일): 휴대폰 세로는 큰 계통도 대신 '단계별(계층 카드)'이 기본 — 계통맵은 ?view=map 으로
+  // 단, 기기 링크(?node)·보기 모드(?mode)로 들어오면 그 기기를 계통맵에서 보여 줌
+  if (!v && phone && !params.get('node') && !params.get('mode')) return 'stage';
+  return parseHomeView(v);
 }
 
 /** 보기 방식 전환 — 항상 홈(/)으로, mode·node 는 유지 */
@@ -159,8 +168,11 @@ export function useSetHomeView() {
     (view: HomeView) => {
       const { pathname, search } = locRef.current;
       const next = new URLSearchParams(pathname === '/' ? search : '');
-      if (view === 'map') next.delete('view');
-      else next.set('view', view);
+      // 휴대폰 세로는 단계별이 기본이라 계통맵을 고르면 명시적으로 남김
+      if (view === 'map') {
+        if (window.matchMedia?.(PHONE_PORTRAIT).matches) next.set('view', 'map');
+        else next.delete('view');
+      } else next.set('view', view);
       const q = next.toString();
       navigate({ pathname: '/', search: q ? `?${q}` : '' });
     },

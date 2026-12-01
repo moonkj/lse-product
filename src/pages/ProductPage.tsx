@@ -87,7 +87,7 @@ export default function ProductPage() {
           </div>
           <JumpChips productId={product.id} docs={docs} />
 
-          {eq && <RoleBox eq={eq} />}
+          {eq && <RoleBox eq={eq} productName={product.name} />}
 
           {equipments.length > 1 && (
             <p className="pg-muted">
@@ -188,11 +188,11 @@ function JumpChips({ productId, docs }: { productId: string; docs: DocRef[] }) {
   );
 }
 
-function RoleBox({ eq }: { eq: EquipmentType }) {
+function RoleBox({ eq, productName }: { eq: EquipmentType; productName?: string }) {
   return (
     <div className="pg-role">
       <span className="pg-role__label">계통에서 하는 일 · {eq.name}</span>
-      <EquipmentOverview eq={eq} testId="product-role-text" />
+      <EquipmentOverview eq={eq} testId="product-role-text" productName={productName} />
     </div>
   );
 }

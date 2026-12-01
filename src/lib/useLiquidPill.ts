@@ -42,12 +42,11 @@ export function useLiquidPill(containerRef: RefObject<HTMLElement | null>, pillR
       const cr = cur.getBoundingClientRect();
       const ox = br.left + box.clientLeft - box.scrollLeft;
       const oy = br.top + box.clientTop - box.scrollTop;
-      const next: Box = {
-        l: cr.left - ox,
-        t: cr.top - oy,
-        r: box.scrollWidth - (cr.right - ox),
-        b: box.scrollHeight - (cr.bottom - oy),
-      };
+      // 절대 위치 기준 = 묶음의 안쪽 상자(스크롤 0 위치). right·bottom 은 scrollWidth/Height 가 아니라 clientWidth/Height 기준
+      // (2026-12-01: 계층 목록에 스크롤이 생기면 테두리가 위로 줄어들어 글자 위에 걸치던 버그)
+      const l = cr.left - ox;
+      const t = cr.top - oy;
+      const next: Box = { l, t, r: box.clientWidth - (l + cr.width), b: box.clientHeight - (t + cr.height) };
       let prev = last.current;
       // 새로 그려진 묶음: 직전 자리(memory)에서 출발 — 전환 없이 먼저 놓고 다음 프레임에 옮김
       if (!prev && animate && memoryKey && memory.has(memoryKey)) {

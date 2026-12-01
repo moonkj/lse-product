@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePlanStore } from '../../lib/market/planStore';
 import { announce } from '../../lib/announce';
+import { useMarketOverlay } from './VizLayers';
+import { useTour } from './TourBar';
 
 /**
  * 도구줄 [보기 옵션 ▾] — 계획 겹쳐 보기·전력시장 지표를 한 버튼으로 (2026-11-23 UX 토론: 도구줄이 넘쳐 선택 영역 칩·안내가 잘림).
@@ -12,6 +14,9 @@ export default function ViewOptions() {
   const planOn = usePlanStore((s) => s.on);
   const setPlanOn = usePlanStore((s) => s.setOn);
   const [open, setOpen] = useState(false);
+  const marketOn = useMarketOverlay((s) => s.on);
+  const setMarketOn = useMarketOverlay((s) => s.setOn);
+  const startTour = useTour((s) => s.start);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const firstRef = useRef<HTMLButtonElement>(null);
@@ -83,6 +88,42 @@ export default function ViewOptions() {
             <span className={`dopts__state${planOn ? ' is-on' : ''}`} aria-hidden="true">
               {planOn ? '켬' : '끔'}
             </span>
+          </button>
+          <button
+            type="button"
+            className="dopts__item"
+            role="switch"
+            aria-checked={marketOn}
+            data-testid="market-overlay-toggle"
+            onClick={() => {
+              setMarketOn(!marketOn);
+              announce(marketOn ? '시장 신호 끔' : '시장 신호 켬 — 입찰·뉴스가 걸린 기기에 배지');
+            }}
+          >
+            <span className="dopts__icon" aria-hidden="true">◉</span>
+            <span className="dopts__text">
+              시장 신호
+              <small>최근 입찰·뉴스가 걸린 기기에 건수 배지</small>
+            </span>
+            <span className={`dopts__state${marketOn ? ' is-on' : ''}`} aria-hidden="true">
+              {marketOn ? '켬' : '끔'}
+            </span>
+          </button>
+          <button
+            type="button"
+            className="dopts__item"
+            data-testid="tour-start"
+            onClick={() => {
+              setOpen(false);
+              startTour();
+            }}
+          >
+            <span className="dopts__icon" aria-hidden="true">▶</span>
+            <span className="dopts__text">
+              발표 모드 · 계층 투어
+              <small>전체화면으로 L1부터 계층을 차례로 넘기며 설명 (←/→, Esc)</small>
+            </span>
+            <span className="dopts__state" aria-hidden="true">→</span>
           </button>
           <Link to="/market" className="dopts__item" data-testid="market-link" onClick={() => setOpen(false)}>
             <span className="dopts__icon" aria-hidden="true">📈</span>

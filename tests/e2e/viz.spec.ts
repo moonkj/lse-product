@@ -1,0 +1,108 @@
+/**
+ * UX/UI 비주얼라이제이션 고도화 (2026-12-01) — 호버 미리보기 · 발표 투어 · 보유율 히트맵 · 시장 신호 · 휴대폰 세로 기본 보기 · 성능 예산
+ */
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const tid = (page: Page, id: string) => page.getByTestId(id);
+const SHOT = 'C:/Users/kjmoon/AppData/Local/Temp/claude/692784dc4ab60723/d18e3653-3fd9-4f20-94d1-21c5c8f01a5e/scratchpad/ux/';
+const frames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number[]>((res) => {
+        const ts: number[] = [];
+        let last = performance.now();
+        const f = (t: number) => {
+          ts.push(t - last);
+          last = t;
+          if (ts.length < 90) requestAnimationFrame(f);
+          else res(ts);
+        };
+        requestAnimationFrame(f);
+      }),
+  );
+
+test.describe('비주얼라이제이션', () => {
+  test('호버 미리보기: 기기 타일에 마우스를 올리면 자사 제품 사진·보유 상태', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('./#/?node=n-acb');
+    await page.goto('./#/');
+    const tile = tid(page, 'diagram-node-n-acb');
+    await tile.scrollIntoViewIfNeeded();
+    await tile.hover();
+    await expect(tid(page, 'hover-preview')).toBeVisible();
+    await expect(tid(page, 'hover-preview')).toContainText('ACB');
+    await page.mouse.move(5, 5);
+    await expect(tid(page, 'hover-preview')).toHaveCount(0);
+  });
+
+  test('발표 모드·계층 투어: 보기 옵션 → 시작, 다음, 끝내기', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('./#/');
+    await tid(page, 'view-options').click();
+    await tid(page, 'tour-start').click();
+    await expect(tid(page, 'tour-bar')).toBeVisible();
+    await expect(tid(page, 'tour-name')).toContainText('L1');
+    await expect(page.locator('html')).toHaveClass(/is-presenting/);
+    await expect(page.locator('.app-header')).toBeHidden();
+    await tid(page, 'tour-next').click();
+    await expect(tid(page, 'tour-name')).toContainText('L2');
+    await expect(tid(page, 'layer-focus')).toHaveAttribute('data-layer', 'L2');
+    await page.keyboard.press('ArrowRight');
+    await expect(tid(page, 'tour-name')).toContainText('L3');
+    await tid(page, 'tour-stop').click();
+    await expect(tid(page, 'tour-bar')).toHaveCount(0);
+    await expect(page.locator('.app-header')).toBeVisible();
+  });
+
+  test('보유율 히트맵: 계층 × 범주, 칸을 누르면 그 계층만 목록에', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/gap');
+    const heat = tid(page, 'gap-heatmap');
+    await expect(heat).toBeVisible();
+    const cell = heat.locator('[data-testid^="gap-heat-L4-"]').first();
+    await cell.click();
+    await expect(tid(page, 'gap-layer-L4')).toHaveAttribute('aria-pressed', 'true');
+    const axe = await new AxeBuilder({ page }).include('[data-testid="gap-heatmap"]').analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    await heat.screenshot({ path: SHOT + 'heatmap.png' });
+  });
+
+  test('시장 신호: 보기 옵션에서 켜면 배지 층, 끄면 사라짐 (켬 상태 기억)', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('./#/');
+    await tid(page, 'view-options').click();
+    await tid(page, 'market-overlay-toggle').click();
+    await expect(tid(page, 'market-badges')).toBeAttached();
+    await page.reload();
+    await expect(tid(page, 'market-badges')).toBeAttached();
+    await tid(page, 'view-options').click();
+    await tid(page, 'market-overlay-toggle').click();
+    await expect(tid(page, 'market-badges')).toHaveCount(0);
+  });
+
+  test('휴대폰 세로: 첫 화면은 단계별(계층 카드), 계통맵을 고르면 ?view=map 으로 유지', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('./#/');
+    await expect(tid(page, 'view-switch-stage')).toHaveAttribute('aria-pressed', 'true');
+    await tid(page, 'view-switch-map').click();
+    await expect(page).toHaveURL(/view=map/);
+    await expect(tid(page, 'view-switch-map')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('성능 예산: 첫 계통도 표시 5초 안, 평소·기기 선택 후 프레임 하위 5% 50ms 이하', async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    const t0 = Date.now();
+    await page.goto('./#/');
+    await expect(tid(page, 'diagram-node-n-acb')).toBeAttached();
+    expect(Date.now() - t0, '첫 계통도 표시').toBeLessThan(5000);
+    await page.waitForTimeout(2500);
+    let f = (await frames(page)).sort((a, b) => a - b);
+    expect(f[Math.floor(f.length * 0.95)], '평소 프레임 p95').toBeLessThan(50);
+    await tid(page, 'diagram-node-n-acb').click({ force: true });
+    await page.waitForTimeout(2500);
+    f = (await frames(page)).sort((a, b) => a - b);
+    expect(f[Math.floor(f.length * 0.95)], '기기 선택 후 프레임 p95').toBeLessThan(50);
+  });
+});

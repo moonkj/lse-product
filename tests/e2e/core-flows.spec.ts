@@ -159,7 +159,8 @@ const diagramNode = (page: Page, nodeId: string) => tid(page, `diagram-node-${no
 const panel = (page: Page) => tid(page, 'detail-panel');
 
 async function gotoHome(page: Page) {
-  await page.goto('./#/');
+  // 휴대폰 세로는 단계별이 기본(2026-12-01) — 계통맵을 쓰는 테스트는 view=map 을 붙여 연다
+  await page.goto('./#/?view=map');
   await expect(tid(page, 'diagram')).toBeVisible();
 }
 

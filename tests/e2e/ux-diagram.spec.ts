@@ -32,7 +32,9 @@ const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const tile = (page: Page, nodeId: string) => tid(page, `diagram-node-${nodeId}`);
 
 async function gotoHome(page: Page, search = '') {
-  await page.goto(`./#/${search}`);
+  // 휴대폰 세로는 단계별이 기본(2026-12-01) — 계통맵을 쓰는 테스트는 view=map 을 붙여 연다
+  const q = search.includes('view=') ? search : search ? `${search}&view=map` : '?view=map';
+  await page.goto(`./#/${q}`);
   await expect(tid(page, 'diagram')).toBeVisible();
 }
 

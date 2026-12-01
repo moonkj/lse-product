@@ -100,7 +100,7 @@ export default function Header() {
         {NAV.map((m) => {
           const current = m.to === '/' ? pathname === '/' : pathname.startsWith(m.to);
           return (
-            <Link key={m.to} to={m.to} className="app-nav__link" data-testid={m.testId} aria-current={current ? 'page' : undefined} title={m.desc}>
+            <Link key={m.to} to={m.to} viewTransition className="app-nav__link" data-testid={m.testId} aria-current={current ? 'page' : undefined} title={m.desc}>
               <svg className="app-nav__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 {m.icon}
               </svg>
