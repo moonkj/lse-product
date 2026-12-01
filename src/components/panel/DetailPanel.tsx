@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import type { Coverage, Product } from '../../lib/schema';
 import { docsByProductId } from '../../data/load';
-import { CATEGORY_LABELS, COVERAGE_LABELS, gapConfidence, isGapCoverage } from '../../lib/labels';
+import { CATEGORY_LABELS, COVERAGE_LABELS, abbrShown, gapConfidence, isGapCoverage } from '../../lib/labels';
 import { getDiagramModel, layerTitle } from '../../lib/diagram/model';
 import { productsForEquipment } from '../../lib/pages/catalog';
 import {
@@ -372,7 +372,7 @@ export default function DetailPanel() {
           </span>
           <h2 id={PANEL_TITLE_ID} className="dp-title" data-testid="detail-title" tabIndex={-1}>
             {eq.name}
-            {eq.abbr && <span className="dp-abbr"> {eq.abbr}</span>}
+            {abbrShown(eq) && <span className="dp-abbr"> {eq.abbr}</span>}
           </h2>
           <CoverageBadge
             coverage={eq.coverage}

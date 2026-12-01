@@ -8,7 +8,7 @@ import CoverageBadge from '../components/common/CoverageBadge';
 import { ButtonLink } from '../components/common/Button';
 import { FilterChip } from '../components/common/Badge';
 import PageHeader from '../components/common/PageHeader';
-import { COVERAGE_LABELS, COVERAGE_SHORT_LABELS, isMainLayer, pageTitle, todayIso } from '../lib/labels';
+import { COVERAGE_LABELS, COVERAGE_SHORT_LABELS, abbrShown, isMainLayer, pageTitle, todayIso } from '../lib/labels';
 import { buildGapCsv, countCoverage, diagramHref, downloadText, gapMemo, nodeForEquipment, ownedRate } from '../lib/pages/catalog';
 import { GROWTH_LABELS, GROWTH_SYMBOLS, MarketGrowthSchema, growthByEquipment } from '../lib/market/annual';
 import './pages.css';
@@ -298,7 +298,7 @@ export default function GapPage() {
                         <div className="gx-item__body">
                           <p className="gx-item__name">
                             <Link to={`/equipment/${e.id}`}>{e.name}</Link>
-                            {e.abbr && <span className="gx-item__abbr"> {e.abbr}</span>}
+                            {abbrShown(e) && <span className="gx-item__abbr"> {e.abbr}</span>}
                             <span className="gx-item__layer">{isMainLayer(e.layer) ? e.layer : LAYER_LABELS[e.layer]}</span>
                             {gr && (gr.direction === 'up' || gr.direction === 'up2') && (
                               <span className="gx-item__growth" title={gr.reason}>

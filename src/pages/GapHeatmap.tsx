@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import CoverageBadge from '../components/common/CoverageBadge';
 import { resolveProducts } from '../data/load';
 import { COVERAGE_LABELS } from '../lib/labels';
-import { CATEGORY_LABELS, isMainLayer } from '../lib/labels';
+import { CATEGORY_LABELS, eqLabel, isMainLayer } from '../lib/labels';
 import { LAYERS, LAYER_LABELS, type EquipmentCategory, type EquipmentType, type Layer } from '../lib/schema';
 
 const CATS = Object.keys(CATEGORY_LABELS) as EquipmentCategory[];
@@ -132,7 +132,7 @@ function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: 
                 const ps = resolveProducts(e);
                 return (
                   <li key={e.id}>
-                    <Link to={`/equipment/${e.id}`}>{e.abbr ? `${e.abbr} ${e.name}` : e.name}</Link> <CoverageBadge coverage={e.coverage} />
+                    <Link to={`/equipment/${e.id}`}>{eqLabel(e)}</Link> <CoverageBadge coverage={e.coverage} />
                     {ps.length > 0 && (
                       <span className="gx-heat__products">
                         {ps.slice(0, 4).map((pr) => pr.name).join(' · ')}
@@ -153,7 +153,7 @@ function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: 
             <ul data-testid="gap-heat-need">
               {need.map((e) => (
                 <li key={e.id}>
-                  <Link to={`/equipment/${e.id}`}>{e.abbr ? `${e.abbr} ${e.name}` : e.name}</Link> <CoverageBadge coverage={e.coverage} />
+                  <Link to={`/equipment/${e.id}`}>{eqLabel(e)}</Link> <CoverageBadge coverage={e.coverage} />
                   <span className="gx-heat__products">{e.coverage === 'partial' ? '라인업 일부만 보유 — 나머지 보완 필요' : `${COVERAGE_LABELS[e.coverage]} — 자사 제품 확보 필요`}</span>
                 </li>
               ))}

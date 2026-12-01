@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COVERAGE_LABELS, LAYER_LABELS, type EquipmentType } from '../../lib/schema';
-import { COVERAGE_ICONS, eqLabel } from '../../lib/labels';
+import { COVERAGE_ICONS, abbrShown, eqLabel } from '../../lib/labels';
 import { nodeKind, nodeName, type Draft } from '../../lib/admin/draft';
 import { edgeKind, type EdgeKind } from '../../lib/diagram/geometry';
 import { ENTITY_LABELS, KIND_LABELS, type Change, type ChangeEntity } from '../../lib/admin/diff';
@@ -123,8 +123,8 @@ export function EquipmentList({
               </span>
               {/* 행(이름)을 누르면 수정 — 배치·삭제는 ⋯ 메뉴로 (2026-11-23 UX 토론: 80행마다 버튼 3개·빨간 삭제가 반복됐음) */}
               <button type="button" className="alist__name" onClick={() => onEdit(e.id)} data-testid={`admin-eq-edit-${e.id}`}>
-                <strong>{e.abbr ?? e.name}</strong>
-                {e.abbr && <span> {e.name}</span>}
+                <strong>{abbrShown(e) ?? e.name}</strong>
+                {abbrShown(e) && <span> {e.name}</span>}
                 <small>
                   {e.layer} · {n > 0 ? `노드 ${n}` : <em className="alist__unplaced">미배치</em>}
                 </small>

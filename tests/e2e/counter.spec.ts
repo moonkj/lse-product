@@ -44,6 +44,35 @@ test.describe('경쟁 대응', () => {
     await expect(tid(page, 'draw-pick').locator('option:checked')).toHaveText('데이터센터 단선도');
   });
 
+  test('대응 불가·제한 상세 (2026-12-02): 데이터센터 UPS 기사 → 가능/불가 수, UPS 이유·방안·함께 제안할 자사 제품·확인할 사양, 카드에서 상세로 이동', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/counter?q=' + encodeURIComponent('Eaton wins hyperscale data center UPS and switchgear order'));
+    await expect(tid(page, 'counter-verdict')).toContainText(/불가·제한 [1-9]/);
+    const gap = tid(page, 'counter-gap');
+    await expect(gap).toBeVisible();
+    const ups = tid(page, 'counter-gap-ups');
+    await expect(ups).toHaveAttribute('open', '');
+    await expect(ups).toContainText('대응 불가 — 조달 또는 개발 필요');
+    await expect(ups).toContainText('기사 속 제품');
+    await expect(ups.getByTestId('counter-gap-reason')).toContainText('UPS');
+    await expect(ups).toContainText('협력사 제품을 조달');
+    await expect(ups).toContainText('배터리 용량');
+    await expect(ups.getByTestId('counter-gap-neighbor').first()).toBeVisible();
+    // 프로젝트 구성 기기(SST 등)는 접혀 있음
+    const sst = tid(page, 'counter-gap-sst');
+    if (await sst.count()) await expect(sst).not.toHaveAttribute('open', '');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await tid(page, 'counter-hit-ups').getByTestId('counter-gap-jump').click();
+    await expect(ups).toBeInViewport();
+    const axe = await new AxeBuilder({ page }).include('[data-testid="counter-gap"]').analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    await page.screenshot({ path: SHOT + 'counter-gap.png', fullPage: true });
+    await page.setViewportSize({ width: 390, height: 800 });
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over).toBeLessThanOrEqual(0);
+    await ups.screenshot({ path: SHOT + 'counter-gap-mobile.png' });
+  });
+
   test('헤더 메뉴 5개: 901~1440px 한 줄, 태블릿·휴대폰은 ☰ 메뉴, 넘침 없음', async ({ page }) => {
     // 600~900px(태블릿)은 ☰ 메뉴 — 헤더가 넘치지 않는지만
     for (const w of [640, 768, 860]) {

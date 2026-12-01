@@ -13,7 +13,7 @@ import PageHeader from '../components/common/PageHeader';
 import EquipmentVisual from '../components/pages/EquipmentVisual';
 import MarketCard from '../components/market/MarketCard';
 import ProductVisual from '../components/pages/ProductVisual';
-import { CATEGORY_LABELS, isGapCoverage, pageTitle } from '../lib/labels';
+import { CATEGORY_LABELS, abbrShown, isGapCoverage, pageTitle } from '../lib/labels';
 import { diagramHref, layerStyle, nodeForEquipment, productsForEquipment } from '../lib/pages/catalog';
 import NotFoundPage from './NotFoundPage';
 import './pages.css';
@@ -65,7 +65,7 @@ export default function EquipmentPage() {
               {eq.layer} · {eq.voltage}
             </Tag>
             <Tag>{CATEGORY_LABELS[eq.category]}</Tag>
-            {eq.abbr && <Tag>{eq.abbr}</Tag>}
+            {abbrShown(eq) && <Tag>{eq.abbr}</Tag>}
           </div>
           <h1 id="equipment-title" className="pg-hero__title" data-testid="equipment-title">
             {eq.name}

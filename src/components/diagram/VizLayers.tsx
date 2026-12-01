@@ -9,7 +9,7 @@ import { productImageUrl, resolveProducts } from '../../data/load';
 import type { DiagramModel } from '../../lib/diagram/model';
 import { useView } from '../../lib/diagram/view';
 import { TILE_H, TILE_W } from '../../lib/diagram/geometry';
-import { COVERAGE_LABELS } from '../../lib/labels';
+import { COVERAGE_LABELS, eqLabel } from '../../lib/labels';
 import { marketCounts } from '../../lib/market/feed';
 import './viz.css';
 
@@ -112,7 +112,7 @@ export function HoverPreview({ model, hostRef }: { model: DiagramModel; hostRef:
   return (
     <div className="dhover" style={{ left, top }} role="tooltip" data-testid="hover-preview">
       <div className="dhover__head">
-        <b>{n.eq.abbr ? `${n.eq.abbr} ${n.eq.name}` : n.eq.name}</b>
+        <b>{eqLabel(n.eq)}</b>
         <span className={`dhover__cov dhover__cov--${n.coverage}`}>{COVERAGE_LABELS[n.coverage]}</span>
       </div>
       {products.length > 0 ? (

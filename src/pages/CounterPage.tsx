@@ -13,6 +13,8 @@ import { candidateProducts } from '../lib/builder/validate';
 import SpecFinder from './counter/SpecFinder';
 import { ADJACENT_ROLE, COMPANION_ROLE, RESPONSE_LABEL, matchArticle, matchText, type EquipmentHit } from '../lib/counter/match';
 import { articleUrlOf, slugWords, splitPasted, type Article } from '../lib/counter/article';
+import { gapList } from '../lib/counter/gap';
+import GapSection, { scrollToGap } from './counter/GapSection';
 import './pages.css';
 import './CounterPage.css';
 
@@ -133,7 +135,15 @@ export default function CounterPage() {
       })),
       { id: 'mention', testId: 'counter-group-mention', title: '본문에 언급된 제품', desc: '기사 본문에 곁가지로 나온 제품군입니다. 기사 주제와 직접 관련이 없을 수 있습니다.', items: mention },
     ].filter((g) => g.items.length > 0);
-    return { groups, direct, outOfScope, related, srcNames };
+    // 자사 대응 불가·제한 기기 상세 (2026-12-02 사용자: 불가능 제품을 좀 더 상세히) — 기사 속 → 본문 언급 → 프로젝트 구성 순
+    const origin = new Map<string, string>();
+    for (const h of [...direct, ...outOfScope]) if (!origin.has(h.eq)) origin.set(h.eq, '기사 속 제품');
+    for (const h of mention) if (!origin.has(h.eq)) origin.set(h.eq, '본문 언급');
+    for (const g of groups) if (g.id.startsWith('project-')) for (const h of g.items) if (!origin.has(h.eq)) origin.set(h.eq, `${h.project} 프로젝트 구성`);
+    const gaps = gapList([...origin.keys()]).map((d) => ({ ...d, origin: origin.get(d.eq)! }));
+    const articleOk = [...direct].filter((h) => cov(h) === 'owned').length;
+    const articleGap = gaps.filter((g) => g.origin === '기사 속 제품').length;
+    return { groups, direct, outOfScope, related, srcNames, gaps, articleOk, articleGap };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
   const groups = view.groups;
@@ -230,6 +240,20 @@ export default function CounterPage() {
                   <span className="cnt-muted">특정 제품군 없음</span>
                 )}
               </dd>
+              {view.direct.length + view.outOfScope.length > 0 && (
+                <>
+                  <dt>자사 대응</dt>
+                  <dd data-testid="counter-verdict">
+                    <span className="cnt-verdict cnt-verdict--ok">가능 {view.articleOk}</span>
+                    <span className={`cnt-verdict ${view.articleGap ? 'cnt-verdict--gap' : ''}`}>불가·제한 {view.articleGap}</span>
+                    {view.gaps.length > 0 && (
+                      <button type="button" className="cnt-linkbtn" onClick={() => scrollToGap()}>
+                        불가·제한 상세 보기 ↓
+                      </button>
+                    )}
+                  </dd>
+                </>
+              )}
               {result.projects.length > 0 && (
                 <>
                   <dt>프로젝트</dt>
@@ -328,6 +352,13 @@ export default function CounterPage() {
                     ) : (
                       <p className="cnt-muted">{e.coverage === 'owned' || e.coverage === 'partial' ? '제품맵에 개별 제품으로 올라 있지 않습니다 (시스템·일괄 공급).' : '고를 수 있는 자사 제품이 없습니다.'}</p>
                     )}
+                    {e.coverage !== 'owned' && view.gaps.some((x) => x.eq === h.eq) && (
+                      <p className="cnt-hit__more">
+                        <button type="button" className="cnt-linkbtn" onClick={() => scrollToGap(h.eq)} data-testid="counter-gap-jump">
+                          대응이 안 되는 이유와 대안 보기 ↓
+                        </button>
+                      </p>
+                    )}
                     {products.length >= 2 && (
                       <p className="cnt-hit__more">
                         <Link to={`/compare?type=product&ids=${products.slice(0, 3).map((p) => encodeURIComponent(p.id)).join(',')}`}>사양 비교하기 →</Link>
@@ -341,6 +372,7 @@ export default function CounterPage() {
             </section>
             ))
           )}
+          {view.gaps.length > 0 && <GapSection gaps={view.gaps} />}
         </div>
       )}
       <SpecFinder />

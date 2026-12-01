@@ -6,7 +6,7 @@ import { buildStageBoard, stageSetupFor, type StageColumn, type StageRow } from 
 import { diagramOf, useGrid } from '../../lib/diagram/grid';
 import GridSelect from '../diagram/GridSelect';
 import { COVERAGE_LABELS, type EquipmentType } from '../../lib/schema';
-import { isGapCoverage } from '../../lib/labels';
+import { abbrShown, isGapCoverage } from '../../lib/labels';
 import { usePresetStore } from '../../lib/market/presetStore';
 import { buildChecklist, presetById, scenarioById, PRESET_TIER_LABELS, type ChecklistRow } from '../../lib/market/presets';
 import PresetPicker from '../market/PresetPicker';
@@ -66,7 +66,7 @@ function StageCard({ eq, nodeId, imageUrl, selected, dimmed, preset, onPick }: C
         </span>
         <span className="scard__body">
           <span className="scard__name">
-            {eq.abbr && <b className="scard__abbr-inline">{eq.abbr}</b>} {eq.name}
+            {abbrShown(eq) && <b className="scard__abbr-inline">{eq.abbr}</b>} {eq.name}
           </span>
           <span className="scard__meta">
             <span className="scard__cov">{COVERAGE_LABELS[eq.coverage]}</span>

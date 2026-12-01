@@ -146,6 +146,11 @@ export const pageTitle = (name?: string) => (name ? `${name} · ${APP_TITLE}` : 
  * 기기 표시 이름 — 약어 + 이름. 이름에 약어가 이미 들어 있으면 이름만 (예: 'PLC PLC', 'SST 반도체 변압기 (SST)' 중복 방지).
  * style 'suffix' 는 '이름 (약어)'.
  */
+/** 이름에 약어가 이미 들어 있으면(예: 'DC-DC 컨버터') 약어를 따로 보이지 않는다 (2026-12-02 'DC-DC DC-DC 컨버터' 중복) */
+export function abbrShown(e: Pick<EquipmentType, 'name' | 'abbr'>): string | undefined {
+  return e.abbr && !e.name.toLowerCase().includes(e.abbr.toLowerCase()) ? e.abbr : undefined;
+}
+
 export function eqLabel(e: Pick<EquipmentType, 'name' | 'abbr'>, style: 'prefix' | 'suffix' = 'prefix'): string {
   if (!e.abbr || e.name.toLowerCase().includes(e.abbr.toLowerCase())) return e.name;
   return style === 'suffix' ? `${e.name} (${e.abbr})` : `${e.abbr} ${e.name}`;

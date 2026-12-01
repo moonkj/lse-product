@@ -9,7 +9,7 @@ import { useRef } from 'react';
 import { FAULT_TYPE_LABEL, SIM_SCENARIOS, altGroups, unusedAltNodes, useSimActions, useSimState, type FaultType } from '../../lib/diagram/sim';
 import { useSimGraph } from './useSim';
 import TccChart, { tccKindOf } from './TccChart';
-import { todayIso } from '../../lib/labels';
+import { eqLabel, todayIso } from '../../lib/labels';
 import { announce } from '../../lib/announce';
 import { useSimResult } from './useSim';
 import './sim.css';
@@ -92,7 +92,7 @@ export default function SimPanel() {
   };
   const name = (id: string) => {
     const n = model.nodeById.get(id);
-    return n ? (n.eq.abbr ? `${n.eq.abbr} ${n.eq.name}` : n.eq.name) : (model.busNodes.find((b) => b.id === id)?.label ?? model.endpoints.find((e) => e.id === id)?.label ?? id);
+    return n ? eqLabel(n.eq) : (model.busNodes.find((b) => b.id === id)?.label ?? model.endpoints.find((e) => e.id === id)?.label ?? id);
   };
   const short = (id: string) => model.nodeById.get(id)?.title ?? name(id);
   const product = (id: string) => {

@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getData, loadSpecs, peekSpecs, type SpecsMap } from '../../data/load';
-import { COVERAGE_LABELS } from '../../lib/labels';
+import { COVERAGE_LABELS, abbrShown } from '../../lib/labels';
 import { layerTitle } from '../../lib/diagram/model';
 import { homeSearchWithNode, type FocusState } from '../../lib/diagram/url';
 import { buildOptionIndex, optionHref } from '../../lib/search';
@@ -164,7 +164,7 @@ export default function SearchBox() {
                       <>
                         <span className="search__kind">기기</span>
                         <span className="search__main">
-                          <strong>{r.node.eq.abbr && !r.node.eq.name.toLowerCase().includes(r.node.eq.abbr.toLowerCase()) ? `${r.node.eq.abbr} · ` : ''}{r.node.eq.name}</strong>
+                          <strong>{abbrShown(r.node.eq) ? `${r.node.eq.abbr} · ` : ''}{r.node.eq.name}</strong>
                           <span className="search__sub">
                             {layerTitle(r.node.layer)} · {COVERAGE_LABELS[r.node.coverage]}
                           </span>
