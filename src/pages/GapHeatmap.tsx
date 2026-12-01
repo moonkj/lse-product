@@ -1,9 +1,14 @@
 /**
  * 보유율 히트맵 (2026-12-01 UX/UI 토론 — 임원: "한 화면으로 공백이 어디 몰렸는지")
  * 행 = 계층, 열 = 기기 범주. 칸 = 보유(일부 보유는 0.5) / 전체, 색은 빨강(0%) → 노랑 → 초록(100%). 해당 없음 기기는 뺌.
- * 칸을 누르면 그 계층만 아래 목록에 보임. 색만으로 구분하지 않게 칸마다 숫자를 함께 씀.
+ * 칸을 누르면 그 칸이 테두리로 표시되고, 바로 아래에 그 칸의 보유 제품 · 보유가 필요한 기기가 나온다 (2026-12-01 사용자).
+ * 아래 전체 목록도 그 계층만 보이게 걸러짐. 색만으로 구분하지 않게 칸마다 숫자를 함께 씀.
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import CoverageBadge from '../components/common/CoverageBadge';
+import { resolveProducts } from '../data/load';
+import { COVERAGE_LABELS } from '../lib/labels';
 import { CATEGORY_LABELS, isMainLayer } from '../lib/labels';
 import { LAYERS, LAYER_LABELS, type EquipmentCategory, type EquipmentType, type Layer } from '../lib/schema';
 
@@ -19,11 +24,12 @@ export function heatColor(r: number): string {
 
 export default function GapHeatmap({ equipment, onPick, active }: { equipment: readonly EquipmentType[]; onPick: (l: Layer) => void; active: Layer | null }) {
   const grid = useMemo(() => {
-    const m = new Map<string, { owned: number; total: number; names: string[] }>();
+    const m = new Map<string, { owned: number; total: number; names: string[]; items: EquipmentType[] }>();
     for (const e of equipment) {
       if (e.coverage === 'na') continue;
       const k = `${e.layer}|${e.category}`;
-      const c = m.get(k) ?? { owned: 0, total: 0, names: [] };
+      const c = m.get(k) ?? { owned: 0, total: 0, names: [], items: [] };
+      c.items.push(e);
       c.total += 1;
       c.owned += e.coverage === 'owned' ? 1 : e.coverage === 'partial' ? 0.5 : 0;
       c.names.push(`${e.abbr ?? e.name}(${e.coverage === 'owned' ? '보유' : e.coverage === 'partial' ? '일부' : '보완'})`);
@@ -33,11 +39,13 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
   }, [equipment]);
   const cats = CATS.filter((c) => LAYERS.some((l) => grid.has(`${l}|${c}`)));
   const rows = LAYERS.filter((l) => cats.some((c) => grid.has(`${l}|${c}`)));
+  const [picked, setPicked] = useState<{ l: Layer; c: EquipmentCategory } | null>(null);
+  const pickedCell = picked ? grid.get(`${picked.l}|${picked.c}`) : undefined;
   return (
     <section className="pg-card gx-card" aria-labelledby="gx-heat-h" data-testid="gap-heatmap">
       <div className="gx-card__head">
         <h2 id="gx-heat-h">보유율 히트맵</h2>
-        <p className="gx-card__hint">계층 × 기기 범주. 칸 = 보유 / 전체(일부 보유는 절반). 칸을 누르면 아래 목록이 그 계층만 보입니다.</p>
+        <p className="gx-card__hint">계층 × 기기 범주. 칸 = 보유 / 전체(일부 보유는 절반). 칸을 누르면 바로 아래에 그 칸의 보유 제품과 보유가 필요한 기기가 나옵니다.</p>
       </div>
       <div className="gx-heat__wrap">
         <table className="gx-heat">
@@ -61,14 +69,19 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
                   const v = grid.get(`${l}|${c}`);
                   if (!v) return <td key={c} className="gx-heat__empty" aria-label="해당 기기 없음" />;
                   const r = v.owned / v.total;
+                  const on = picked?.l === l && picked?.c === c;
                   return (
                     <td key={c}>
                       <button
                         type="button"
-                        className="gx-heat__cell"
+                        className={`gx-heat__cell${on ? ' is-picked' : ''}`}
+                        aria-pressed={on}
                         style={{ background: heatColor(r), color: r > 0.28 && r < 0.82 ? '#1a1a1a' : '#fff', textShadow: r > 0.28 && r < 0.82 ? 'none' : undefined }}
                         title={v.names.join(', ')}
-                        onClick={() => onPick(l)}
+                        onClick={() => {
+                          setPicked(on ? null : { l, c });
+                          if (!on) onPick(l);
+                        }}
                         aria-label={`${Math.round(r * 100)}% ${v.total}종 — ${LAYER_LABELS[l]} ${CATEGORY_LABELS[c]}: ${v.names.join(', ')}`}
                         data-testid={`gap-heat-${l}-${c}`}
                       >
@@ -82,6 +95,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
           </tbody>
         </table>
       </div>
+      {picked && pickedCell && <HeatDetail layer={picked.l} cat={picked.c} items={pickedCell.items} ratio={pickedCell.owned / pickedCell.total} onClose={() => setPicked(null)} />}
       <div className="gx-heat__scale" aria-hidden="true">
         <span>0%</span>
         <i style={{ background: `linear-gradient(90deg, ${heatColor(0)}, ${heatColor(0.5)}, ${heatColor(1)})` }} />
@@ -90,3 +104,64 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
     </section>
   );
 }
+
+/** 고른 칸의 보유 제품 · 보유가 필요한 기기 */
+function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: EquipmentCategory; items: EquipmentType[]; ratio: number; onClose: () => void }) {
+  const owned = items.filter((e) => e.coverage === 'owned' || e.coverage === 'partial');
+  const need = items.filter((e) => e.coverage !== 'owned');
+  return (
+    <div className="gx-heat__detail" data-testid="gap-heat-detail" role="region" aria-label={`${LAYER_LABELS[layer]} ${CATEGORY_LABELS[cat]} 상세`}>
+      <div className="gx-heat__detail-head">
+        <h3>
+          <span className="gx-heat__detail-swatch" style={{ background: heatColor(ratio) }} aria-hidden="true" />
+          {isMainLayer(layer) ? `${layer} ` : ''}
+          {LAYER_LABELS[layer]} · {CATEGORY_LABELS[cat]} <b>{Math.round(ratio * 100)}%</b> <small>({items.length}종)</small>
+        </h3>
+        <button type="button" className="gx-heat__detail-close" onClick={onClose} data-testid="gap-heat-detail-close">
+          닫기
+        </button>
+      </div>
+      <div className="gx-heat__detail-cols">
+        <section>
+          <h4>보유 제품 <small>{owned.length}종</small></h4>
+          {owned.length === 0 ? (
+            <p className="gx-heat__none">보유 제품 없음</p>
+          ) : (
+            <ul data-testid="gap-heat-owned">
+              {owned.map((e) => {
+                const ps = resolveProducts(e);
+                return (
+                  <li key={e.id}>
+                    <Link to={`/equipment/${e.id}`}>{e.abbr ? `${e.abbr} ${e.name}` : e.name}</Link> <CoverageBadge coverage={e.coverage} />
+                    {ps.length > 0 && (
+                      <span className="gx-heat__products">
+                        {ps.slice(0, 4).map((pr) => pr.name).join(' · ')}
+                        {ps.length > 4 ? ` 외 ${ps.length - 4}종` : ''}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <section>
+          <h4>보유가 필요한 기기 <small>{need.length}종</small></h4>
+          {need.length === 0 ? (
+            <p className="gx-heat__none">모두 보유</p>
+          ) : (
+            <ul data-testid="gap-heat-need">
+              {need.map((e) => (
+                <li key={e.id}>
+                  <Link to={`/equipment/${e.id}`}>{e.abbr ? `${e.abbr} ${e.name}` : e.name}</Link> <CoverageBadge coverage={e.coverage} />
+                  <span className="gx-heat__products">{e.coverage === 'partial' ? '라인업 일부만 보유 — 나머지 보완 필요' : `${COVERAGE_LABELS[e.coverage]} — 자사 제품 확보 필요`}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+

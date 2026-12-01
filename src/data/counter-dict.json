@@ -498,11 +498,6 @@
       1
     ],
     [
-      "전력전자",
-      "pcs",
-      1
-    ],
-    [
       "dc distribution",
       "dc-devices",
       3
@@ -616,11 +611,6 @@
       "arc flash",
       "aps",
       3
-    ],
-    [
-      "아크",
-      "aps",
-      2
     ],
     [
       "variable frequency drive",
@@ -831,11 +821,6 @@
       "ev charg",
       "ev-charger",
       3
-    ],
-    [
-      "charger",
-      "ev-charger",
-      1
     ],
     [
       "충전기",
@@ -1081,6 +1066,246 @@
       "콘센트",
       "lighting-outlet",
       2
+    ],
+    [
+      "아크 보호",
+      "aps",
+      3
+    ],
+    [
+      "아크보호",
+      "aps",
+      3
+    ],
+    [
+      "아크 플래시",
+      "aps",
+      3
+    ],
+    [
+      "아크플래시",
+      "aps",
+      3
+    ],
+    [
+      "아크 검출",
+      "aps",
+      3
+    ],
+    [
+      "태양광 인버터",
+      "pcs",
+      4
+    ],
+    [
+      "solar inverter",
+      "pcs",
+      4
+    ],
+    [
+      "pv inverter",
+      "pcs",
+      4
+    ],
+    [
+      "중압 배전반",
+      "mv-swgr",
+      3
+    ],
+    [
+      "중전압 배전반",
+      "mv-swgr",
+      3
+    ],
+    [
+      "폐쇄형 배전반",
+      "mv-swgr",
+      3
+    ],
+    [
+      "폐쇄형배전반",
+      "mv-swgr",
+      3
+    ],
+    [
+      "metal-clad",
+      "mv-swgr",
+      3
+    ],
+    [
+      "metal clad",
+      "mv-swgr",
+      3
+    ],
+    [
+      "중압 배전",
+      "mv-swgr",
+      2
+    ],
+    [
+      "ev charger",
+      "ev-charger",
+      3
+    ],
+    [
+      "elcb",
+      "elcb",
+      3
+    ],
+    [
+      "rccb",
+      "elcb",
+      3
+    ],
+    [
+      "earth leakage",
+      "elcb",
+      3
+    ],
+    [
+      "alts",
+      "alts",
+      3
+    ],
+    [
+      "자동부하전환개폐기",
+      "alts",
+      3
+    ],
+    [
+      "자동부하 전환개폐기",
+      "alts",
+      3
+    ],
+    [
+      "전력퓨즈",
+      "pf",
+      3
+    ],
+    [
+      "power fuse",
+      "pf",
+      3
+    ],
+    [
+      "한류형 퓨즈",
+      "pf",
+      3
+    ],
+    [
+      "진공접촉기",
+      "vc-vi",
+      3
+    ],
+    [
+      "vacuum contactor",
+      "vc-vi",
+      3
+    ],
+    [
+      "진공 인터럽터",
+      "vc-vi",
+      3
+    ],
+    [
+      "vacuum interrupter",
+      "vc-vi",
+      3
+    ],
+    [
+      "mms",
+      "mms",
+      3
+    ],
+    [
+      "모터보호용 차단기",
+      "mms",
+      3
+    ],
+    [
+      "motor protection circuit breaker",
+      "mms",
+      3
+    ],
+    [
+      "manual motor starter",
+      "mms",
+      3
+    ],
+    [
+      "empr",
+      "empr",
+      3
+    ],
+    [
+      "전자식 모터보호",
+      "empr",
+      3
+    ],
+    [
+      "motor protection relay",
+      "empr",
+      3
+    ],
+    [
+      "dmc",
+      "dmc",
+      2
+    ],
+    [
+      "디지털계측제어기",
+      "dmc",
+      3
+    ],
+    [
+      "gsu",
+      "step-up-tr",
+      3
+    ],
+    [
+      "승압변압기",
+      "step-up-tr",
+      3
+    ],
+    [
+      "승압 변압기",
+      "step-up-tr",
+      3
+    ],
+    [
+      "step-up transformer",
+      "step-up-tr",
+      3
+    ],
+    [
+      "generator step-up",
+      "step-up-tr",
+      3
+    ],
+    [
+      "한류기",
+      "fcl",
+      3
+    ],
+    [
+      "fault current limiter",
+      "fcl",
+      3
+    ],
+    [
+      "순간전압보상",
+      "sag-protector",
+      3
+    ],
+    [
+      "sag protector",
+      "sag-protector",
+      3
+    ],
+    [
+      "dvr",
+      "sag-protector",
+      2
     ]
   ],
   "series": [
@@ -1117,7 +1342,7 @@
       "mv-drive"
     ],
     [
-      "ability",
+      "abb ability",
       "scada"
     ],
     [
@@ -1673,5 +1898,44 @@
         "factory"
       ]
     }
-  ]
+  ],
+  "exclude": {
+    "lv-swgr": [
+      "중압",
+      "중전압",
+      "폐쇄형",
+      "metal-clad",
+      "metal clad",
+      "sf6",
+      "sf₆",
+      "변전소",
+      "substation"
+    ],
+    "gis-154": [
+      "중압",
+      "중전압"
+    ],
+    "oil-tr": [
+      "견인 변압기",
+      "견인변압기",
+      "traction transformer"
+    ],
+    "ev-charger": [
+      "다이오드",
+      "diode"
+    ],
+    "lv-drive": [
+      "태양광 인버터",
+      "solar inverter",
+      "pv inverter"
+    ]
+  },
+  "companion": {
+    "ess": [
+      "pcs"
+    ]
+  },
+  "companionRole": {
+    "ess": "ESS를 구성할 때 배터리와 계통 사이에서 직류·교류를 바꿔 주는"
+  }
 }

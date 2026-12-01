@@ -41,6 +41,10 @@ export const ADJACENT: Record<string, string[]> = dict.adjacent;
 /** 연관 기기가 범위 밖 기기와 어떻게 함께 쓰이는지 (화면 문구: '전동기를 기동·제어·보호할 때 함께 쓰는 자사 제품') */
 export const ADJACENT_ROLE: Record<string, string> = dict.adjacentRole;
 
+/** 함께 구성되는 자사 기기 (ESS 기사 → PCS 도 관련 제품, 2026-12-01 사용자) */
+export const COMPANION: Record<string, string[]> = (dict as { companion?: Record<string, string[]> }).companion ?? {};
+export const COMPANION_ROLE: Record<string, string> = (dict as { companionRole?: Record<string, string> }).companionRole ?? {};
+
 export interface EquipmentHit {
   eq: string;
   score: number;
@@ -51,6 +55,8 @@ export interface EquipmentHit {
   bodyTerms?: string[];
   /** 경쟁사 제품이 자사 범위 밖이라 연관 기기로 보여 주는 것 */
   adjacentTo?: string;
+  /** 걸린 자사 기기와 함께 구성되는 자사 기기 (예: ESS → PCS) — 그 기기 id */
+  companionOf?: string;
 }
 
 export interface MatchResult {
@@ -59,13 +65,25 @@ export interface MatchResult {
   projects: ProjectKind[];
 }
 
-const norm = (s: string) => ` ${s.toLowerCase().replace(/[‐-―]/g, '-').replace(/\s+/g, ' ')} `;
+// 'PCs'(개인용 컴퓨터)는 전력변환장치 PCS 가 아님 — 소문자로 바꾸기 전에 구분 (2026-12-01 lse-news 칩 점검)
+const norm = (s: string) => ` ${s.replace(/\bPCs\b/g, 'personal computers').toLowerCase().replace(/[‐-―]/g, '-').replace(/\s+/g, ' ')} `;
 
-/** 영문 짧은 약어(3자 이하)는 단어 경계로만 (예: 'ups' 가 'groups' 에 걸리지 않게) */
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** 영문 낱말 뒤에 붙어도 같은 말로 보는 꼬리 (charger·charging, switchgears, protection …) */
+const LATIN_TAIL = '(?:s|es|ing|er|ers|ed|ion|ions|or|ors)?';
+
+/**
+ * 영문 약어(4자 이하)는 정확히 단어 경계로, 그보다 긴 영문 말은 앞은 단어 경계·뒤는 흔한 꼬리까지만
+ * (2026-12-01: 'drive'⊂'driven', 'ability'⊂'capability' 오연결). 한글은 그대로 포함 검사.
+ */
 function contains(text: string, term: string): boolean {
-  if (/^[a-z0-9-]{1,4}$/.test(term)) return new RegExp(`(^|[^a-z0-9])${term.replace(/[-]/g, '\\-')}([^a-z0-9]|$)`).test(text);
+  if (/^[a-z0-9-]{1,4}$/.test(term)) return new RegExp(`(^|[^a-z0-9])${esc(term)}([^a-z0-9]|$)`).test(text);
+  if (/^[a-z0-9 \-]+$/.test(term)) return new RegExp(`(^|[^a-z0-9])${esc(term)}${LATIN_TAIL}(?=[^a-z0-9]|$)`).test(text);
   return text.includes(term);
 }
+
+/** 제목에 이 말이 있으면 그 기기는 빼는 문맥 (예: '중압' 배전반 → 저압 배전반 아님) — 사전 exclude */
+const EXCLUDE: Record<string, string[]> = (dict as { exclude?: Record<string, string[]> }).exclude ?? {};
 
 /** 본문에서만 찾은 말의 비중 (제목 1) — 본문은 길어 곁가지 언급이 많다 */
 export const BODY_WEIGHT = 0.4;
@@ -89,7 +107,8 @@ export function matchArticle(title: string, body: string): MatchResult {
 function countIn(text: string, term: string): number {
   if (!contains(text, term)) return 0;
   const short = /^[a-z0-9-]{1,4}$/.test(term);
-  const re = new RegExp(short ? `(^|[^a-z0-9])${term.replace(/[-]/g, '\\-')}(?=[^a-z0-9]|$)` : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+  const latin = /^[a-z0-9 \-]+$/.test(term);
+  const re = new RegExp(short ? `(^|[^a-z0-9])${esc(term)}(?=[^a-z0-9]|$)` : latin ? `(^|[^a-z0-9])${esc(term)}${LATIN_TAIL}(?=[^a-z0-9]|$)` : esc(term), 'g');
   return Math.min(5, text.match(re)?.length ?? 1);
 }
 
@@ -131,6 +150,8 @@ function matchParts(titleIn: string, bodyIn: string): MatchResult {
     // 본문에서만 나왔고 약하면 버림
     for (const [eq] of score) if (!titleScore.has(eq) && (bodyRaw.get(eq) ?? 0) < BODY_MIN_RAW) score.delete(eq);
   }
+  // 문맥 제외: 제목에 그 말이 있으면 그 기기는 뺀다
+  for (const [eq, words] of Object.entries(EXCLUDE)) if (score.has(eq) && words.some((w) => contains(text, w))) score.delete(eq);
   // 일반어('breaker', '변압기')는 더 구체적인 같은 계열이 걸렸으면 낮춤
   //   (사전 generic: 일반어 기기 → 더 구체적인 기기들, 일반어 점수 2 이하일 때만)
   const generic: Record<string, string[]> = dict.generic;
@@ -155,6 +176,15 @@ function matchParts(titleIn: string, bodyIn: string): MatchResult {
           hits.push(adj);
         }
   }
+  // 함께 구성되는 자사 기기 (직접 걸리지 않았을 때만)
+  for (const h of [...hits])
+    if (!h.adjacentTo && COMPANION[h.eq])
+      for (const c of COMPANION[h.eq])
+        if (!score.has(c) && data.equipmentTypeById.has(c)) {
+          const comp = { eq: c, score: h.score - 0.6, terms: h.terms, companionOf: h.eq };
+          score.set(c, comp);
+          hits.push(comp);
+        }
   hits = hits.filter((h) => data.equipmentTypeById.has(h.eq)).sort((a, b) => b.score - a.score);
   return { competitors, hits, projects };
 }

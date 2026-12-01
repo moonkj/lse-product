@@ -14,6 +14,10 @@
  *   adjacent: { equipmentId: [equipmentId] },  // 자사 범위 밖 기기 → 함께 쓰이는 자사 기기
  *   adjacentRole: { equipmentId: '…할 때 함께 쓰는' },  // 연관 기기 문구 (2026-11-27 추가)
  *   generic: { equipmentId: [equipmentId] },  // 일반어 기기 → 구체 기기: 구체 기기가 걸리고 일반어 점수 ≤ 2 면 일반어 제외 (2026-11-27 추가)
+ *   companion: { equipmentId: [equipmentId] },  // 걸린 기기와 함께 구성되는 자사 기기(ESS→PCS), 직접 안 걸렸을 때만 점수 −0.6 으로 추가 (2026-12-01)
+ *   companionRole: { equipmentId: '…' },
+ *   exclude: { equipmentId: [word] },  // 제목에 이 말이 있으면 그 기기 제외 (2026-12-01 추가)
+ *   (2026-12-01) 5자 이상 영문 말도 앞은 단어 경계, 뒤는 s|es|ing|er|ers|ed|ion|ions|or|ors 꼬리까지만. 'PCs' 는 personal computers 로 바꾼 뒤 비교
  *   examples: [{ q, competitors[], top?[], includes?[], excludes?[], projects?[] }],  // 매칭 기준 예시
  *   equipment: { id: { name, abbr?, layer, coverage, url, products: [{ id, name, url }] } }
  * }
@@ -72,6 +76,9 @@ const out = {
   adjacent: dict.adjacent,
   adjacentRole: dict.adjacentRole ?? {},
   generic: dict.generic ?? {},
+  exclude: dict.exclude ?? {},
+  companion: dict.companion ?? {},
+  companionRole: dict.companionRole ?? {},
   // 기준 예시 — 받는 쪽 매칭 구현이 제품맵과 같은 결과를 내는지 테스트용
   examples: dict.examples ?? [],
   equipment,

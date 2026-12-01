@@ -247,7 +247,8 @@ export default function GapPage() {
       </section>
 
       {/* ②-2 보유율 히트맵 (2026-12-01) */}
-      <GapHeatmap equipment={equipment} onPick={pickLayer} active={layer} />
+      {/* 히트맵 칸을 누르면 상세는 히트맵 바로 아래 — 전체 목록은 그 계층으로만 거르고 스크롤하지 않음 */}
+      <GapHeatmap equipment={equipment} onPick={(l) => setLayer(l)} active={layer} />
 
       {/* ③ 무엇을 볼까 */}
       <section className="pg-card gx-card" aria-labelledby="gx-list-h" ref={listRef}>

@@ -931,12 +931,13 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
         )}
         {n.kind === 'bus' && <span className="visually-hidden">, {sub}</span>}
         {errors + warns > 0 && <span className="visually-hidden">, 확인할 점 {errors + warns}개</span>}
-        {(errors > 0 || warns > 0) && (
-          <span className={`drw-node__badge drw-node__badge--${errors ? 'error' : 'warn'}`} aria-hidden="true">
-            {errors ? '⛔' : '⚠'} {errors + warns}
-          </span>
-        )}
       </button>
+      {/* 버튼은 내용을 잘라내므로(overflow) 배지는 버튼 밖, 상자 모서리에 (2026-12-01 오른쪽 위 잘림) */}
+      {(errors > 0 || warns > 0) && (
+        <span className={`drw-node__badge drw-node__badge--${errors ? 'error' : 'warn'}`} aria-hidden="true">
+          {errors ? '⛔' : '⚠'} {errors + warns}
+        </span>
+      )}
       {!(n.kind === 'equipment' && isOffLine(n.eq)) && (
         <span className="drw-port" title="끌어서 다른 상자에 놓으면 선이 이어집니다" onPointerDown={onPortDown} onPointerMove={onPortMove} onPointerUp={onPortUp} data-testid={`draw-port-${n.id}`} aria-hidden="true" />
       )}

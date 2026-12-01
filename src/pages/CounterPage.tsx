@@ -10,7 +10,8 @@ import CoverageBadge from '../components/common/CoverageBadge';
 import { eqLabel, pageTitle } from '../lib/labels';
 import { COVERAGE_LABELS, LAYER_LABELS } from '../lib/schema';
 import { candidateProducts } from '../lib/builder/validate';
-import { ADJACENT_ROLE, RESPONSE_LABEL, matchArticle, matchText, type EquipmentHit } from '../lib/counter/match';
+import SpecFinder from './counter/SpecFinder';
+import { ADJACENT_ROLE, COMPANION_ROLE, RESPONSE_LABEL, matchArticle, matchText, type EquipmentHit } from '../lib/counter/match';
 import { articleUrlOf, slugWords, splitPasted, type Article } from '../lib/counter/article';
 import './pages.css';
 import './CounterPage.css';
@@ -90,10 +91,12 @@ export default function CounterPage() {
     const cov = (h: EquipmentHit) => data.equipmentTypeById.get(h.eq)?.coverage;
     const name = (id: string) => data.equipmentTypeById.get(id)?.name ?? id;
     const bodyOnly = (h: EquipmentHit) => !h.adjacentTo && !!h.bodyTerms?.length && h.bodyTerms.length === h.terms.length;
-    const direct = shown.filter((h) => !h.adjacentTo && !bodyOnly(h) && cov(h) !== 'na');
+    const direct = shown.filter((h) => !h.adjacentTo && !h.companionOf && !bodyOnly(h) && cov(h) !== 'na');
+    const companion = shown.filter((h) => h.companionOf);
+    const compNames = [...new Set(companion.map((h) => name(h.companionOf!)))].join('·');
     const outOfScope = shown.filter((h) => !h.adjacentTo && cov(h) === 'na');
     const related = shown.filter((h) => h.adjacentTo);
-    const mention = shown.filter((h) => bodyOnly(h) && cov(h) !== 'na');
+    const mention = shown.filter((h) => !h.companionOf && bodyOnly(h) && cov(h) !== 'na');
     const srcNames = [...new Set([...outOfScope.map((h) => h.eq), ...related.map((h) => h.adjacentTo!)].map(name))].join('·');
     const used = new Set(shown.map((h) => h.eq));
     const onlyProject = direct.length === 0 && related.length === 0;
@@ -106,6 +109,13 @@ export default function CounterPage() {
         title: `${srcNames} 관련 제품 — 직접 대체품 아님`,
         desc: `기사 속 제품(${srcNames})은 자사 사업 범위 밖입니다. 아래는 그 제품과 함께 쓰는 자사 제품으로, 같은 현장에 함께 제안할 수 있습니다.`,
         items: related,
+      },
+      {
+        id: 'companion',
+        testId: 'counter-group-companion',
+        title: `${compNames} 함께 쓰는 제품`,
+        desc: `기사의 ${compNames}을(를) 구성할 때 함께 들어가는 자사 제품입니다. 같은 사업에 함께 제안할 수 있습니다.`,
+        items: companion,
       },
       ...result.projects.map((pj) => ({
         id: `project-${pj.id}`,
@@ -269,6 +279,7 @@ export default function CounterPage() {
                 const e = data.equipmentTypeById.get(h.eq)!;
                 const products = candidateProducts(h.eq);
                 const adj = h.adjacentTo ? data.equipmentTypeById.get(h.adjacentTo) : undefined;
+                const compOf = h.companionOf ? data.equipmentTypeById.get(h.companionOf) : undefined;
                 // 본문에서만 찾은 제품군 — 기사 주제가 아니라 곁가지 언급일 수 있어 '대응'이라 단정하지 않음
                 const bodyOnly = !adj && !!h.bodyTerms?.length && h.bodyTerms.length === h.terms.length;
                 return (
@@ -280,11 +291,13 @@ export default function CounterPage() {
                       <CoverageBadge coverage={e.coverage} />
                     </div>
                     <p className="cnt-hit__resp">
-                      <b>{adj ? `${adj.name} 관련 자사 제품` : bodyOnly && (e.coverage === 'owned' || e.coverage === 'partial') ? '본문에 언급된 관련 자사 제품' : RESPONSE_LABEL[e.coverage]}</b> · {LAYER_LABELS[e.layer]}
+                      <b>{compOf ? `${compOf.name} 구성 제품` : adj ? `${adj.name} 관련 자사 제품` : bodyOnly && (e.coverage === 'owned' || e.coverage === 'partial') ? '본문에 언급된 관련 자사 제품' : RESPONSE_LABEL[e.coverage]}</b> · {LAYER_LABELS[e.layer]}
                     </p>
                     <p className="cnt-hit__why">
                       {h.project ? (
                         <>{h.project} 프로젝트에 들어가는 기기입니다.</>
+                      ) : compOf ? (
+                        <>{COMPANION_ROLE[compOf.id] ?? `${compOf.name}과(와) 함께 쓰는`} 자사 제품입니다.</>
                       ) : adj ? (
                         <>
                           경쟁사 제품({adj.name})은 자사 사업 범위 밖입니다. 이 기기는 {ADJACENT_ROLE[adj.id] ?? `${adj.name}과(와) 함께 쓰는`} 자사 제품이라 같은 현장에 제안할 수 있습니다 (직접 대체품 아님).
@@ -330,6 +343,7 @@ export default function CounterPage() {
           )}
         </div>
       )}
+      <SpecFinder />
     </div>
   );
 }

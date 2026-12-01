@@ -168,3 +168,22 @@ button.gx-kpi:hover { box-shadow: var(--shadow-md); }
 .gx-heat__empty { background: repeating-linear-gradient(45deg, transparent 0 6px, var(--color-surface-2, #f2f4f7) 6px 12px); border-radius: 8px; }
 .gx-heat__scale { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--color-text-muted); }
 .gx-heat__scale i { width: 180px; height: 10px; border-radius: 999px; }
+/* 히트맵 고른 칸 — 두꺼운 테두리 + 아래 화살표로 '지금 보는 칸' 표시 (2026-12-01) */
+.gx-heat__cell { position: relative; }
+.gx-heat__cell.is-picked { outline: 3px solid var(--color-text); outline-offset: 2px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-text) 14%, transparent); }
+.gx-heat__cell.is-picked::after { content: ''; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--color-text); border-bottom: 0; }
+.gx-heat__detail { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-2, #f7f8fa); }
+.gx-heat__detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.gx-heat__detail-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; }
+.gx-heat__detail-head small { color: var(--color-text-muted); font-weight: 500; }
+.gx-heat__detail-swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.gx-heat__detail-close { min-height: 32px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 13px; cursor: pointer; }
+.gx-heat__detail-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.gx-heat__detail h4 { margin: 0 0 6px; font-size: 13px; }
+.gx-heat__detail h4 small { color: var(--color-text-muted); font-weight: 500; }
+.gx-heat__detail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gx-heat__detail li { font-size: 13px; line-height: 1.45; }
+.gx-heat__detail li a { font-weight: 700; color: var(--color-link); }
+.gx-heat__products { display: block; color: var(--color-text-muted); font-size: 12px; }
+.gx-heat__none { margin: 0; color: var(--color-text-muted); font-size: 13px; }
+

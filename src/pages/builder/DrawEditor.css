@@ -151,6 +151,9 @@
   font-weight: 700;
   background: var(--color-surface);
   border: 1px solid currentColor;
+  z-index: 2;
+  pointer-events: none;
+  white-space: nowrap;
 }
 .drw-node__badge--error { color: var(--cov-missing-text, #b42318); }
 .drw-node__badge--warn { color: var(--cov-partial-text, #8a5a00); }

@@ -61,9 +61,18 @@ test.describe('비주얼라이제이션', () => {
     await page.goto('./#/gap');
     const heat = tid(page, 'gap-heatmap');
     await expect(heat).toBeVisible();
-    const cell = heat.locator('[data-testid^="gap-heat-L4-"]').first();
+    // 보유율이 100% 미만인 L4 칸 (예: 계측 33%) → 칸 표시 + 바로 아래에 보유 제품·보유가 필요한 기기
+    const cell = heat.locator('[data-testid^="gap-heat-L4-"]').filter({ hasNotText: '100%' }).first();
     await cell.click();
+    await expect(cell).toHaveAttribute('aria-pressed', 'true');
+    await expect(cell).toHaveClass(/is-picked/);
     await expect(tid(page, 'gap-layer-L4')).toHaveAttribute('aria-pressed', 'true');
+    const detail = tid(page, 'gap-heat-detail');
+    await expect(detail).toBeVisible();
+    await expect(detail).toContainText('보유 제품');
+    await expect(tid(page, 'gap-heat-need').locator('li').first()).toBeVisible();
+    await expect(detail).toBeInViewport();
+    await detail.screenshot({ path: SHOT + 'heat-detail.png' });
     const axe = await new AxeBuilder({ page }).include('[data-testid="gap-heatmap"]').analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
     await heat.screenshot({ path: SHOT + 'heatmap.png' });
