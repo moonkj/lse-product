@@ -41,9 +41,8 @@ export function connectionGuide(d: Diagram, fromId: string, specs?: SpecsMap): C
   const ok: GuideTarget[] = [];
   const blocked: GuideTarget[] = [];
   for (const { m } of cands) {
-    // 위(전원 쪽)에 있는 상자에서 아래로 잇는 방향으로 가정
-    const [a, b] = m.y <= from.y ? [m.id, fromId] : [fromId, m.id];
-    const next = connect(d, a, b);
+    // 방향은 connect 가 전력 흐름으로 정함
+    const next = connect(d, fromId, m.id);
     if (next === d) continue;
     const newErr = validateDiagram(next, specs).filter((i) => i.severity === 'error' && !baseErr.has(i.key));
     if (newErr.length) blocked.push({ id: m.id, title: nodeTitle(m), reason: newErr[0].message });

@@ -71,6 +71,7 @@ import { downstreamKW, transformerLoadPct } from '../../lib/draw/load';
 import { diagramFile, readDiagramFile } from '../../lib/draw/share';
 import { edgeEnds, edgePath, portPoint } from '../../lib/draw/geometry';
 import { connectionGuide, type ConnectionGuide } from '../../lib/draw/guide';
+import { buildReview, reviewHtml, type Review } from '../../lib/draw/review';
 import { decodeDiagram, diagramShareUrl, encodeDiagram } from '../../lib/draw/share';
 import { diagramSvgWithImages } from '../../lib/draw/exportSvg';
 import DiagramManager from './DiagramManager';
@@ -110,6 +111,7 @@ export default function DrawEditor() {
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [showBom, setShowBom] = useState(false);
+  const [showReview, setShowReview] = useState(false);
   const [panelOpen, setPanelOpen] = useState<string | null>(null);
   const [name, setName] = useState(d.name);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -152,7 +154,11 @@ export default function DrawEditor() {
         if (e.shiftKey) st.redo();
         else st.undo();
       } else if (e.key === 'Escape') {
-        setConnectFrom(null);
+        // 연결하기 중이면 끝내고, 아니면 고른 상자 편집을 끝냄
+        setConnectFrom((cf) => {
+          if (!cf) setSel(null);
+          return null;
+        });
       }
     };
     window.addEventListener('keydown', onKey);
@@ -345,8 +351,9 @@ export default function DrawEditor() {
       return;
     }
     if (connectFrom && connectFrom !== n.id) {
-      commit(connect(d, connectFrom, n.id), `'${nodeTitle(d.nodes.find((x) => x.id === connectFrom)!)}'와 '${nodeTitle(n)}'을(를) 이었습니다`);
-      setConnectFrom(null);
+      // 연결하기는 '완료'를 누를 때까지 이어서 여러 상자에 이을 수 있음 (2026-12-01)
+      commit(connect(d, connectFrom, n.id), `'${nodeTitle(d.nodes.find((x) => x.id === connectFrom)!)}'와 '${nodeTitle(n)}'을(를) 이었습니다. 더 이을 상자를 누르거나 완료를 누르세요`);
+      return;
     }
     setSel({ type: 'node', id: n.id });
   };
@@ -553,6 +560,35 @@ export default function DrawEditor() {
     }, 150);
   };
 
+  /** 검토서 인쇄 — 단선도 그림 + 판정·체크리스트·요약 */
+  const printReview = async (rv: Review) => {
+    const svg = await svgText();
+    document.querySelectorAll('iframe[data-print-frame]').forEach((x) => x.remove());
+    const f = document.createElement('iframe');
+    f.setAttribute('data-print-frame', '');
+    f.setAttribute('data-testid', 'draw-review-print-frame');
+    f.setAttribute('aria-hidden', 'true');
+    f.tabIndex = -1;
+    f.title = '단선도 검토서';
+    Object.assign(f.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0', visibility: 'hidden' });
+    document.body.appendChild(f);
+    const doc = f.contentDocument;
+    const win = f.contentWindow;
+    if (!doc || !win) return;
+    doc.open();
+    doc.write(reviewHtml(d, rv, svg, todayIso()));
+    doc.close();
+    win.addEventListener('afterprint', () => setTimeout(() => f.remove(), 1000));
+    setTimeout(() => {
+      win.focus();
+      win.print();
+      // 인쇄 창이 닫히면 키보드 초점을 다시 검토 창으로 (Esc 로 닫을 수 있게)
+      window.focus();
+      (document.querySelector('[data-testid="draw-review-panel"]') as HTMLElement | null)?.focus();
+      announce('검토서 인쇄 창을 열었습니다');
+    }, 150);
+  };
+
   const exportCsv = () => {
     const rows = diagramBom(d, specs);
     downloadText(`단선도_${d.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}.csv`, diagramBomCsv(d, rows, todayIso()), 'text/csv;charset=utf-8');
@@ -713,6 +749,9 @@ export default function DrawEditor() {
         <button type="button" className="btn btn--secondary btn--sm" onClick={printDiagram} disabled={!d.nodes.length} data-testid="draw-print">
           단선도 인쇄
         </button>
+        <button type="button" className="btn btn--primary btn--sm" onClick={() => setShowReview(true)} disabled={!d.nodes.length} data-testid="draw-review">
+          검토하기
+        </button>
       </div>
       {note && (
         <div className={`bld-share-note${note.kind === 'bad' ? ' is-bad' : ''}`} role="status" data-testid="draw-share-note">
@@ -756,7 +795,9 @@ export default function DrawEditor() {
               파란 점선 상자 {guide.ok.length}개에 이을 수 있습니다{guide.blocked.length > 0 ? ` · 흐린 상자 ${guide.blocked.length}개는 전압 등이 맞지 않아 이을 수 없음` : ''}.
             </span>
           )}{' '}
-          <button type="button" onClick={() => setConnectFrom(null)}>그만두기 (Esc)</button>
+          <button type="button" className="drw-done" onClick={() => (setConnectFrom(null), announce('연결을 마쳤습니다'))} data-testid="draw-connect-done">
+            연결 완료 (Esc)
+          </button>
         </p>
       )}
 
@@ -905,6 +946,7 @@ export default function DrawEditor() {
           onSelect={setSel}
           onConnect={(id) => (setConnectFrom(id), announce('이을 상자를 누르세요'))}
           onOpenPanel={setPanelOpen}
+          onDone={() => (setConnectFrom(null), setSel(null), announce('편집을 마쳤습니다'))}
           guide={guide}
         />
       </div>
@@ -927,6 +969,15 @@ export default function DrawEditor() {
         </button>
       </div>
       {showBom && <Bom d={d} specs={specs} onCsv={exportCsv} />}
+      {showReview && (
+        <ReviewPanel
+          review={buildReview(d, validateDiagram(d, specs))}
+          onClose={() => setShowReview(false)}
+          onApply={apply}
+          onGo={(id) => (setShowReview(false), setSel({ type: 'node', id }))}
+          onPrint={printReview}
+        />
+      )}
       {panelOpen && d.nodes.some((x) => x.id === panelOpen && x.kind === 'panel') && (
         <PanelEditor d={d} n={d.nodes.find((x) => x.id === panelOpen)!} specs={specs} issues={issues} onCommit={commit} onApply={apply} onClose={() => setPanelOpen(null)} />
       )}
@@ -1130,6 +1181,8 @@ interface InspectorProps {
   onSelect: (s: Sel) => void;
   onConnect: (id: string) => void;
   onOpenPanel: (id: string) => void;
+  /** 편집 끝 (고른 것 풀기) */
+  onDone: () => void;
   /** 고른 상자의 연결 안내 */
   guide?: ConnectionGuide | null;
 }
@@ -1147,7 +1200,7 @@ function fitNote(productId: string, v: VoltageId | undefined, specs?: SpecsMap):
   return kv >= vo.kV * 0.95 ? { ok: true, text: '전압 맞음' } : { ok: false, text: `최대 ${kv}kV — 안 맞음` };
 }
 
-function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, onConnect, onOpenPanel, guide }: InspectorProps) {
+function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, onConnect, onOpenPanel, onDone, guide }: InspectorProps) {
   if (edge) {
     const a = d.nodes.find((n) => n.id === edge.from);
     const b = d.nodes.find((n) => n.id === edge.to);
@@ -1202,7 +1255,12 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
   const e = n.eq ? eqById(n.eq) : undefined;
   return (
     <aside className="drw-panel" aria-label={`${title} 상자`} data-testid="draw-panel">
-      <h2 className="drw-panel__title">{title}</h2>
+      <div className="drw-panel__top">
+        <h2 className="drw-panel__title">{title}</h2>
+        <button type="button" className="drw-done" onClick={onDone} data-testid="draw-edit-done" title="편집 끝내기 (Esc)">
+          완료
+        </button>
+      </div>
       <p className="drw-panel__meta">
         {n.kind === 'panel' ? pt?.hint : n.kind === 'bus' ? '여러 선이 붙는 모선' : n.kind === 'source' ? '전원 — 단선도의 시작점' : e ? `${LAYER_LABELS[e.layer]} · ${e.voltage}` : ''}
       </p>
@@ -1317,8 +1375,6 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
           {guide.ok.length > 0 ? (
             <ul className="drw-guide__list">
               {guide.ok.slice(0, 6).map((t) => {
-                const m = d.nodes.find((x) => x.id === t.id)!;
-                const [a, b] = m.y <= n.y ? [m.id, n.id] : [n.id, m.id];
                 return (
                   <li key={t.id}>
                     <span>{t.title}</span>
@@ -1326,8 +1382,9 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
                       type="button"
                       onClick={() => {
                         // 아직 아무 데도 안 이어진 상자(새로 놓은 상자)는 위 상자 바로 밑 빈 자리로 옮겨 선이 곧게
-                        const linked = connect(d, a, b);
-                        onCommit(conns.length === 0 && b === n.id ? placeBelow(linked, n.id, a) : linked, `'${title}'와 '${t.title}'을(를) 이었습니다`);
+                        const linked = connect(d, n.id, t.id);
+                        const ne = linked.edges[linked.edges.length - 1];
+                        onCommit(conns.length === 0 && ne && ne.to === n.id ? placeBelow(linked, n.id, ne.from) : linked, `'${title}'와 '${t.title}'을(를) 이었습니다`);
                       }}
                       data-testid={`draw-guide-link-${t.id}`}
                     >
@@ -1373,6 +1430,9 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
         )}
         <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(removeNode(d, n.id), `'${title}'을(를) 지웠습니다`)} data-testid="draw-node-delete">
           상자 지우기
+        </button>
+        <button type="button" className="btn btn--primary btn--sm" onClick={onDone} data-testid="draw-edit-done-bottom">
+          완료
         </button>
       </div>
     </aside>
@@ -1570,6 +1630,76 @@ function PanelItems({ d, n, specs, issues, onCommit, onApply, onOpen }: { d: Dia
         </button>
       </div>
     </section>
+  );
+}
+
+/** 단선도 검토 (2026-12-01) — 종합 판정, 항목별 체크리스트, 계통 요약, 자사 제품 구성, 검토서 인쇄 */
+function ReviewPanel({ review: rv, onClose, onApply, onGo, onPrint }: { review: Review; onClose: () => void; onApply: (f: DFix, say?: string) => void; onGo: (id: string) => void; onPrint: (r: Review) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const mark = { pass: '통과', warn: '확인', fail: '고칠 점' } as const;
+  const sy = rv.system;
+  return (
+    <div className="drw-review__backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="drw-review" role="dialog" aria-modal="true" aria-labelledby="drw-review-h" tabIndex={-1} ref={ref} data-testid="draw-review-panel">
+        <div className="drw-review__head">
+          <h2 id="drw-review-h">단선도 검토</h2>
+          <div className="drw-review__actions">
+            <button type="button" className="btn btn--secondary btn--sm" onClick={() => onPrint(rv)} data-testid="draw-review-print">
+              검토서 인쇄
+            </button>
+            <button type="button" className="drw-done" onClick={onClose} data-testid="draw-review-close">
+              닫기
+            </button>
+          </div>
+        </div>
+        <p className={`drw-review__verdict drw-review__verdict--${rv.verdict}`} data-testid="draw-review-verdict">
+          {rv.verdictText}
+        </p>
+        <ol className="drw-review__checks" data-testid="draw-review-checks">
+          {rv.checks.map((c) => (
+            <li key={c.id} className={`drw-review__check is-${c.status}`} data-check={c.id} data-status={c.status}>
+              <div className="drw-review__checkhead">
+                <span className={`drw-review__mark is-${c.status}`}>{mark[c.status]}</span>
+                <b>{c.title}</b>
+                <span className="drw-review__what">{c.what}</span>
+              </div>
+              {c.issues.length > 0 && <IssueList issues={c.issues} onApply={onApply} onGo={onGo} compact />}
+            </li>
+          ))}
+        </ol>
+        <div className="drw-review__grid">
+          <section>
+            <h3>계통 요약</h3>
+            <p>
+              전원 {sy.sources} · 변압기 {sy.transformers}대 (합계 {sy.totalKVA.toLocaleString('ko-KR')}kVA) · 모선 {sy.buses} · 반 {sy.panels} · 기기 {sy.equipment} · 선 {sy.lines}
+              <br />
+              입력한 부하 합계 {sy.loadKW.toLocaleString('ko-KR')}kW
+            </p>
+          </section>
+          <section data-testid="draw-review-products">
+            <h3>자사 제품 구성</h3>
+            <p>
+              제품을 고른 칸 <b>{rv.products.filled}</b> / {rv.products.slots}
+              {rv.products.filled < rv.products.slots && ' — 위 도구줄 "제품 채우기"로 한 번에 채울 수 있습니다.'}
+            </p>
+            {rv.products.notOwned.length > 0 ? (
+              <p className="drw-review__miss">
+                자사 미보유 (타사 조달 또는 개발 필요): {rv.products.notOwned.map((x) => `${x.name}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')}
+              </p>
+            ) : (
+              <p>자사 미보유 기기 없음</p>
+            )}
+          </section>
+        </div>
+        <p className="drw-review__foot">기본 규칙 검토이며 설계 검토·적합성 판정이 아닙니다. 실제 정격·차단용량·보호협조는 KEC 등 설계 기준과 제품 카탈로그로 확인하세요.</p>
+      </div>
+    </div>
   );
 }
 

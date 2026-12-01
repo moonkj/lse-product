@@ -5,7 +5,7 @@ import { COVERAGE_LABELS } from '../schema';
 import { csvCell } from '../pages/catalog';
 import { candidateProducts, clampQty, DISCLAIMER, isInstrumentProduct } from '../builder/validate';
 import { maxOf, productRatings, trSecondaryA, trShortCircuitKA } from '../builder/specParse';
-import { TRANSFORMERS, eqName, isTransformer, makeNode, newId, nodeSize, nodeTitle, panelTypeById, snap, voltageLabel, voltageOf, type DEdge, type DNode, type Diagram, type PanelItem } from './model';
+import { POWER_ORIGIN_EQ, TERMINAL_EQ, TRANSFORMERS, eqName, isTransformer, makeNode, newId, nodeSize, nodeTitle, panelTypeById, snap, voltageLabel, voltageOf, type DEdge, type DNode, type Diagram, type PanelItem } from './model';
 import { upstreamTransformer } from './validate';
 import { ampsOptions, defaultRating, itemSpecText, kaText, stdAtLeast, variantFor, variantLabel } from './ratings';
 import { balancePhases } from './load';
@@ -56,10 +56,47 @@ export function removeNode(d: Diagram, id: string): Diagram {
   return touch(d, { nodes: d.nodes.filter((n) => n.id !== id), edges: d.edges.filter((e) => e.from !== id && e.to !== id) });
 }
 
-/** 선 잇기 — 같은 상자·같은 선은 무시. 위에 있는 상자가 from(전원 쪽) */
-export function connect(d: Diagram, a: string, b: string): Diagram {
-  if (a === b) return d;
-  if (d.edges.some((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a))) return d;
+/** 전원(수전)에서 선을 따라 내려가 닿는 상자들 */
+export function poweredNodes(d: Diagram): Set<string> {
+  const out = new Set(d.nodes.filter((n) => n.kind === 'source' || (n.kind === 'equipment' && !!n.eq && POWER_ORIGIN_EQ.has(n.eq))).map((n) => n.id));
+  const queue = [...out];
+  while (queue.length) {
+    const id = queue.shift()!;
+    for (const e of d.edges)
+      if (e.from === id && !out.has(e.to)) {
+        out.add(e.to);
+        queue.push(e.to);
+      }
+  }
+  return out;
+}
+
+/**
+ * 선 방향 = 전력 흐름 (2026-12-01: 연결점 끌기·연결하기가 시작 상자를 늘 전원 쪽으로 잡아 거꾸로 이어지던 문제)
+ * 수전 → 이미 전원을 받는 상자 → (둘 다 같으면) 위에 있는 상자 순으로 전원 쪽(from)을 정한다.
+ */
+export function orientEdge(d: Diagram, a: string, b: string): [string, string] {
+  const na = d.nodes.find((n) => n.id === a);
+  const nb = d.nodes.find((n) => n.id === b);
+  if (!na || !nb) return [a, b];
+  const origin = (n: DNode) => n.kind === 'source' || (n.kind === 'equipment' && !!n.eq && POWER_ORIGIN_EQ.has(n.eq));
+  const terminal = (n: DNode) => n.kind === 'equipment' && !!n.eq && TERMINAL_EQ.has(n.eq);
+  if (origin(na) && !origin(nb)) return [a, b];
+  if (origin(nb) && !origin(na)) return [b, a];
+  // 끝단 기기(부하·피뢰기 등)는 늘 아래쪽
+  if (terminal(na) && !terminal(nb)) return [b, a];
+  if (terminal(nb) && !terminal(na)) return [a, b];
+  const p = poweredNodes(d);
+  if (p.has(a) && !p.has(b)) return [a, b];
+  if (p.has(b) && !p.has(a)) return [b, a];
+  return na.y <= nb.y ? [a, b] : [b, a];
+}
+
+/** 선 잇기 — 같은 상자·같은 선은 무시. 방향은 전력 흐름(orientEdge) */
+export function connect(d: Diagram, a0: string, b0: string): Diagram {
+  if (a0 === b0) return d;
+  if (d.edges.some((e) => (e.from === a0 && e.to === b0) || (e.from === b0 && e.to === a0))) return d;
+  const [a, b] = orientEdge(d, a0, b0);
   const na = d.nodes.find((n) => n.id === a);
   const nb = d.nodes.find((n) => n.id === b);
   if (!na || !nb) return d;

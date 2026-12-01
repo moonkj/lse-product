@@ -595,4 +595,34 @@
 .drw-joint.is-selected circle { stroke: var(--color-brand); fill: var(--color-brand); }
 /* 고른 상자에 이어진 선은 굵은 파랑 — 어디에 붙어 있는지 바로 보이게 */
 .drw-edge.is-linked .drw-edge__line { stroke: var(--color-brand); stroke-width: 3.5; }
+/* 편집·연결 완료 (2026-12-01) */
+.drw-panel__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.drw-done { flex: none; min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--color-brand); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.drw-done:hover { filter: brightness(1.1); }
+/* 단선도 검토 (2026-12-01) */
+.drw-review__backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgb(15 23 42 / 0.45); }
+.drw-review { width: min(880px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px 20px; border-radius: 12px; background: var(--color-surface); color: var(--color-text); box-shadow: 0 20px 50px rgb(0 0 0 / 0.25); outline: none; }
+.drw-review__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.drw-review__head h2 { margin: 0; font-size: 18px; }
+.drw-review__actions { display: flex; gap: 8px; align-items: center; }
+.drw-review__verdict { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid; font-weight: 700; font-size: 14px; }
+.drw-review__verdict--pass { border-color: var(--cov-owned); background: color-mix(in srgb, var(--cov-owned) 10%, var(--color-surface)); }
+.drw-review__verdict--warn { border-color: var(--cov-partial); background: color-mix(in srgb, var(--cov-partial) 12%, var(--color-surface)); }
+.drw-review__verdict--fail { border-color: var(--cov-missing); background: color-mix(in srgb, var(--cov-missing) 10%, var(--color-surface)); color: var(--cov-missing-text, #b42318); }
+.drw-review__checks { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 6px; }
+.drw-review__check { padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; }
+.drw-review__check.is-fail { border-left: 4px solid var(--cov-missing); }
+.drw-review__check.is-warn { border-left: 4px solid var(--cov-partial); }
+.drw-review__check.is-pass { border-left: 4px solid var(--cov-owned); }
+.drw-review__checkhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: 13px; }
+.drw-review__mark { display: inline-block; min-width: 52px; padding: 1px 8px; border-radius: 999px; border: 1px solid; font-size: 12px; font-weight: 700; text-align: center; }
+.drw-review__mark.is-pass { border-color: var(--cov-owned); background: color-mix(in srgb, var(--cov-owned) 12%, var(--color-surface)); color: var(--cov-owned-text, #146c2e); }
+.drw-review__mark.is-warn { border-color: var(--cov-partial); background: color-mix(in srgb, var(--cov-partial) 14%, var(--color-surface)); color: var(--cov-partial-text, #8a5a00); }
+.drw-review__mark.is-fail { border-color: var(--cov-missing); background: color-mix(in srgb, var(--cov-missing) 12%, var(--color-surface)); color: var(--cov-missing-text, #b42318); }
+.drw-review__what { color: var(--color-text-muted); font-size: 12px; }
+.drw-review__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 16px; }
+.drw-review__grid h3 { margin: 0 0 4px; font-size: 14px; }
+.drw-review__grid p { margin: 0 0 4px; font-size: 13px; }
+.drw-review__miss { color: var(--cov-missing-text, #b42318); }
+.drw-review__foot { margin: 10px 0 0; color: var(--color-text-muted); font-size: 12px; }
 

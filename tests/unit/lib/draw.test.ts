@@ -737,3 +737,62 @@ describe('연결 안내 (2026-12-01)', async () => {
     expect(b!.reason).toBeTruthy();
   });
 });
+
+describe('이중 연결·선 방향 (2026-12-01 "전원이 2개")', async () => {
+  const { connectionGuide } = await import('../../../src/lib/draw/guide');
+  const { connect: conn } = await import('../../../src/lib/draw/ops');
+  it('전원을 받는 상자에서 끌어도 / 아래 상자에서 끌어도 선 방향은 전원 쪽 → 아래', () => {
+    const src = makeNode('source', 100, 0);
+    const tr = makeNode('equipment', 100, 200, 'cast-tr');
+    let d: Diagram = { ...emptyDiagram('t'), nodes: [src, tr] };
+    d = conn(d, tr.id, src.id); // 아래 상자에서 시작해도
+    expect(d.edges[0]).toMatchObject({ from: src.id, to: tr.id });
+  });
+  it('이미 전원을 받는 피뢰기는 다른 전원 쪽 상자에 또 이을 수 없음(이중 연결), 잇는 경우 검사 오류 DRW-24', () => {
+    const src = makeNode('source', 100, 0);
+    const panel = makeNode('panel', 100, 200, 'mv-swgr');
+    const la = makeNode('equipment', 500, 400, 'la');
+    let d: Diagram = { ...emptyDiagram('t'), nodes: [src, panel, la] };
+    d = conn(conn(d, src.id, panel.id), src.id, la.id);
+    const g = connectionGuide(d, la.id)!;
+    expect(g.ok.map((t) => t.id)).not.toContain(panel.id);
+    const twice = conn(d, la.id, panel.id);
+    expect(validateDiagram(twice).some((i) => i.rule === 'DRW-24' && i.severity === 'error')).toBe(true);
+  });
+});
+
+describe('연결 규칙 전수 검토 (2026-12-01): 끝단 기기·전원 기기', async () => {
+  const { connectionGuide } = await import('../../../src/lib/draw/guide');
+  const { connect: conn } = await import('../../../src/lib/draw/ops');
+  const feed = (eq: string) => {
+    const src = makeNode('source', 0, 0);
+    const tr = makeNode('equipment', 0, 200, 'cast-tr');
+    const a = makeNode('equipment', 0, 400, eq);
+    let d: Diagram = { ...emptyDiagram('t'), nodes: [src, tr, a] };
+    d = conn(conn(d, src.id, tr.id), tr.id, a.id);
+    return { d, a };
+  };
+  it('부하(전동기)·피뢰기 아래에는 반·차단기를 이을 수 없음 (DRW-25)', () => {
+    for (const eq of ['motor', 'spd']) {
+      const { d, a } = feed(eq);
+      const panel = makeNode('panel', 0, 700, 'panelboard');
+      const d2 = { ...d, nodes: [...d.nodes, panel] };
+      expect(connectionGuide(d2, panel.id)!.ok.map((t) => t.id), eq).not.toContain(a.id);
+      // 이으려 해도 방향은 반 → 끝단 기기(끝단 기기는 늘 아래), 이미 전원을 받는 끝단 기기라 이중 연결 오류
+      const d3 = conn(d2, a.id, panel.id);
+      expect(d3.edges[d3.edges.length - 1], eq).toMatchObject({ from: panel.id, to: a.id });
+      expect(validateDiagram(d3).some((i) => i.rule === 'DRW-24' && i.severity === 'error'), eq).toBe(true);
+      // 끝단 기기에서 아래로 나가는 선이 이미 있으면(옛 단선도) DRW-25
+      const legacy = { ...d2, edges: [...d2.edges, { id: 'x', from: a.id, to: panel.id }] };
+      expect(validateDiagram(legacy).some((i) => i.rule === 'DRW-25'), eq).toBe(true);
+    }
+  });
+  it('비상발전기는 어느 쪽에서 이어도 전원 쪽(선의 시작)', () => {
+    const { d } = feed('lv-ats');
+    const gen = makeNode('equipment', 300, 700, 'emergency-gen');
+    const ats = d.nodes[2];
+    const d2 = conn({ ...d, nodes: [...d.nodes, gen] }, ats.id, gen.id);
+    expect(d2.edges[d2.edges.length - 1]).toMatchObject({ from: gen.id, to: ats.id });
+    expect(validateDiagram(d2).some((i) => i.rule === 'DRW-26')).toBe(false);
+  });
+});

@@ -152,6 +152,10 @@ export const isTransformer = (eq?: string) => !!eq && eq in TRANSFORMERS;
 
 /** 선에 붙지 않는 기기 (계전기·계측기·감시 시스템) — 전압·연결 확인을 하지 않음 */
 const OFF_LINE = new Set(['protection-relay', 'relay-tx', 'power-meter', 'meter', 'dmc', 'smart-device', 'sas', 'hmi', 'plc', 'servo', 'gearbox', 'care']);
+/** 끝단 기기 — 부하와 모선에 곁가지로 붙는 보호·보상 기기. 아래에 다른 상자를 이을 수 없다 (2026-12-01 연결 전수 검토) */
+export const TERMINAL_EQ = new Set(['motor', 'lighting-outlet', 'ev-charger', 'it-rack', 'la', 'la-ehv', 'spd', 'capacitor', 'aps']);
+/** 전원 기기 — 수전처럼 선의 시작(전원 쪽)이 된다 */
+export const POWER_ORIGIN_EQ = new Set(['generator', 'emergency-gen', 'pv']);
 export const isOffLine = (eq?: string) => !!eq && (OFF_LINE.has(eq) || getData().equipmentTypeById.get(eq)?.layer === 'MON');
 
 /** 기기 기본 전압 — 계층 기준, 몇몇 기기는 따로 */

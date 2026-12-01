@@ -36,6 +36,8 @@ export const SELECTIVITY_RATIO = 1.6;
 import {
   feederSource as feederSourceOf,
   eqName,
+  POWER_ORIGIN_EQ,
+  TERMINAL_EQ,
   isOffLine,
   isTransformer,
   nodeTitle,
@@ -560,6 +562,57 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
         edge: e.id,
       });
     }
+  }
+
+  // 24 이중 연결 — 한 상자에 전원 쪽 선이 둘 이상 (2026-12-01: '잇기'로 전원이 두 군데서 들어오던 문제). 절체기(ATS·ALTS)는 두 전원이 정상
+  {
+    const DUAL_OK = new Set(['ats', 'lv-ats', 'alts', 'mv-ats']);
+    const incoming = new Map<string, string[]>();
+    for (const e of d.edges) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
+    for (const [id, froms] of incoming) {
+      const n = byId.get(id);
+      if (!n || froms.length < 2 || n.kind === 'bus' || n.kind === 'source') continue;
+      // 절체기 자신이거나, 들어오는 선 하나가 절체기·발전기에서 오면(상용 + 비상 전원) 정상
+      const viaTransfer = froms.some((f) => {
+        const fn = byId.get(f);
+        return !!fn?.eq && (DUAL_OK.has(fn.eq) || fn.eq === 'emergency-gen' || fn.eq === 'generator');
+      });
+      const ok = (n.kind === 'equipment' && !!n.eq && DUAL_OK.has(n.eq)) || viaTransfer;
+      out.push({
+        key: `${id}:24`,
+        rule: 'DRW-24',
+        severity: ok ? 'info' : 'error',
+        message: ok
+          ? `'${nodeTitle(n)}'에 전원 쪽 선이 ${froms.length}개입니다 (상용·비상 두 전원을 절체기로 받는 구성).`
+          : `'${nodeTitle(n)}'에 전원 쪽 선이 ${froms.length}개 들어옵니다(${froms.map((f) => `'${byId.get(f) ? nodeTitle(byId.get(f)!) : f}'`).join('·')}). 이중 연결 — 한 군데만 남기고 나머지 선을 지우세요.`,
+        node: id,
+      });
+    }
+  }
+
+  // 25 끝단 기기 아래 연결 · 26 전원 기기 위 연결 (2026-12-01 연결 전수 검토)
+  for (const e of d.edges) {
+    const a = byId.get(e.from);
+    const b = byId.get(e.to);
+    if (!a || !b) continue;
+    if (a.kind === 'equipment' && a.eq && TERMINAL_EQ.has(a.eq))
+      out.push({
+        key: `${e.id}:25`,
+        rule: 'DRW-25',
+        severity: 'error',
+        message: `'${nodeTitle(a)}'은(는) 끝단 기기(부하이거나 모선에 곁가지로 붙는 보호·보상 기기)라 아래에 '${nodeTitle(b)}'을(를) 이을 수 없습니다. 위쪽 모선·반에서 따로 이으세요.`,
+        edge: e.id,
+        node: b.id,
+      });
+    if (b.kind === 'equipment' && b.eq && POWER_ORIGIN_EQ.has(b.eq) && a.kind !== 'source')
+      out.push({
+        key: `${e.id}:26`,
+        rule: 'DRW-26',
+        severity: 'error',
+        message: `'${nodeTitle(b)}'은(는) 전원이라 위에서 선을 받지 않습니다. '${nodeTitle(b)}'에서 '${nodeTitle(a)}' 쪽으로 이으세요.`,
+        edge: e.id,
+        node: b.id,
+      });
   }
 
   // 02 선 양 끝 전압
