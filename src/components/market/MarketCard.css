@@ -97,6 +97,7 @@
   text-decoration: none;
 }
 .mkt__more:hover { text-decoration: underline; }
+.mkt__more--btn { display: inline-flex; align-items: center; min-height: 32px; margin-top: 2px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--color-link); cursor: pointer; }
 
 .mkt__purchase {
   display: flex;

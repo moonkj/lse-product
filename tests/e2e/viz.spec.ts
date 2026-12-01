@@ -3,6 +3,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import feedJson from '../../src/data/market-feed.json' with { type: 'json' };
 
 const tid = (page: Page, id: string) => page.getByTestId(id);
 const SHOT = 'C:/Users/kjmoon/AppData/Local/Temp/claude/692784dc4ab60723/d18e3653-3fd9-4f20-94d1-21c5c8f01a5e/scratchpad/ux/';
@@ -81,6 +82,22 @@ test.describe('비주얼라이제이션', () => {
     await tid(page, 'view-options').click();
     await tid(page, 'market-overlay-toggle').click();
     await expect(tid(page, 'market-badges')).toHaveCount(0);
+  });
+
+  test('상세 패널 관련 뉴스: 제목에 전체 건수, 3건 넘으면 "나머지 N건 더 보기"로 모두 펼침 (배지 건수와 같음)', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    // 뉴스는 7일 이내만 보이므로 시계를 커밋된 스냅샷 수집 시각에 맞춤
+    await page.clock.setFixedTime(new Date(feedJson.fetchedAt));
+    await page.goto('./#/?view=map&node=n-tline');
+    const list = tid(page, 'market-news');
+    await expect(list).toBeVisible();
+    const head = page.locator('.mkt__sub', { hasText: '관련 뉴스' });
+    const total = Number((await head.innerText()).match(/(\d+)건/)![1]);
+    test.skip(total <= 3, '뉴스 3건 이하');
+    await expect(list.locator('li')).toHaveCount(3);
+    await tid(page, 'market-news-more').click();
+    await expect(list.locator('li')).toHaveCount(total);
+    await expect(tid(page, 'market-news-more')).toHaveAttribute('aria-expanded', 'true');
   });
 
   test('휴대폰 세로: 첫 화면은 단계별(계층 카드), 계통맵을 고르면 ?view=map 으로 유지', async ({ page }) => {

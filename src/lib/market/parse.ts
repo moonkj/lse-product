@@ -158,8 +158,12 @@ export function hasKeyword(title: string, keyword: string): boolean {
 }
 
 /** 제목 → 연결 기기 id (규칙 순서대로, 중복 없이) */
+/** 제품 구매가 아닌 순수 용역 공고 — 어떤 기기에도 연결하지 않는다 (2026-12-01 사용자: 입찰↔기기 연계 재확인) */
+const SERVICE_ONLY = ['감리', '기술지도', '재해예방'];
+
 export function matchEquipment(title: string, rules: KeywordRule[], target: 'bids' | 'news'): string[] {
   const out: string[] = [];
+  if (target === 'bids' && SERVICE_ONLY.some((k) => hasKeyword(title, k))) return out;
   for (const r of rules) {
     if (r.only && r.only !== target) continue;
     if (!r.keywords.some((k) => hasKeyword(title, k))) continue;
@@ -197,6 +201,13 @@ export function daysLeft(deadline: string, now: Date): number | null {
   const end = Date.parse(`${deadline}:00+09:00`);
   if (!Number.isFinite(end) || end < now.getTime()) return null;
   return kstDayNumber(end) - kstDayNumber(now.getTime());
+}
+
+/** 뉴스는 최근 7일 이내만 (대시보드 인용 기준, 2026-12-01 사용자). at = 'YYYY-MM-DDTHH:mm' (KST) */
+export const NEWS_MAX_DAYS = 7;
+export function isRecentNews(at: string, now: Date): boolean {
+  const t = Date.parse(`${at}:00+09:00`);
+  return Number.isFinite(t) && now.getTime() - t <= NEWS_MAX_DAYS * 86_400_000;
 }
 
 export function ddayLabel(days: number): string {

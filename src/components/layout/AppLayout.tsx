@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import LayerNav from './LayerNav';
@@ -35,8 +35,18 @@ export default function AppLayout() {
   useRouteFocus();
 
   // 화면을 옮기면 본문 스크롤을 맨 위로 (스크롤 컨테이너 .app-main 이 라우트 사이에 유지되므로)
+  // 화면 전환은 본문만 짧게 페이드 (2026-12-01: View Transitions 는 화면 전체를 캡처해 무거운 계통도에서 멈춘 듯 보여 교체).
+  // opacity 만 — transform 은 안쪽 fixed 요소의 기준을 바꾸므로 쓰지 않는다
+  const firstRoute = useRef(true);
   useLayoutEffect(() => {
-    document.getElementById('main')?.scrollTo?.({ top: 0, left: 0 });
+    const main = document.getElementById('main');
+    main?.scrollTo?.({ top: 0, left: 0 });
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
+    if (!main?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    main.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
   }, [pathname]);
 
   // 상세 패널은 계통도(/)에서만 — 선택은 ?node= 로 표현

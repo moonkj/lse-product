@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useData } from '../../data/load';
 import { feedSourceRef, getMarketData, marketForEquipment } from '../../lib/market/feed';
 import { ddayLabel } from '../../lib/market/parse';
@@ -53,6 +53,8 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
     [equipmentId, nowMs, data],
   );
   const { feed } = data;
+  const [allNews, setAllNews] = useState(false);
+  useEffect(() => setAllNews(false), [equipmentId]);
   const hasFeed = feed.source.title !== '';
   const empty = m.openBids.length === 0 && m.news.length === 0;
   const Heading = variant === 'page' ? 'h2' : 'h3';
@@ -124,9 +126,9 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
 
       {m.news.length > 0 && (
         <div className="mkt__block">
-          <Sub className="mkt__sub">관련 뉴스</Sub>
+          <Sub className="mkt__sub">관련 뉴스 {m.news.length}건</Sub>
           <ul className="mkt__list" data-testid="market-news">
-            {m.news.slice(0, MAX_NEWS).map((n) => (
+            {(allNews ? m.news : m.news.slice(0, MAX_NEWS)).map((n) => (
               <li key={n.id} className="mkt__item mkt__item--news">
                 <span className="mkt__body">
                   <a href={n.url} target="_blank" rel="noopener noreferrer" className="mkt__title">
@@ -141,6 +143,11 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
               </li>
             ))}
           </ul>
+          {m.news.length > MAX_NEWS && (
+            <button type="button" className="mkt__more mkt__more--btn" data-testid="market-news-more" aria-expanded={allNews} onClick={() => setAllNews((v) => !v)}>
+              {allNews ? '최근 3건만 보기' : `나머지 ${m.news.length - MAX_NEWS}건 더 보기`}
+            </button>
+          )}
         </div>
       )}
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { SourceRef } from './source';
-import { daysLeft, matchEquipment, purchaseMarkers, type KeywordRule } from './parse';
+import { daysLeft, isRecentNews, matchEquipment, purchaseMarkers, type KeywordRule } from './parse';
 import feedJson from '../../data/market-feed.json';
 import keywordsJson from '../../data/market-keywords.json';
 
@@ -127,7 +127,7 @@ export function marketForEquipment(
   }
 
   const news = feed.news
-    .filter((n) => matchEquipment(n.title, rules, 'news').includes(equipmentId))
+    .filter((n) => isRecentNews(n.at, now) && matchEquipment(n.title, rules, 'news').includes(equipmentId))
     .sort((a, b) => b.at.localeCompare(a.at));
 
   return { openBids, news, purchase };
@@ -139,7 +139,7 @@ export function marketForEquipment(
  */
 const countCache = new WeakMap<object, { day: string; map: Map<string, { bids: number; news: number }> }>();
 export function marketCounts(now: Date, data: { feed: MarketFeed; rules: KeywordRule[] } = getMarketData()): Map<string, { bids: number; news: number }> {
-  const day = now.toISOString().slice(0, 10);
+  const day = now.toISOString().slice(0, 13); // 시간 단위 — 뉴스 7일 창이 넘어가는 시점 반영
   const hit = countCache.get(data.feed);
   if (hit && hit.day === day && data.rules === getMarketData().rules) return hit.map;
   const map = new Map<string, { bids: number; news: number }>();
@@ -152,7 +152,10 @@ export function marketCounts(now: Date, data: { feed: MarketFeed; rules: Keyword
     if (daysLeft(b.deadline, now) === null) continue;
     for (const id of matchEquipment(b.title, data.rules, 'bids')) add(id, 'bids');
   }
-  for (const n of data.feed.news) for (const id of matchEquipment(n.title, data.rules, 'news')) add(id, 'news');
+  for (const n of data.feed.news) {
+    if (!isRecentNews(n.at, now)) continue;
+    for (const id of matchEquipment(n.title, data.rules, 'news')) add(id, 'news');
+  }
   countCache.set(data.feed, { day, map });
   return map;
 }

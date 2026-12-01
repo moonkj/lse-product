@@ -91,14 +91,5 @@ img.eq-photo {
   font-size: var(--fs-sm);
 }
 
-/* ── 화면 전환 모션 (2026-12-01 UX/UI 토론) — 헤더 메뉴로 화면을 옮길 때 본문이 살짝 밀리며 바뀜. 헤더는 그대로 ── */
-/* view-transition-name 은 쌓임 맥락을 만들므로 헤더 자체에 층을 줘야 검색·QR 팝업이 아래 본문(단계별 도구 줄 등) 위에 뜬다 */
-.app-header { view-transition-name: app-header; position: relative; z-index: 55; }
-::view-transition-old(root) { animation: vt-out 0.16s ease-in both; }
-::view-transition-new(root) { animation: vt-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-::view-transition-group(app-header) { animation: none; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-}
+/* 헤더는 본문 위 층 — 검색·QR 팝업이 아래 본문(단계별 도구 줄 등)에 가리지 않게. 화면 전환은 AppLayout 에서 본문만 짧게 페이드 */
+.app-header { position: relative; z-index: 55; }
