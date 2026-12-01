@@ -104,7 +104,10 @@ function capPerType(docs) {
 function decodeEntities(s) {
   return s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 }
+/** 카테고리형 제품(분류 페이지 자체가 제품 소개, id = 분류 코드 — 2026-11-27) */
+const isCategoryProduct = (pid) => /^[A-Z]{3}\d{3,}$/.test(pid);
 async function getProductEntity(pid) {
+  if (isCategoryProduct(pid)) return { c_code: pid, p_name: undefined, p_ssq_yn: undefined, p_ssq_link: undefined };
   const html = await get(`${WWW}/ko/product/view/${pid}`, { json: false });
   const m = html.match(/id="hd_entity" value="([^"]*)"/);
   if (!m) throw new Error(`#hd_entity 없음`);
@@ -123,7 +126,7 @@ function ssqCategoryOf(entity) {
 async function fromWww(pid, cCode) {
   const rows = [];
   for (let page = 1; page <= 10; page++) {
-    const q = new URLSearchParams({ t: 'list', page, rowsPerPage: 50, k_word: '', dc_id: WWW_DC_IDS, c_code: cCode, p_code: pid,
+    const q = new URLSearchParams({ t: 'list', page, rowsPerPage: 50, k_word: '', dc_id: WWW_DC_IDS, c_code: cCode, p_code: isCategoryProduct(pid) ? '' : pid,
       cur_lang: '', certi_type: '', certi_sr: '' });
     const r = await get(`${WWW}/ko/api/download.ashx?${q}`, { referer: WWW_REFERER });
     const data = r.data ?? [];
@@ -133,7 +136,8 @@ async function fromWww(pid, cCode) {
   }
   // 상위 카테고리 공통 문서(d_p_code="")는 제외, 이 제품에 직접 연결된 문서만
   const own = rows
-    .filter((d) => d.d_p_code === pid && WWW_TYPE[d.d_dc_id])
+    // 카테고리형 제품은 그 분류에 직접 걸린 문서(d_c_code = 분류 코드, 제품 코드 없음)
+    .filter((d) => (isCategoryProduct(pid) ? d.d_c_code === pid && !d.d_p_code : d.d_p_code === pid) && WWW_TYPE[d.d_dc_id])
     .sort((a, b) => String(b.d_moddate || b.d_regdate).localeCompare(String(a.d_moddate || a.d_regdate)));
 
   // 유형별 최신 PER_TYPE 문서만 file_list 조회 (최대 9회)
@@ -164,7 +168,7 @@ async function fromWww(pid, cCode) {
     }
   }
   log(`  www: 목록 ${rows.length}건 → 제품 직접 연결(카탈로그·데이터시트·매뉴얼) ${own.length}건 → file_list ${picked.length}회`);
-  return { source: 'www', deepLink: `${WWW}/ko/download?c_code=${encodeURIComponent(cCode)}&p_code=${encodeURIComponent(pid)}`, docs: capPerType(docs) };
+  return { source: 'www', deepLink: `${WWW}/ko/download?c_code=${encodeURIComponent(cCode)}${isCategoryProduct(pid) ? '' : `&p_code=${encodeURIComponent(pid)}`}`, docs: capPerType(docs) };
 }
 function safeDecode(s) {
   try {

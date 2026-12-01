@@ -1,4 +1,412 @@
 {
+  "AAA001001": {
+    "file": "images/products/AAA001001.png",
+    "thumb": "images/products/thumb/AAA001001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/SmartMV(0).png",
+    "bytes": 166196,
+    "width": 344,
+    "origin": "product-page"
+  },
+  "AAA001002": {
+    "file": "images/products/AAA001002.png",
+    "thumb": "images/products/thumb/AAA001002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/SmartLV(0).png",
+    "bytes": 192174,
+    "width": 406,
+    "origin": "product-page"
+  },
+  "AAA001003": {
+    "file": "images/products/AAA001003.png",
+    "thumb": "images/products/thumb/AAA001003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/SmartDiag(1).png",
+    "bytes": 128527,
+    "width": 358,
+    "origin": "product-page"
+  },
+  "AAA001004": {
+    "file": "images/products/AAA001004.png",
+    "thumb": "images/products/thumb/AAA001004.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AMS(1).png",
+    "bytes": 180051,
+    "width": 377,
+    "origin": "product-page"
+  },
+  "AAA002": {
+    "file": "images/products/AAA002.png",
+    "thumb": "images/products/thumb/AAA002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/EMS_th.png",
+    "bytes": 256586,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA003001": {
+    "file": "images/products/AAA003001.png",
+    "thumb": "images/products/thumb/AAA003001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/ecms_th(1).jpg",
+    "bytes": 97803,
+    "width": 328,
+    "origin": "product-page"
+  },
+  "AAA003002": {
+    "file": "images/products/AAA003002.png",
+    "thumb": "images/products/thumb/AAA003002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/PQMS.png",
+    "bytes": 351432,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA003003": {
+    "file": "images/products/AAA003003.png",
+    "thumb": "images/products/thumb/AAA003003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/SAS(3).png",
+    "bytes": 247235,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA004": {
+    "file": "images/products/AAA004.png",
+    "thumb": "images/products/thumb/AAA004.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/DMS_th.png",
+    "bytes": 290873,
+    "width": 368,
+    "origin": "product-page"
+  },
+  "AAA005001": {
+    "file": "images/products/AAA005001.png",
+    "thumb": "images/products/thumb/AAA005001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/BEMS(0).png",
+    "bytes": 402613,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA005002": {
+    "file": "images/products/AAA005002.png",
+    "thumb": "images/products/thumb/AAA005002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/FEMS(2).png",
+    "bytes": 204052,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA006": {
+    "file": "images/products/AAA006.png",
+    "thumb": "images/products/thumb/AAA006.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EA%B7%B8%EB%A6%AC%EB%93%9C%280%29.png",
+    "bytes": 161366,
+    "width": 371,
+    "origin": "product-page"
+  },
+  "AAA007001": {
+    "file": "images/products/AAA007001.png",
+    "thumb": "images/products/thumb/AAA007001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/EV-C%20Sol.png",
+    "bytes": 74616,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA007002": {
+    "file": "images/products/AAA007002.png",
+    "thumb": "images/products/thumb/AAA007002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EA%B8%89%EC%86%8D_th.png",
+    "bytes": 122438,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA007003": {
+    "file": "images/products/AAA007003.png",
+    "thumb": "images/products/thumb/AAA007003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EC%99%84%EC%86%8D%EC%B6%A9%EC%A0%84%EA%B8%B0.png",
+    "bytes": 87404,
+    "width": 345,
+    "origin": "product-page"
+  },
+  "AAA008": {
+    "file": "images/products/AAA008.png",
+    "thumb": "images/products/thumb/AAA008.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AMRS(4).png",
+    "bytes": 129120,
+    "width": 422,
+    "origin": "product-page"
+  },
+  "AAA009001": {
+    "file": "images/products/AAA009001.png",
+    "thumb": "images/products/thumb/AAA009001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/substation_th.png",
+    "bytes": 201335,
+    "width": 387,
+    "origin": "product-page"
+  },
+  "AAA009002": {
+    "file": "images/products/AAA009002.png",
+    "thumb": "images/products/thumb/AAA009002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA009002_th.png",
+    "bytes": 112525,
+    "width": 271,
+    "origin": "product-page"
+  },
+  "AAA009003": {
+    "file": "images/products/AAA009003.png",
+    "thumb": "images/products/thumb/AAA009003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA009003_th.png",
+    "bytes": 200604,
+    "width": 346,
+    "origin": "product-page"
+  },
+  "AAA009004": {
+    "file": "images/products/AAA009004.png",
+    "thumb": "images/products/thumb/AAA009004.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA009004_th.png",
+    "bytes": 213632,
+    "width": 416,
+    "origin": "product-page"
+  },
+  "AAA009005": {
+    "file": "images/products/AAA009005.png",
+    "thumb": "images/products/thumb/AAA009005.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA009005_th.png",
+    "bytes": 167167,
+    "width": 370,
+    "origin": "product-page"
+  },
+  "AAA010005": {
+    "file": "images/products/AAA010005.png",
+    "thumb": "images/products/thumb/AAA010005.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA010005_th.png",
+    "bytes": 191087,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA010006": {
+    "file": "images/products/AAA010006.png",
+    "thumb": "images/products/thumb/AAA010006.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA010006_th.png",
+    "bytes": 134972,
+    "width": 220,
+    "origin": "product-page"
+  },
+  "AAA011001": {
+    "file": "images/products/AAA011001.png",
+    "thumb": "images/products/thumb/AAA011001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA011001_th.png",
+    "bytes": 55296,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA011002": {
+    "file": "images/products/AAA011002.png",
+    "thumb": "images/products/thumb/AAA011002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA011002_th.png",
+    "bytes": 177285,
+    "width": 447,
+    "origin": "product-page"
+  },
+  "AAA011003": {
+    "file": "images/products/AAA011003.png",
+    "thumb": "images/products/thumb/AAA011003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA011003_th.png",
+    "bytes": 133490,
+    "width": 326,
+    "origin": "product-page"
+  },
+  "AAA012": {
+    "file": "images/products/AAA012.png",
+    "thumb": "images/products/thumb/AAA012.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA012_th.png",
+    "bytes": 368478,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA014006": {
+    "file": "images/products/AAA014006.png",
+    "thumb": "images/products/thumb/AAA014006.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA014006_th.png",
+    "bytes": 204681,
+    "width": 472,
+    "origin": "product-page"
+  },
+  "AAA014009": {
+    "file": "images/products/AAA014009.png",
+    "thumb": "images/products/thumb/AAA014009.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA014009_th.png",
+    "bytes": 74065,
+    "width": 409,
+    "origin": "product-page"
+  },
+  "AAA014011": {
+    "file": "images/products/AAA014011.png",
+    "thumb": "images/products/thumb/AAA014011.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/kr_AAA014011_th(0).png",
+    "bytes": 118996,
+    "width": 420,
+    "origin": "product-page"
+  },
+  "AAA015002": {
+    "file": "images/products/AAA015002.png",
+    "thumb": "images/products/thumb/AAA015002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA015002_th.png",
+    "bytes": 175358,
+    "width": 444,
+    "origin": "product-page"
+  },
+  "AAA015003": {
+    "file": "images/products/AAA015003.png",
+    "thumb": "images/products/thumb/AAA015003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA015003_th.png",
+    "bytes": 122720,
+    "width": 340,
+    "origin": "product-page"
+  },
+  "AAA015004": {
+    "file": "images/products/AAA015004.png",
+    "thumb": "images/products/thumb/AAA015004.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA015004_th.png",
+    "bytes": 174675,
+    "width": 339,
+    "origin": "product-page"
+  },
+  "AAA015006": {
+    "file": "images/products/AAA015006.png",
+    "thumb": "images/products/thumb/AAA015006.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA015006_th.png",
+    "bytes": 150475,
+    "width": 413,
+    "origin": "product-page"
+  },
+  "AAA017001": {
+    "file": "images/products/AAA017001.png",
+    "thumb": "images/products/thumb/AAA017001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA017001_th.png",
+    "bytes": 120630,
+    "width": 426,
+    "origin": "product-page"
+  },
+  "AAA017003": {
+    "file": "images/products/AAA017003.png",
+    "thumb": "images/products/thumb/AAA017003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA017003_th.png",
+    "bytes": 126589,
+    "width": 364,
+    "origin": "product-page"
+  },
+  "AAA017004": {
+    "file": "images/products/AAA017004.png",
+    "thumb": "images/products/thumb/AAA017004.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA017004_th.png",
+    "bytes": 156587,
+    "width": 347,
+    "origin": "product-page"
+  },
+  "AAA017005": {
+    "file": "images/products/AAA017005.png",
+    "thumb": "images/products/thumb/AAA017005.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA017005_th.png",
+    "bytes": 150830,
+    "width": 409,
+    "origin": "product-page"
+  },
+  "AAA017006": {
+    "file": "images/products/AAA017006.png",
+    "thumb": "images/products/thumb/AAA017006.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA017006_th.png",
+    "bytes": 134771,
+    "width": 419,
+    "origin": "product-page"
+  },
+  "AAA018001": {
+    "file": "images/products/AAA018001.png",
+    "thumb": "images/products/thumb/AAA018001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA018001_th.png",
+    "bytes": 146375,
+    "width": 428,
+    "origin": "product-page"
+  },
+  "AAA018002": {
+    "file": "images/products/AAA018002.png",
+    "thumb": "images/products/thumb/AAA018002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA018002_th(1).png",
+    "bytes": 63530,
+    "width": 190,
+    "origin": "product-page"
+  },
+  "AAA018003": {
+    "file": "images/products/AAA018003.png",
+    "thumb": "images/products/thumb/AAA018003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA018003_th.png",
+    "bytes": 88250,
+    "width": 439,
+    "origin": "product-page"
+  },
+  "AAA018005": {
+    "file": "images/products/AAA018005.png",
+    "thumb": "images/products/thumb/AAA018005.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA018005_th.png",
+    "bytes": 144859,
+    "width": 425,
+    "origin": "product-page"
+  },
+  "AAA018007": {
+    "file": "images/products/AAA018007.png",
+    "thumb": "images/products/thumb/AAA018007.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/AAA018007_th.png",
+    "bytes": 106804,
+    "width": 425,
+    "origin": "product-page"
+  },
+  "AAA019001": {
+    "file": "images/products/AAA019001.png",
+    "thumb": "images/products/thumb/AAA019001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/ACSystem_crop.png",
+    "bytes": 407586,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "AAA019002": {
+    "file": "images/products/AAA019002.png",
+    "thumb": "images/products/thumb/AAA019002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/DCSystem_crop.png",
+    "bytes": 185548,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "BBB001021": {
+    "file": "images/products/BBB001021.png",
+    "thumb": "images/products/thumb/BBB001021.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%ED%86%B5%ED%95%A9%ED%98%95Safety_260305%282%29.png",
+    "bytes": 197657,
+    "width": 455,
+    "origin": "product-page"
+  },
+  "BBB001022": {
+    "file": "images/products/BBB001022.png",
+    "thumb": "images/products/thumb/BBB001022.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EC%A0%9C%ED%92%88_XSC_XSR%280%29.png",
+    "bytes": 179822,
+    "width": 387,
+    "origin": "product-page"
+  },
+  "BBB006001": {
+    "file": "images/products/BBB006001.png",
+    "thumb": "images/products/thumb/BBB006001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/LS%EA%B3%A0%EC%95%95%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B8%8C%282%29%280%29.png",
+    "bytes": 115901,
+    "width": 462,
+    "origin": "product-page"
+  },
+  "BBB008001": {
+    "file": "images/products/BBB008001.png",
+    "thumb": "images/products/thumb/BBB008001.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_%EC%A0%80%EC%95%95%283%29.png",
+    "bytes": 224226,
+    "width": 600,
+    "origin": "product-page"
+  },
+  "BBB008002": {
+    "file": "images/products/BBB008002.png",
+    "thumb": "images/products/thumb/BBB008002.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_%EA%B3%A0%EC%95%95%283%29.png",
+    "bytes": 225236,
+    "width": 600,
+    "origin": "product-page"
+  },
   "D420271": {
     "file": "images/products/D420271.png",
     "thumb": "images/products/thumb/D420271.png",
@@ -20,6 +428,14 @@
     "catalogUrl": "https://www.ls-electric.com/ko/cat/LV_CTTS_KO_C800%E2%93%961-01-202610.pdf",
     "catalogTitle": "LV CTTS 카탈로그",
     "page": 5
+  },
+  "EN-AAA005": {
+    "file": "images/products/EN-AAA005.png",
+    "thumb": "images/products/thumb/EN-AAA005.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/dcs_th.jpg",
+    "bytes": 302947,
+    "width": 328,
+    "origin": "product-page"
   },
   "EN-AAA010002": {
     "file": "images/products/EN-AAA010002.png",
@@ -64,6 +480,14 @@
     "catalogUrl": "https://www.ls-electric.com/ko/cat/%5BDC_UL_DSU%5D_EN_C06032-05-202512.pdf",
     "catalogTitle": "[DC UL DSU]",
     "page": 1
+  },
+  "EN-P00003": {
+    "file": "images/products/EN-P00003.png",
+    "thumb": "images/products/thumb/EN-P00003.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/Solid-Insulated-Switchgear(1).png",
+    "bytes": 54719,
+    "width": 149,
+    "origin": "product-page"
   },
   "EN-P00009": {
     "file": "images/products/EN-P00009.png",
@@ -131,6 +555,14 @@
     "catalogTitle": "[Device] Electric Product_UL type",
     "page": 3
   },
+  "EN-P00051": {
+    "file": "images/products/EN-P00051.png",
+    "thumb": "images/products/thumb/EN-P00051.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/GIPAM-2000-1(1).png",
+    "bytes": 155901,
+    "width": 275,
+    "origin": "product-page"
+  },
   "EN-P00217": {
     "file": "images/products/EN-P00217.png",
     "thumb": "images/products/thumb/EN-P00217.png",
@@ -163,6 +595,14 @@
     "catalogUrl": "https://www.ls-electric.com/ko/cat/%5BDC_Compact_DSU%5D_UL_type_EN_C060A2-04-202512.pdf",
     "catalogTitle": "[DC Compact DSU] UL type",
     "page": 1
+  },
+  "EN-P01811": {
+    "file": "images/products/EN-P01811.png",
+    "thumb": "images/products/thumb/EN-P01811.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/EK-60-2(2).png",
+    "bytes": 55952,
+    "width": 393,
+    "origin": "product-page"
   },
   "P00206": {
     "file": "images/products/P00206.png",
@@ -944,6 +1384,14 @@
     "catalogTitle": "Drive Solution - 종합 카탈로그",
     "page": 14
   },
+  "P01217": {
+    "file": "images/products/P01217.png",
+    "thumb": "images/products/thumb/P01217.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/02_xp_builder_thumb(0).png",
+    "bytes": 146309,
+    "width": 469,
+    "origin": "product-page"
+  },
   "P01218": {
     "file": "images/products/P01218.png",
     "thumb": "images/products/thumb/P01218.png",
@@ -987,6 +1435,14 @@
     "catalogUrl": "https://ssq.ls-electric.com/uploads/document/16388593314180/XGT_PC_1802014.pdf",
     "catalogTitle": "XGT PC (Industrial/Panel PC) 리플릿",
     "page": 4
+  },
+  "P01224": {
+    "file": "images/products/P01224.png",
+    "thumb": "images/products/thumb/P01224.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/01_wxp_thumb(2).png",
+    "bytes": 113336,
+    "width": 364,
+    "origin": "product-page"
   },
   "P01225": {
     "file": "images/products/P01225.png",
@@ -1336,6 +1792,22 @@
     "catalogUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17364838772660/%EC%9E%90%EB%8F%99%ED%99%94%EC%86%94%EB%A3%A8%EC%85%98%20%EA%B3%B5%EC%82%AC%EC%A7%80%EB%AA%85%EC%9B%90_202404_KR.pdf",
     "catalogTitle": "자동화솔루션 공사지명원 202404",
     "page": 15
+  },
+  "P01401": {
+    "file": "images/products/P01401.png",
+    "thumb": "images/products/thumb/P01401.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/LM_coreless(2).png",
+    "bytes": 99440,
+    "width": 457,
+    "origin": "product-page"
+  },
+  "P01504": {
+    "file": "images/products/P01504.png",
+    "thumb": "images/products/thumb/P01504.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/썸네일_370X370(4).png",
+    "bytes": 32789,
+    "width": 370,
+    "origin": "product-page"
   },
   "P01505": {
     "file": "images/products/P01505.png",
@@ -1726,6 +2198,38 @@
     "catalogTitle": "XGB 시리즈 카탈로그",
     "page": 99
   },
+  "P02043": {
+    "file": "images/products/P02043.png",
+    "thumb": "images/products/thumb/P02043.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_special_th(0)(1).png",
+    "bytes": 94397,
+    "width": 452,
+    "origin": "product-page"
+  },
+  "P02044": {
+    "file": "images/products/P02044.png",
+    "thumb": "images/products/thumb/P02044.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_network_th(0)(15).png",
+    "bytes": 63029,
+    "width": 447,
+    "origin": "product-page"
+  },
+  "P02045": {
+    "file": "images/products/P02045.png",
+    "thumb": "images/products/thumb/P02045.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_network_th(0)(13).png",
+    "bytes": 63029,
+    "width": 447,
+    "origin": "product-page"
+  },
+  "P02046": {
+    "file": "images/products/P02046.png",
+    "thumb": "images/products/thumb/P02046.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_network_th(0)(11).png",
+    "bytes": 63029,
+    "width": 447,
+    "origin": "product-page"
+  },
   "P02047": {
     "file": "images/products/P02047.png",
     "thumb": "images/products/thumb/P02047.png",
@@ -1747,6 +2251,30 @@
     "catalogUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
     "catalogTitle": "XGB 시리즈 카탈로그",
     "page": 121
+  },
+  "P02049": {
+    "file": "images/products/P02049.png",
+    "thumb": "images/products/thumb/P02049.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_network_th(0)(5).png",
+    "bytes": 63029,
+    "width": 447,
+    "origin": "product-page"
+  },
+  "P02050": {
+    "file": "images/products/P02050.png",
+    "thumb": "images/products/thumb/P02050.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_network_th(0)(3).png",
+    "bytes": 63029,
+    "width": 447,
+    "origin": "product-page"
+  },
+  "P02051": {
+    "file": "images/products/P02051.png",
+    "thumb": "images/products/thumb/P02051.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_network_th(0)(1).png",
+    "bytes": 63029,
+    "width": 447,
+    "origin": "product-page"
   },
   "P02052": {
     "file": "images/products/P02052.png",
@@ -1780,6 +2308,38 @@
     "catalogUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
     "catalogTitle": "XGB 시리즈 카탈로그",
     "page": 107
+  },
+  "P02055": {
+    "file": "images/products/P02055.png",
+    "thumb": "images/products/thumb/P02055.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_th(0)(10).png",
+    "bytes": 167445,
+    "width": 424,
+    "origin": "product-page"
+  },
+  "P02056": {
+    "file": "images/products/P02056.png",
+    "thumb": "images/products/thumb/P02056.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_th(0)(8).png",
+    "bytes": 167445,
+    "width": 424,
+    "origin": "product-page"
+  },
+  "P02057": {
+    "file": "images/products/P02057.png",
+    "thumb": "images/products/thumb/P02057.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_th(0)(6).png",
+    "bytes": 167445,
+    "width": 424,
+    "origin": "product-page"
+  },
+  "P02058": {
+    "file": "images/products/P02058.png",
+    "thumb": "images/products/thumb/P02058.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_th(0)(4).png",
+    "bytes": 167445,
+    "width": 424,
+    "origin": "product-page"
   },
   "P02201": {
     "file": "images/products/P02201.png",
@@ -2141,6 +2701,14 @@
     "catalogTitle": "Smart Workbench 제품 카탈로그",
     "page": 3
   },
+  "SSQ-679": {
+    "file": "images/products/SSQ-679.png",
+    "thumb": "images/products/thumb/SSQ-679.png",
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/category/1697531824238",
+    "bytes": 33808,
+    "width": 133,
+    "origin": "product-page"
+  },
   "SSQ-685": {
     "file": "images/products/SSQ-685.png",
     "thumb": "images/products/thumb/SSQ-685.png",
@@ -2162,6 +2730,14 @@
     "catalogUrl": "https://ssq.ls-electric.com/uploads/document/17730206374430/Mobile%20PC_K_202407.pdf",
     "catalogTitle": "mPC 카탈로그",
     "page": 1
+  },
+  "SSQ-846": {
+    "file": "images/products/SSQ-846.png",
+    "thumb": "images/products/thumb/SSQ-846.png",
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/category/1743992200089",
+    "bytes": 83692,
+    "width": 598,
+    "origin": "product-page"
   },
   "SSQ-849": {
     "file": "images/products/SSQ-849.png",
@@ -2185,6 +2761,14 @@
     "catalogTitle": "IE5 모터 카탈로그",
     "page": 1
   },
+  "SSQ-860": {
+    "file": "images/products/SSQ-860.png",
+    "thumb": "images/products/thumb/SSQ-860.png",
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/category/1749087518928",
+    "bytes": 5628,
+    "width": 97,
+    "origin": "product-page"
+  },
   "SSQ-863": {
     "file": "images/products/SSQ-863.png",
     "thumb": "images/products/thumb/SSQ-863.png",
@@ -2206,5 +2790,29 @@
     "catalogUrl": "https://ssq.ls-electric.com/uploads/document/17527915575550/NTS%20_%20NPS%20Series_K_202507.pdf",
     "catalogTitle": "NTS & NPS 시리즈 카탈로그",
     "page": 6
+  },
+  "SSQ-877": {
+    "file": "images/products/SSQ-877.png",
+    "thumb": "images/products/thumb/SSQ-877.png",
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/category/1776143415608",
+    "bytes": 64827,
+    "width": 489,
+    "origin": "product-page"
+  },
+  "SSQ-878": {
+    "file": "images/products/SSQ-878.png",
+    "thumb": "images/products/thumb/SSQ-878.png",
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/category/1776148508347",
+    "bytes": 191220,
+    "width": 600,
+    "origin": "product-page"
+  },
+  "US-1671": {
+    "file": "images/products/US-1671.png",
+    "thumb": "images/products/thumb/US-1671.png",
+    "sourceUrl": "https://www.lselectricamerica.com/api/v1/fo/page-files/937",
+    "bytes": 272095,
+    "width": 600,
+    "origin": "product-page"
   }
 }

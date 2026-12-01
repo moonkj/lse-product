@@ -1,7 +1,7 @@
 [
   {
     "id": "P01097",
-    "name": "MCSG",
+    "name": "MCSG (금속폐쇄형 특고압 배전반)",
     "categoryCode": "AAA010001",
     "categoryPath": [
       "Power Distribution",
@@ -43,7 +43,7 @@
   },
   {
     "id": "P02201",
-    "name": "C-GIS",
+    "name": "C-GIS (큐비클형 가스절연 배전반)",
     "categoryCode": "AAA010001",
     "categoryPath": [
       "Power Distribution",
@@ -57,7 +57,7 @@
   },
   {
     "id": "P02202",
-    "name": "DAIS",
+    "name": "DAIS (건조공기 절연 배전반)",
     "categoryCode": "AAA010001",
     "categoryPath": [
       "Power Distribution",
@@ -85,7 +85,7 @@
   },
   {
     "id": "P02203",
-    "name": "C-AIS",
+    "name": "C-AIS (큐비클형 공기절연 배전반)",
     "categoryCode": "AAA010001",
     "categoryPath": [
       "Power Distribution",
@@ -113,7 +113,7 @@
   },
   {
     "id": "P01103",
-    "name": "Solution 2000",
+    "name": "Solution 2000 (저압 배전반)",
     "categoryCode": "AAA010002",
     "categoryPath": [
       "Power Distribution",
@@ -127,7 +127,7 @@
   },
   {
     "id": "P01104",
-    "name": "GCC H/V/N",
+    "name": "GCC H/V/N (저압 배전반)",
     "categoryCode": "AAA010002",
     "categoryPath": [
       "Power Distribution",
@@ -155,7 +155,7 @@
   },
   {
     "id": "P02204",
-    "name": "MDB",
+    "name": "MDB (주 배전반)",
     "categoryCode": "AAA010002",
     "categoryPath": [
       "Power Distribution",
@@ -169,7 +169,7 @@
   },
   {
     "id": "P01102",
-    "name": "Power Center",
+    "name": "Power Center (저압 배전반)",
     "categoryCode": "AAA010002",
     "categoryPath": [
       "Power Distribution",
@@ -225,7 +225,7 @@
   },
   {
     "id": "P01911",
-    "name": "NSPB",
+    "name": "NSPB (비분상 모선)",
     "categoryCode": "AAA010003",
     "categoryPath": [
       "Power Distribution",
@@ -239,7 +239,7 @@
   },
   {
     "id": "P01110",
-    "name": "Cast Resin Transformer",
+    "name": "Cast Resin Transformer (몰드변압기)",
     "categoryCode": "AAA010004",
     "categoryPath": [
       "Power Distribution",
@@ -253,7 +253,7 @@
   },
   {
     "id": "P01109",
-    "name": "Oil-immersed Transformer",
+    "name": "Oil-immersed Transformer (유입변압기)",
     "categoryCode": "AAA010004",
     "categoryPath": [
       "Power Distribution",
@@ -449,7 +449,7 @@
   },
   {
     "id": "P02208",
-    "name": "BK63H",
+    "name": "BK63H (소형차단기)",
     "categoryCode": "AAA014004",
     "categoryPath": [
       "저압기기(LV)",
@@ -463,7 +463,7 @@
   },
   {
     "id": "P02209",
-    "name": "BK63HU",
+    "name": "BK63HU (소형차단기)",
     "categoryCode": "AAA014004",
     "categoryPath": [
       "저압기기(LV)",
@@ -477,7 +477,7 @@
   },
   {
     "id": "P01059",
-    "name": "CP",
+    "name": "CP (회로보호기)",
     "categoryCode": "AAA014004",
     "categoryPath": [
       "저압기기(LV)",
@@ -799,7 +799,7 @@
   },
   {
     "id": "P03077",
-    "name": "Load Break Switch / Auto Section Switch",
+    "name": "LBS/ASS (부하개폐기·자동고장구분개폐기)",
     "categoryCode": "AAA015007",
     "categoryPath": [
       "고압기기(MV)",
@@ -1023,7 +1023,7 @@
   },
   {
     "id": "P21020",
-    "name": "IMD",
+    "name": "IMD (절연감시장치)",
     "categoryCode": "AAA016002",
     "categoryPath": [
       "계전/계측/계량기기",
@@ -1065,7 +1065,7 @@
   },
   {
     "id": "P02213",
-    "name": "Digital Electricity Meter",
+    "name": "Digital Electricity Meter (디지털 전력량계)",
     "categoryCode": "AAA016003",
     "categoryPath": [
       "계전/계측/계량기기",
@@ -1079,7 +1079,7 @@
   },
   {
     "id": "P02214",
-    "name": "DC Meter",
+    "name": "DC Meter (직류 전력량계)",
     "categoryCode": "AAA016003",
     "categoryPath": [
       "계전/계측/계량기기",
@@ -1289,7 +1289,7 @@
   },
   {
     "id": "P02036",
-    "name": "디지털 입력",
+    "name": "XGT 디지털 입력",
     "categoryCode": "BBB001008",
     "categoryPath": [
       "PLC",
@@ -1303,7 +1303,7 @@
   },
   {
     "id": "P02037",
-    "name": "디지털 출력",
+    "name": "XGT 디지털 출력",
     "categoryCode": "BBB001008",
     "categoryPath": [
       "PLC",
@@ -1317,7 +1317,7 @@
   },
   {
     "id": "P02038",
-    "name": "디지털 혼합",
+    "name": "XGT 디지털 혼합",
     "categoryCode": "BBB001008",
     "categoryPath": [
       "PLC",
@@ -1331,7 +1331,7 @@
   },
   {
     "id": "P01122",
-    "name": "아날로그 입력",
+    "name": "XGT 아날로그 입력",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1345,7 +1345,7 @@
   },
   {
     "id": "P01123",
-    "name": "아날로그 출력",
+    "name": "XGT 아날로그 출력",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1359,7 +1359,7 @@
   },
   {
     "id": "P01129",
-    "name": "아날로그 혼합",
+    "name": "XGT 아날로그 혼합",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1373,7 +1373,7 @@
   },
   {
     "id": "P01126",
-    "name": "온도입력",
+    "name": "XGT 온도입력",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1387,7 +1387,7 @@
   },
   {
     "id": "P01132",
-    "name": "온도제어",
+    "name": "XGT 온도제어",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1401,7 +1401,7 @@
   },
   {
     "id": "P01128",
-    "name": "모션제어",
+    "name": "XGT 모션제어",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1415,7 +1415,7 @@
   },
   {
     "id": "P01124",
-    "name": "고속카운터",
+    "name": "XGT 고속카운터",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1429,7 +1429,7 @@
   },
   {
     "id": "P01130",
-    "name": "위치결정",
+    "name": "XGT 위치결정",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1443,7 +1443,7 @@
   },
   {
     "id": "P02020",
-    "name": "이벤트입력",
+    "name": "XGT 이벤트입력",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1457,7 +1457,7 @@
   },
   {
     "id": "P02021",
-    "name": "데이터로그",
+    "name": "XGT 데이터로그",
     "categoryCode": "BBB001002",
     "categoryPath": [
       "PLC",
@@ -1471,7 +1471,7 @@
   },
   {
     "id": "P01133",
-    "name": "Cnet",
+    "name": "XGT Cnet",
     "categoryCode": "BBB001009",
     "categoryPath": [
       "PLC",
@@ -1485,7 +1485,7 @@
   },
   {
     "id": "P01134",
-    "name": "RAPIEnet+",
+    "name": "XGT RAPIEnet+",
     "categoryCode": "BBB001009",
     "categoryPath": [
       "PLC",
@@ -1499,7 +1499,7 @@
   },
   {
     "id": "P01135",
-    "name": "Rnet",
+    "name": "XGT Rnet",
     "categoryCode": "BBB001009",
     "categoryPath": [
       "PLC",
@@ -1513,7 +1513,7 @@
   },
   {
     "id": "P01136",
-    "name": "Dnet",
+    "name": "XGT Dnet",
     "categoryCode": "BBB001009",
     "categoryPath": [
       "PLC",
@@ -1527,7 +1527,7 @@
   },
   {
     "id": "P01137",
-    "name": "Pnet",
+    "name": "XGT Pnet",
     "categoryCode": "BBB001009",
     "categoryPath": [
       "PLC",
@@ -1541,7 +1541,7 @@
   },
   {
     "id": "P01139",
-    "name": "EtherNet/IP",
+    "name": "XGT EtherNet/IP",
     "categoryCode": "BBB001009",
     "categoryPath": [
       "PLC",
@@ -1555,7 +1555,7 @@
   },
   {
     "id": "P03076",
-    "name": "IT 통신 & 데이터 관리",
+    "name": "XGT IT 통신 & 데이터 관리",
     "categoryCode": "BBB001009",
     "categoryPath": [
       "PLC",
@@ -1583,7 +1583,7 @@
   },
   {
     "id": "P02023",
-    "name": "증설드라이브",
+    "name": "XGR 증설드라이브",
     "categoryCode": "BBB001011",
     "categoryPath": [
       "PLC",
@@ -1597,7 +1597,7 @@
   },
   {
     "id": "P01117",
-    "name": "U타입",
+    "name": "XGB U타입",
     "categoryCode": "BBB001004",
     "categoryPath": [
       "PLC",
@@ -1611,7 +1611,7 @@
   },
   {
     "id": "P01118",
-    "name": "H타입",
+    "name": "XGB H타입",
     "categoryCode": "BBB001004",
     "categoryPath": [
       "PLC",
@@ -1625,7 +1625,7 @@
   },
   {
     "id": "P01119",
-    "name": "SU타입",
+    "name": "XGB SU타입",
     "categoryCode": "BBB001004",
     "categoryPath": [
       "PLC",
@@ -1639,7 +1639,7 @@
   },
   {
     "id": "P01120",
-    "name": "E타입",
+    "name": "XGB E타입",
     "categoryCode": "BBB001004",
     "categoryPath": [
       "PLC",
@@ -1653,7 +1653,7 @@
   },
   {
     "id": "P02025",
-    "name": "슬림 타입",
+    "name": "XGB 슬림 타입",
     "categoryCode": "BBB001004",
     "categoryPath": [
       "PLC",
@@ -1667,7 +1667,7 @@
   },
   {
     "id": "P02026",
-    "name": "디지털 입력",
+    "name": "XGB 디지털 입력",
     "categoryCode": "BBB001013",
     "categoryPath": [
       "PLC",
@@ -1681,7 +1681,7 @@
   },
   {
     "id": "P02027",
-    "name": "디지털 출력",
+    "name": "XGB 디지털 출력",
     "categoryCode": "BBB001013",
     "categoryPath": [
       "PLC",
@@ -1695,7 +1695,7 @@
   },
   {
     "id": "P02028",
-    "name": "디지털 혼합",
+    "name": "XGB 디지털 혼합",
     "categoryCode": "BBB001013",
     "categoryPath": [
       "PLC",
@@ -1709,7 +1709,7 @@
   },
   {
     "id": "P02029",
-    "name": "아날로그 입력",
+    "name": "XGB 아날로그 입력",
     "categoryCode": "BBB001014",
     "categoryPath": [
       "PLC",
@@ -1723,7 +1723,7 @@
   },
   {
     "id": "P02030",
-    "name": "아날로그 출력",
+    "name": "XGB 아날로그 출력",
     "categoryCode": "BBB001014",
     "categoryPath": [
       "PLC",
@@ -1737,7 +1737,7 @@
   },
   {
     "id": "P02031",
-    "name": "아날로그 혼합",
+    "name": "XGB 아날로그 혼합",
     "categoryCode": "BBB001014",
     "categoryPath": [
       "PLC",
@@ -1751,7 +1751,7 @@
   },
   {
     "id": "P02032",
-    "name": "온도입력",
+    "name": "XGB 온도입력",
     "categoryCode": "BBB001014",
     "categoryPath": [
       "PLC",
@@ -1765,7 +1765,7 @@
   },
   {
     "id": "P02033",
-    "name": "온도제어",
+    "name": "XGB 온도제어",
     "categoryCode": "BBB001014",
     "categoryPath": [
       "PLC",
@@ -1779,7 +1779,7 @@
   },
   {
     "id": "P02041",
-    "name": "로드셀",
+    "name": "XGB 로드셀",
     "categoryCode": "BBB001014",
     "categoryPath": [
       "PLC",
@@ -1793,7 +1793,7 @@
   },
   {
     "id": "P02042",
-    "name": "위치결정",
+    "name": "XGB 위치결정",
     "categoryCode": "BBB001014",
     "categoryPath": [
       "PLC",
@@ -1807,7 +1807,7 @@
   },
   {
     "id": "P02043",
-    "name": "고속카운터",
+    "name": "XGB 고속카운터",
     "categoryCode": "BBB001014",
     "categoryPath": [
       "PLC",
@@ -1821,7 +1821,7 @@
   },
   {
     "id": "P02046",
-    "name": "RAPIEnet",
+    "name": "XGB RAPIEnet",
     "categoryCode": "BBB001015",
     "categoryPath": [
       "PLC",
@@ -1835,7 +1835,7 @@
   },
   {
     "id": "P02047",
-    "name": "Dnet",
+    "name": "XGB Dnet",
     "categoryCode": "BBB001015",
     "categoryPath": [
       "PLC",
@@ -1849,7 +1849,7 @@
   },
   {
     "id": "P02048",
-    "name": "Pnet",
+    "name": "XGB Pnet",
     "categoryCode": "BBB001015",
     "categoryPath": [
       "PLC",
@@ -1863,7 +1863,7 @@
   },
   {
     "id": "P02049",
-    "name": "Rnet",
+    "name": "XGB Rnet",
     "categoryCode": "BBB001015",
     "categoryPath": [
       "PLC",
@@ -1877,7 +1877,7 @@
   },
   {
     "id": "P02044",
-    "name": "Cnet",
+    "name": "XGB Cnet",
     "categoryCode": "BBB001015",
     "categoryPath": [
       "PLC",
@@ -1891,7 +1891,7 @@
   },
   {
     "id": "P02045",
-    "name": "FEnet",
+    "name": "XGB FEnet",
     "categoryCode": "BBB001015",
     "categoryPath": [
       "PLC",
@@ -1905,7 +1905,7 @@
   },
   {
     "id": "P02050",
-    "name": "Ethernet/IP",
+    "name": "XGB Ethernet/IP",
     "categoryCode": "BBB001015",
     "categoryPath": [
       "PLC",
@@ -1919,7 +1919,7 @@
   },
   {
     "id": "P02051",
-    "name": "CANopen",
+    "name": "XGB CANopen",
     "categoryCode": "BBB001015",
     "categoryPath": [
       "PLC",
@@ -1933,7 +1933,7 @@
   },
   {
     "id": "P02055",
-    "name": "아날로그 입력",
+    "name": "XGB 옵션 아날로그 입력",
     "categoryCode": "BBB001016",
     "categoryPath": [
       "PLC",
@@ -1947,7 +1947,7 @@
   },
   {
     "id": "P02056",
-    "name": "아날로그 출력",
+    "name": "XGB 옵션 아날로그 출력",
     "categoryCode": "BBB001016",
     "categoryPath": [
       "PLC",
@@ -1961,7 +1961,7 @@
   },
   {
     "id": "P02057",
-    "name": "아날로그 혼합",
+    "name": "XGB 옵션 아날로그 혼합",
     "categoryCode": "BBB001016",
     "categoryPath": [
       "PLC",
@@ -1975,7 +1975,7 @@
   },
   {
     "id": "P02058",
-    "name": "온도입력",
+    "name": "XGB 옵션 온도입력",
     "categoryCode": "BBB001016",
     "categoryPath": [
       "PLC",
@@ -1989,7 +1989,7 @@
   },
   {
     "id": "P02052",
-    "name": "디지털 입력",
+    "name": "XGB 옵션 디지털 입력",
     "categoryCode": "BBB001016",
     "categoryPath": [
       "PLC",
@@ -2003,7 +2003,7 @@
   },
   {
     "id": "P02053",
-    "name": "디지털 출력",
+    "name": "XGB 옵션 디지털 출력",
     "categoryCode": "BBB001016",
     "categoryPath": [
       "PLC",
@@ -2017,7 +2017,7 @@
   },
   {
     "id": "P02054",
-    "name": "RTC",
+    "name": "XGB 옵션 RTC",
     "categoryCode": "BBB001016",
     "categoryPath": [
       "PLC",
@@ -2031,7 +2031,7 @@
   },
   {
     "id": "P01550",
-    "name": "RAPIEnet+",
+    "name": "Smart I/O RAPIEnet+",
     "categoryCode": "BBB001005",
     "categoryPath": [
       "PLC",
@@ -2045,7 +2045,7 @@
   },
   {
     "id": "P01551",
-    "name": "Rnet",
+    "name": "Smart I/O Rnet",
     "categoryCode": "BBB001005",
     "categoryPath": [
       "PLC",
@@ -2059,7 +2059,7 @@
   },
   {
     "id": "P01552",
-    "name": "DeviceNet",
+    "name": "Smart I/O DeviceNet",
     "categoryCode": "BBB001005",
     "categoryPath": [
       "PLC",
@@ -2073,7 +2073,7 @@
   },
   {
     "id": "P01553",
-    "name": "Profibus-DP",
+    "name": "Smart I/O Profibus-DP",
     "categoryCode": "BBB001005",
     "categoryPath": [
       "PLC",
@@ -2087,7 +2087,7 @@
   },
   {
     "id": "P01554",
-    "name": "Cnet(Modbus)",
+    "name": "Smart I/O Cnet(Modbus)",
     "categoryCode": "BBB001005",
     "categoryPath": [
       "PLC",
@@ -2101,7 +2101,7 @@
   },
   {
     "id": "P01161",
-    "name": "기본유닛",
+    "name": "XGS Safety PLC 기본유닛",
     "categoryCode": "BBB001006",
     "categoryPath": [
       "PLC",
@@ -2115,7 +2115,7 @@
   },
   {
     "id": "P02040",
-    "name": "디지털 입력",
+    "name": "XGS 디지털 입력",
     "categoryCode": "BBB001017",
     "categoryPath": [
       "PLC",
@@ -2129,7 +2129,7 @@
   },
   {
     "id": "P02035",
-    "name": "디지털 출력",
+    "name": "XGS 디지털 출력",
     "categoryCode": "BBB001017",
     "categoryPath": [
       "PLC",
@@ -2297,7 +2297,7 @@
   },
   {
     "id": "P01400",
-    "name": "코어타입",
+    "name": "리니어 모터 코어타입",
     "categoryCode": "BBB002004",
     "categoryPath": [
       "Servo/Motion",
@@ -2311,7 +2311,7 @@
   },
   {
     "id": "P01401",
-    "name": "코어리스",
+    "name": "리니어 모터 코어리스",
     "categoryCode": "BBB002004",
     "categoryPath": [
       "Servo/Motion",
@@ -2437,7 +2437,7 @@
   },
   {
     "id": "P01220",
-    "name": "BF 시리즈",
+    "name": "XPC BF 시리즈",
     "categoryCode": "BBB003004",
     "categoryPath": [
       "HMI",
@@ -2451,7 +2451,7 @@
   },
   {
     "id": "P01221",
-    "name": "KF 시리즈",
+    "name": "XPC KF 시리즈",
     "categoryCode": "BBB003004",
     "categoryPath": [
       "HMI",
@@ -2465,7 +2465,7 @@
   },
   {
     "id": "P01222",
-    "name": "IPC",
+    "name": "IPC (산업용 PC)",
     "categoryCode": "BBB003004",
     "categoryPath": [
       "HMI",
@@ -2479,7 +2479,7 @@
   },
   {
     "id": "P01800",
-    "name": "MSS",
+    "name": "MSS (범용 유성감속기)",
     "categoryCode": "BBB004001",
     "categoryPath": [
       "유성감속기",
@@ -2493,7 +2493,7 @@
   },
   {
     "id": "P01804",
-    "name": "MSR",
+    "name": "MSR (범용 유성감속기)",
     "categoryCode": "BBB004001",
     "categoryPath": [
       "유성감속기",
@@ -2507,7 +2507,7 @@
   },
   {
     "id": "P01807",
-    "name": "MSO",
+    "name": "MSO (범용 유성감속기)",
     "categoryCode": "BBB004001",
     "categoryPath": [
       "유성감속기",
@@ -2521,7 +2521,7 @@
   },
   {
     "id": "P01802",
-    "name": "MAS",
+    "name": "MAS (범용 유성감속기)",
     "categoryCode": "BBB004001",
     "categoryPath": [
       "유성감속기",
@@ -2535,7 +2535,7 @@
   },
   {
     "id": "P01805",
-    "name": "MAR",
+    "name": "MAR (범용 유성감속기)",
     "categoryCode": "BBB004001",
     "categoryPath": [
       "유성감속기",
@@ -2549,7 +2549,7 @@
   },
   {
     "id": "P01809",
-    "name": "MAO",
+    "name": "MAO (범용 유성감속기)",
     "categoryCode": "BBB004001",
     "categoryPath": [
       "유성감속기",
@@ -2563,7 +2563,7 @@
   },
   {
     "id": "P01231",
-    "name": "HSS",
+    "name": "HSS (고정밀 유성감속기)",
     "categoryCode": "BBB004005",
     "categoryPath": [
       "유성감속기",
@@ -2577,7 +2577,7 @@
   },
   {
     "id": "P01233",
-    "name": "HSR",
+    "name": "HSR (고정밀 유성감속기)",
     "categoryCode": "BBB004005",
     "categoryPath": [
       "유성감속기",
@@ -2591,7 +2591,7 @@
   },
   {
     "id": "P01235",
-    "name": "HSW",
+    "name": "HSW (고정밀 유성감속기)",
     "categoryCode": "BBB004005",
     "categoryPath": [
       "유성감속기",
@@ -2605,7 +2605,7 @@
   },
   {
     "id": "P01237",
-    "name": "HSD",
+    "name": "HSD (고정밀 유성감속기)",
     "categoryCode": "BBB004005",
     "categoryPath": [
       "유성감속기",
@@ -2619,7 +2619,7 @@
   },
   {
     "id": "P01232",
-    "name": "HAS",
+    "name": "HAS (고정밀 유성감속기)",
     "categoryCode": "BBB004005",
     "categoryPath": [
       "유성감속기",
@@ -2633,7 +2633,7 @@
   },
   {
     "id": "P01234",
-    "name": "HAR",
+    "name": "HAR (고정밀 유성감속기)",
     "categoryCode": "BBB004005",
     "categoryPath": [
       "유성감속기",
@@ -2647,7 +2647,7 @@
   },
   {
     "id": "P01236",
-    "name": "HAW",
+    "name": "HAW (고정밀 유성감속기)",
     "categoryCode": "BBB004005",
     "categoryPath": [
       "유성감속기",
@@ -2661,7 +2661,7 @@
   },
   {
     "id": "P01238",
-    "name": "HAD",
+    "name": "HAD (고정밀 유성감속기)",
     "categoryCode": "BBB004005",
     "categoryPath": [
       "유성감속기",
@@ -2675,7 +2675,7 @@
   },
   {
     "id": "P01504",
-    "name": "DEXA",
+    "name": "DEXA (데이터 백업 프로그램)",
     "categoryCode": "BBB009001",
     "categoryPath": [
       "SOFTWARE",
@@ -2718,7 +2718,7 @@
   },
   {
     "id": "EN-P00003",
-    "name": "SIS",
+    "name": "SIS (고체절연 개폐장치, SF6 프리)",
     "categoryCode": "AAA010001",
     "categoryPath": [
       "영문 사이트",
@@ -2748,7 +2748,7 @@
   },
   {
     "id": "EN-P01811",
-    "name": "LS EK60",
+    "name": "LS EK60 (저압 배전반)",
     "categoryCode": "AAA010002",
     "categoryPath": [
       "영문 사이트",
@@ -2913,7 +2913,7 @@
   },
   {
     "id": "EN-AAA005",
-    "name": "DCS",
+    "name": "DCS (분산제어시스템)",
     "categoryCode": "AAA003",
     "categoryPath": [
       "영문 사이트",
@@ -2988,7 +2988,7 @@
   },
   {
     "id": "SSQ-828",
-    "name": "mPC",
+    "name": "mPC (XGT Panel)",
     "categoryCode": "BBB003001",
     "categoryPath": [
       "Solution Square",
@@ -3129,7 +3129,7 @@
   },
   {
     "id": "SSQ-167-SSR",
-    "name": "SSR",
+    "name": "SSR (유성 감속기)",
     "categoryCode": "BBB004",
     "categoryPath": [
       "Solution Square",
@@ -3144,7 +3144,7 @@
   },
   {
     "id": "SSQ-167-SAR",
-    "name": "SAR",
+    "name": "SAR (유성 감속기)",
     "categoryCode": "BBB004",
     "categoryPath": [
       "Solution Square",
@@ -3174,7 +3174,7 @@
   },
   {
     "id": "SSQ-849",
-    "name": "SS",
+    "name": "SS (진동 센서)",
     "categoryCode": "AAA018004",
     "categoryPath": [
       "Solution Square",
@@ -3234,7 +3234,7 @@
   },
   {
     "id": "SSQ-863",
-    "name": "NPS",
+    "name": "NPS (네트워크 솔루션)",
     "categoryCode": "AAA018006",
     "categoryPath": [
       "Solution Square",
@@ -3249,7 +3249,7 @@
   },
   {
     "id": "SSQ-864",
-    "name": "NTS",
+    "name": "NTS (네트워크 솔루션)",
     "categoryCode": "AAA018006",
     "categoryPath": [
       "Solution Square",
@@ -3279,7 +3279,7 @@
   },
   {
     "id": "AAA001001",
-    "name": "Smart MV",
+    "name": "Smart MV 솔루션 (스마트 특고압 배전반)",
     "categoryCode": "AAA001001",
     "categoryPath": [
       "CARE"
@@ -3292,7 +3292,7 @@
   },
   {
     "id": "AAA001002",
-    "name": "Smart LV",
+    "name": "Smart LV 솔루션 (스마트 저압 배전반)",
     "categoryCode": "AAA001002",
     "categoryPath": [
       "CARE"
@@ -3305,7 +3305,7 @@
   },
   {
     "id": "AAA001003",
-    "name": "Smart Diagnosis",
+    "name": "Smart Diagnosis (송배전 광역감시 진단)",
     "categoryCode": "AAA001003",
     "categoryPath": [
       "CARE"
@@ -3318,7 +3318,7 @@
   },
   {
     "id": "AAA001004",
-    "name": "AMS",
+    "name": "AMS (설비 자산관리 솔루션)",
     "categoryCode": "AAA001004",
     "categoryPath": [
       "CARE"
@@ -3331,7 +3331,7 @@
   },
   {
     "id": "AAA002",
-    "name": "EMS",
+    "name": "EMS (에너지관리시스템)",
     "categoryCode": "AAA002",
     "categoryPath": [
       "EMS"
@@ -3344,7 +3344,7 @@
   },
   {
     "id": "AAA003001",
-    "name": "ECMS",
+    "name": "ECMS (발전소 전기설비 감시제어)",
     "categoryCode": "AAA003001",
     "categoryPath": [
       "SCADA"
@@ -3357,7 +3357,7 @@
   },
   {
     "id": "AAA003002",
-    "name": "PQMS",
+    "name": "PQMS (전력품질 감시시스템)",
     "categoryCode": "AAA003002",
     "categoryPath": [
       "SCADA"
@@ -3370,7 +3370,7 @@
   },
   {
     "id": "AAA003003",
-    "name": "SAS",
+    "name": "SAS (변전소 종합보호·자동화)",
     "categoryCode": "AAA003003",
     "categoryPath": [
       "SCADA"
@@ -3383,7 +3383,7 @@
   },
   {
     "id": "AAA004",
-    "name": "DMS",
+    "name": "DMS (배전관리시스템)",
     "categoryCode": "AAA004",
     "categoryPath": [
       "DMS"
@@ -3396,7 +3396,7 @@
   },
   {
     "id": "AAA005001",
-    "name": "BEMS",
+    "name": "BEMS (빌딩 에너지관리)",
     "categoryCode": "AAA005001",
     "categoryPath": [
       "xEMS"
@@ -3409,7 +3409,7 @@
   },
   {
     "id": "AAA005002",
-    "name": "FEMS",
+    "name": "FEMS (공장 에너지관리)",
     "categoryCode": "AAA005002",
     "categoryPath": [
       "xEMS"
@@ -3422,7 +3422,7 @@
   },
   {
     "id": "AAA006",
-    "name": "Micro Grid",
+    "name": "마이크로그리드 시스템",
     "categoryCode": "AAA006",
     "categoryPath": [
       "Micro Grid"
@@ -3435,7 +3435,7 @@
   },
   {
     "id": "AAA007001",
-    "name": "EV-CHARGER Solution",
+    "name": "전기차 충전 솔루션",
     "categoryCode": "AAA007001",
     "categoryPath": [
       "EV-CHARGER"
@@ -3448,7 +3448,7 @@
   },
   {
     "id": "AAA007002",
-    "name": "급속 충전기",
+    "name": "급속 충전기 (50~100kW, 직류)",
     "categoryCode": "AAA007002",
     "categoryPath": [
       "EV-CHARGER"
@@ -3461,7 +3461,7 @@
   },
   {
     "id": "AAA007003",
-    "name": "완속 충전기",
+    "name": "완속 충전기 (7·14kW, 교류)",
     "categoryCode": "AAA007003",
     "categoryPath": [
       "EV-CHARGER"
@@ -3474,7 +3474,7 @@
   },
   {
     "id": "AAA008",
-    "name": "AMRS",
+    "name": "AMRS (원격검침시스템)",
     "categoryCode": "AAA008",
     "categoryPath": [
       "AMRS"
@@ -3487,7 +3487,7 @@
   },
   {
     "id": "AAA019001",
-    "name": "AC System",
+    "name": "철도 교류(AC) 전력설비",
     "categoryCode": "AAA019001",
     "categoryPath": [
       "Railway Power Supply"
@@ -3500,7 +3500,7 @@
   },
   {
     "id": "AAA019002",
-    "name": "DC System",
+    "name": "철도 직류(DC) 전력설비 (DC 배전반·정류기)",
     "categoryCode": "AAA019002",
     "categoryPath": [
       "Railway Power Supply"
@@ -3513,7 +3513,7 @@
   },
   {
     "id": "AAA009001",
-    "name": "Substation",
+    "name": "변전소 EPC (시공·엔지니어링)",
     "categoryCode": "AAA009001",
     "categoryPath": [
       "Power Transmission"
@@ -3526,7 +3526,7 @@
   },
   {
     "id": "AAA009002",
-    "name": "FACTS",
+    "name": "FACTS (유연송전시스템)",
     "categoryCode": "AAA009002",
     "categoryPath": [
       "Power Transmission"
@@ -3539,7 +3539,7 @@
   },
   {
     "id": "AAA009003",
-    "name": "HVDC",
+    "name": "HVDC (초고압 직류송전)",
     "categoryCode": "AAA009003",
     "categoryPath": [
       "Power Transmission"
@@ -3552,7 +3552,7 @@
   },
   {
     "id": "AAA009004",
-    "name": "GIS",
+    "name": "GIS (가스절연개폐장치, 25.8~420kV)",
     "categoryCode": "AAA009004",
     "categoryPath": [
       "Power Transmission"
@@ -3565,7 +3565,7 @@
   },
   {
     "id": "AAA009005",
-    "name": "Power Transformer",
+    "name": "초고압 변압기 (Power Transformer)",
     "categoryCode": "AAA009005",
     "categoryPath": [
       "Power Transmission"
@@ -3578,7 +3578,7 @@
   },
   {
     "id": "AAA010005",
-    "name": "FCL",
+    "name": "FCL (한류기·고장전류 제한기)",
     "categoryCode": "AAA010005",
     "categoryPath": [
       "Power Distribution"
@@ -3591,7 +3591,7 @@
   },
   {
     "id": "AAA010006",
-    "name": "APS",
+    "name": "APS (아크 보호 시스템)",
     "categoryCode": "AAA010006",
     "categoryPath": [
       "Power Distribution"
@@ -3604,7 +3604,7 @@
   },
   {
     "id": "AAA011001",
-    "name": "E-House",
+    "name": "E-House (모듈형 전기실)",
     "categoryCode": "AAA011001",
     "categoryPath": [
       "Modular Substation"
@@ -3617,7 +3617,7 @@
   },
   {
     "id": "AAA011002",
-    "name": "MGS",
+    "name": "MGS (모듈형 Green 변전소)",
     "categoryCode": "AAA011002",
     "categoryPath": [
       "Modular Substation"
@@ -3630,7 +3630,7 @@
   },
   {
     "id": "AAA011003",
-    "name": "CSS",
+    "name": "CSS (컴팩트 2차 변전소)",
     "categoryCode": "AAA011003",
     "categoryPath": [
       "Modular Substation"
@@ -3643,7 +3643,7 @@
   },
   {
     "id": "AAA012",
-    "name": "PV System",
+    "name": "태양광 발전 시스템 (PV)",
     "categoryCode": "AAA012",
     "categoryPath": [
       "PV System"
@@ -3656,7 +3656,7 @@
   },
   {
     "id": "AAA014006",
-    "name": "모터보호용 배선용차단기 (MMS)",
+    "name": "Metasol MMS (모터보호용 배선용차단기)",
     "categoryCode": "AAA014006",
     "categoryPath": [
       "저압기기(LV)"
@@ -3669,7 +3669,7 @@
   },
   {
     "id": "AAA014009",
-    "name": "순간전압보상장치 (Sag Protector)",
+    "name": "Sag Protector (순간전압보상장치)",
     "categoryCode": "AAA014009",
     "categoryPath": [
       "저압기기(LV)"
@@ -3682,7 +3682,7 @@
   },
   {
     "id": "AAA014011",
-    "name": "디지털계측제어기 (DMC)",
+    "name": "DMC (디지털계측제어기)",
     "categoryCode": "AAA014011",
     "categoryPath": [
       "저압기기(LV)"
@@ -3695,7 +3695,7 @@
   },
   {
     "id": "AAA015002",
-    "name": "고압전자접촉기 (VC)",
+    "name": "VC (고압 전자접촉기)",
     "categoryCode": "AAA015002",
     "categoryPath": [
       "고압기기(MV)"
@@ -3708,7 +3708,7 @@
   },
   {
     "id": "AAA015003",
-    "name": "진공 인터럽터 (VI)",
+    "name": "VI (진공 인터럽터)",
     "categoryCode": "AAA015003",
     "categoryPath": [
       "고압기기(MV)"
@@ -3721,7 +3721,7 @@
   },
   {
     "id": "AAA015004",
-    "name": "한류형 전력퓨즈 (PF)",
+    "name": "PF (한류형 전력퓨즈)",
     "categoryCode": "AAA015004",
     "categoryPath": [
       "고압기기(MV)"
@@ -3734,7 +3734,7 @@
   },
   {
     "id": "AAA015006",
-    "name": "자동부하 전환개폐기 (ALTS)",
+    "name": "ALTS (자동부하 전환개폐기)",
     "categoryCode": "AAA015006",
     "categoryPath": [
       "고압기기(MV)"
@@ -3747,7 +3747,7 @@
   },
   {
     "id": "AAA017001",
-    "name": "Susol DC 기중차단기 및 개폐기",
+    "name": "Susol DC ACB·개폐기 (직류 기중차단기)",
     "categoryCode": "AAA017001",
     "categoryPath": [
       "DC 전력기기"
@@ -3760,7 +3760,7 @@
   },
   {
     "id": "AAA017003",
-    "name": "DC 접촉기 (MC)",
+    "name": "DC MC (직류 전자접촉기)",
     "categoryCode": "AAA017003",
     "categoryPath": [
       "DC 전력기기"
@@ -3773,7 +3773,7 @@
   },
   {
     "id": "AAA017004",
-    "name": "DC 초소형차단기 (MCB)",
+    "name": "DC MCB (직류 소형차단기)",
     "categoryCode": "AAA017004",
     "categoryPath": [
       "DC 전력기기"
@@ -3786,7 +3786,7 @@
   },
   {
     "id": "AAA017005",
-    "name": "DC 서지보호기 (SPD)",
+    "name": "DC SPD (직류 서지보호기)",
     "categoryCode": "AAA017005",
     "categoryPath": [
       "DC 전력기기"
@@ -3799,7 +3799,7 @@
   },
   {
     "id": "AAA017006",
-    "name": "DC 릴레이 (Relay)",
+    "name": "DC Relay (고전압 직류 릴레이)",
     "categoryCode": "AAA017006",
     "categoryPath": [
       "DC 전력기기"
@@ -3812,7 +3812,7 @@
   },
   {
     "id": "AAA018001",
-    "name": "데이터수집장치 (DAU)",
+    "name": "DAU (데이터수집장치)",
     "categoryCode": "AAA018001",
     "categoryPath": [
       "스마트 기기"
@@ -3825,7 +3825,7 @@
   },
   {
     "id": "AAA018002",
-    "name": "디지털 입출력기기 (I/O)",
+    "name": "디지털 입출력기기 (스마트 I/O)",
     "categoryCode": "AAA018002",
     "categoryPath": [
       "스마트 기기"
@@ -3838,7 +3838,7 @@
   },
   {
     "id": "AAA018003",
-    "name": "분기 계측기 (Feeder Meter)",
+    "name": "분기 계측기 (GIMAC-B Branch·E TAG)",
     "categoryCode": "AAA018003",
     "categoryPath": [
       "스마트 기기"
@@ -3851,7 +3851,7 @@
   },
   {
     "id": "AAA018005",
-    "name": "표시장치 (Display)",
+    "name": "표시장치 (판넬·감시반 디스플레이)",
     "categoryCode": "AAA018005",
     "categoryPath": [
       "스마트 기기"
@@ -3864,7 +3864,7 @@
   },
   {
     "id": "AAA018007",
-    "name": "기타 스마트 기기",
+    "name": "스마트 기기 부속 (테스터·휴대용 트립 모듈 등)",
     "categoryCode": "AAA018007",
     "categoryPath": [
       "스마트 기기"
@@ -3877,7 +3877,7 @@
   },
   {
     "id": "BBB006001",
-    "name": "M1000",
+    "name": "M1000 (고압 인버터)",
     "categoryCode": "BBB006001",
     "categoryPath": [
       "고압드라이브"
@@ -3890,7 +3890,7 @@
   },
   {
     "id": "BBB008001",
-    "name": "소프트스타터 (저압)",
+    "name": "저압 소프트스타터",
     "categoryCode": "BBB008001",
     "categoryPath": [
       "소프트스타터"
@@ -3903,7 +3903,7 @@
   },
   {
     "id": "BBB008002",
-    "name": "소프트스타터 (고압)",
+    "name": "고압 소프트스타터",
     "categoryCode": "BBB008002",
     "categoryPath": [
       "소프트스타터"
@@ -3916,7 +3916,7 @@
   },
   {
     "id": "BBB001021",
-    "name": "통합형 Safety",
+    "name": "통합형 Safety PLC",
     "categoryCode": "BBB001021",
     "categoryPath": [
       "PLC"
@@ -3929,7 +3929,7 @@
   },
   {
     "id": "BBB001022",
-    "name": "XSC/XSR(Safey PLC/Relay)",
+    "name": "XSC·XSR (Safety PLC·릴레이)",
     "categoryCode": "BBB001022",
     "categoryPath": [
       "PLC"

@@ -369,13 +369,14 @@ test.describe('라인업 현황 재설계 (2026-11-23)', () => {
 
 test.describe('제품 사진 재검수 (2026-11-23)', () => {
   test('자기 사진이 없는 제품은 다른 제품 사진 대신 "사진 없음"', async ({ page }) => {
-    // GIPAM2000(영문 사이트)은 자기 사진이 없다 — 예전에는 XGIPAM 사진이 대신 보였음
-    await page.goto('./#/products?q=GIPAM2000');
-    const card = page.getByTestId('pcard-EN-P00051');
+    // SSR(유성 감속기, Solution Square)은 자기 사진이 없다 — 분류 공통 사진을 대신 쓰지 않음
+    // (GIPAM2000 은 2026-12-01 영문 제품 페이지의 자기 사진을 받아 이 예시에서 뺌)
+    await page.goto('./#/products?q=SSR');
+    const card = page.getByTestId('pcard-SSQ-167-SSR');
     await expect(card).toBeVisible();
     await expect(card.locator('.pcard__pic img')).toHaveCount(0);
     await expect(card).toContainText('사진 없음');
-    await page.goto('./#/product/EN-P00051');
+    await page.goto('./#/product/SSQ-167-SSR');
     await expect(page.locator('.pg-hero__media')).toContainText('사진 없음');
     await expect(page.locator('.pg-hero__media img')).toHaveCount(0);
   });
