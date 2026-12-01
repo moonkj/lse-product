@@ -107,7 +107,16 @@ function decodeEntities(s) {
 /** 카테고리형 제품(분류 페이지 자체가 제품 소개, id = 분류 코드 — 2026-11-27) */
 const isCategoryProduct = (pid) => /^[A-Z]{3}\d{3,}$/.test(pid);
 async function getProductEntity(pid) {
-  if (isCategoryProduct(pid)) return { c_code: pid, p_name: undefined, p_ssq_yn: undefined, p_ssq_link: undefined };
+  // Solution Square 제품(SSQ-<분류번호>[-모델]) — 자료는 그 분류에서
+  const ssq = /^SSQ-(\d+)/.exec(pid);
+  if (ssq) return { c_code: '', p_name: undefined, p_ssq_yn: 'Y', p_ssq_link: `/product/category/${ssq[1]}` };
+  if (isCategoryProduct(pid)) {
+    // 분류 페이지 #hd_entity 의 c_ssq_yn·c_ssq_link (자동화 분류는 자료가 Solution Square 에 있음)
+    const html = await get(`${WWW}/ko/product/category/${pid}`, { json: false });
+    const m = html.match(/id="hd_entity" value="([^"]*)"/);
+    const e = m ? JSON.parse(decodeEntities(m[1])) : {};
+    return { c_code: pid, p_name: e.c_name, p_ssq_yn: e.c_ssq_yn, p_ssq_link: e.c_ssq_link };
+  }
   const html = await get(`${WWW}/ko/product/view/${pid}`, { json: false });
   const m = html.match(/id="hd_entity" value="([^"]*)"/);
   if (!m) throw new Error(`#hd_entity 없음`);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T23:52:13.966Z",
+  "generatedAt": "2026-12-01T00:08:43.821Z",
   "products": {
     "AAA001001": {
       "source": "www",
@@ -647,29 +647,167 @@
       "docs": []
     },
     "BBB001021": {
-      "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=BBB001021",
-      "docs": []
+      "source": "ssq",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/872",
+      "docs": [
+        {
+          "type": "manual",
+          "title": "통합형 Safety PLC 사용 설명서",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17653354769010/Safety%20PLC_%EC%82%AC%EC%9A%A9%EC%9E%90%20%EB%A7%A4%EB%89%B4%EC%96%BC_V1.0_KR_1210.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-12-10"
+        },
+        {
+          "type": "catalog",
+          "title": "통합형 Safety PLC 카탈로그",
+          "url": "https://ssq.ls-electric.com/uploads/document/17645462469540/Safety%20PLC_K_202511.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-12-01"
+        }
+      ]
     },
     "BBB001022": {
-      "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=BBB001022",
-      "docs": []
+      "source": "ssq",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/870",
+      "docs": [
+        {
+          "type": "manual",
+          "title": "XSC D16P4 Safety Controller 사용 설명서",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17660421063180/XSC-D16P4_v1.0_kor_1218.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-12-18"
+        },
+        {
+          "type": "manual",
+          "title": "통합형 Safety PLC 사용 설명서",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17653354769010/Safety%20PLC_%EC%82%AC%EC%9A%A9%EC%9E%90%20%EB%A7%A4%EB%89%B4%EC%96%BC_V1.0_KR_1210.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-12-10"
+        },
+        {
+          "type": "catalog",
+          "title": "통합형 Safety PLC 카탈로그",
+          "url": "https://ssq.ls-electric.com/uploads/document/17645462469540/Safety%20PLC_K_202511.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-12-01"
+        },
+        {
+          "type": "catalog",
+          "title": "XSC/XSR 카탈로그",
+          "url": "https://ssq.ls-electric.com/uploads/document/17561900169740/Safety%20Solution%20XSC_XSR_K_20250821.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-09-25"
+        },
+        {
+          "type": "manual",
+          "title": "XSR OS2 Safety Relay 사용 설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/17579197499770/XSR-OS2C_S__V1.0_kor.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-09-25"
+        }
+      ]
     },
     "BBB006001": {
-      "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=BBB006001",
-      "docs": []
+      "source": "ssq",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/280",
+      "docs": [
+        {
+          "type": "catalog",
+          "title": "M1000 카탈로그",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17488260949970/M1000_Catalog_KR_202505.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-06-03"
+        },
+        {
+          "type": "manual",
+          "title": "LSMV M1000/M1000A Manual(KR, EN)",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17288938207720/M1000(M1000A)%20%ED%95%9C%EA%B8%80%EB%A9%94%EB%89%B4%EC%96%BC(KR).pdf",
+          "lang": "ko",
+          "updatedAt": "2024-10-15"
+        }
+      ]
     },
     "BBB008001": {
-      "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=BBB008001",
-      "docs": []
+      "source": "ssq",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/106",
+      "docs": [
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_ SSMe User Manual_20210915.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16401469235270/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_%20SSMe%20User%20Manual_20210915.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_SSMi User Manual_20210915.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16401469263800/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%20User%20Manual_20210915.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_SSMi 1200V User Manual_250821.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17557513369530/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%201200V%20User%20Manual_250821.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "catalog",
+          "title": "소프트스타터 (Soft Starter) 카탈로그",
+          "url": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-03-28"
+        },
+        {
+          "type": "catalog",
+          "title": "자동화솔루션 공사지명원 202404",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17364838772660/%EC%9E%90%EB%8F%99%ED%99%94%EC%86%94%EB%A3%A8%EC%85%98%20%EA%B3%B5%EC%82%AC%EC%A7%80%EB%AA%85%EC%9B%90_202404_KR.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-01-10"
+        }
+      ]
     },
     "BBB008002": {
-      "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=BBB008002",
-      "docs": []
+      "source": "ssq",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/106",
+      "docs": [
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_ SSMe User Manual_20210915.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16401469235270/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_%20SSMe%20User%20Manual_20210915.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_SSMi User Manual_20210915.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16401469263800/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%20User%20Manual_20210915.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_SSMi 1200V User Manual_250821.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17557513369530/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%201200V%20User%20Manual_250821.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "catalog",
+          "title": "소프트스타터 (Soft Starter) 카탈로그",
+          "url": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-03-28"
+        },
+        {
+          "type": "catalog",
+          "title": "자동화솔루션 공사지명원 202404",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17364838772660/%EC%9E%90%EB%8F%99%ED%99%94%EC%86%94%EB%A3%A8%EC%85%98%20%EA%B3%B5%EC%82%AC%EC%A7%80%EB%AA%85%EC%9B%90_202404_KR.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-01-10"
+        }
+      ]
     },
     "D420271": {
       "source": "www",
@@ -7357,6 +7495,33 @@
           "type": "catalog",
           "title": "Smart Workbench 제품 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/16780633741940/Smart%20Workbench_catalog_K_202212.pdf"
+        }
+      ]
+    },
+    "SSQ-679": {
+      "source": "ssq",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/679",
+      "docs": [
+        {
+          "type": "manual",
+          "title": "머신 비전 서비스 메뉴얼 (서비스 메뉴얼_스펙 및 설치.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16975330121680/%EC%84%9C%EB%B9%84%EC%8A%A4%20%EB%A9%94%EB%89%B4%EC%96%BC_%EC%8A%A4%ED%8E%99%20%EB%B0%8F%20%EC%84%A4%EC%B9%98.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-10-17"
+        },
+        {
+          "type": "manual",
+          "title": "머신 비전 서비스 메뉴얼 (서비스 메뉴얼_트러블 슈팅.pdf)",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/16975330121681/%EC%84%9C%EB%B9%84%EC%8A%A4%20%EB%A9%94%EB%89%B4%EC%96%BC_%ED%8A%B8%EB%9F%AC%EB%B8%94%20%EC%8A%88%ED%8C%85.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-10-17"
+        },
+        {
+          "type": "manual",
+          "title": "머신 비전 메뉴얼",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/16975328649840/LSV%20%ED%95%9C%EA%B8%80%20%EB%A9%94%EB%89%B4%EC%96%BC.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-10-17"
         }
       ]
     },
