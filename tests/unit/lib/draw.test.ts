@@ -691,20 +691,49 @@ describe('같은 단선도 정리 (dedupeSaved, 2026-11-27)', () => {
   });
 });
 
-describe('선 경로 — 위아래 상자 가운데가 조금 어긋나도 곧은 선 (2026-12-01)', async () => {
-  const { edgePath } = await import('../../../src/lib/draw/geometry');
-  const { nodeSize } = await import('../../../src/lib/draw/model');
-  it('수전(source) → 특고압반: 가운데 차이 6px 이면 꺾이지 않음, 차이가 크면 꺾임', () => {
-    const src = { id: 's', kind: 'source' as const, x: 100, y: 0 };
-    const sw = nodeSize(src).w;
-    const panel = { id: 'p', kind: 'panel' as const, eq: 'mv-swgr', x: 100 + sw / 2 - 90, y: 200 };
-    const pw = nodeSize(panel).w;
-    panel.x = 100 + sw / 2 - pw / 2 + 6; // 가운데 6px 어긋남
-    const d = edgePath(src as never, panel as never);
-    const xs = [...d.matchAll(/[MH](-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
-    expect(new Set(xs).size).toBe(1);
-    const far = { ...panel, x: panel.x + 200 };
-    const d2 = edgePath(src as never, far as never);
-    expect(new Set([...d2.matchAll(/[MH](-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]))).size).toBeGreaterThan(1);
+describe('선 끝 자리 고정 (2026-12-01 "붙은 곳은 움직이지 않아야")', async () => {
+  const { edgeEnds, edgePath } = await import('../../../src/lib/draw/geometry');
+  const { connect: conn, moveNode: mv } = await import('../../../src/lib/draw/ops');
+  it('상자 끝은 늘 아랫변·윗변 가운데, 모선 쪽 자리는 이을 때 정해져 다른 상자를 옮겨도 그대로', () => {
+    const tr = makeNode('equipment', 100, 0, 'cast-tr');
+    const bus = makeNode('bus', 0, 300);
+    const panel = makeNode('panel', 400, 500, 'lv-swgr');
+    let d: Diagram = { ...emptyDiagram('t'), nodes: [tr, bus, panel] };
+    d = conn(conn(d, tr.id, bus.id), bus.id, panel.id);
+    const eBus = d.edges.find((e) => e.from === bus.id)!;
+    expect(eBus.fx).toBeTypeOf('number');
+    const before = edgeEnds(d.nodes[1], d.nodes[2], eBus);
+    // 아래 반을 옆으로 옮겨도 모선 쪽 붙는 자리(x1)는 그대로
+    const d2 = mv(d, panel.id, 700, 520);
+    const after = edgeEnds(d2.nodes.find((n) => n.id === bus.id)!, d2.nodes.find((n) => n.id === panel.id)!, d2.edges.find((e) => e.id === eBus.id));
+    expect(after.x1).toBe(before.x1);
+    // 상자 쪽 끝은 그 상자 윗변 가운데
+    const pn = d2.nodes.find((n) => n.id === panel.id)!;
+    expect(after.y2).toBe(pn.y);
+  });
+  it('가운데가 같으면 곧은 선', () => {
+    const a = makeNode('source', 100, 0);
+    const b = { ...makeNode('equipment', 0, 200, 'cast-tr') };
+    const ea = edgeEnds(a, b);
+    b.x += ea.x1 - ea.x2;
+    expect(edgePath(a, b)).toMatch(/^M[\d.]+,[\d.]+ V[\d.]+$/);
+  });
+});
+
+describe('연결 안내 (2026-12-01)', async () => {
+  const { connectionGuide } = await import('../../../src/lib/draw/guide');
+  const { connect: conn } = await import('../../../src/lib/draw/ops');
+  it('22.9kV 피뢰기 → 22.9kV 수전은 연결 가능, 380V 모선은 전압이 달라 불가(이유 표시)', () => {
+    const src = makeNode('source', 100, 0);
+    const tr = makeNode('equipment', 100, 200, 'cast-tr');
+    const bus = makeNode('bus', 60, 400);
+    const la = makeNode('equipment', 500, 0, 'la');
+    let d: Diagram = { ...emptyDiagram('t'), nodes: [src, tr, bus, la] };
+    d = conn(conn(d, src.id, tr.id), tr.id, bus.id);
+    const g = connectionGuide(d, la.id)!;
+    expect(g.ok.map((t) => t.id), JSON.stringify(g)).toContain(src.id);
+    const b = g.blocked.find((t) => t.id === bus.id);
+    expect(b, JSON.stringify(g)).toBeTruthy();
+    expect(b!.reason).toBeTruthy();
   });
 });

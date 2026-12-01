@@ -88,6 +88,9 @@ export interface DEdge {
   id: string;
   from: string;
   to: string;
+  /** 모선 쪽 끝의 붙는 자리 (모선 왼쪽에서 px) — 한 번 정하면 다른 상자를 움직여도 그대로 (2026-12-01) */
+  fx?: number;
+  tx?: number;
   /** 피더 전선 굵기 (mm²) — 단락전류·전압강하 */
   cable?: number;
   /** 피더 길이 (m) */

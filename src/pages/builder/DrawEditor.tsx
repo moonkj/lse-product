@@ -4,7 +4,7 @@
  * 잘못 이은 곳·잘못 넣은 품목은 이유와 '제안대로 고치기'. 여러 장 저장, 되돌리기, 제품 목록·CSV.
  * 마우스 없이: 상자는 버튼(Tab), 방향키 이동, Delete 지우기, '연결하기' → 대상 상자 누르기.
  */
-import { useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getData, productImageUrl, type SpecsMap } from '../../data/load';
 import CoverageBadge from '../../components/common/CoverageBadge';
@@ -45,6 +45,7 @@ import {
   addNode,
   applyDFix,
   connect,
+  placeBelow,
   diagramBom,
   diagramBomCsv,
   bomByFormat,
@@ -68,7 +69,8 @@ import { FEEDER_EQ, feederMap, feederPlan, feederVoltageDrop, pinFeederFixes } f
 import { variantFor } from '../../lib/draw/ratings';
 import { downstreamKW, transformerLoadPct } from '../../lib/draw/load';
 import { diagramFile, readDiagramFile } from '../../lib/draw/share';
-import { edgePath, portPoint } from '../../lib/draw/geometry';
+import { edgeEnds, edgePath, portPoint } from '../../lib/draw/geometry';
+import { connectionGuide, type ConnectionGuide } from '../../lib/draw/guide';
 import { decodeDiagram, diagramShareUrl, encodeDiagram } from '../../lib/draw/share';
 import { diagramSvgWithImages } from '../../lib/draw/exportSvg';
 import DiagramManager from './DiagramManager';
@@ -100,7 +102,9 @@ export default function DrawEditor() {
   const st = useDrawStore();
   const specsState = useSpecs('builder');
   const specs = specsState.status === 'ready' ? specsState.map : undefined;
-  const issues = useMemo(() => validateDiagram(d, specs), [d, specs]);
+  // 검사는 한 박자 늦게 (끌어 옮기는 동안 매 프레임 전체 검사를 돌리지 않게, 2026-12-01 렉)
+  const dv = useDeferredValue(d);
+  const issues = useMemo(() => validateDiagram(dv, specs), [dv, specs]);
   const summary = summarizeDiagram(d, issues);
   const [sel, setSel] = useState<Sel>(null);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
@@ -160,19 +164,31 @@ export default function DrawEditor() {
     if (say) announce(say);
   };
 
-  /** 보이는 화면 가운데 근처 빈 자리 */
-  const freeSpot = (): { x: number; y: number } => {
-    const w = wrapRef.current;
-    const cx = w ? (w.scrollLeft + w.clientWidth / 2) / zoom - 75 : 300;
-    const cy = w ? (w.scrollTop + 80) / zoom : 60;
-    let y = cy;
-    while (d.nodes.some((n) => Math.abs(n.x - cx) < 140 && Math.abs(n.y - y) < 100)) y += 120;
-    return { x: cx, y };
+  /** 보이는 화면 가운데 근처 빈 자리 — 상자 실제 크기·여백(30px)으로 겹치지 않는 곳 (2026-12-01: 새 상자가 기존 상자 위에 겹쳐 놓이던 문제) */
+  const freeSpot = (size: { w: number; h: number } = { w: 150, h: 100 }): { x: number; y: number } => {
+    const wr = wrapRef.current;
+    const cx = wr ? (wr.scrollLeft + wr.clientWidth / 2) / zoom - size.w / 2 : 300;
+    const cy = wr ? (wr.scrollTop + 80) / zoom : 60;
+    const M = 30;
+    const free = (x: number, y: number) =>
+      d.nodes.every((n) => {
+        const s0 = nodeSize(n);
+        return x + size.w + M <= n.x || n.x + s0.w + M <= x || y + size.h + M <= n.y || n.y + s0.h + M <= y;
+      });
+    // 가운데에서 오른쪽·왼쪽으로 번갈아, 그다음 아래로
+    for (let dy = 0; dy < 3000; dy += 40)
+      for (const dx of [0, 200, -200, 400, -400, 600, -600]) {
+        const x = Math.max(0, cx + dx);
+        const y = Math.max(0, cy + dy);
+        if (free(x, y)) return { x, y };
+      }
+    return { x: cx, y: cy };
   };
 
   const addFromPalette = (code: string, at?: { x: number; y: number }) => {
     const [kind, eq] = code.split(':') as [DNode['kind'], string | undefined];
-    const p = at ?? freeSpot();
+    const probe = makeNode(kind, 0, 0, eq || undefined);
+    const p = at ?? freeSpot(nodeSize(probe));
     const n = makeNode(kind, p.x, p.y, eq || undefined);
     let next = addNode(d, n);
     // 고른 상자 아래에 붙여 놓기: 고른 상자가 있으면 바로 잇는다
@@ -191,7 +207,29 @@ export default function DrawEditor() {
 
   /* ── 상자 끌어 옮기기 · 연결점 끌어 잇기 ── */
   const drag = useRef<{ id: string; sx: number; sy: number; ox: number; oy: number; before: Diagram; moved: boolean } | null>(null);
-  const [wire, setWire] = useState<{ from: string; x: number; y: number } | null>(null);
+  // 연결선 끌기: 시작 상자만 상태로, 끝점은 화면에 직접 그림(마우스가 움직일 때마다 편집기 전체를 다시 그리지 않게)
+  const [wire, setWire] = useState<{ from: string } | null>(null);
+  const wirePathRef = useRef<SVGPathElement>(null);
+  // 마우스 움직임은 한 프레임에 한 번만 반영
+  const rafId = useRef(0);
+  const pending = useRef<(() => void) | null>(null);
+  const schedule = (fn: () => void) => {
+    pending.current = fn;
+    if (!rafId.current)
+      rafId.current = requestAnimationFrame(() => {
+        rafId.current = 0;
+        const f = pending.current;
+        pending.current = null;
+        f?.();
+      });
+  };
+  const flush = () => {
+    if (rafId.current) cancelAnimationFrame(rafId.current);
+    rafId.current = 0;
+    const f = pending.current;
+    pending.current = null;
+    f?.();
+  };
 
   const toCanvas = (cx: number, cy: number) => {
     const r = canvasRef.current!.getBoundingClientRect();
@@ -211,9 +249,29 @@ export default function DrawEditor() {
     const dy = (ev.clientY - g.sy) / zoom;
     if (!g.moved && Math.hypot(dx, dy) < 4) return;
     g.moved = true;
-    st.replace(moveNode(useDrawStore.getState().diagrams[useDrawStore.getState().currentId], g.id, g.ox + dx, g.oy + dy));
+    schedule(() => {
+      const cur = useDrawStore.getState().diagrams[useDrawStore.getState().currentId];
+      const me = cur.nodes.find((x) => x.id === g.id);
+      let nx = g.ox + dx;
+      // 이어진 상자와 가운데가 10px 안이면 가운데를 맞춰 붙임 — 붙는 자리는 그대로, 선은 곧게 (2026-12-01)
+      if (me && me.kind !== 'bus') {
+        const w = nodeSize(me).w;
+        for (const e of cur.edges) {
+          const oid = e.from === g.id ? e.to : e.to === g.id ? e.from : null;
+          const o = oid ? cur.nodes.find((x) => x.id === oid) : undefined;
+          if (!o || o.kind === 'bus') continue;
+          const oc = o.x + nodeSize(o).w / 2;
+          if (Math.abs(nx + w / 2 - oc) <= 10) {
+            nx = oc - w / 2;
+            break;
+          }
+        }
+      }
+      st.replace(moveNode(cur, g.id, nx, g.oy + dy));
+    });
   };
   const onNodePointerUp = (n: DNode) => {
+    flush();
     const g = drag.current;
     drag.current = null;
     if (g?.moved) st.commitFrom(g.before);
@@ -237,9 +295,10 @@ export default function DrawEditor() {
     if (!n) return;
     const w = snap(g.w + (ev.clientX - g.sx) / zoom);
     const h = snap(g.h + (ev.clientY - g.sy) / zoom);
-    st.replace(updateNode(cur, g.id, n.kind === 'bus' ? { w: Math.min(2000, Math.max(160, w)) } : { w: Math.min(SIZE_MAX.w, Math.max(SIZE_MIN.w, w)), h: Math.min(SIZE_MAX.h, Math.max(SIZE_MIN.h, h)) }));
+    schedule(() => st.replace(updateNode(cur, g.id, n.kind === 'bus' ? { w: Math.min(2000, Math.max(160, w)) } : { w: Math.min(SIZE_MAX.w, Math.max(SIZE_MIN.w, w)), h: Math.min(SIZE_MAX.h, Math.max(SIZE_MIN.h, h)) })));
   };
   const onResizeUp = () => {
+    flush();
     const g = sizing.current;
     sizing.current = null;
     if (g) st.commitFrom(g.before);
@@ -295,13 +354,19 @@ export default function DrawEditor() {
   const onPortDown = (ev: RPointerEvent, n: DNode) => {
     ev.stopPropagation();
     ev.preventDefault();
-    const p = toCanvas(ev.clientX, ev.clientY);
-    setWire({ from: n.id, ...p });
+    setWire({ from: n.id });
     (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
   };
   const onPortMove = (ev: RPointerEvent) => {
     if (!wire) return;
-    setWire({ ...wire, ...toCanvas(ev.clientX, ev.clientY) });
+    const a = d.nodes.find((x) => x.id === wire.from);
+    const el = wirePathRef.current;
+    if (!a || !el) return;
+    const p = toCanvas(ev.clientX, ev.clientY);
+    const sp = portPoint(a);
+    // 놓았을 때 그려질 선과 같은 꺾은선 모양으로 미리 보여 줌
+    const ym = p.y >= sp.y ? sp.y + Math.max(10, (p.y - sp.y) / 2) : sp.y + 16;
+    el.setAttribute('d', `M${sp.x},${sp.y} V${ym} H${p.x} V${p.y}`);
   };
   const onPortUp = (ev: RPointerEvent) => {
     if (!wire) return;
@@ -342,12 +407,24 @@ export default function DrawEditor() {
     if (n.kind === 'equipment' && n.loadKW) return `${n.loadKW * (n.qty ?? 1)}kW`;
     return undefined;
   };
-  const nodeIssues = (id: string) => issues.filter((i) => i.node === id);
+  const issuesByNode = useMemo(() => {
+    const m = new Map<string, DIssue[]>();
+    for (const i of issues) if (i.node) m.set(i.node, [...(m.get(i.node) ?? []), i]);
+    return m;
+  }, [issues]);
+  const nodeIssues = (id: string) => issuesByNode.get(id) ?? NO_ISSUES;
   const edgeIssues = new Map<string, DIssue['severity']>();
   for (const i of issues) if (i.edge && i.severity !== 'info') edgeIssues.set(i.edge, i.severity === 'error' || edgeIssues.get(i.edge) === 'error' ? 'error' : 'warn');
 
+  const nodeById = useMemo(() => new Map(d.nodes.map((n) => [n.id, n])), [d.nodes]);
   const selNode = sel?.type === 'node' ? d.nodes.find((n) => n.id === sel.id) : undefined;
   const selEdge = sel?.type === 'edge' ? d.edges.find((e) => e.id === sel.id) : undefined;
+  // 연결 안내 (2026-12-01): 연결하기·연결점 끌기 중이거나, 고른 상자가 아직 아무 데도 이어지지 않았으면
+  const guideFrom = connectFrom ?? wire?.from ?? (selNode && !d.edges.some((e) => e.from === selNode.id || e.to === selNode.id) ? selNode.id : null);
+  const guideKey = useDeferredValue(guideFrom);
+  const guide = useMemo<ConnectionGuide | null>(() => (guideKey ? connectionGuide(dv, guideKey, specs) : null), [guideKey, dv, specs]);
+  const guideOk = useMemo(() => new Set(guide?.ok.map((t) => t.id) ?? []), [guide]);
+  const guideBlocked = useMemo(() => new Map(guide?.blocked.map((t) => [t.id, t.reason ?? '']) ?? []), [guide]);
 
   const [note, setNote] = useState<{ kind: 'loaded' | 'bad' | 'copied' | 'manual' | 'file' | 'badfile' | 'deleted' | 'deduped'; url?: string } | null>(() => (DEDUPED_ON_LOAD && !dedupeNoticeShown ? ((dedupeNoticeShown = true), { kind: 'deduped', url: String(DEDUPED_ON_LOAD) }) : null));
   const saveError = useDrawStore((s) => s.saveError);
@@ -672,7 +749,14 @@ export default function DrawEditor() {
       )}
       {connectFrom && (
         <p className="drw-connecting" role="status" data-testid="draw-connecting">
-          '{nodeTitle(d.nodes.find((n) => n.id === connectFrom)!)}'에서 이을 상자를 누르세요. <button type="button" onClick={() => setConnectFrom(null)}>그만두기 (Esc)</button>
+          '{nodeTitle(d.nodes.find((n) => n.id === connectFrom)!)}'에서 이을 상자를 누르세요.
+          {guide && guide.from === connectFrom && (
+            <span className="drw-connecting__guide" data-testid="draw-connecting-guide">
+              {' '}
+              파란 점선 상자 {guide.ok.length}개에 이을 수 있습니다{guide.blocked.length > 0 ? ` · 흐린 상자 ${guide.blocked.length}개는 전압 등이 맞지 않아 이을 수 없음` : ''}.
+            </span>
+          )}{' '}
+          <button type="button" onClick={() => setConnectFrom(null)}>그만두기 (Esc)</button>
         </p>
       )}
 
@@ -717,13 +801,13 @@ export default function DrawEditor() {
             <div className="drw-canvas__inner" style={{ transform: `scale(${zoom})`, width: CANVAS_W, height: CANVAS_H }}>
               <svg className="drw-edges" width={CANVAS_W} height={CANVAS_H} aria-hidden="true">
                 {d.edges.map((e) => {
-                  const a = d.nodes.find((n) => n.id === e.from);
-                  const b = d.nodes.find((n) => n.id === e.to);
+                  const a = nodeById.get(e.from);
+                  const b = nodeById.get(e.to);
                   if (!a || !b) return null;
-                  const path = edgePath(a, b);
+                  const path = edgePath(a, b, e);
                   const sev = edgeIssues.get(e.id);
                   return (
-                    <g key={e.id} className={`drw-edge${sev ? ` drw-edge--${sev}` : ''}${sel?.type === 'edge' && sel.id === e.id ? ' is-selected' : ''}${simResult?.edges.get(e.id) === 'dead' ? ' drw-edge--simdead' : simResult?.edges.get(e.id) === 'backup' ? ' drw-edge--simbackup' : ''}`} data-testid={`draw-edge-${e.id}`}>
+                    <g key={e.id} className={`drw-edge${sev ? ` drw-edge--${sev}` : ''}${sel?.type === 'edge' && sel.id === e.id ? ' is-selected' : ''}${sel?.type === 'node' && (e.from === sel.id || e.to === sel.id) ? ' is-linked' : ''}${simResult?.edges.get(e.id) === 'dead' ? ' drw-edge--simdead' : simResult?.edges.get(e.id) === 'backup' ? ' drw-edge--simbackup' : ''}`} data-testid={`draw-edge-${e.id}`}>
                       <path d={path} className="drw-edge__hit" onPointerDown={(ev) => (ev.stopPropagation(), setSel({ type: 'edge', id: e.id }))} />
                       <path d={path} className="drw-edge__line" />
                     </g>
@@ -733,7 +817,7 @@ export default function DrawEditor() {
                   const a = d.nodes.find((n) => n.id === wire.from);
                   if (!a) return null;
                   const s = portPoint(a);
-                  return <path className="drw-wire" d={`M${s.x},${s.y} L${wire.x},${wire.y}`} />;
+                  return <path ref={wirePathRef} className="drw-wire" d={`M${s.x},${s.y} L${s.x},${s.y}`} />;
                 })()}
               </svg>
               {d.nodes.map((n) => (
@@ -747,6 +831,8 @@ export default function DrawEditor() {
                   issues={nodeIssues(n.id)}
                   selected={sel?.type === 'node' && sel.id === n.id}
                   connectTarget={!!connectFrom && connectFrom !== n.id}
+                  guide={guide && guide.from !== n.id ? (guideOk.has(n.id) ? 'ok' : guideBlocked.has(n.id) ? 'blocked' : undefined) : undefined}
+                  guideReason={guideBlocked.get(n.id)}
                   sim={simResult?.nodes.get(n.id)}
                   onPointerDown={(e) => onNodePointerDown(e, n)}
                   onPointerMove={onNodePointerMove}
@@ -762,6 +848,22 @@ export default function DrawEditor() {
                   onPortUp={onPortUp}
                 />
               ))}
+              {/* 접점 — 선이 상자에 붙는 자리를 상자 위에 점으로 (2026-12-01: 움직여 봐야 어디 연결됐는지 보이던 문제) */}
+              <svg className="drw-joints" width={CANVAS_W} height={CANVAS_H} aria-hidden="true">
+                {d.edges.map((e) => {
+                  const a = nodeById.get(e.from);
+                  const b = nodeById.get(e.to);
+                  if (!a || !b) return null;
+                  const p = edgeEnds(a, b, e);
+                  const sev = edgeIssues.get(e.id);
+                  return (
+                    <g key={e.id} className={`drw-joint${sev ? ` drw-joint--${sev}` : ''}${(sel?.type === 'edge' && sel.id === e.id) || (sel?.type === 'node' && (e.from === sel.id || e.to === sel.id)) ? ' is-selected' : ''}`}>
+                      <circle cx={p.x1} cy={p.y1} r={4} />
+                      <circle cx={p.x2} cy={p.y2} r={4} />
+                    </g>
+                  );
+                })}
+              </svg>
               {d.nodes.length === 0 && (
                 <div className="drw-empty" data-testid="draw-empty">
                   <b>빈 단선도입니다</b>
@@ -803,6 +905,7 @@ export default function DrawEditor() {
           onSelect={setSel}
           onConnect={(id) => (setConnectFrom(id), announce('이을 상자를 누르세요'))}
           onOpenPanel={setPanelOpen}
+          guide={guide}
         />
       </div>
 
@@ -843,6 +946,9 @@ interface NodeBoxProps {
   issues: DIssue[];
   selected: boolean;
   connectTarget: boolean;
+  /** 연결 안내: 이을 수 있음 / 없음 */
+  guide?: 'ok' | 'blocked';
+  guideReason?: string;
   onPointerDown: (e: RPointerEvent) => void;
   onPointerMove: (e: RPointerEvent) => void;
   onPointerUp: () => void;
@@ -854,7 +960,7 @@ interface NodeBoxProps {
   onPortUp: (e: RPointerEvent) => void;
 }
 
-function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues, selected, connectTarget, onPointerDown, onPointerMove, onPointerUp, onKeyDown, onClick, onDoubleClick, onPortDown, onPortMove, onPortUp }: NodeBoxProps) {
+function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues, selected, connectTarget, guide, guideReason, onPointerDown, onPointerMove, onPointerUp, onKeyDown, onClick, onDoubleClick, onPortDown, onPortMove, onPortUp }: NodeBoxProps) {
   const s = nodeSize(n);
   const errors = issues.filter((i) => i.severity === 'error').length;
   const warns = issues.filter((i) => i.severity === 'warn').length;
@@ -875,7 +981,8 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
   const itemSummary = (n.items ?? []).map((i) => `${eqById(i.eq)?.abbr ?? eqName(i.eq)}${i.qty && i.qty > 1 ? `×${i.qty}` : ''}`);
   return (
     <div
-      className={`drw-node drw-node--${n.kind} drw-node--${state}${selected ? ' is-selected' : ''}${connectTarget ? ' is-target' : ''}`}
+      className={`drw-node drw-node--${n.kind} drw-node--${state}${selected ? ' is-selected' : ''}${connectTarget && guide !== 'blocked' ? ' is-target' : ''}${guide ? ` is-guide-${guide}` : ''}`}
+      data-guide={guide}
       style={{ left: n.x, top: n.y, width: s.w, height: s.h }}
       data-sim={sim && sim !== 'normal' ? sim : undefined}
       data-sim-label={sim ? SIM_LABEL[sim] : undefined}
@@ -884,7 +991,7 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
         type="button"
         className="drw-node__body"
         data-node={n.id}
-        title={[title, sub, p?.name, note].filter(Boolean).join(' · ')}
+        title={[title, sub, p?.name, note, guide === 'blocked' && guideReason ? `이을 수 없음: ${guideReason}` : guide === 'ok' ? '이을 수 있음' : ''].filter(Boolean).join(' · ')}
         aria-pressed={selected}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -1023,7 +1130,11 @@ interface InspectorProps {
   onSelect: (s: Sel) => void;
   onConnect: (id: string) => void;
   onOpenPanel: (id: string) => void;
+  /** 고른 상자의 연결 안내 */
+  guide?: ConnectionGuide | null;
 }
+
+const NO_ISSUES: DIssue[] = [];
 
 function fitNote(productId: string, v: VoltageId | undefined, specs?: SpecsMap): { ok: boolean | null; text: string } {
   if (!specs) return { ok: null, text: '정격 불러오는 중' };
@@ -1036,7 +1147,7 @@ function fitNote(productId: string, v: VoltageId | undefined, specs?: SpecsMap):
   return kv >= vo.kV * 0.95 ? { ok: true, text: '전압 맞음' } : { ok: false, text: `최대 ${kv}kV — 안 맞음` };
 }
 
-function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, onConnect, onOpenPanel }: InspectorProps) {
+function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, onConnect, onOpenPanel, guide }: InspectorProps) {
   if (edge) {
     const a = d.nodes.find((n) => n.id === edge.from);
     const b = d.nodes.find((n) => n.id === edge.to);
@@ -1197,6 +1308,45 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
       {list.length === 0 ? <p className="drw-panel__ok">이 상자에는 확인할 점이 없습니다.</p> : <IssueList issues={list} onApply={onApply} />}
 
       <h3 className="drw-panel__h">연결 {conns.length}</h3>
+      {guide && guide.from === n.id && (
+        <div className="drw-guide" data-testid="draw-guide">
+          <p className="drw-guide__h">
+            {conns.length === 0 ? '아직 이어지지 않았습니다. ' : ''}이을 수 있는 곳 <b>{guide.ok.length}</b>
+            {guide.blocked.length > 0 && <span className="drw-guide__muted"> · 이을 수 없는 곳 {guide.blocked.length}</span>}
+          </p>
+          {guide.ok.length > 0 ? (
+            <ul className="drw-guide__list">
+              {guide.ok.slice(0, 6).map((t) => {
+                const m = d.nodes.find((x) => x.id === t.id)!;
+                const [a, b] = m.y <= n.y ? [m.id, n.id] : [n.id, m.id];
+                return (
+                  <li key={t.id}>
+                    <span>{t.title}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // 아직 아무 데도 안 이어진 상자(새로 놓은 상자)는 위 상자 바로 밑 빈 자리로 옮겨 선이 곧게
+                        const linked = connect(d, a, b);
+                        onCommit(conns.length === 0 && b === n.id ? placeBelow(linked, n.id, a) : linked, `'${title}'와 '${t.title}'을(를) 이었습니다`);
+                      }}
+                      data-testid={`draw-guide-link-${t.id}`}
+                    >
+                      잇기
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="drw-guide__muted">지금 단선도에는 이 상자와 전압이 맞는 곳이 없습니다. 전압이 맞는 모선·변압기를 먼저 놓아 보세요.</p>
+          )}
+          {guide.blocked.length > 0 && (
+            <p className="drw-guide__muted" data-testid="draw-guide-blocked">
+              예: {guide.blocked[0].title} — {guide.blocked[0].reason}
+            </p>
+          )}
+        </div>
+      )}
       {conns.length > 0 && (
         <ul className="drw-conns">
           {conns.map((c) => {

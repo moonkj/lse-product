@@ -576,3 +576,23 @@
 .drw-node[data-sim='fault']::after { background: #b42318; }
 .drw-edge--simdead .drw-edge__line { stroke: #b6bdc8 !important; stroke-dasharray: 6 6; }
 .drw-edge--simbackup .drw-edge__line { stroke: #f59e0b !important; }
+/* 연결 안내 (2026-12-01) — 이을 수 있는 상자는 파란 점선, 없는 상자는 흐리게 */
+.drw-node.is-guide-ok .drw-node__body { border-style: dashed; border-color: var(--color-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 16%, transparent); }
+.drw-node.is-guide-blocked { opacity: 0.38; }
+.drw-node.is-guide-blocked .drw-node__body { border-style: solid; }
+.drw-connecting__guide { color: var(--color-text-muted); }
+.drw-guide { margin: 4px 0 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--color-brand) 30%, var(--color-border)); border-radius: 8px; background: color-mix(in srgb, var(--color-brand) 5%, var(--color-surface)); font-size: 13px; }
+.drw-guide__h { margin: 0 0 6px; }
+.drw-guide__list { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.drw-guide__list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drw-guide__list button { min-height: 32px; padding: 0 12px; border: 1px solid var(--color-brand); border-radius: 999px; background: var(--color-surface); color: var(--color-brand); font: inherit; font-weight: 700; cursor: pointer; }
+.drw-guide__muted { margin: 0; color: var(--color-text-muted); font-size: 12px; }
+/* 접점: 상자 위에 그려 어느 자리에 선이 붙었는지 바로 보이게 */
+.drw-joints { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 3; }
+.drw-joint circle { fill: var(--color-surface); stroke: var(--color-text); stroke-width: 2; }
+.drw-joint--warn circle { stroke: var(--cov-partial); }
+.drw-joint--error circle { stroke: var(--cov-missing); }
+.drw-joint.is-selected circle { stroke: var(--color-brand); fill: var(--color-brand); }
+/* 고른 상자에 이어진 선은 굵은 파랑 — 어디에 붙어 있는지 바로 보이게 */
+.drw-edge.is-linked .drw-edge__line { stroke: var(--color-brand); stroke-width: 3.5; }
+

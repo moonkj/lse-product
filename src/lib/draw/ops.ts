@@ -1,5 +1,6 @@
 /** 단선도 그리기 — 편집 동작(순수 함수), 제안대로 고치기, 제품 목록 */
 import { getData, type SpecsMap } from '../../data/load';
+import { busOffset } from './geometry';
 import { COVERAGE_LABELS } from '../schema';
 import { csvCell } from '../pages/catalog';
 import { candidateProducts, clampQty, DISCLAIMER, isInstrumentProduct } from '../builder/validate';
@@ -30,7 +31,25 @@ export function updateNode(d: Diagram, id: string, patch: Partial<DNode>): Diagr
 }
 
 export function moveNode(d: Diagram, id: string, x: number, y: number): Diagram {
-  return updateNode(d, id, { x: Math.max(0, snap(x)), y: Math.max(0, snap(y)) });
+  return updateNode(pinBusEnds(d, id), id, { x: Math.max(0, snap(x)), y: Math.max(0, snap(y)) });
+}
+
+/** 움직이기 전에, 이 상자에 이어진 모선 쪽 끝 자리를 지금 자리로 고정 (예전 단선도 — 자리가 저장 안 된 선) */
+export function pinBusEnds(d: Diagram, id: string): Diagram {
+  const byId = new Map(d.nodes.map((n) => [n.id, n]));
+  let changed = false;
+  const edges = d.edges.map((e) => {
+    if (e.from !== id && e.to !== id) return e;
+    const a = byId.get(e.from);
+    const b = byId.get(e.to);
+    if (!a || !b) return e;
+    const next = { ...e };
+    if (a.kind === 'bus' && next.fx === undefined) next.fx = busOffset(a, b);
+    if (b.kind === 'bus' && next.tx === undefined) next.tx = busOffset(b, a);
+    if (next.fx !== e.fx || next.tx !== e.tx) changed = true;
+    return next;
+  });
+  return changed ? { ...d, edges } : d;
 }
 
 export function removeNode(d: Diagram, id: string): Diagram {
@@ -44,7 +63,11 @@ export function connect(d: Diagram, a: string, b: string): Diagram {
   const na = d.nodes.find((n) => n.id === a);
   const nb = d.nodes.find((n) => n.id === b);
   if (!na || !nb) return d;
-  return touch(d, { edges: [...d.edges, { id: newId('e'), from: a, to: b }] });
+  // 모선에 붙는 자리는 이을 때 정해 둔다 (다른 상자를 움직여도 그대로)
+  const e: DEdge = { id: newId('e'), from: a, to: b };
+  if (na.kind === 'bus') e.fx = busOffset(na, nb);
+  if (nb.kind === 'bus') e.tx = busOffset(nb, na);
+  return touch(d, { edges: [...d.edges, e] });
 }
 
 export function removeEdge(d: Diagram, id: string): Diagram {
@@ -331,3 +354,32 @@ export function fillProducts(d: Diagram, specs?: SpecsMap): Diagram {
 }
 
 export { TRANSFORMERS };
+
+/**
+ * 아래 상자를 위 상자 바로 밑 빈 자리로 (연결 안내 '잇기' — 옆·위에 있던 새 상자를 이으면 선이 상자 위로 돌아가던 문제, 2026-12-01)
+ * 이미 위 상자보다 충분히 아래(40px 이상)면 그대로.
+ */
+export function placeBelow(d: Diagram, nodeId: string, upstreamId: string): Diagram {
+  const n = d.nodes.find((x) => x.id === nodeId);
+  const u = d.nodes.find((x) => x.id === upstreamId);
+  if (!n || !u) return d;
+  const su = nodeSize(u);
+  const sn = nodeSize(n);
+  if (n.y >= u.y + su.h + 40) return d;
+  const M = 30;
+  const free = (x: number, y: number) =>
+    d.nodes.every((m) => {
+      if (m.id === nodeId) return true;
+      const s0 = nodeSize(m);
+      return x + sn.w + M <= m.x || m.x + s0.w + M <= x || y + sn.h + M <= m.y || m.y + s0.h + M <= y;
+    });
+  const cx = u.kind === 'bus' ? n.x : u.x + su.w / 2 - sn.w / 2;
+  for (let dy = 60; dy < 2000; dy += 40)
+    for (const dx of [0, sn.w + 40, -(sn.w + 40), 2 * (sn.w + 40), -2 * (sn.w + 40)]) {
+      const x = Math.max(0, cx + dx);
+      const y = u.y + su.h + dy;
+      if (free(x, y)) return moveNode(d, nodeId, x, y);
+    }
+  return d;
+}
+

@@ -111,7 +111,7 @@ export function diagramSvg(d: Diagram, issues: DIssue[] = [], today = '', imgs?:
       const b = nodes.find((n) => n.id === e.to);
       if (!a || !b) return '';
       const s = sev.get(e.id);
-      return `<path d="${edgePath(a, b)}" fill="none" stroke="${s === 'error' ? '#d92d20' : '#101828'}" stroke-width="${s ? 3 : 2}"${s === 'error' ? ' stroke-dasharray="8 5"' : ''}/>`;
+      return `<path d="${edgePath(a, b, e)}" fill="none" stroke="${s === 'error' ? '#d92d20' : '#101828'}" stroke-width="${s ? 3 : 2}"${s === 'error' ? ' stroke-dasharray="8 5"' : ''}/>`;
     })
     .join('');
   const body = nodes.map((n) => nodeSvg(n, sev.get(n.id), imgs)).join('');
