@@ -133,6 +133,30 @@ export function marketForEquipment(
   return { openBids, news, purchase };
 }
 
+/**
+ * 기기별 진행 중 입찰·최근 뉴스 건수 — 공고·기사를 한 번씩만 훑어 한꺼번에 센다 (시장 신호 배지용).
+ * marketForEquipment 를 기기마다 부르면 기기 수 × 공고 수 × 규칙 수 만큼 검사해 화면이 멈췄다 (2026-12-01).
+ */
+const countCache = new WeakMap<object, { day: string; map: Map<string, { bids: number; news: number }> }>();
+export function marketCounts(now: Date, data: { feed: MarketFeed; rules: KeywordRule[] } = getMarketData()): Map<string, { bids: number; news: number }> {
+  const day = now.toISOString().slice(0, 10);
+  const hit = countCache.get(data.feed);
+  if (hit && hit.day === day && data.rules === getMarketData().rules) return hit.map;
+  const map = new Map<string, { bids: number; news: number }>();
+  const add = (id: string, k: 'bids' | 'news') => {
+    const c = map.get(id) ?? { bids: 0, news: 0 };
+    c[k] += 1;
+    map.set(id, c);
+  };
+  for (const b of data.feed.bids) {
+    if (daysLeft(b.deadline, now) === null) continue;
+    for (const id of matchEquipment(b.title, data.rules, 'bids')) add(id, 'bids');
+  }
+  for (const n of data.feed.news) for (const id of matchEquipment(n.title, data.rules, 'news')) add(id, 'news');
+  countCache.set(data.feed, { day, map });
+  return map;
+}
+
 /** 카드 출처 배지 — 대시보드가 모은 공고·기사 묶음이므로 '2차 인용', 기준일 = 수집일(KST) */
 export function feedSourceRef(feed: MarketFeed): SourceRef {
   const asof = new Date(Date.parse(feed.fetchedAt) + 9 * 3600_000).toISOString().slice(0, 10);

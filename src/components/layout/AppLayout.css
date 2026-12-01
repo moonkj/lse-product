@@ -531,6 +531,7 @@
 /* 우측 상세 패널 */
 .detail-panel {
   grid-area: panel;
+  position: relative; /* 안쪽 절대 위치 요소(화면 낭독용 글자 등)가 패널 스크롤 안에 갇히게 — 모바일 시트는 fixed 로 덮어씀 */
   overflow-y: auto;
   padding: var(--space-5);
   background: var(--color-surface);

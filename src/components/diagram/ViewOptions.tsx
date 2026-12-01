@@ -120,7 +120,7 @@ export default function ViewOptions() {
           >
             <span className="dopts__icon" aria-hidden="true">▶</span>
             <span className="dopts__text">
-              발표 모드 · 계층 투어
+              계층 투어
               <small>전체화면으로 L1부터 계층을 차례로 넘기며 설명 (←/→, Esc)</small>
             </span>
             <span className="dopts__state" aria-hidden="true">→</span>

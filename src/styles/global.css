@@ -60,7 +60,10 @@ img.eq-photo {
 }
 
 .visually-hidden {
+  /* top·left 고정 (2026-12-01): 위치 지정된 조상이 없으면 제자리(스크롤 영역 아래쪽)에 놓여 페이지 전체가 길어지고 아래가 비어 보이던 버그 */
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   margin: -1px;

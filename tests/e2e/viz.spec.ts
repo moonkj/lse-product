@@ -72,8 +72,10 @@ test.describe('비주얼라이제이션', () => {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.goto('./#/');
     await tid(page, 'view-options').click();
+    const t0 = Date.now();
     await tid(page, 'market-overlay-toggle').click();
     await expect(tid(page, 'market-badges')).toBeAttached();
+    expect(Date.now() - t0, '켜기 반응 (화면 멈춤 없음)').toBeLessThan(1000);
     await page.reload();
     await expect(tid(page, 'market-badges')).toBeAttached();
     await tid(page, 'view-options').click();
@@ -88,6 +90,17 @@ test.describe('비주얼라이제이션', () => {
     await tid(page, 'view-switch-map').click();
     await expect(page).toHaveURL(/view=map/);
     await expect(tid(page, 'view-switch-map')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('페이지가 화면보다 길어지지 않음: 기기 선택(상세 패널)해도 아래로 스크롤해 빈 화면이 나오지 않음', async ({ page }) => {
+    for (const [w, h] of [[2000, 580], [1440, 900]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('./#/?view=map&node=n-acb');
+      await expect(tid(page, 'detail-panel')).toBeVisible();
+      await page.waitForTimeout(500);
+      const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      expect(over, `${w}×${h} 넘침`).toBeLessThanOrEqual(1);
+    }
   });
 
   test('성능 예산: 첫 계통도 표시 5초 안, 평소·기기 선택 후 프레임 하위 5% 50ms 이하', async ({ page }) => {

@@ -1,6 +1,5 @@
 /**
  * 계통도 비주얼라이제이션 보강 (2026-12-01 UX/UI 토론)
- *  - OverviewSummary: 크게 축소(개요 단계)하면 계층마다 이름·보유율을 큰 글씨로
  *  - MarketBadges: '시장 신호' 켜면 최근 입찰·뉴스가 걸린 기기 타일에 건수 배지
  *  - HoverPreview: 마우스를 기기 타일에 잠시 올리면 자사 제품 사진·보유 상태 미리보기 (클릭 없이 훑기)
  */
@@ -11,7 +10,7 @@ import type { DiagramModel } from '../../lib/diagram/model';
 import { useView } from '../../lib/diagram/view';
 import { TILE_H, TILE_W } from '../../lib/diagram/geometry';
 import { COVERAGE_LABELS } from '../../lib/labels';
-import { marketForEquipment } from '../../lib/market/feed';
+import { marketCounts } from '../../lib/market/feed';
 import './viz.css';
 
 // ── 시장 신호 켜기/끄기 (이 브라우저에 기억) ──
@@ -35,42 +34,14 @@ export const useMarketOverlay = create<{ on: boolean; setOn: (v: boolean) => voi
   },
 }));
 
-// ── 개요 단계 계층 요약 ──
-export const OverviewSummary = memo(function OverviewSummary({ model }: { model: DiagramModel }) {
-  return (
-    <div className="doverview" aria-hidden="true">
-      {model.layers.map((l) => {
-        const r = model.layerRect.get(l.id);
-        const s = model.layerStats.get(l.id);
-        if (!r || !s) return null;
-        const pct = s.total ? Math.round((s.owned / s.total) * 100) : 0;
-        return (
-          <div key={l.id} className="doverview__card" style={{ left: r.x, top: r.y, width: r.w, height: r.h, ['--band-accent' as string]: `var(--band-accent-${l.id.toLowerCase()})` }}>
-            <span className="doverview__name">
-              {l.id.startsWith('L') ? `${l.id} ` : ''}
-              {l.label}
-            </span>
-            <span className="doverview__pct">
-              보유 {s.owned}/{s.total} · {pct}%{s.gaps ? ` · 보완 ${s.gaps}` : ''}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-});
-
 // ── 시장 신호 배지 ──
 export const MarketBadges = memo(function MarketBadges({ model }: { model: DiagramModel }) {
   const on = useMarketOverlay((s) => s.on);
   const counts = useMemo(() => {
     if (!on) return [];
-    const now = new Date();
+    const counts = marketCounts(new Date());
     return model.nodes
-      .map((n) => {
-        const m = marketForEquipment(n.eq.id, now);
-        return { n, bids: m.openBids.length, news: m.news.length };
-      })
+      .map((n) => ({ n, bids: counts.get(n.eq.id)?.bids ?? 0, news: counts.get(n.eq.id)?.news ?? 0 }))
       .filter((x) => x.bids + x.news > 0);
   }, [on, model]);
   if (!on) return null;
@@ -80,12 +51,15 @@ export const MarketBadges = memo(function MarketBadges({ model }: { model: Diagr
         <span
           key={n.id}
           className="dmarket__badge"
-          style={{ left: n.x + TILE_W / 2 - 8, top: n.y - TILE_H / 2 - 12 }}
+          style={{ left: n.x + TILE_W / 2, top: n.y - TILE_H / 2 - 3 }}
           title={`${n.title}: 진행 중 입찰 ${bids}건 · 최근 뉴스 ${news}건`}
           data-testid={`market-badge-${n.id}`}
         >
-          {bids > 0 && <b>입찰 {bids}</b>}
-          {news > 0 && <i>뉴스 {news}</i>}
+          {/* 타일 위 테두리 바로 위·오른쪽 끝에 붙고, 확대·축소와 상관없이 화면에서 같은 크기 (타일의 보유 표시와 겹치지 않게) */}
+          <span className="dmarket__chips">
+            {bids > 0 && <b>입찰 {bids}</b>}
+            {news > 0 && <i>뉴스 {news}</i>}
+          </span>
         </span>
       ))}
     </div>

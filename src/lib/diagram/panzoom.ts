@@ -140,6 +140,8 @@ export class PanZoom {
     }
     // 많이 축소했을 때 밴드 라벨이 읽히도록 글자 배율 보정
     this.inner.style.setProperty('--label-k', String(Math.max(1, Math.min(3.5, 0.8 / this.scale))));
+    // 배율 역수 — 화면에서 늘 같은 크기로 보여야 하는 표시(시장 신호 배지)용
+    this.inner.style.setProperty('--inv-k', String(Math.max(0.25, Math.min(4, 1 / this.scale))));
   }
 
   /** 현재 보이는 영역 (diagram 좌표) */
