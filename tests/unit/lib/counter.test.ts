@@ -20,11 +20,13 @@ describe('경쟁 대응 매칭', () => {
     expect(eqs('Siemens SINAMICS G220')[0]).toBe('lv-drive');
     expect(eqs('ABB Emax 2')[0]).toBe('acb');
   });
-  it('자사 범위 밖(전동기) → 인버터·소프트스타터·MMS 로 연관 대응', () => {
+  it('전동기(자사 LS PMA SynRM, 2026-12-01 보유로) → 전동기 직접 대응 + 인버터·소프트스타터·MMS 는 함께 쓰는 제품', () => {
     const r = matchText('ABB Unveils Intelligent Motor to Accelerate Industrial AI Adoption');
     expect(r.competitors[0].name).toBe('ABB');
-    const adj = r.hits.filter((h) => h.adjacentTo === 'motor').map((h) => h.eq);
-    expect(adj).toEqual(expect.arrayContaining(['lv-drive', 'soft-starter', 'mms']));
+    const m = r.hits.find((h) => h.eq === 'motor');
+    expect(m && !m.adjacentTo && !m.companionOf).toBe(true);
+    const comp = r.hits.filter((h) => h.companionOf === 'motor').map((h) => h.eq);
+    expect(comp).toEqual(expect.arrayContaining(['lv-drive', 'soft-starter', 'mms']));
   });
   it('한국어 기사: 효성 765kV 초고압 변압기·GIS → 주변압기·GIS', () => {
     const r = matchText('효성중공업, 765kV 초고압 변압기·GIS 수주');
@@ -44,8 +46,8 @@ describe('경쟁 대응 매칭', () => {
     expect(eqs('Industry groups back startups')).not.toContain('ups');
     expect(eqs('new UPS line')).toContain('ups');
   });
-  it('범위 밖 기기마다 연관 자사 기기와 문구가 있음 (전동기·발전기·비상발전기·서버 랙·조명)', () => {
-    for (const [q, src] of [['ABB motor', 'motor'], ['Cummins genset order', 'generator'], ['standby generator for hospital', 'emergency-gen'], ['Vertiv server rack', 'it-rack'], ['Signify LED lighting', 'lighting-outlet']] as const) {
+  it('범위 밖 기기마다 연관 자사 기기와 문구가 있음 (발전기·비상발전기·서버 랙·조명)', () => {
+    for (const [q, src] of [['Cummins genset order', 'generator'], ['standby generator for hospital', 'emergency-gen'], ['Vertiv server rack', 'it-rack'], ['Signify LED lighting', 'lighting-outlet']] as const) {
       const r = matchText(q);
       const adj = r.hits.filter((h) => h.adjacentTo === src);
       expect(adj.length, q).toBeGreaterThan(0);

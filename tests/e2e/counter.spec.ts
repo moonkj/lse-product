@@ -27,11 +27,14 @@ test.describe('경쟁 대응', () => {
     await page.screenshot({ path: SHOT + 'counter.png', fullPage: true });
   });
 
-  test('뉴스 사이트 링크처럼 주소로 열기: 전동기 기사 → 연관 대응, 데이터센터 기사 → 단선도 예시 열기', async ({ page }) => {
+  test('뉴스 사이트 링크처럼 주소로 열기: 전동기 기사 → 전동기 직접 대응 + 함께 쓰는 인버터, 데이터센터 기사 → 단선도 예시 열기', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('./#/counter?q=' + encodeURIComponent('ABB Unveils Intelligent Motor to Accelerate Industrial AI Adoption'));
     await expect(tid(page, 'counter-input')).toHaveValue(/Intelligent Motor/);
-    await expect(tid(page, 'counter-hit-lv-drive')).toContainText('자사 사업 범위 밖입니다');
+    // 2026-12-01: 전동기도 자사 제품군(LS PMA SynRM) → 전동기는 직접 대응, 인버터는 '전동기 구성 제품'
+    await expect(tid(page, 'counter-hit-motor')).toBeVisible();
+    await expect(tid(page, 'counter-group-companion')).toContainText('전동기 함께 쓰는 제품');
+    await expect(tid(page, 'counter-hit-lv-drive')).toContainText('전동기를 기동·제어·보호할 때 함께 쓰는');
     await page.goto('./#/counter?q=' + encodeURIComponent('Eaton wins hyperscale data center UPS and switchgear order'));
     await expect(tid(page, 'counter-project-datacenter')).toBeVisible();
     await expect(tid(page, 'counter-hit-ups')).toContainText('자사 미보유');

@@ -6,8 +6,9 @@ import { getDiagramModel } from '../../../src/lib/diagram/model';
 
 describe('사업 범위 밖 = 해당 없음, 집계 제외', () => {
   const eq = getData().equipmentTypes;
-  it('발전기·비상발전기·전동기·조명 부하는 해당 없음', () => {
-    for (const id of ['generator', 'emergency-gen', 'motor', 'lighting-outlet']) {
+  it('발전기·비상발전기·조명 부하는 해당 없음 (전동기는 2026-12-01 LS PMA SynRM 으로 보유)', () => {
+    expect(eq.find((e) => e.id === 'motor')!.coverage).toBe('owned');
+    for (const id of ['generator', 'emergency-gen', 'lighting-outlet']) {
       expect(eq.find((e) => e.id === id)!.coverage, id).toBe('na');
     }
   });

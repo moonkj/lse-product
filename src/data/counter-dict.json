@@ -2041,10 +2041,18 @@
   "companion": {
     "ess": [
       "pcs"
+    ],
+    "motor": [
+      "lv-drive",
+      "soft-starter",
+      "mms",
+      "empr",
+      "mv-drive"
     ]
   },
   "companionRole": {
-    "ess": "ESS를 구성할 때 배터리와 계통 사이에서 직류·교류를 바꿔 주는"
+    "ess": "ESS를 구성할 때 배터리와 계통 사이에서 직류·교류를 바꿔 주는",
+    "motor": "전동기를 기동·제어·보호할 때 함께 쓰는"
   },
   "wordStart": [
     "한전"
