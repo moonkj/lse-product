@@ -78,19 +78,21 @@ test.describe('비주얼라이제이션', () => {
     await heat.screenshot({ path: SHOT + 'heatmap.png' });
   });
 
-  test('시장 신호: 보기 옵션에서 켜면 배지 층, 끄면 사라짐 (켬 상태 기억)', async ({ page }) => {
+  test('시장 신호: 처음엔 켜져 있음, 끄면 사라지고 새로 고쳐도 꺼진 채(사용자가 끈 것만 기억), 다시 켜면 즉시', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.goto('./#/');
+    await expect(tid(page, 'market-badges')).toBeAttached();
+    await tid(page, 'view-options').click();
+    await tid(page, 'market-overlay-toggle').click();
+    await expect(tid(page, 'market-badges')).toHaveCount(0);
+    await page.reload();
+    await expect(tid(page, 'diagram-node-n-acb')).toBeAttached();
+    await expect(tid(page, 'market-badges')).toHaveCount(0);
     await tid(page, 'view-options').click();
     const t0 = Date.now();
     await tid(page, 'market-overlay-toggle').click();
     await expect(tid(page, 'market-badges')).toBeAttached();
     expect(Date.now() - t0, '켜기 반응 (화면 멈춤 없음)').toBeLessThan(1000);
-    await page.reload();
-    await expect(tid(page, 'market-badges')).toBeAttached();
-    await tid(page, 'view-options').click();
-    await tid(page, 'market-overlay-toggle').click();
-    await expect(tid(page, 'market-badges')).toHaveCount(0);
   });
 
   test('상세 패널 관련 뉴스: 제목에 전체 건수, 3건 넘으면 "나머지 N건 더 보기"로 모두 펼침 (배지 건수와 같음)', async ({ page }) => {

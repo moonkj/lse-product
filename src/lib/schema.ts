@@ -108,6 +108,8 @@ export const EquipmentTypeSchema = z.object({
   lseCategoryCodes: z.array(z.string()),
   /** 특정 제품만 지정할 때, 예 ['P01062'] */
   productIds: z.array(z.string()).optional(),
+  /** 카테고리로 묶여 들어오지만 이 기기에 맞지 않는 제품 (예: 디지털 계측기 카테고리의 원격감시장치·웹서버, 2026-12-01 전수 확인) */
+  excludeProductIds: z.array(z.string()).optional(),
   /** 공백 판정 근거 — missing·partial·affiliate·sourced 는 필수 (DI 테스트·관리자 폼에서 검사) */
   gapAssessment: GapAssessmentSchema.optional(),
   /**

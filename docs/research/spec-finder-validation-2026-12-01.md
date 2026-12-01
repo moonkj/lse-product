@@ -45,3 +45,39 @@
 | 22 | cat | MV CTTS | alts | document | alts | OK | ok:1 | 7.2kV 2000A |
 | 23 | cat | LBS/ASS (부하개폐기·자동고장구분개폐기) | lbs | document | lbs | OK | unknown:1 | 25.8kV 900A 52kA |
 | 24 | cat | L-Series MCB | mcb-rcbo | document | mcb-rcbo | OK | unknown:1 | 4P 70kA 6000A 400V |
+
+## 2차 검증 — 나머지 기기 종류 카탈로그 26부 (사양 데이터 없는 종류 포함)
+
+- 결과: 종류 일치 19/26, 개발 필요 0, 글자 없음 0
+- 불일치 7건 중 3건은 파일 기준 정답(Power Transformer → 주변압기, GIS 170kV → 154kV GIS, [ESS] 플랫폼 → ESS), 4건은 여러 제품을 한데 다룬 문서(변전소 지명원·초고압 제안서·Factory Automation·Power IT)
+- 2차 검증으로 사전 보강: ESS·PCS 점수 상향, String PCS·DC ACB·Smart MV·원격검침시스템·EPC/턴키 용어, 문맥 제외(PCS·ESS 문서의 인버터, DC ACB 의 ACB, 원격검침의 전력량계)
+- 1차 재검증: 종류 일치 27/30 (나머지 3건도 파일 기준 정답), 개발 필요 0
+
+| # | 제품 | 기대 기기 | 방식 | 찾은 주 제품 | 일치 | 판정 | 읽은 사양 | 파일명 |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 초고압 변압기 (Power Transformer) | step-up-tr | document | main-tr | MISS | unknown | 550kV 800MVA 4000A | [Power Transformer] KO C84501-10-201812 |
+| 1 | GIS (가스절연개폐장치, 25.8~420kV) | ehv-gis | document | gis-154 | MISS | unknown | 50kA 170kV 2000A | [GIS] 170kV KO C81021-04-202606 |
+| 2 | FACTS (유연송전시스템) | facts | document | facts | OK | unknown | 345kV 10kVA | [FACTS] Beyond X PQUP KO C84621-06-202610 |
+| 3 | 변전소 EPC (시공·엔지니어링) | substation | document | facts | MISS | incomplete |  | 초고압 수변전 설비 지명원 KO C84521-03-202602 |
+| 4 | GIS (가스절연개폐장치, 25.8~420kV) | gis-154 | document | gis-154 | OK | unknown | 25.8kV 63kA 3150A | [GIS] Total Solution KO C81001-08-202206 |
+| 5 | 초고압 변압기 (Power Transformer) | main-tr | document | hvdc | MISS | unknown | 500kV 6300A 2000MVA 63kA 3P | 초고압 제안서 KO C84511-01-201808 |
+| 6 | FCL (한류기·고장전류 제한기) | fcl | document | fcl | OK | unknown | 400A 154kV | [FCL] KO C800Q1-02-202212 |
+| 7 | PF (한류형 전력퓨즈) | pf | document | pf | OK | unknown | 40kA 24kV 200A | [PF] 기종선정 조견표 KO C09521-03-202510 |
+| 8 | VC (고압 전자접촉기) | vc-vi | document | vc-vi | OK | unknown | 12kV 50kA 400A 3P | [Susol VCS] KO C05061-09-202510 |
+| 9 | M1000 (고압 인버터) | mv-drive | document | mv-drive | OK | unknown | 3kV 3000kVA 600kW 5610A | M1000 Catalog KR 202505 |
+| 10 | Sag Protector (순간전압보상장치) | sag-protector | document | sag-protector | OK | unknown | 208V 300kVA 832A 3P | [VSP] KO C16051-02-202604 |
+| 11 | APS (아크 보호 시스템) | aps | document | aps | OK | unknown | 12kV 104kA 5A | [APS] KO C800F1-04-202601 |
+| 12 | Metasol MMS (모터보호용 배선용차단기) | mms | document | mms | OK | unknown | 100AF 300A 690V 100kA 3P | [Metasol MMS] KO C01821-06-202609 |
+| 13 | MSS (범용 유성감속기) | gearbox | document | servo | MISS | unknown | 1200A 240V 2P 1kW | Factory Automaion KO 202607 |
+| 14 | XMC | servo | document | servo | OK | unknown | 32A 100V | Motion Controller KR 01 201124 |
+| 15 | EdgeHub | plc | document | plc | OK | incomplete |  | EDGE Hub KO 202608 |
+| 16 | iXP3 시리즈 | hmi | document | hmi | OK | unknown | 1500A 8kV | XGT Panel KR 202607 |
+| 17 | DMC (디지털계측제어기) | dmc | document | dmc | OK | unknown | 10A 480V | DMC Catalog KO 202212 |
+| 18 | 태양광 발전 시스템 (PV) | pv | document | pv | OK | unknown | 40kVA 600kW 22.9kV 2.49A | [PV] Catalog KO 201809 |
+| 19 | Modular Scalable Platform | pcs | document | ess | MISS | unknown | 3.2MVA 1500V | [ESS] Modular Scalable String Platform KO C820A1-0 |
+| 20 | Susol DC ACB·개폐기 (직류 기중차단기) | dc-devices | document | dc-devices | OK | unknown | 7000AF 1200V 7000A 4P 150kA | [DC ACB] KO C06021-08-202606 |
+| 21 | 마이크로그리드 시스템 | microgrid | document | scada | MISS | unknown | 3000A 330kV 154kVA | [Solution] Power IT KO C87501-02-202104 |
+| 22 | E-House (모듈형 전기실) | modular-substation | document | modular-substation | OK | unknown | 12kV 5000A 50kA | 육상전원공급시설(AMP) 제안서 KO C800M1-01-202001 |
+| 23 | FEMS (공장 에너지관리) | xems | document | xems | OK | incomplete |  | Beyond X FEMS C87571-02-202505 |
+| 24 | Smart MV 솔루션 (스마트 특고압 배전반) | care | document | care | OK | unknown | 50kA 5000A 24V 17.5kW | [Smart MV Solution] KO C800X1-04-202309 |
+| 25 | AMRS (원격검침시스템) | amrs | document | amrs | OK | unknown | 380V 3P 26.4kW 500A | 전력량계 원격검침시스템구형 KO C11561-01-202604 |

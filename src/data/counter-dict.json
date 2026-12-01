@@ -643,11 +643,6 @@
       3
     ],
     [
-      "drive",
-      "lv-drive",
-      1
-    ],
-    [
       "medium voltage drive",
       "mv-drive",
       4
@@ -775,7 +770,7 @@
     [
       "ess",
       "ess",
-      2
+      3
     ],
     [
       "에너지저장",
@@ -785,7 +780,7 @@
     [
       "pcs",
       "pcs",
-      2
+      3
     ],
     [
       "power conversion system",
@@ -940,7 +935,7 @@
     [
       "원격검침",
       "amrs",
-      3
+      4
     ],
     [
       "railway",
@@ -1320,6 +1315,91 @@
     [
       "분전반용",
       "branch-mccb",
+      3
+    ],
+    [
+      "inverter drive",
+      "lv-drive",
+      3
+    ],
+    [
+      "vsd",
+      "lv-drive",
+      3
+    ],
+    [
+      "string pcs",
+      "pcs",
+      4
+    ],
+    [
+      "string inverter",
+      "pcs",
+      4
+    ],
+    [
+      "power conditioning system",
+      "pcs",
+      4
+    ],
+    [
+      "dc acb",
+      "dc-devices",
+      4
+    ],
+    [
+      "직류 기중차단기",
+      "dc-devices",
+      4
+    ],
+    [
+      "dc 차단기",
+      "dc-devices",
+      4
+    ],
+    [
+      "dc breaker",
+      "dc-devices",
+      4
+    ],
+    [
+      "dc circuit breaker",
+      "dc-devices",
+      4
+    ],
+    [
+      "smart mv",
+      "care",
+      4
+    ],
+    [
+      "원격검침시스템",
+      "amrs",
+      5
+    ],
+    [
+      "epc",
+      "substation",
+      3
+    ],
+    [
+      "turn-key",
+      "substation",
+      3
+    ],
+    [
+      "turnkey",
+      "substation",
+      3
+    ],
+    [
+      "턴키",
+      "substation",
+      3
+    ],
+    [
+      "지명원",
+      "substation",
       3
     ]
   ],
@@ -1940,12 +2020,22 @@
       "diode"
     ],
     "lv-drive": [
-      "태양광 인버터",
+      "ess",
+      "pcs",
+      "pv inverter",
       "solar inverter",
-      "pv inverter"
+      "string inverter",
+      "태양광 인버터"
     ],
     "panelboard": [
       "분전반용"
+    ],
+    "acb": [
+      "dc acb",
+      "직류 기중차단기"
+    ],
+    "meter": [
+      "원격검침"
     ]
   },
   "companion": {
@@ -1968,6 +2058,14 @@
         "rectifier",
         "렉티파이어",
         "렉티화이어"
+      ],
+      "unless": [
+        "철도",
+        "전철",
+        "도시철도",
+        "railway",
+        "traction",
+        "급전"
       ]
     }
   ]

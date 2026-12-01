@@ -55,3 +55,11 @@ describe('짧은 고유 약칭은 낱말 앞에서만 (한전)', () => {
   });
 });
 
+describe("동사 'drive' 는 인버터가 아님", () => {
+  it('HVDC 기사 "Demand Drive Growth" → 저압 인버터 없음, VFD·AC drive 는 그대로', () => {
+    expect(eqs('HVDC Transmission Cable Market: Offshore Wind and Grid Demand Drive Growth')).not.toContain('lv-drive');
+    expect(eqs('ABB launches new VFD for pumps')).toContain('lv-drive');
+    expect(eqs('Siemens AC drive portfolio update')).toContain('lv-drive');
+  });
+});
+

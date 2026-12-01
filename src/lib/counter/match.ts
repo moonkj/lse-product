@@ -110,11 +110,13 @@ export interface NotInLineup {
   id: string;
   label: string;
   terms: string[];
+  /** 이 말이 함께 있으면 자사 공급 범위 (예: 철도 직류 전력설비의 DC 정류기 — 공식 제품 페이지 2026-12-01 확인) */
+  unless?: string[];
 }
 export const NOT_IN_LINEUP: NotInLineup[] = (dict as { notInLineup?: NotInLineup[] }).notInLineup ?? [];
 export function findNotInLineup(input: string): NotInLineup[] {
   const t = norm(input);
-  return NOT_IN_LINEUP.filter((k) => k.terms.some((term) => contains(t, term)));
+  return NOT_IN_LINEUP.filter((k) => k.terms.some((term) => contains(t, term)) && !(k.unless ?? []).some((w) => contains(t, w)));
 }
 
 export function matchText(input: string): MatchResult {

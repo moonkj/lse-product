@@ -690,3 +690,21 @@ describe('같은 단선도 정리 (dedupeSaved, 2026-11-27)', () => {
     expect(dedupeSaved(saved).removed).toBe(0);
   });
 });
+
+describe('선 경로 — 위아래 상자 가운데가 조금 어긋나도 곧은 선 (2026-12-01)', async () => {
+  const { edgePath } = await import('../../../src/lib/draw/geometry');
+  const { nodeSize } = await import('../../../src/lib/draw/model');
+  it('수전(source) → 특고압반: 가운데 차이 6px 이면 꺾이지 않음, 차이가 크면 꺾임', () => {
+    const src = { id: 's', kind: 'source' as const, x: 100, y: 0 };
+    const sw = nodeSize(src).w;
+    const panel = { id: 'p', kind: 'panel' as const, eq: 'mv-swgr', x: 100 + sw / 2 - 90, y: 200 };
+    const pw = nodeSize(panel).w;
+    panel.x = 100 + sw / 2 - pw / 2 + 6; // 가운데 6px 어긋남
+    const d = edgePath(src as never, panel as never);
+    const xs = [...d.matchAll(/[MH](-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+    expect(new Set(xs).size).toBe(1);
+    const far = { ...panel, x: panel.x + 200 };
+    const d2 = edgePath(src as never, far as never);
+    expect(new Set([...d2.matchAll(/[MH](-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]))).size).toBeGreaterThan(1);
+  });
+});

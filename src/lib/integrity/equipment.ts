@@ -26,9 +26,10 @@ export function productsUnderCategory(code: string, categories: readonly Categor
 }
 
 /** 기기에 연결된 제품 id 전체 (직접 productIds ∪ 카테고리 하위 제품) */
-export function linkedProductIds(eq: Pick<EquipmentType, 'productIds' | 'lseCategoryCodes'>, categories: readonly Category[] = []): Set<string> {
+export function linkedProductIds(eq: Pick<EquipmentType, 'productIds' | 'lseCategoryCodes' | 'excludeProductIds'>, categories: readonly Category[] = []): Set<string> {
   const out = new Set<string>(eq.productIds ?? []);
   for (const code of eq.lseCategoryCodes) productsUnderCategory(code, categories).forEach((id) => out.add(id));
+  for (const x of eq.excludeProductIds ?? []) out.delete(x);
   return out;
 }
 

@@ -51,6 +51,7 @@ for (const e of equipmentTypes) {
     for (const pid of catByCode.get(code)?.productIds ?? []) ids.add(pid);
     for (const p of products) if (p.categoryCode?.startsWith(code)) ids.add(p.id);
   }
+  for (const x of e.excludeProductIds ?? []) ids.delete(x);
   byEq[e.id] = [...ids]
     .map((id) => productById.get(id))
     .filter(Boolean)

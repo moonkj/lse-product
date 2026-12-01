@@ -74,3 +74,15 @@ describe('사양서·카탈로그 한 부 (문서 모드)', async () => {
   });
 });
 
+describe('정류기 — 철도 직류 전력설비는 자사 공급 (공식 제품 페이지)', async () => {
+  const { analyzeSpecText } = await import('../../../src/lib/counter/spec');
+  const specs = await loadSpecs();
+  it('도시철도 DC 정류기 → 라인업 밖 아님 (철도 전력공급 시스템), 일반 렉티파이어는 개발 필요', () => {
+    const [a] = analyzeSpecText('도시철도 DC 정류기 1500V 4000A', specs, getData()).items;
+    expect(a.search.notInLineup).toEqual([]);
+    expect(a.search.equipment.map((e) => e.id)).toContain('railway');
+    const [b] = analyzeSpecText('렉티파이어 125V 200A', specs, getData()).items;
+    expect(b.verdict).toBe('dev');
+  });
+});
+

@@ -17,9 +17,10 @@ import './viz.css';
 const MKEY = 'lse-market-overlay';
 const readOn = () => {
   try {
-    return localStorage.getItem(MKEY) === '1';
+    // 기본은 켬 — 사용자가 끈 경우('0')에만 끔 (2026-12-01 사용자)
+    return localStorage.getItem(MKEY) !== '0';
   } catch {
-    return false;
+    return true;
   }
 };
 export const useMarketOverlay = create<{ on: boolean; setOn: (v: boolean) => void }>((set) => ({

@@ -113,7 +113,7 @@
   },
   {
     "id": "P01103",
-    "name": "Solution 2000 (저압 배전반)",
+    "name": "Solution 2000 (모터 제어반)",
     "categoryCode": "AAA010002",
     "categoryPath": [
       "Power Distribution",
@@ -127,7 +127,7 @@
   },
   {
     "id": "P01104",
-    "name": "GCC H/V/N (저압 배전반)",
+    "name": "GCC H/V/N (모터 제어반)",
     "categoryCode": "AAA010002",
     "categoryPath": [
       "Power Distribution",

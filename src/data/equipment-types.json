@@ -466,9 +466,7 @@
       "거리계전·차동계전 방식이 주로 쓰임"
     ],
     "coverage": "partial",
-    "lseCategoryCodes": [
-      "AAA016001"
-    ],
+    "lseCategoryCodes": [],
     "gapNote": "자사 디지털 보호계전기(GIPAM 등)는 배전·수전급 중심 — 송전급 라인업 확인 필요",
     "gapAssessment": {
       "supplyMode": "in-house",
@@ -492,6 +490,10 @@
     },
     "searchAliases": [
       "GIPAM"
+    ],
+    "productIds": [
+      "P01072",
+      "P01249"
     ]
   },
   {
@@ -1238,7 +1240,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Digital Electricity Meter는 표시부 회전형으로 양방향 유효전력량을 계량하며 1.0급. DC Meter와 최대수요전력제어기 SDC-500도 있음."
+          "text": "Digital Electricity Meter는 표시부 회전형으로 양방향 유효전력량을 계량하며 1.0급(원격검침형·표준형·펄스형). DC Meter는 전기차 DC 충전기·태양광 등 직류 계통의 전압·전류·양방향 전력량 계량용. 최대수요전력제어기 SDC-500도 있음."
         }
       ],
       "basis": "catalog",
@@ -1739,7 +1741,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Susol LV SWGR은 최대 690V·6300A·100kA/1초, Form 4b, IP54까지 대응하며, Solution 2000, MDB, Power Center 등도 공급."
+          "text": "Susol LV SWGR은 최대 690V·6300A·100kA/1초, Form 4b, IP54까지 대응하며, MDB(모듈형 주 배전반), Power Center(600V 이하, ACB 6300A까지), LS EK60도 공급."
         }
       ],
       "basis": "catalog",
@@ -1768,8 +1770,6 @@
     "lseCategoryCodes": [],
     "productIds": [
       "P01101",
-      "P01103",
-      "P01104",
       "P02204",
       "P01102",
       "EN-P01811"
@@ -2061,7 +2061,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "기본형 GIMAC1000(전압·전류 ±0.3%, 31차 고조파 계측)을 중심으로, 전력품질 분석은 GIMAC-PQ·GIMAC-V, 직류 회로는 GIMAC-DC처럼 용도별 기종을 따로 공급."
+          "text": "기본형 GIMAC1000(전압·전류 ±0.3%, 31차 고조파 계측)과 집중표시제어장치 GIMAC-II Plus·GIMAC-IV(차단기 제어·Fault 감시, 자동역률·최대수요전력 제어 구성 포함)를 중심으로, 전력품질(Sag·Swell·Interruption) 계측은 GIMAC-PQ·GIMAC-V, 정류기반 직류 계측은 GIMAC-DC, 분전반 분기 회로 감시는 GIMAC-B, 비접지(IT) 계통 절연 감시는 IMD로 용도별 기종을 공급."
         }
       ],
       "basis": "catalog",
@@ -2103,6 +2103,10 @@
     "abbr": "DPM",
     "searchAliases": [
       "GIMAC"
+    ],
+    "excludeProductIds": [
+      "P01086",
+      "P01087"
     ]
   },
   {
@@ -2438,7 +2442,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Smart MCC는 스마트 EMPR로 모터별 전류·전력량·가동시간을 감시하며, PC manager 1대로 계전기를 최대 300개까지 설정·감시."
+          "text": "Smart MCC는 스마트 EMPR로 모터별 전류·전력량·가동시간을 감시하며, PC manager 1대로 계전기를 최대 300개까지 설정·감시. 고차단·고신뢰 산업설비용 Solution 2000 MCC, 빌딩·일반 산업과 발전소·석유화학 등 특수 설비용 GCC H/V/N, 해외용 Solution Power MCC도 공급."
         }
       ],
       "basis": "catalog",
@@ -2468,7 +2472,9 @@
     "abbr": "MCC",
     "productIds": [
       "P01245",
-      "EN-P00009"
+      "EN-P00009",
+      "P01103",
+      "P01104"
     ],
     "searchAliases": [
       "Smart MCC",
@@ -2499,7 +2505,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "UL67 패널보드 기준으로 LPB-1(레일형 모선, 100·150·250AF), LPB-2(레일형, 400·600AF), LPB-3(볼트온형, 800·1200AF)을 공급. 주차단기 또는 메인 러그 최대 1200A, 분기 차단기는 UTE100~UTS1200, NEMA Type 1 옥내형. 국내 KS 분전반 함체는 별도 확인 필요."
+          "text": "UL67 패널보드 기준으로 LPB-1(레일형 모선, 100·150·250AF), LPB-2(레일형, 400·600AF), LPB-3(볼트온형, 800·1200AF)을 공급. 주차단기 또는 메인 러그 최대 1200A, 분기 차단기는 UTE100~UTS1200, NEMA Type 1 옥내형. 국내 KS 분전반 함체는 별도 확인 필요. 분기 회로 계측이 필요하면 다회로 계측기 GIMAC-B를 함께 구성."
         }
       ],
       "basis": "catalog",
@@ -3490,7 +3496,7 @@
     "category": "measurement",
     "description": "분기 회로 계측기, 센서, 데이터수집장치로 현장 데이터를 수집.",
     "overview": {
-      "summary": "배전반의 분기 회로와 차단기에서 전기량과 상태 데이터를 모아 상위 감시 시스템으로 보내는 계측·수집 기기군.",
+      "summary": "배전반·분전반의 분기 회로와 차단기에서 전기량과 상태 데이터를 모아 상위 감시 시스템으로 보내는 계측·수집 기기군.",
       "points": [
         {
           "label": "역할",
@@ -3506,7 +3512,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Smart LV Solution 구성품으로 태그형 센싱모듈, 무선 수집기, MCB·MCCB용 입출력기, ACB 온도 감시 모듈, 게이트웨이를 공급."
+          "text": "분전반·배전반 분기 회로 감시용 GIMAC-B(메인 계측기 + 정격별 분기 계측 모듈), 배전반 감시·제어용 통신 중계 장치 Micro RTU-Ⅲ, 전력 감시 터치 웹서버 TWS와 Smart LV Solution 구성품(태그형 센싱모듈, 무선 수집기, MCB·MCCB용 입출력기, ACB 온도 감시 모듈, 게이트웨이)을 공급."
         }
       ],
       "basis": "catalog",
@@ -3552,6 +3558,11 @@
       "i-Tester",
       "Portable Battery & Trip Module",
       "DC Power Module"
+    ],
+    "productIds": [
+      "P01214",
+      "P01086",
+      "P01087"
     ]
   },
   {
