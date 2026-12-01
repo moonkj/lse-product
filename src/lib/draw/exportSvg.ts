@@ -7,7 +7,7 @@ import { eqLabel } from '../labels';
 import { getData, productImageUrl } from '../../data/load';
 import { symbolPath } from '../symbols';
 import { DISCLAIMER } from '../builder/validate';
-import { edgePath } from './geometry';
+import { edgePath, edgeSlots } from './geometry';
 import { eqName, isOffLine, isTransformer, nodeSize, nodeTitle, voltageLabel, type DNode, type Diagram } from './model';
 import type { DIssue } from './validate';
 
@@ -105,13 +105,14 @@ export function diagramSvg(d: Diagram, issues: DIssue[] = [], today = '', imgs?:
     if (i.severity === 'info') continue;
     for (const id of [i.node, i.edge]) if (id && sev.get(id) !== 'error') sev.set(id, i.severity === 'error' ? 'error' : 'warn');
   }
+  const slots = edgeSlots(d);
   const edges = d.edges
     .map((e) => {
       const a = nodes.find((n) => n.id === e.from);
       const b = nodes.find((n) => n.id === e.to);
       if (!a || !b) return '';
       const s = sev.get(e.id);
-      return `<path d="${edgePath(a, b, e)}" fill="none" stroke="${s === 'error' ? '#d92d20' : '#101828'}" stroke-width="${s ? 3 : 2}"${s === 'error' ? ' stroke-dasharray="8 5"' : ''}/>`;
+      return `<path d="${edgePath(a, b, { ...e, ...slots.get(e.id) })}" fill="none" stroke="${s === 'error' ? '#d92d20' : '#101828'}" stroke-width="${s ? 3 : 2}"${s === 'error' ? ' stroke-dasharray="8 5"' : ''}/>`;
     })
     .join('');
   const body = nodes.map((n) => nodeSvg(n, sev.get(n.id), imgs)).join('');

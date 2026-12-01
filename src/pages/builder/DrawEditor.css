@@ -625,4 +625,9 @@
 .drw-review__grid p { margin: 0 0 4px; font-size: 13px; }
 .drw-review__miss { color: var(--cov-missing-text, #b42318); }
 .drw-review__foot { margin: 10px 0 0; color: var(--color-text-muted); font-size: 12px; }
+/* 선 끝 화살표 · 이어진 상자 강조 (2026-12-01) */
+.drw-arrow { fill: var(--color-text); }
+.drw-arrow--on { fill: var(--color-brand); }
+.drw-edge--error .drw-arrow { fill: var(--cov-missing); }
+.drw-node.is-linked .drw-node__body { border-color: var(--color-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 22%, transparent); }
 

@@ -69,7 +69,7 @@ import { FEEDER_EQ, feederMap, feederPlan, feederVoltageDrop, pinFeederFixes } f
 import { variantFor } from '../../lib/draw/ratings';
 import { downstreamKW, transformerLoadPct } from '../../lib/draw/load';
 import { diagramFile, readDiagramFile } from '../../lib/draw/share';
-import { edgeEnds, edgePath, portPoint } from '../../lib/draw/geometry';
+import { edgeEnds, edgePath, edgeSlots, portPoint } from '../../lib/draw/geometry';
 import { connectionGuide, type ConnectionGuide } from '../../lib/draw/guide';
 import { buildReview, reviewHtml, type Review } from '../../lib/draw/review';
 import { decodeDiagram, diagramShareUrl, encodeDiagram } from '../../lib/draw/share';
@@ -424,6 +424,17 @@ export default function DrawEditor() {
   for (const i of issues) if (i.edge && i.severity !== 'info') edgeIssues.set(i.edge, i.severity === 'error' || edgeIssues.get(i.edge) === 'error' ? 'error' : 'warn');
 
   const nodeById = useMemo(() => new Map(d.nodes.map((n) => [n.id, n])), [d.nodes]);
+  const slots = useMemo(() => edgeSlots(d), [d]);
+  // 고른 상자와 선으로 이어진 상자들 — 다른 끝이 어디인지 바로 보이게
+  const linkedIds = useMemo(() => {
+    const out = new Set<string>();
+    if (sel?.type !== 'node') return out;
+    for (const e of d.edges) {
+      if (e.from === sel.id) out.add(e.to);
+      if (e.to === sel.id) out.add(e.from);
+    }
+    return out;
+  }, [d.edges, sel]);
   const selNode = sel?.type === 'node' ? d.nodes.find((n) => n.id === sel.id) : undefined;
   const selEdge = sel?.type === 'edge' ? d.edges.find((e) => e.id === sel.id) : undefined;
   // 연결 안내 (2026-12-01): 연결하기·연결점 끌기 중이거나, 고른 상자가 아직 아무 데도 이어지지 않았으면
@@ -841,16 +852,26 @@ export default function DrawEditor() {
           >
             <div className="drw-canvas__inner" style={{ transform: `scale(${zoom})`, width: CANVAS_W, height: CANVAS_H }}>
               <svg className="drw-edges" width={CANVAS_W} height={CANVAS_H} aria-hidden="true">
+                <defs>
+                  {/* 선 끝 화살표 — 전력 흐름 방향과 아래 상자에 붙는 자리 (2026-12-01) */}
+                  <marker id="drw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0,0 L10,5 L0,10 z" className="drw-arrow" />
+                  </marker>
+                  <marker id="drw-arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0,0 L10,5 L0,10 z" className="drw-arrow drw-arrow--on" />
+                  </marker>
+                </defs>
                 {d.edges.map((e) => {
                   const a = nodeById.get(e.from);
                   const b = nodeById.get(e.to);
                   if (!a || !b) return null;
-                  const path = edgePath(a, b, e);
+                  const path = edgePath(a, b, { ...e, ...slots.get(e.id) });
                   const sev = edgeIssues.get(e.id);
                   return (
                     <g key={e.id} className={`drw-edge${sev ? ` drw-edge--${sev}` : ''}${sel?.type === 'edge' && sel.id === e.id ? ' is-selected' : ''}${sel?.type === 'node' && (e.from === sel.id || e.to === sel.id) ? ' is-linked' : ''}${simResult?.edges.get(e.id) === 'dead' ? ' drw-edge--simdead' : simResult?.edges.get(e.id) === 'backup' ? ' drw-edge--simbackup' : ''}`} data-testid={`draw-edge-${e.id}`}>
                       <path d={path} className="drw-edge__hit" onPointerDown={(ev) => (ev.stopPropagation(), setSel({ type: 'edge', id: e.id }))} />
-                      <path d={path} className="drw-edge__line" />
+                      <title>{`${nodeTitle(a)} → ${nodeTitle(b)}`}</title>
+                      <path d={path} className="drw-edge__line" markerEnd={sel?.type === 'node' && (e.from === sel.id || e.to === sel.id) ? 'url(#drw-arrow-on)' : 'url(#drw-arrow)'} />
                     </g>
                   );
                 })}
@@ -871,6 +892,7 @@ export default function DrawEditor() {
                   onResizeUp={onResizeUp}
                   issues={nodeIssues(n.id)}
                   selected={sel?.type === 'node' && sel.id === n.id}
+                  linked={linkedIds.has(n.id)}
                   connectTarget={!!connectFrom && connectFrom !== n.id}
                   guide={guide && guide.from !== n.id ? (guideOk.has(n.id) ? 'ok' : guideBlocked.has(n.id) ? 'blocked' : undefined) : undefined}
                   guideReason={guideBlocked.get(n.id)}
@@ -895,7 +917,7 @@ export default function DrawEditor() {
                   const a = nodeById.get(e.from);
                   const b = nodeById.get(e.to);
                   if (!a || !b) return null;
-                  const p = edgeEnds(a, b, e);
+                  const p = edgeEnds(a, b, { ...e, ...slots.get(e.id) });
                   const sev = edgeIssues.get(e.id);
                   return (
                     <g key={e.id} className={`drw-joint${sev ? ` drw-joint--${sev}` : ''}${(sel?.type === 'edge' && sel.id === e.id) || (sel?.type === 'node' && (e.from === sel.id || e.to === sel.id)) ? ' is-selected' : ''}`}>
@@ -996,6 +1018,8 @@ interface NodeBoxProps {
   onResizeUp: () => void;
   issues: DIssue[];
   selected: boolean;
+  /** 고른 상자와 선으로 이어진 상자 */
+  linked?: boolean;
   connectTarget: boolean;
   /** 연결 안내: 이을 수 있음 / 없음 */
   guide?: 'ok' | 'blocked';
@@ -1011,7 +1035,7 @@ interface NodeBoxProps {
   onPortUp: (e: RPointerEvent) => void;
 }
 
-function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues, selected, connectTarget, guide, guideReason, onPointerDown, onPointerMove, onPointerUp, onKeyDown, onClick, onDoubleClick, onPortDown, onPortMove, onPortUp }: NodeBoxProps) {
+function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues, selected, linked, connectTarget, guide, guideReason, onPointerDown, onPointerMove, onPointerUp, onKeyDown, onClick, onDoubleClick, onPortDown, onPortMove, onPortUp }: NodeBoxProps) {
   const s = nodeSize(n);
   const errors = issues.filter((i) => i.severity === 'error').length;
   const warns = issues.filter((i) => i.severity === 'warn').length;
@@ -1032,7 +1056,7 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
   const itemSummary = (n.items ?? []).map((i) => `${eqById(i.eq)?.abbr ?? eqName(i.eq)}${i.qty && i.qty > 1 ? `×${i.qty}` : ''}`);
   return (
     <div
-      className={`drw-node drw-node--${n.kind} drw-node--${state}${selected ? ' is-selected' : ''}${connectTarget && guide !== 'blocked' ? ' is-target' : ''}${guide ? ` is-guide-${guide}` : ''}`}
+      className={`drw-node drw-node--${n.kind} drw-node--${state}${selected ? ' is-selected' : ''}${linked ? ' is-linked' : ''}${connectTarget && guide !== 'blocked' ? ' is-target' : ''}${guide ? ` is-guide-${guide}` : ''}`}
       data-guide={guide}
       style={{ left: n.x, top: n.y, width: s.w, height: s.h }}
       data-sim={sim && sim !== 'normal' ? sim : undefined}
