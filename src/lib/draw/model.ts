@@ -277,8 +277,14 @@ export function eqName(id?: string): string {
   return e ? eqLabel(e) : id;
 }
 
+/**
+ * 상자 이름 표시 — 저장된 기본 이름(만들 때 언어로 저장된 '한전 수전' 등)은 지금 언어로.
+ * 사용자가 직접 쓴 이름은 사전에 없으므로 그대로 (2026-12-02 영문판: 한국어로 만든 단선도의 '한전 수전'이 영어 화면에 남음)
+ */
+export const labelText = (label: string): string => t(label);
+
 export function nodeTitle(n: DNode): string {
-  if (n.label) return n.label;
+  if (n.label) return labelText(n.label);
   if (n.kind === 'bus') return t('{v} 모선', { v: voltageLabel(n.v) });
   if (n.kind === 'source') return t('전원');
   if (n.kind === 'panel') return panelTypeById(n.eq)?.label ?? t('반');

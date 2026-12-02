@@ -44,3 +44,6 @@
   }
 }
 .ov-point__this { color: var(--color-text); font-weight: var(--fw-bold); background: var(--color-accent-soft, rgba(0,94,184,.1)); padding: 0 3px; border-radius: 3px; }
+/* 영어 항목 이름(Selection points · LS ELECTRIC lineup)이 108px 칸에 꽉 참 (2026-12-02) */
+:root:lang(en) .ov-point { grid-template-columns: 148px minmax(0, 1fr); }
+@media (max-width: 640px) { :root:lang(en) .ov-point { grid-template-columns: minmax(0, 1fr); } }

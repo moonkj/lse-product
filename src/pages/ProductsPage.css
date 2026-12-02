@@ -227,3 +227,5 @@ a.pcard__pic:hover img { transform: scale(1.04); }
   .pfil { order: 0; }
   .pres__count, .pchips, .pres__empty, .pgrid, .pres__more { order: 1; }
 }
+/* 영어 사양 이름은 길어 84px 칸에서 여러 줄로 쪼개짐 (2026-12-02) */
+:root:lang(en) .pcard__spec { grid-template-columns: 128px 1fr; }

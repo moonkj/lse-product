@@ -12,7 +12,7 @@ import { useSpecs } from '../../components/compare/useSpecs';
 import { announce } from '../../lib/announce';
 import { currentLang, t } from '../../lib/i18n';
 import { COVERAGE_ORDER, eqLabel, todayIso } from '../../lib/labels';
-import { LAYER_LABELS, type Layer } from '../../lib/schema';
+import { COVERAGE_LABELS, LAYER_LABELS, type Layer } from '../../lib/schema';
 import { downloadText } from '../../lib/pages/catalog';
 import { maxOf, productRatings } from '../../lib/builder/specParse';
 import { QTY_MAX, candidateProducts, isInstrumentProduct } from '../../lib/builder/validate';
@@ -33,6 +33,7 @@ import {
   SIZE_MIN,
   nodeTitle,
   panelTypeById,
+  labelText,
   voltageLabel,
   voltageOf,
   type DEdge,
@@ -1117,11 +1118,11 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
               {img ? <img src={img} alt="" loading="lazy" draggable={false} /> : e ? <CoverageBadge coverage={e.coverage} variant="icon" /> : null}
             </span>
             <span className="drw-node__title">
-              {e ? eqLabel({ name: n.label ?? e.name, abbr: e.abbr }) : n.label}
+              {e ? eqLabel({ name: n.label ? labelText(n.label) : e.name, abbr: e.abbr }) : n.label && labelText(n.label)}
               {n.qty && n.qty > 1 ? <span className="drw-node__qty"> ×{n.qty}</span> : null}
             </span>
             <span className="drw-node__sub">{sub}</span>
-            <span className="drw-node__product">{note ?? p?.name ?? (e && e.coverage !== 'owned' && e.coverage !== 'partial' ? t(e.coverage === 'sourced' ? '자사 제품 없음@@sourced' : '자사 제품 없음') : '')}</span>
+            <span className="drw-node__product">{note ?? p?.name ?? (e && e.coverage !== 'owned' && e.coverage !== 'partial' ? e.coverage === 'affiliate' ? COVERAGE_LABELS.affiliate : t(e.coverage === 'sourced' ? '자사 제품 없음@@sourced' : '자사 제품 없음') : '')}</span>
           </>
         )}
         {n.kind === 'bus' && <span className="visually-hidden">, {sub}</span>}

@@ -269,7 +269,7 @@ export function diagramBom(d: Diagram, specs?: SpecsMap): DBomRow[] {
       format: p?.name ?? '',
       equipment: eqName(eq) + extra,
       coverage: COVERAGE_LABELS[e.coverage],
-      product: p?.name ?? (e.coverage === 'owned' || e.coverage === 'partial' ? t('(제품 미선택)') : t(e.coverage === 'sourced' ? '자사 제품 없음@@sourced' : '자사 제품 없음')),
+      product: p?.name ?? (e.coverage === 'owned' || e.coverage === 'partial' ? t('(제품 미선택)') : e.coverage === 'affiliate' ? COVERAGE_LABELS.affiliate : t(e.coverage === 'sourced' ? '자사 제품 없음@@sourced' : '자사 제품 없음')),
       rating: ratingText(product, specs),
       qty,
     });

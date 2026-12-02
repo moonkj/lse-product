@@ -5,5 +5,7 @@
   "계통 구성@@nav": "Builder",
   "경쟁 대응@@nav": "Competitors",
   "언어": "Language",
-  "(상세는 프로젝트 구성 기기 포함 {n})": "(details include project equipment: {n})"
+  "(상세는 프로젝트 구성 기기 포함 {n})": "(details include project equipment: {n})",
+  "계열사@@short": "Affiliate",
+  "패널 구성품@@short": "In LS switchgear"
 }

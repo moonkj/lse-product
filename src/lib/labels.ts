@@ -55,8 +55,9 @@ export const COVERAGE_ICONS: Record<Coverage, string> = {
 export const COVERAGE_SHORT_LABELS: Record<Coverage, string> = tTable({
   owned: '보유',
   partial: '일부',
-  affiliate: '계열사',
-  sourced: '패널 구성품',
+  // 좁은 칸용 — 영어는 짧게(@@short): Affiliate · In LS switchgear (2026-12-02 라인업 목록 배지가 이름과 겹침)
+  affiliate: '계열사@@short',
+  sourced: '패널 구성품@@short',
   developing: '개발 중',
   missing: '미보유',
   na: '해당 없음',
