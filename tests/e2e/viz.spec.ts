@@ -91,6 +91,9 @@ test.describe('비주얼라이제이션', () => {
     await expect(detail).toContainText('경쟁사 대비 미대응');
     await expect(tid(page, 'gap-heat-rivals').first()).toContainText('Schneider Electric(Galaxy)');
     await expect(detail).toContainText('사업부 확인 필요');
+    // 계열사 공급(선로·케이블)은 자사 취급 범위 밖 → 히트맵 칸 없음 (2026-12-02)
+    await expect(tid(page, 'gap-heat-L3-conductor')).toHaveCount(0);
+    await expect(tid(page, 'gap-heat-L1-conductor')).toHaveCount(0);
     const axe = await new AxeBuilder({ page }).include('[data-testid="gap-heatmap"]').analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
     await heat.screenshot({ path: SHOT + 'heatmap-rival.png' });

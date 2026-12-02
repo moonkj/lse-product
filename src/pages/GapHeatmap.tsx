@@ -1,6 +1,7 @@
 /**
  * 보유율 히트맵 (2026-12-01 UX/UI 토론 — 임원: "한 화면으로 공백이 어디 몰렸는지")
- * 행 = 계층, 열 = 기기 범주. 칸 = 보유(일부 보유는 0.5) / 전체, 색은 빨강(0%) → 노랑 → 초록(100%). 해당 없음 기기는 뺌.
+ * 행 = 계층, 열 = 기기 범주. 칸 = 보유(일부 보유는 0.5) / 전체, 색은 빨강(0%) → 노랑 → 초록(100%). 해당 없음 기기와
+ *   계열사 공급 기기(선로·케이블 = LS전선)는 뺌 — 자사가 취급하는 제품 위주 (2026-12-02 사용자: 선로가 왜 개발 필요로 나옴).
  * 칸을 누르면 그 칸이 테두리로 표시되고, 바로 아래에 그 칸의 보유 제품 · 보유가 필요한 기기가 나온다 (2026-12-01 사용자).
  * 아래 전체 목록도 그 계층만 보이게 걸러짐. 색만으로 구분하지 않게 칸마다 숫자를 함께 씀.
  */
@@ -27,7 +28,8 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
   const grid = useMemo(() => {
     const m = new Map<string, { owned: number; total: number; names: string[]; items: EquipmentType[]; rival: number }>();
     for (const e of equipment) {
-      if (e.coverage === 'na') continue;
+      // 자사 취급 범위 밖: 해당 없음 · 계열사 공급(선로·케이블) — 공백으로 세지 않음
+      if (e.coverage === 'na' || e.coverage === 'affiliate') continue;
       const k = `${e.layer}|${e.category}`;
       const c = m.get(k) ?? { owned: 0, total: 0, names: [], items: [], rival: 0 };
       c.items.push(e);
@@ -48,7 +50,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
     <section className="pg-card gx-card" aria-labelledby="gx-heat-h" data-testid="gap-heatmap">
       <div className="gx-card__head">
         <h2 id="gx-heat-h">보유율 히트맵</h2>
-        <p className="gx-card__hint">계층 × 기기 범주. 칸 = 보유 / 전체(일부 보유는 절반). <b className="gx-heat__rival-key">경쟁 n</b> = 경쟁사는 공급하는데 자사는 대응하지 못하는 기기 수. 칸을 누르면 바로 아래에 그 칸의 보유 제품과 보유가 필요한 기기, 경쟁사 제품이 나옵니다.</p>
+        <p className="gx-card__hint">계층 × 기기 범주. 칸 = 보유 / 전체(일부 보유는 절반). 자사가 취급하지 않는 기기(해당 없음, 계열사 공급 선로·케이블)는 뺐습니다. <b className="gx-heat__rival-key">경쟁 n</b> = 경쟁사는 공급하는데 자사는 대응하지 못하는 기기 수. 칸을 누르면 바로 아래에 그 칸의 보유 제품과 보유가 필요한 기기, 경쟁사 제품이 나옵니다.</p>
       </div>
       <div className="gx-heat__wrap">
         <table className="gx-heat">
