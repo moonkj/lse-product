@@ -1,0 +1,6 @@
+{
+  "rows": {
+    "grid": { "label": "Grid", "sub": "Generation · transmission & substations · distribution" },
+    "customer": { "label": "Customer", "sub": "Incoming 22.9 kV → 380/220 V branch circuits" }
+  }
+}

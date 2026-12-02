@@ -3,6 +3,7 @@
  * 사양 값은 계산·합치기 없이 카탈로그 표기 그대로 나열한다.
  */
 import { getData, type SpecsMap } from '../../data/load';
+import { t } from '../i18n';
 import { SPEC_KEYS, type DocRef, type EquipmentType, type Product, type ProductSpecs, type SpecItem, type SpecVariant } from '../schema';
 import { edgeKind, isBus, isEndpoint, type EdgeKind } from '../diagram/geometry';
 import { hopsAcrossBus } from '../diagram/topology';
@@ -61,7 +62,8 @@ export function orderSpecKeys(keys: Iterable<string>): string[] {
 
 /** 행 이름: 표준 키는 SPEC_KEYS 라벨, 그 외는 데이터 label */
 export function specLabel(key: string, fallback?: string): string {
-  return (SPEC_KEYS as Record<string, string>)[key] ?? fallback ?? key;
+  const label = (SPEC_KEYS as Record<string, string>)[key] ?? fallback;
+  return label === undefined ? key : t(label);
 }
 
 /**
@@ -74,7 +76,9 @@ export function specLabel(key: string, fallback?: string): string {
  * 값이 괄호 밖 숫자로 끝나면 끝에도 단위. 괄호가 없거나 숫자 뒤 괄호가 하나도 없으면 원래대로 "값 단위".
  */
 export function specValueText(it: Pick<SpecItem, 'value' | 'unit'>): string {
-  const { value, unit } = it;
+  // 한국어가 든 카탈로그 값은 영어 화면에서 사전으로 (예: "고정형 / 인출형" → "Fixed / draw-out")
+  const value = t(it.value);
+  const unit = it.unit;
   if (!unit) return value;
   if (!value.includes('(')) return `${value} ${unit}`;
   let out = '';

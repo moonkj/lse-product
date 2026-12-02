@@ -1,0 +1,133 @@
+{
+  "signals": {
+    "lt-gsu": {
+      "text": "US generator step-up transformer (GSU) average lead time about 144 weeks — secondary citation of an overseas survey, not domestic delivery times",
+      "basis": "Based on overseas survey averages: 100+ weeks = delayed · 26–100 weeks = caution · under 26 weeks = smooth",
+      "value": {
+        "unit": "weeks",
+        "method": "Wood Mackenzie Q2 2025 US survey average (paid original), quoted from press reports"
+      }
+    },
+    "lt-power-tr": {
+      "text": "US large power transformer average lead time about 128 weeks — secondary citation of an overseas survey, not domestic delivery times",
+      "basis": "Based on overseas survey averages: 100+ weeks = delayed · 26–100 weeks = caution · under 26 weeks = smooth",
+      "value": {
+        "unit": "weeks",
+        "method": "Wood Mackenzie Q2 2025 US survey average (paid original), quoted from press reports"
+      }
+    },
+    "lt-switchgear": {
+      "text": "US switchgear overall average lead time about 44 weeks — not a GIS-only figure; secondary overseas citation",
+      "basis": "Based on overseas survey averages: 100+ weeks = delayed · 26–100 weeks = caution · under 26 weeks = smooth",
+      "value": {
+        "unit": "weeks",
+        "method": "Wood Mackenzie Q2 2025 US survey average (paid original), quoted from press reports"
+      }
+    },
+    "lt-dist-tr": {
+      "text": "US distribution transformer average lead time about 30 weeks — down from a 2023 peak above 100 weeks; secondary overseas citation",
+      "basis": "Based on overseas survey averages: 100+ weeks = delayed · 26–100 weeks = caution · under 26 weeks = smooth",
+      "value": {
+        "unit": "weeks",
+        "method": "Wood Mackenzie Q2 2025 US survey average (paid original), quoted from press reports"
+      }
+    },
+    "kec-214-2-1": {
+      "text": "Arc fire prevention — arc fault circuit interrupters made mandatory",
+      "effective": "214.2.1 item 7 takes effect 2 years after the notice",
+      "transition": "Previous rules apply to construction plan approvals/filings, project approvals and building permit applications submitted before the effective date"
+    },
+    "kec-522": {
+      "text": "New installation standards for floating solar and others; DC arc fault interrupter requirements added",
+      "effective": "Effective on the notice date, except 522.3.2 item 3 (overcurrent, earth fault and arc protection devices), effective 2 years after the notice",
+      "transition": "Previous rules apply to construction plan approvals/filings, project approvals and building permit applications submitted before the effective date"
+    },
+    "kec-241-17": {
+      "text": "Removes obstacles to installing canopies over EV charging equipment",
+      "effective": "Effective on the notice date",
+      "transition": "Previous rules apply to construction plan approvals/filings, project approvals and building permit applications submitted before the effective date"
+    },
+    "kec-232-84": {
+      "text": "New safety requirements for indoor LV switchgear locations and construction",
+      "effective": "Effective on the notice date",
+      "transition": "Previous rules apply to construction plan approvals/filings, project approvals and building permit applications submitted before the effective date"
+    },
+    "kec-232-86": {
+      "text": "Revised requirements for indoor energy meter installation",
+      "effective": "Effective on the notice date",
+      "transition": "Previous rules apply to construction plan approvals/filings, project approvals and building permit applications submitted before the effective date"
+    },
+    "kec-512-1-4": {
+      "text": "Improved post-incident information sharing requirements for energy storage systems (ESS)",
+      "effective": "Effective on the notice date",
+      "transition": "Previous rules apply to construction plan approvals/filings, project approvals and building permit applications submitted before the effective date"
+    },
+    "kec-333-32": {
+      "text": "Updated earthing resistance values for overhead lines of 25 kV and below",
+      "effective": "Effective on the notice date",
+      "transition": "Previous rules apply to construction plan approvals/filings, project approvals and building permit applications submitted before the effective date"
+    },
+    "kepco-tx-2026": {
+      "text": "KEPCO plans about KRW 33.0 trillion in transmission and substation investment for 2026–2030 — 2027–2029 transmission and distribution total up 9.6% from the previous plan",
+      "basis": "Versus the previous mid- to long-term financial plan: increase = expand · same = hold · decrease = tighten",
+      "value": {
+        "unit": "tn KRW",
+        "method": "Total transmission and substation investment in KEPCO's 2026–2030 mid- to long-term financial plan (quoted from press reports; not checked against the plan document)"
+      }
+    },
+    "kepco-dist-2026": {
+      "text": "KEPCO plans about KRW 22.4 trillion in distribution investment for 2026–2030 — 2027–2029 transmission and distribution total up 9.6% from the previous plan",
+      "basis": "Versus the previous mid- to long-term financial plan: increase = expand · same = hold · decrease = tighten",
+      "value": {
+        "unit": "tn KRW",
+        "method": "Total distribution investment in KEPCO's 2026–2030 mid- to long-term financial plan (quoted from press reports; not checked against the plan document)"
+      }
+    },
+    "kepco-11th-tx-plan": {
+      "text": "11th Long-term Transmission and Substation Plan: about KRW 72.8 trillion through 2038 — up KRW 16.3 trillion from the 10th plan (KRW 56.5 trillion)",
+      "basis": "Versus the previous plan edition: increase = expand · same = hold · decrease = tighten",
+      "value": {
+        "unit": "tn KRW",
+        "method": "Source figure — transmission and substation investment needed through 2038 (KEPCO press release p.2)"
+      }
+    },
+    "ren-smp": {
+      "text": "Mainland SMP October 2026: 110.05 KRW/kWh — up from the same month last year (101.53 KRW), down from the previous month (119.02 KRW)",
+      "basis": "Direction is versus the same month last year. Shown as a revenue signal, direction only (no rating).",
+      "value": {
+        "unit": "KRW/kWh",
+        "method": "KPX monthly SMP (mainland), source figure"
+      }
+    },
+    "ren-rec": {
+      "text": "Mainland REC spot average October 2026: about 71,342 KRW/REC — flat versus the previous month (71,460 KRW)",
+      "basis": "Direction is versus the previous month (within ±1% = flat). Shown as a revenue signal, direction only (no rating).",
+      "value": {
+        "unit": "KRW/REC",
+        "method": "Monthly average based on the Renewable One-Stop REC trading bulletin (privately compiled)"
+      }
+    },
+    "ren-curtailment": {
+      "text": "Mainland curtailment: 59 days in H1 2026 — up from 26 days in 2024 and 82 days in 2025",
+      "basis": "Rising curtailment = caution (more pressure for connection and flexibility equipment). Official tally not confirmed.",
+      "value": {
+        "unit": "days",
+        "method": "Private count of non-central curtailment days from KPX public data (source mixes 'times' and 'days')"
+      }
+    },
+    "ren-deployment": {
+      "text": "Cumulative renewables 39.1 GW (H1 2026) vs 2030 target 100 GW — 6.8 GW needed per half-year, about 4× the recent half-year average of 1.7 GW",
+      "basis": "Caution if the deployment pace needed to meet the target is 2× or more of actuals",
+      "value": {
+        "method": "KDI report source figure (cumulative capacity, H1 2026)"
+      }
+    },
+    "ren-ess-auction-2026": {
+      "text": "2026 ESS central contract market: 1,180 MW (mainland 1,100, Jeju 80) — announced 9/22, bids closed 11/11, awarded in November, build deadline February 2029",
+      "basis": "Announced volume up from the previous round (540 MW) = strong demand signal",
+      "value": {
+        "method": "Announced auction volume (quoted from press reports; not checked against the KPX notice)"
+      }
+    }
+  }
+}

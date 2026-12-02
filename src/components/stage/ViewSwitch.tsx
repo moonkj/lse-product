@@ -2,6 +2,7 @@ import { useHomeView, useSetHomeView, type HomeView } from '../../lib/diagram/ur
 import { announce } from '../../lib/announce';
 import { useRef } from 'react';
 import { useLiquidPill } from '../../lib/useLiquidPill';
+import { t } from '../../lib/i18n';
 import './stage.css';
 
 /**
@@ -17,14 +18,14 @@ export default function ViewSwitch() {
   const opts: { value: HomeView; label: string; title: string; icon: JSX.Element }[] = [
     {
       value: 'map',
-      label: '계통맵',
-      title: '단선결선도 형태의 계통맵으로 보기',
+      label: t('계통맵'),
+      title: t('단선결선도 형태의 계통맵으로 보기'),
       icon: <path d="M12 3v6M6 9h12M6 9v5M18 9v5M4 14h4v6H4zM16 14h4v6h-4z" />,
     },
     {
       value: 'stage',
-      label: '단계별',
-      title: '발전·송전·변전·배전·수용가 단계별 카드로 보기',
+      label: t('단계별'),
+      title: t('발전·송전·변전·배전·수용가 단계별 카드로 보기'),
       icon: (
         <>
           <rect x="3" y="4" width="4" height="16" rx="1" />
@@ -35,7 +36,7 @@ export default function ViewSwitch() {
     },
   ];
   return (
-    <div className="vswitch vswitch--pill" role="group" aria-label="보기 방식" data-testid="view-switch" ref={boxRef}>
+    <div className="vswitch vswitch--pill" role="group" aria-label={t('보기 방식')} data-testid="view-switch" ref={boxRef}>
       <span className="vswitch__pill" ref={pillRef} aria-hidden="true" />
       {opts.map((o) => (
         <button
@@ -48,7 +49,7 @@ export default function ViewSwitch() {
           onClick={() => {
             if (view === o.value) return;
             setView(o.value);
-            announce(`${o.label} 보기`);
+            announce(t('{name} 보기', { name: o.label }));
           }}
         >
           <svg className="vswitch__icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">

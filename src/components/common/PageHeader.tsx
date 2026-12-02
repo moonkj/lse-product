@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Layer } from '../../lib/schema';
 import type { JumpState } from '../diagram/DiagramCanvas';
+import { t } from '../../lib/i18n';
 import './PageHeader.css';
 
 /**
@@ -21,7 +22,7 @@ export function jumpState(layer: Layer): JumpState {
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <nav aria-label="경로">
+    <nav aria-label={t('경로')}>
       <ol className="pg-crumbs">
         {items.map((c, i) => {
           const last = i === items.length - 1;

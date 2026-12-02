@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { t } from '../../lib/i18n';
 
 /**
  * 상세 패널 폭 조절 손잡이 (패널 왼쪽 가장자리). 넓은 화면에서 패널 열이 있을 때만 그린다.
@@ -95,12 +96,12 @@ export default function PanelResizer() {
       className={`panel-resizer${active ? ' is-active' : ''}`}
       role="separator"
       aria-orientation="vertical"
-      aria-label="상세 정보 창 폭 조절 — 끌거나 ←/→ 키, 두 번 누르면 기본 폭"
+      aria-label={t('상세 정보 창 폭 조절 — 끌거나 ←/→ 키, 두 번 누르면 기본 폭')}
       aria-valuemin={PANEL_MIN}
       aria-valuemax={panelMax(window.innerWidth)}
       aria-valuenow={width}
       tabIndex={0}
-      title="끌어서 폭 조절 · 두 번 누르면 기본 폭"
+      title={t('끌어서 폭 조절 · 두 번 누르면 기본 폭')}
       data-testid="panel-resizer"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

@@ -26,6 +26,7 @@ import {
 import { gapConfidence, pageTitle } from '../lib/labels';
 import { requestPanelFocus } from '../lib/diagram/url';
 import NotFoundPage from './NotFoundPage';
+import { t } from '../lib/i18n';
 import './pages.css';
 import './ProductPage.css';
 
@@ -51,7 +52,7 @@ export default function ProductPage() {
     <div className="pg" data-testid="product-page">
       <PageHeader
         crumbs={[
-          { label: '계통도', to: diagramHref(node?.id) },
+          { label: t('계통도'), to: diagramHref(node?.id) },
           ...(eq
             ? ([
                 { label: `${eq.layer} ${LAYER_LABELS[eq.layer]}`, layer: eq.layer },
@@ -65,13 +66,13 @@ export default function ProductPage() {
       <section className="pg-hero" aria-labelledby="product-title">
         <div className="pg-hero__media">
           {hasProductPhoto(product.id) || equipmentPhotoIsOf(eq?.id, product.id) ? (
-            <ProductVisual product={product} eq={eq} alt={`${product.name} 제품 사진`} lazy={false} />
+            <ProductVisual product={product} eq={eq} alt={t('{name} 제품 사진', { name: product.name })} lazy={false} />
           ) : (
-            <span className="pg-muted">사진 없음</span>
+            <span className="pg-muted">{t('사진 없음')}</span>
           )}
           {!hasProductPhoto(product.id) && eq && equipmentPhotoIsOf(eq.id, product.id) && equipmentImageUrl(eq.id) && (
             <span className="pg-hero__caption" data-testid="product-photo-fallback">
-              {FALLBACK_PHOTO_LABEL} · {eq.name}
+              {t(FALLBACK_PHOTO_LABEL)} · {eq.name}
             </span>
           )}
         </div>
@@ -82,8 +83,8 @@ export default function ProductPage() {
           </h1>
           <div className="pg-badges">
             {/* 판매 상태는 중립 Tag + 점 — ✓ 원 아이콘은 커버리지 '보유' 전용 */}
-            <Tag dot>{product.discontinued ? '단종' : '판매 중'}</Tag>
-            <Tag>{product.business === 'power' ? '전력 사업' : '자동화 사업'}</Tag>
+            <Tag dot>{product.discontinued ? t('단종') : t('판매 중')}</Tag>
+            <Tag>{product.business === 'power' ? t('전력 사업') : t('자동화 사업')}</Tag>
           </div>
           <JumpChips productId={product.id} docs={docs} />
 
@@ -91,7 +92,7 @@ export default function ProductPage() {
 
           {equipments.length > 1 && (
             <p className="pg-muted">
-              이 제품이 쓰이는 다른 기기:{' '}
+              {t('이 제품이 쓰이는 다른 기기:')}{' '}
               {equipments.slice(1).map((e, i) => (
                 <Fragment key={e.id}>
                   {i > 0 && ' · '}
@@ -106,15 +107,15 @@ export default function ProductPage() {
           <div className="pg-actions">
             {node && (
               <ButtonLink variant="primary" to={diagramHref(node.id)} onClick={requestPanelFocus}>
-                {DIAGRAM_CTA_LABEL}
+                {t(DIAGRAM_CTA_LABEL)}
               </ButtonLink>
             )}
             <ButtonExternal variant="secondary" href={product.url} testId="product-official-link">
-              공식 제품 페이지 ↗
+              {t('공식 제품 페이지')} ↗
             </ButtonExternal>
             {entry && (
               <ButtonExternal variant="secondary" href={entry.deepLink}>
-                자료실에서 전체 자료 보기 ↗
+                {t('자료실에서 전체 자료 보기')} ↗
               </ButtonExternal>
             )}
             <CompareToggle kind="product" id={product.id} name={product.name} />
@@ -126,11 +127,11 @@ export default function ProductPage() {
 
       <div className="pg-split">
         <section className="pg-card pg-split__main" aria-labelledby="docs-h">
-          <h2 id="docs-h">데이터시트·카탈로그·매뉴얼</h2>
+          <h2 id="docs-h">{t('데이터시트·카탈로그·매뉴얼')}</h2>
           <DocGroups docs={docs} entry={entry} product={product} />
         </section>
 
-        <aside className="pg-split__side" aria-label="계통 정보">
+        <aside className="pg-split__side" aria-label={t('계통 정보')}>
           {node && eq && <PositionCard nodeId={node.id} eq={eq} />}
           {eq && <SiblingsCard eq={eq} productId={product.id} />}
         </aside>
@@ -162,25 +163,25 @@ function JumpChips({ productId, docs }: { productId: string; docs: DocRef[] }) {
   const manual = docs.filter((d) => d.type === 'manual').length;
   if (!showVariants && catalog === 0 && manual === 0) return null;
   return (
-    <ul className="pg-jumps" aria-label="자료 바로가기" data-testid="product-jump-chips">
+    <ul className="pg-jumps" aria-label={t('자료 바로가기')} data-testid="product-jump-chips">
       {showVariants && (
         <li>
           <Button size="sm" className="pg-jump" testId="jump-specs" onClick={() => jumpTo(SPECS_VARIANTS_ANCHOR)}>
-            옵션별 사양
+            {t('옵션별 사양')}
           </Button>
         </li>
       )}
       {catalog > 0 && (
         <li>
           <Button size="sm" className="pg-jump" testId="jump-catalog" onClick={() => jumpTo(docGroupAnchor('catalog'))}>
-            카탈로그 <Count>{catalog}</Count>
+            {t('카탈로그')} <Count>{catalog}</Count>
           </Button>
         </li>
       )}
       {manual > 0 && (
         <li>
           <Button size="sm" className="pg-jump" testId="jump-manual" onClick={() => jumpTo(docGroupAnchor('manual'))}>
-            매뉴얼 <Count>{manual}</Count>
+            {t('매뉴얼')} <Count>{manual}</Count>
           </Button>
         </li>
       )}
@@ -191,7 +192,9 @@ function JumpChips({ productId, docs }: { productId: string; docs: DocRef[] }) {
 function RoleBox({ eq, productName }: { eq: EquipmentType; productName?: string }) {
   return (
     <div className="pg-role">
-      <span className="pg-role__label">계통에서 하는 일 · {eq.name}</span>
+      <span className="pg-role__label">
+        {t('계통에서 하는 일')} · {eq.name}
+      </span>
       <EquipmentOverview eq={eq} testId="product-role-text" productName={productName} />
     </div>
   );
@@ -215,12 +218,12 @@ function DocGroups({ docs, entry, product }: { docs: DocRef[]; entry?: ProductDo
       {docs.length === 0 ? (
         <div className="pd-empty">
           <span className="pd-empty__badge" data-testid="docs-empty">
-            자료 준비 중
+            {t('자료 준비 중')}
           </span>
           <span className="pg-muted">
             {entry
-              ? '이 제품의 자료는 공식 자료실에서 확인할 수 있습니다.'
-              : '수집된 자료가 아직 없습니다. 위의 "공식 제품 페이지"에서 최신 자료를 확인하세요.'}
+              ? t('이 제품의 자료는 공식 자료실에서 확인할 수 있습니다.')
+              : t('수집된 자료가 아직 없습니다. 위의 "공식 제품 페이지"에서 최신 자료를 확인하세요.')}
           </span>
         </div>
       ) : (
@@ -256,11 +259,10 @@ function DocGroups({ docs, entry, product }: { docs: DocRef[]; entry?: ProductDo
       )}
       <div className="pd-remain">
         <span className="pd-remain__text">
-          CAD·인증서·소프트웨어 등 나머지 자료는 공식 자료실에서 최신본으로 제공됩니다. 주요 사양은 카탈로그 PDF를
-          참고하세요.
+          {t('CAD·인증서·소프트웨어 등 나머지 자료는 공식 자료실에서 최신본으로 제공됩니다. 주요 사양은 카탈로그 PDF를 참고하세요.')}
         </span>
         <ExternalLink href={remainHref} className="pd-remain__link">
-          {entry ? '자료실 열기 ↗' : '공식 제품 페이지 ↗'}
+          {entry ? t('자료실 열기') : t('공식 제품 페이지')} ↗
         </ExternalLink>
       </div>
     </>
@@ -278,8 +280,8 @@ function PositionCard({ nodeId, eq }: { nodeId: string; eq: EquipmentType }) {
   const short = (e: EquipmentType) => e.abbr ?? e.name;
   return (
     <section className="pg-card pg-card--tight" aria-labelledby="pos-h">
-      <h2 id="pos-h">계통 속 위치</h2>
-      <ol className="pg-chain" style={layerStyle(eq.layer)} aria-label="인접 기기 연결">
+      <h2 id="pos-h">{t('계통 속 위치')}</h2>
+      <ol className="pg-chain" style={layerStyle(eq.layer)} aria-label={t('인접 기기 연결')}>
         {chain.map((l, i) => {
           const self = l.node.id === nodeId;
           return (
@@ -297,7 +299,7 @@ function PositionCard({ nodeId, eq }: { nodeId: string; eq: EquipmentType }) {
                 </Link>
               </li>
               {i < chain.length - 1 && (
-                <li className="pg-chain__arrow" aria-label={EDGE_KIND_NAME[l.edgeToNext ?? 'power']}>
+                <li className="pg-chain__arrow" aria-label={t(EDGE_KIND_NAME[l.edgeToNext ?? 'power'])}>
                   <span aria-hidden="true">{l.edgeToNext === 'power' || !l.edgeToNext ? '━▶' : '┄▶'}</span>
                 </li>
               )}
@@ -308,12 +310,12 @@ function PositionCard({ nodeId, eq }: { nodeId: string; eq: EquipmentType }) {
       <p className="pg-muted">
         {prev || next ? (
           <>
-            {prev && `앞: ${prev.eq.name} (${EDGE_KIND_NAME[prev.edgeToNext ?? 'power']})`}
+            {prev && t('앞: {name} ({kind})', { name: prev.eq.name, kind: t(EDGE_KIND_NAME[prev.edgeToNext ?? 'power']) })}
             {prev && next && ' · '}
-            {next && `뒤: ${next.eq.name} (${EDGE_KIND_NAME[chain[selfIdx].edgeToNext ?? 'power']})`}
+            {next && t('뒤: {name} ({kind})', { name: next.eq.name, kind: t(EDGE_KIND_NAME[chain[selfIdx].edgeToNext ?? 'power']) })}
           </>
         ) : (
-          '계통도에서 연결선 없이 묶음으로 표시되는 설비입니다.'
+          t('계통도에서 연결선 없이 묶음으로 표시되는 설비입니다.')
         )}
       </p>
     </section>
@@ -327,7 +329,7 @@ function SiblingsCard({ eq, productId }: { eq: EquipmentType; productId: string 
   return (
     <section className="pg-card pg-card--tight" aria-labelledby="sib-h">
       <h2 id="sib-h">
-        같은 기기의 다른 제품 <Count>· {siblings.length}</Count>
+        {t('같은 기기의 다른 제품')} <Count>· {siblings.length}</Count>
       </h2>
       <ul className="pg-chips">
         {shown.map((p) => (
@@ -340,7 +342,7 @@ function SiblingsCard({ eq, productId }: { eq: EquipmentType; productId: string 
       </ul>
       {siblings.length > shown.length && (
         <Link to={`/equipment/${eq.id}`} className="pg-muted">
-          외 {siblings.length - shown.length}개 — {eq.name} 페이지에서 모두 보기 →
+          {t('외 {n}개 — {name} 페이지에서 모두 보기', { n: siblings.length - shown.length, name: eq.name })} →
         </Link>
       )}
     </section>

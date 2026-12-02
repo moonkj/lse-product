@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { t, useLang } from './lib/i18n';
 import AppLayout from './components/layout/AppLayout';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -42,12 +43,17 @@ const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 const AdminGate = lazy(() => import('./pages/admin/AdminGate'));
 
 export default function App() {
+  // 언어를 바꾸면 화면 전체를 다시 그림 (렌더 밖에서 만든 글자·데이터도 새 언어로) — 2026-12-02 영문판
+  const lang = useLang((s) => s.lang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   return (
-    <Routes>
+    <Routes key={lang}>
       <Route
         path="admin"
         element={
-          <Suspense fallback={<p role="status">관리자 화면을 불러오는 중…</p>}>
+          <Suspense fallback={<p role="status">{t('관리자 화면을 불러오는 중…')}</p>}>
             <AdminGate>
               <AdminPage />
             </AdminGate>

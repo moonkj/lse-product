@@ -6,6 +6,7 @@
  *  - .docx                 : zip → word/document.xml → 한 문단·표 행 = 한 줄
  *  - .pdf                  : pdf.js (필요할 때만 불러옴) → 같은 높이 글자를 한 줄로
  */
+import { t } from '../i18n';
 
 export const SPEC_FILE_ACCEPT = '.pdf,.xlsx,.docx,.csv,.tsv,.txt,.md';
 export const MAX_FILE_BYTES = 120 * 1024 * 1024; // 자사 카탈로그는 70MB 넘는 것도 있음 (앞 40쪽만 읽음)
@@ -20,13 +21,13 @@ export interface FileText {
 }
 
 export async function readSpecFile(file: File): Promise<FileText> {
-  if (file.size > MAX_FILE_BYTES) throw new Error('파일이 너무 큽니다 (120MB 이하)');
+  if (file.size > MAX_FILE_BYTES) throw new Error(t('파일이 너무 큽니다 (120MB 이하)'));
   const e = ext(file.name);
   if (['txt', 'csv', 'tsv', 'md'].includes(e)) return { text: (await file.text()).replace(/\t/g, ' ') };
   if (e === 'xlsx') return { text: await xlsxText(await file.arrayBuffer()) };
   if (e === 'docx') return { text: await docxText(await file.arrayBuffer()) };
   if (e === 'pdf') return pdfText(await file.arrayBuffer());
-  throw new Error('읽을 수 없는 형식입니다 (PDF·Excel(.xlsx)·Word(.docx)·CSV·TXT)');
+  throw new Error(t('읽을 수 없는 형식입니다 (PDF·Excel(.xlsx)·Word(.docx)·CSV·TXT)'));
 }
 
 // ───────── zip (중앙 디렉터리만 읽어 필요한 파일 하나씩 풀기) ─────────
@@ -39,7 +40,7 @@ async function unzip(buf: ArrayBuffer, want: (name: string) => boolean): Promise
       eocd = i;
       break;
     }
-  if (eocd < 0) throw new Error('파일 구조를 읽지 못했습니다 (zip 아님)');
+  if (eocd < 0) throw new Error(t('파일 구조를 읽지 못했습니다 (zip 아님)'));
   const count = v.getUint16(eocd + 10, true);
   let p = v.getUint32(eocd + 16, true);
   const out = new Map<string, string>();

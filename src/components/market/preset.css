@@ -428,3 +428,16 @@ html[data-preset] .diagram__inner[data-zoom='overview'] .dnode[data-preset-tier]
     color: #333;
   }
 }
+
+/* 영문판 배지 글자 (2026-12-02) — 위 한국어 규칙과 같은 선택자 + html[lang='en'] */
+html[lang='en'][data-preset] .dnode[data-preset-tier='required']::after { content: 'Required'; }
+html[lang='en'][data-preset] .dnode[data-preset-tier='redundant']::after { content: 'Redundant'; }
+html[lang='en'][data-preset] .dnode[data-preset-tier='optional']::after { content: 'Optional'; }
+html[lang='en'][data-preset] .dnode[data-preset-tier='scenario']::after { content: 'Supply option'; }
+html[lang='en'][data-preset] .dnode[data-preset-scenario='true'][data-preset-tier='required']::after { content: 'Required + supply'; }
+html[lang='en'][data-preset] .dnode[data-preset-scenario='true'][data-preset-tier='redundant']::after { content: 'Redundant + supply'; }
+html[lang='en'][data-preset] .dnode[data-preset-scenario='true'][data-preset-tier='optional']::after { content: 'Optional + supply'; }
+html[lang='en'][data-preset] .dnode[data-preset-warn='true'][data-preset-tier='required']::after { content: '⚠ Required'; }
+html[lang='en'][data-preset] .dnode[data-preset-warn='true'][data-preset-tier='scenario']::after { content: '⚠ Supply option'; }
+html[lang='en'][data-preset] .dnode[data-preset-warn='true'][data-preset-scenario='true']:not([data-preset-tier='required'])::after { content: '⚠ Supply option'; }
+html[lang='en'][data-preset] .dnode[data-preset-warn='true'][data-preset-scenario='true'][data-preset-tier='required']::after { content: '⚠ Required + supply'; }

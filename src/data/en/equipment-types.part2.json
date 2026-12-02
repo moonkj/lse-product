@@ -1,0 +1,650 @@
+{
+  "emergency-gen": {
+    "name": "Emergency generator",
+    "description": "Diesel or gas generator that powers emergency loads during an outage. Outside LS ELECTRIC's business scope.",
+    "overview": {
+      "summary": "Diesel or gas engine generator that supplies fire protection, elevators, emergency lighting, and critical equipment when utility power is lost. Installed on the customer's premises.",
+      "points": [
+        { "label": "Role", "text": "Connects to the emergency bus of the LV switchgear through an automatic transfer switch (ATS) to cover long outages." },
+        { "label": "How it works", "text": "When an outage is detected the engine starts, and once voltage and frequency are established the ATS transfers the load. The start-up gap is typically bridged by an uninterruptible power supply (UPS)." },
+        { "label": "Selection points", "text": "Check rated output (kVA) sized for the total load and motor starting capacity, fuel capacity, prime vs. standby duty, and noise, exhaust, and installation space." }
+      ]
+    },
+    "learnPoints": ["Operates together with the ATS"]
+  },
+  "mcc": {
+    "name": "Motor control center",
+    "description": "Panel that groups starting, protection, and control devices for multiple motors.",
+    "overview": {
+      "summary": "LV motor control center (MCC) that groups the starting, protection, and control devices for multiple motors such as pumps, fans, and conveyors into individual units.",
+      "points": [
+        { "label": "Role", "text": "Operates and protects the motor loads of a factory or plant from one place, and accepts remote control through links to a PLC or DCS." },
+        { "label": "How it works", "text": "Each unit contains an MCCB or manual motor starter (MMS), a magnetic contactor, and an electronic motor protection relay (EMPR). Withdrawable units can be replaced without shutting down the whole MCC." },
+        { "label": "Selection points", "text": "Check rated voltage and busbar current, short-time withstand current, unit size and number of units, withdrawal type, and the upstream communication method." },
+        { "label": "LS ELECTRIC lineup", "text": "Smart MCC monitors current, energy, and operating hours per motor with smart EMPRs, and a single PC manager can configure and monitor up to 300 relays. Also supplied: Solution 2000 MCC for high-breaking-capacity, high-reliability industrial facilities; GCC H/V/N for buildings, general industry, and special facilities such as power plants and petrochemical sites; and Solution Power MCC for overseas markets." }
+      ],
+      "sources": [
+        { "title": "[Smart MCC] Catalog" },
+        { "title": "[Smart MCC] Catalog" },
+        { "title": "[Smart MCC] Catalog" }
+      ]
+    },
+    "learnPoints": ["Smart MCC supports remote monitoring and control over communication"]
+  },
+  "panelboard": {
+    "name": "Panelboard / distribution board",
+    "description": "Enclosure that groups branch circuit breakers per floor or zone to divide lighting and receptacle circuits.",
+    "overview": {
+      "summary": "Enclosure that takes an LV feeder at the floor or zone level and divides it into final branch circuits for lighting, receptacles, and small power loads, housing a range of small circuit breakers.",
+      "points": [
+        { "label": "Role", "text": "Groups the main breaker with branch MCCBs, earth leakage circuit breakers, and miniature circuit breakers (MCBs) to protect each branch circuit against overload, short circuit, and earth leakage." },
+        { "label": "How it works", "text": "Divided into residential, office and retail, and industrial power panelboards; one breaker protects each branch circuit." },
+        { "label": "Selection points", "text": "Check main feeder current and number of branch circuits, interrupting capacity matched to the available short-circuit current, flush or surface mounting, enclosure material and protection rating, and spare capacity for expansion." },
+        { "label": "LS ELECTRIC lineup", "text": "UL67 panelboards: LPB-1 (rail-type bus, 100/150/250 AF), LPB-2 (rail-type, 400/600 AF), and LPB-3 (bolt-on, 800/1200 AF). Main breaker or main lugs up to 1200 A, branch breakers UTE100 to UTS1200, NEMA Type 1 indoor. Korean KS panelboard enclosures need separate confirmation. Where branch circuit metering is needed, pair with the GIMAC-B multi-circuit meter." }
+      ],
+      "sources": [
+        { "title": "UL67 Panelboard leaflet (C830D2-01-202309)" }
+      ]
+    },
+    "learnPoints": ["The breaker box on a home or office wall is a panelboard"],
+    "gapNote": "UL67 panelboards; Korean KS panelboard enclosures need separate confirmation",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "LPB-1/2/3 specifications (pp. 5-7) — UL-certified products for North America" },
+        { "note": "LS ELECTRIC America product page (checked 2026-11-19)" }
+      ],
+      "ratingScope": {
+        "required": "Including Korean KS panelboard enclosures",
+        "offered": "UL67 panelboards (North America) — Korean KS enclosures need separate confirmation"
+      }
+    }
+  },
+  "branch-mccb": {
+    "name": "Branch circuit breaker",
+    "description": "Compact molded case circuit breaker for panelboard main and branch circuits.",
+    "overview": {
+      "summary": "Molded case circuit breaker downsized for panelboard main and branch circuits, protecting lighting, receptacle, and small power circuits against overload and short circuit.",
+      "points": [
+        { "label": "Role", "text": "Mounted side by side in the panelboard to provide overload and short-circuit protection per circuit, forming branch circuits together with earth leakage circuit breakers." },
+        { "label": "How it works", "text": "Uses the same thermal-magnetic trip principle as a standard MCCB, with width and mounting adapted to the panelboard." },
+        { "label": "Selection points", "text": "Check rated current and number of poles, rated voltage, rated breaking current against the available short-circuit current, and matching dimensions with the earth leakage breakers in the same enclosure." },
+        { "label": "LS ELECTRIC lineup", "text": "Branch breakers come in 30/50/100 AF frames (rated current 3–100 A, rated breaking current 1.5–5 kA) and support both screw fixing and DIN rail mounting." }
+      ],
+      "sources": [
+        { "title": "[Panelboard] Industrial MCCB & ELCB catalog" },
+        { "title": "[Panelboard] Industrial MCCB & ELCB catalog" }
+      ]
+    },
+    "learnPoints": ["Sometimes plugged directly onto the panelboard busbar"]
+  },
+  "elcb": {
+    "name": "Earth leakage circuit breaker",
+    "description": "Trips the circuit when leakage current (electric shock or earth fault) is detected.",
+    "overview": {
+      "summary": "LV earth leakage circuit breaker (ELCB) that detects leakage current and opens the circuit above a set sensitivity, preventing electric shock and leakage-induced fires.",
+      "points": [
+        { "label": "Role", "text": "Used on panelboard branch circuits and circuits in wet locations; most models also provide overload and short-circuit protection." },
+        { "label": "How it works", "text": "A zero-phase current transformer (ZCT) detects earth fault current from the imbalance between outgoing and return current. Rated sensitivity ranges from 30 mA for personnel protection to 100 mA or more for equipment protection." },
+        { "label": "Selection points", "text": "Check rated current and number of poles, sensitivity and operating time, and rated breaking current. For loads with DC components, such as inverters, check the operating type (e.g., Type A)." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies the industrial Metasol ELCB (Type A, 30–400 AF) and panelboard ELCBs (30/50/100 AF)." }
+      ],
+      "sources": [
+        { "title": "[Metasol ELCB] Type A catalog" },
+        { "title": "[Metasol ELCB] Type A catalog" },
+        { "title": "[Panelboard] Industrial MCCB & ELCB catalog" }
+      ]
+    },
+    "learnPoints": ["30 mA sensitivity is for personnel protection", "Test regularly with the test button"]
+  },
+  "mcb-rcbo": {
+    "name": "Miniature circuit breaker / RCBO",
+    "description": "Compact DIN-rail circuit breaker. An RCBO adds earth leakage protection.",
+    "overview": {
+      "summary": "DIN-rail miniature circuit breaker (MCB) that protects lighting and receptacle branches and control panel auxiliary circuits against overload and short circuit.",
+      "points": [
+        { "label": "Role", "text": "Protects final panelboard branches and internal control panel circuits; where earth leakage protection is also required, an integrated RCBO is used." },
+        { "label": "How it works", "text": "Instantaneous trip characteristics are divided into B, C, and D curves, chosen to suit the load's inrush current. An RCBO adds earth leakage detection." },
+        { "label": "Selection points", "text": "Check rated current, number of poles, trip curve, rated breaking capacity (per IEC 60898 or IEC 60947-2), and RCBO sensitivity." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies BK63H (1–63 A, 1-4 poles, 10 kA, B/C/D curves) along with L-Series MCB, L-Series RCBO, and CP circuit protectors." }
+      ],
+      "sources": [
+        { "title": "[Panelboard] Industrial MCCB & ELCB catalog" },
+        { "title": "[Panelboard] Industrial MCCB & ELCB catalog" }
+      ]
+    },
+    "learnPoints": ["Mainly used in IEC-standard panelboards"]
+  },
+  "lighting-outlet": {
+    "name": "Lighting & receptacle loads",
+    "description": "Final point of consumption in the grid. Outside LS ELECTRIC's business scope.",
+    "overview": {
+      "summary": "Luminaires, receptacles, and small appliances connected at the end of panelboard branch circuits — the final point of consumption at the last stage of the LV system.",
+      "points": [
+        { "label": "Role", "text": "Mostly fed from single-phase 220 V branch circuits; the circuit layout is the starting point for selecting upstream protective devices." },
+        { "label": "How it works", "text": "On each circuit, an MCCB or MCB protects against overload and short circuit, and an earth leakage circuit breaker protects against electric shock. LED lighting and electronics produce inrush current and harmonics." },
+        { "label": "Selection points", "text": "Divide circuits by load per circuit, wire size, voltage drop, and diversity factor. Use high-sensitivity earth leakage breakers for bathroom, outdoor, and kitchen receptacles." }
+      ]
+    },
+    "learnPoints": ["Each branch circuit is protected by its own breaker"]
+  },
+  "ev-charger": {
+    "name": "EV charger",
+    "description": "Fast (DC) and slow (AC) charging equipment for electric vehicles.",
+    "overview": {
+      "summary": "Equipment in buildings, parking lots, and charging stations that draws power from LV switchgear or a panelboard to charge EV batteries; available in slow and fast types.",
+      "points": [
+        { "label": "Role", "text": "Multiple units are connected on branch circuits according to charging demand, directly affecting incoming capacity and branch protection design." },
+        { "label": "How it works", "text": "Slow chargers send AC to the vehicle's on-board charger (OBC), while fast chargers produce DC with an internal power converter and feed the battery directly." },
+        { "label": "Selection points", "text": "Check charging output and connector standard, number of simultaneous charges, incoming capacity and branch protective devices, and communication for billing and remote management." },
+        { "label": "LS ELECTRIC lineup", "text": "The lineup includes fast and slow chargers and EV charging solutions; check product specifications for output by model." }
+      ]
+    },
+    "learnPoints": ["Fast charging feeds DC directly to the vehicle battery"]
+  },
+  "mms": {
+    "name": "Manual motor starter (MMS)",
+    "description": "Provides both short-circuit and overload protection in motor circuits.",
+    "overview": {
+      "summary": "Manual motor starter (MMS) that provides short-circuit protection, overload protection, and manual switching in a motor branch circuit with a single device.",
+      "points": [
+        { "label": "Role", "text": "Combined with a magnetic contactor (MC), it forms a starter circuit without a separate thermal overload relay, saving space in MCCs and control panels." },
+        { "label": "How it works", "text": "The instantaneous trip handles short circuits and the thermal trip handles overloads; the current adjustment dial sets the overload value to the motor's rated current." },
+        { "label": "Selection points", "text": "Check an adjustment range that fits the motor's rated current, breaking capacity against the available short-circuit current, and short-circuit coordination with the paired MC." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies 32 AF and 63 AF frame MMS (current setting 0.1–65 A) in the Metasol MS series, with combined short-circuit ratings published for pairing with MCs of the same series." }
+      ],
+      "sources": [
+        { "title": "[Metasol MS] Catalog" },
+        { "title": "[Metasol MS] Catalog" }
+      ]
+    },
+    "learnPoints": ["Combines MCCB and thermal overload relay functions in one device"]
+  },
+  "ms": {
+    "name": "DOL starter (contactor + thermal overload relay)",
+    "description": "Frequently switches motor circuits on and off via a coil signal (MC). Combined with a thermal overload relay (TOR), it forms a direct-on-line (DOL) starter (MS).",
+    "overview": {
+      "summary": "DOL starter that combines a magnetic contactor (MC) and a thermal overload relay (TOR) to switch motor circuits and protect against overload.",
+      "points": [
+        { "label": "Role", "text": "Frequently closes and opens loads by operating coil signal in the motor starter circuits of MCCs and control panels." },
+        { "label": "How it works", "text": "When voltage is applied to the coil, the electromagnet closes the main contacts; under sustained overload, the bimetal in the thermal overload relay bends and opens the coil circuit." },
+        { "label": "Selection points", "text": "Select the MC by rated current per utilization category (e.g., AC-3) and switching life, and the thermal overload relay by setting range. Also check operating coil voltage and auxiliary contact configuration." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies Metasol MS (18–2650 AF, up to 1000 V), Susol MS in the 9–95 A range, and the compact Mini MS, with reversing, 4-pole, and DC-operated models." }
+      ],
+      "sources": [
+        { "title": "[Metasol MS] Catalog" },
+        { "title": "[Metasol MS] Catalog" },
+        { "title": "[Metasol MS] Catalog" },
+        { "title": "[Susol MC] Catalog" },
+        { "title": "[Mini MS] Catalog" }
+      ]
+    },
+    "learnPoints": ["Metasol MS is the flagship product", "Switching life is far longer than a circuit breaker's"]
+  },
+  "empr": {
+    "name": "Electronic motor protection relay",
+    "description": "Precisely measures current to protect motors against overload, phase loss, locked rotor, and other faults.",
+    "overview": {
+      "summary": "Electronic protection relay that precisely measures motor current to detect overload, locked rotor, phase loss, unbalance, earth fault, and more, and opens the contactor.",
+      "points": [
+        { "label": "Role", "text": "Replaces thermal overload relays to protect motors in MCCs and local control panels; advanced models send operating status upstream via metering and communication." },
+        { "label": "How it works", "text": "Digitally processes current from CTs and compares it with settings for each protection element, giving finer setting accuracy than bimetal types and selectable protection elements." },
+        { "label": "Selection points", "text": "Check current range, required protection elements, starting method (direct-on-line, star-delta, inverter, etc.), and whether communication or analog output is needed." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies GMP for basic protection, DMPi with communication and earth fault protection, MMP with voltage and energy metering plus Modbus TCP, IMP, and more." }
+      ],
+      "sources": [
+        { "title": "[GMP] Catalog" },
+        { "title": "[DMPi] Catalog" },
+        { "title": "[MMP] Catalog" },
+        { "title": "[MMP] Catalog" }
+      ]
+    },
+    "learnPoints": ["More protection functions and greater accuracy than a thermal overload relay"]
+  },
+  "soft-starter": {
+    "name": "Soft starter",
+    "description": "Gradually raises voltage at motor start to reduce starting current and mechanical shock.",
+    "overview": {
+      "summary": "LV starting device that gradually raises the applied voltage at motor start to reduce starting current and mechanical shock; usually installed in MCC units.",
+      "points": [
+        { "label": "Role", "text": "Used in MCCs for loads such as pumps, fans, conveyors, and compressors that need no speed control but require reduced starting shock." },
+        { "label": "How it works", "text": "Raises voltage by thyristor (SCR) phase control, then switches to bypass after starting to reduce losses. Soft stop mitigates water hammer in pumps." },
+        { "label": "Selection points", "text": "Check motor rated current and starting frequency, trip class for the load, built-in bypass, and communication." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies the built-in bypass LVSS Soft Starter (200–480 V) and Motorsol Soft Starter (2.2–600 kW)." }
+      ],
+      "sources": [
+        { "title": "[LV Soft Stater] Catalog" },
+        { "title": "[LV Soft Stater] Catalog" },
+        { "title": "[LV Soft Stater] Catalog" },
+        { "title": "[Soft Starter] Catalog" },
+        { "title": "[Soft Starter] Catalog" }
+      ]
+    },
+    "learnPoints": ["Direct-on-line starting current is 6-8 times rated current"]
+  },
+  "lv-drive": {
+    "name": "LV drive",
+    "description": "Controls motor speed by varying frequency.",
+    "overview": {
+      "summary": "LV power conversion device that controls speed and torque by varying the voltage and frequency supplied to the motor; commonly called an inverter.",
+      "points": [
+        { "label": "Role", "text": "Installed in MCCs or machine control panels for energy savings in pumps and fans and for process control of conveyors, hoists, and machine tools." },
+        { "label": "How it works", "text": "Rectifies the AC input to DC, then outputs variable frequency through an IGBT inverter; supports V/F control and sensorless vector control." },
+        { "label": "Selection points", "text": "Check supply voltage (200 V or 400 V class), motor capacity and load characteristics, overload capability, protection rating (IP), communication, and harmonic mitigation." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies the high-performance general-purpose iS7 (up to 375 kW in the 400 V class), compact S100 and G100/G100C, H100 for fans and pumps (up to 750 kW), and more." }
+      ],
+      "sources": [
+        { "title": "iS7 catalog" },
+        { "title": "iS7 catalog" },
+        { "title": "S100 catalog" },
+        { "title": "H100 catalog" },
+        { "title": "H100 catalog" }
+      ]
+    },
+    "learnPoints": ["Key to energy savings in fans and pumps", "iS7, S100, G100, and more"]
+  },
+  "motor": {
+    "name": "Motor",
+    "description": "The most common load, converting electrical energy into rotational force. LS ELECTRIC supplies the IE5 ultra-premium efficiency LS PMA SynRM (LV).",
+    "overview": {
+      "summary": "Load that converts electrical energy into rotation or linear motion, driving most industrial equipment such as pumps, fans, compressors, and conveyors.",
+      "points": [
+        { "label": "Role", "text": "In industry, three-phase induction motors supply most mechanical power, while servo, linear, and direct-drive (DD) motors are used for precise position control." },
+        { "label": "How it works", "text": "Induction motors are started through the MCC by direct-on-line, star-delta, soft starter, or inverter methods; servo motors are closed-loop controlled by a servo drive." },
+        { "label": "Selection points", "text": "Check output (kW) and voltage, number of poles and speed, efficiency class (IE), starting torque and starting current, and protection rating and cooling method." },
+        { "label": "LS ELECTRIC lineup", "text": "LS PMA SynRM — an LV synchronous motor with guaranteed IE5 (Ultra Premium) efficiency and a power factor of 90% or higher (a drop-in replacement that operates like an induction motor; 11–90 kW 4-pole, etc.). Also supplies the MCCs, motor protection breakers and relays, soft starters, drives, and servo drive and motion products that start, protect, and control motors." }
+      ]
+    },
+    "learnPoints": ["Accounts for a large share of industrial power consumption"]
+  },
+  "gearbox": {
+    "name": "Gear reducer",
+    "voltage": "Mechanical coupling (motor shaft)",
+    "description": "Connects to the motor shaft to reduce speed and increase torque delivered to the driven machine.",
+    "overview": {
+      "summary": "Mechanical component connected to the motor shaft that lowers speed and increases torque delivered to the driven machine.",
+      "points": [
+        { "label": "Role", "text": "Sits at the very end of the system between the motor (mainly a servo motor) and the driven machine to match the required speed and torque." },
+        { "label": "How it works", "text": "Planetary gears mesh around a central sun gear, producing high torque in a compact size; low backlash suits precise position control." },
+        { "label": "Selection points", "text": "Check reduction ratio, rated and maximum output torque, backlash (precision class), motor flange compatibility, and output configuration (inline or right-angle)." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies general-purpose planetary gear reducers (MSS, MSR, etc.) and high-precision planetary gear reducers (HSS, HSR, etc.) together with servo drives and motors." }
+      ],
+      "sources": [
+        { "title": "Planetary gear reducer product page" },
+        { "title": "General-purpose planetary gear reducer product page" },
+        { "title": "High-precision planetary gear reducer product page" }
+      ]
+    }
+  },
+  "servo": {
+    "name": "Servo drive & motion",
+    "description": "Drive system (drive + motor + controller) for precise position and speed control.",
+    "overview": {
+      "summary": "Drive system for precise positioning in which a servo drive performs closed-loop control of motor position, speed, and torque using encoder feedback.",
+      "points": [
+        { "label": "Role", "text": "Drives machines that need precise positioning, such as semiconductor and display equipment, packaging machines, robots, and machine tools." },
+        { "label": "How it works", "text": "A motion controller or PLC sends commands over a network such as EtherCAT, and the drive processes current, speed, and position loops in short cycles." },
+        { "label": "Selection points", "text": "Check motor capacity and inertia ratio, rated and maximum torque, encoder type, and communication method." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies drives such as iX7NH (200 V class, 100 W-3.5 kW, EtherCAT minimum cycle 0.125 ms), L7NH, and L7P, plus XMC and MXP motion controllers." }
+      ],
+      "sources": [
+        { "title": "iX7NH catalog" },
+        { "title": "iX7NH catalog" },
+        { "title": "iX7NH catalog" }
+      ]
+    },
+    "learnPoints": ["Precise position control for robots, semiconductor equipment, and more"]
+  },
+  "plc": {
+    "voltage": "24 VDC control",
+    "description": "Industrial controller that runs machines according to a program based on input signals.",
+    "overview": {
+      "summary": "Industrial controller (PLC) that takes sensor and switch inputs and drives outputs to contactors, valves, and drives according to a user program.",
+      "points": [
+        { "label": "Role", "text": "Handles equipment sequences and process control above machine control panels and MCCs, networking upstream HMI/SCADA with downstream drives." },
+        { "label": "How it works", "text": "The CPU repeatedly scans: reading inputs, executing the program, and updating outputs. Configured with power supply, I/O, and special modules for communication, positioning, and more." },
+        { "label": "Selection points", "text": "Check I/O point count, processing speed and memory, special functions, supported networks, and redundancy." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies the modular XGT series (XGK-CPU, XGI-CPU), XGR-CPU for redundancy, and the compact all-in-one XGB series (U type, H type, etc.)." }
+      ],
+      "sources": [
+        { "title": "XGB series catalog" },
+        { "title": "XGB series catalog" },
+        { "title": "XGB series catalog" }
+      ]
+    },
+    "learnPoints": ["XGT and XGB series", "Programmed with XG5000"]
+  },
+  "hmi": {
+    "voltage": "Control",
+    "description": "Touch screen through which operators view and operate equipment.",
+    "overview": {
+      "summary": "Touch panel (HMI) that communicates with PLCs, drives, and servos to display equipment status and accept operating commands and setpoints.",
+      "points": [
+        { "label": "Role", "text": "Mounted on machine control panel doors or local operator panels as the operator's window for monitoring and operating equipment." },
+        { "label": "How it works", "text": "Downloads and runs screens created with screen-design software, reads and writes controller data over communication, and handles alarm history, recipes, and data logging." },
+        { "label": "Selection points", "text": "Check screen size and resolution, supported communication (Ethernet, RS-232C, RS-422/485), operating temperature, and security features." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies the XGT Panel family, including the iXP3 series (8.4-15 in.), iXP2 series, eXP2 series, and LXP series, along with the XP-Builder screen-design software." }
+      ],
+      "sources": [
+        { "title": "XGT Panel catalog" },
+        { "title": "XGT Panel catalog" },
+        { "title": "XGT Panel catalog" },
+        { "title": "XGT Panel catalog" }
+      ]
+    },
+    "learnPoints": ["XGT Panel series"]
+  },
+  "dmc": {
+    "name": "Digital metering & control unit",
+    "description": "Device that integrates metering, protection, and control in MCCs and similar panels.",
+    "overview": {
+      "summary": "Digital metering and control unit (DMC) that combines metering, motor and circuit protection, and start/stop control in one device for MCC units or LV feeders.",
+      "points": [
+        { "label": "Role", "text": "Replaces functions usually split among meters, protection relays, and auxiliary relays with a single device, reducing wiring and unit size." },
+        { "label": "How it works", "text": "Digitally processes current and voltage from CTs to make protection decisions and run starting sequences, and accepts remote monitoring and control from a PLC or DCS over communication." },
+        { "label": "Selection points", "text": "Check rated current range and CT configuration, required protection elements, supported starting methods, digital I/O count, and communication protocols." },
+        { "label": "LS ELECTRIC lineup", "text": "Digital metering and control units are part of the LV device lineup; check protection elements and communication specifications by model." }
+      ]
+    },
+    "learnPoints": ["Connects to upstream monitoring systems over communication"]
+  },
+  "smart-device": {
+    "name": "Branch metering & data acquisition devices",
+    "description": "Collects field data with branch circuit meters, sensors, and data acquisition units.",
+    "overview": {
+      "summary": "Family of metering and acquisition devices that gather electrical quantities and status data from the branch circuits and breakers of switchboards and panelboards and send them to upstream monitoring systems.",
+      "points": [
+        { "label": "Role", "text": "Enables remote monitoring and control of an entire switchboard where installing a meter on every branch is impractical." },
+        { "label": "How it works", "text": "Compact sensing modules measure voltage, current, and power, and I/O units read breaker open/close and trip status, sending the data to a data acquisition unit (DAU) or gateway." },
+        { "label": "Selection points", "text": "Check number of metered circuits, installation space, wired or wireless communication, and protocol compatibility with upstream systems." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies GIMAC-B for branch circuit monitoring in panelboards and switchboards (main meter + branch metering modules by rating), the Micro RTU-Ⅲ communication relay unit for switchboard monitoring and control, the TWS touch web server for power monitoring, and Smart LV Solution components (tag-type sensing modules, wireless collectors, I/O units for MCBs and MCCBs, ACB temperature monitoring modules, and gateways)." }
+      ],
+      "sources": [
+        { "title": "[Smart LV Solution] Catalog" },
+        { "title": "[Smart LV Solution] Catalog" }
+      ]
+    },
+    "learnPoints": ["Baseline data for smart switchboards and energy management"]
+  },
+  "pv": {
+    "name": "Solar PV",
+    "description": "Renewable generation system that produces DC power with solar cell modules.",
+    "overview": {
+      "summary": "Renewable generation facility that converts DC power from solar modules to AC through a power conversion system and supplies it to the grid or on-site loads.",
+      "points": [
+        { "label": "Role", "text": "Supplements on-site power or exports to the grid as a renewable source, connected through a step-up transformer and switchgear." },
+        { "label": "How it works", "text": "Series-connected module strings are combined in a combiner box and sent to the power conversion system (PCS). The DC side is often 1000–1500 V class, requiring DC-rated protective devices." },
+        { "label": "Selection points", "text": "Check plant capacity (kWp) and DC voltage, inverter type (central or string), interconnection voltage, and compliance with grid interconnection requirements." },
+        { "label": "LS ELECTRIC lineup", "text": "Offers a PV System lineup and supplies Susol ACBs rated up to 1150 Vac for PV, ESS, and wind installations." }
+      ],
+      "sources": [
+        { "title": "[Susol ACB] up to 1150Vac catalog" }
+      ]
+    },
+    "learnPoints": ["DC is converted to AC by the PCS (inverter) for grid connection"]
+  },
+  "pcs": {
+    "name": "Power conversion system (PCS)",
+    "description": "Converts between the DC of PV and batteries and the AC of the grid.",
+    "overview": {
+      "summary": "Power conversion system (PCS) that converts between the DC of solar PV and ESS and the AC of the grid, connecting renewable sources and storage to the grid.",
+      "points": [
+        { "label": "Role", "text": "For PV it acts as a DC-to-AC inverter; for ESS it performs bidirectional conversion — AC to DC when charging and DC to AC when discharging." },
+        { "label": "How it works", "text": "Converts by switching power semiconductors such as IGBTs, with maximum power point tracking (MPPT), grid synchronization, active/reactive power control, and anti-islanding functions." },
+        { "label": "Selection points", "text": "Check rated output (kW/kVA), DC input voltage range, AC interconnection voltage, conversion efficiency, compliance with grid interconnection requirements, and cooling method." },
+        { "label": "LS ELECTRIC lineup", "text": "Part of the PV System and ESS lineups, handling DC/AC conversion within each system." }
+      ]
+    },
+    "learnPoints": ["An ESS PCS operates bidirectionally for charging and discharging"],
+    "gapNote": "Included in PV and ESS solutions — standalone lineup needs confirmation"
+  },
+  "ess": {
+    "name": "Energy storage system",
+    "description": "Stores electricity in batteries and supplies it when needed.",
+    "overview": {
+      "summary": "Energy storage system (ESS) that stores power in batteries and discharges it when needed to balance supply and demand on the grid or at the customer site.",
+      "points": [
+        { "label": "Role", "text": "Runs charge/discharge schedules according to the operating purpose: peak shaving and bill savings, smoothing renewable output fluctuations, frequency regulation, backup power, and more." },
+        { "label": "How it works", "text": "Consists of batteries, a battery management system (BMS), a bidirectional PCS, an operating system (EMS), and DC and AC protective switching devices." },
+        { "label": "Selection points", "text": "Check power (kW) and storage capacity (kWh), discharge duration, battery type and life, DC voltage, fire safety standards, and installation location." },
+        { "label": "LS ELECTRIC lineup", "text": "Offers an ESS lineup and also supplies Susol ACBs rated up to 1150 Vac for PV, ESS, and wind installations." }
+      ],
+      "sources": [
+        { "title": "[Susol ACB] up to 1150Vac catalog" }
+      ]
+    },
+    "learnPoints": ["Used for peak shaving and stabilizing renewable output"]
+  },
+  "dc-devices": {
+    "name": "DC power devices",
+    "voltage": "Up to 1500 VDC",
+    "description": "Circuit breakers, switches, contactors, SPDs, and relays for solar PV, ESS, and DC distribution.",
+    "overview": {
+      "summary": "Circuit breakers, switches, contactors, surge protective devices (SPDs), and relays for installations with DC circuits, such as solar PV, ESS, DC distribution, and charging facilities.",
+      "points": [
+        { "label": "Role", "text": "Provide overload and short-circuit protection, switching, and surge protection for DC circuits to ensure the safety of DC systems." },
+        { "label": "How it works", "text": "DC has no current zero crossing, making arc extinction difficult. Arc chutes and contacts are therefore designed for DC, and poles are sometimes connected in series to raise the rated voltage." },
+        { "label": "Selection points", "text": "Check DC rated voltage, rated current and breaking capacity, number of poles and series wiring method, and whether the device is polarity-sensitive." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies Susol DC air circuit breakers and molded case circuit breakers, DC contactors, DC MCBs, DC SPDs, and more; DC SPDs cover up to 1500 VDC and DC MCBs up to 1000 VDC." }
+      ],
+      "sources": [
+        { "title": "[SPD] Surge protective device catalog" },
+        { "title": "[Panelboard] Industrial MCCB & ELCB catalog" }
+      ]
+    },
+    "learnPoints": ["DC is harder to interrupt because the current never passes through zero"]
+  },
+  "microgrid": {
+    "name": "Microgrid",
+    "voltage": "Grid-connected / islanded",
+    "description": "Small-scale power network that combines renewables, ESS, and loads and can also operate islanded.",
+    "overview": {
+      "summary": "System that ties renewables, ESS, generators, and loads into a small-scale power network capable of both grid-connected and islanded operation.",
+      "points": [
+        { "label": "Role", "text": "Keeps critical loads powered during outages where supply reliability or energy self-sufficiency matters, such as islands, industrial complexes, and campuses." },
+        { "label": "How it works", "text": "An operating system (EMS) adjusts ESS charge/discharge and generator output to generation forecasts and load, and controls grid connection and separation through the point-of-common-coupling breaker." },
+        { "label": "Selection points", "text": "Review critical load classification, renewable share, ESS capacity, ability to hold frequency and voltage during islanded operation, and protection coordination." },
+        { "label": "LS ELECTRIC lineup", "text": "Micro Grid is a separate lineup, with scope determined by project conditions." }
+      ]
+    },
+    "learnPoints": ["Applied to islands, campuses, and industrial complexes"]
+  },
+  "modular-substation": {
+    "name": "Modular substation",
+    "description": "Substation and distribution equipment assembled in a container-type structure at the factory and installed on site.",
+    "overview": {
+      "summary": "Substation in which transformers, MV and LV switchgear, and protection and control devices are assembled and tested in a structure at the factory, then shipped and installed on site.",
+      "points": [
+        { "label": "Role", "text": "Replaces conventional substations where schedules are short or site conditions are difficult, such as plants, mines, data centers, and renewable power plants." },
+        { "label": "How it works", "text": "Shipped after factory testing, reducing on-site work and quality variation and shortening the construction schedule." },
+        { "label": "Selection points", "text": "Check incoming and distribution voltage and capacity, built-in equipment configuration, transportable size and weight, cooling, ventilation and fire protection, and site environment." },
+        { "label": "LS ELECTRIC lineup", "text": "The Modular Substation lineup comes in three forms: E-House, MGS, and CSS." }
+      ]
+    },
+    "learnPoints": ["E-House, MGS, CSS", "Helps shorten construction schedules"]
+  },
+  "railway": {
+    "name": "Railway power supply system",
+    "voltage": "AC / DC traction supply",
+    "description": "AC and DC traction power supply equipment for electric railways.",
+    "overview": {
+      "summary": "Traction power supply equipment that receives MV, converts it to the voltage used by rolling stock, and supplies electric trains through overhead catenary or a third rail.",
+      "points": [
+        { "label": "Role", "text": "Feeds power from railway substations to each feeding section, supplying trains with uninterrupted power." },
+        { "label": "How it works", "text": "High-speed and conventional railways mainly use AC traction supply, while urban metros and light rail use DC traction supply through rectifiers." },
+        { "label": "Selection points", "text": "Because train acceleration and regenerative braking cause large load swings, check transformer and circuit breaker ratings that withstand overloads and frequent load changes." },
+        { "label": "LS ELECTRIC lineup", "text": "The Railway Power Supply lineup includes AC System and DC System, and cast resin transformers for traction supply are also supplied." }
+      ],
+      "sources": [
+        { "title": "Cast resin transformer catalog" },
+        { "title": "Cast resin transformer catalog" }
+      ]
+    },
+    "learnPoints": ["Urban metros mostly use 1500 VDC traction supply"]
+  },
+  "scada": {
+    "voltage": "Communication",
+    "description": "Upper-level system that remotely monitors and controls power equipment.",
+    "overview": {
+      "summary": "Upper-level system that gathers metering and status data collected by field RTUs and IEDs on central servers to remotely monitor and control power equipment.",
+      "points": [
+        { "label": "Role", "text": "Operates power plant, substation, and customer electrical equipment from one place, and extends to ECMS for power plant electrical systems and PQMS for power quality monitoring." },
+        { "label": "How it works", "text": "Periodically polls field devices or receives events over the communication network, stores data in a database, and sends operators' control commands to the field." },
+        { "label": "Selection points", "text": "Check the number of monitored points, server and network redundancy, supported protocols (DNP, IEC 61850, Modbus, OPC UA, etc.), and integration with existing equipment." },
+        { "label": "LS ELECTRIC lineup", "text": "SCADA supports redundant servers, FEP, database, and network; PQMS provides CBEMA, ITIC, and SEMI curve analysis; and ECMS provides remote IED configuration and waveform analysis." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product category page - SCADA" },
+        { "title": "LS ELECTRIC product category page - ECMS" },
+        { "title": "LS ELECTRIC product category page - PQMS" }
+      ]
+    },
+    "learnPoints": ["ECMS = electrical control, PQMS = power quality monitoring"]
+  },
+  "ems": {
+    "name": "Energy management system",
+    "voltage": "Communication",
+    "description": "Analyzes energy generation and consumption data to support optimal operation and cost savings.",
+    "overview": {
+      "summary": "Dispatch energy management system that monitors and controls generation and transmission facilities of a large power system in real time to operate the grid reliably and economically.",
+      "points": [
+        { "label": "Role", "text": "At the dispatch center, assesses grid status and adjusts generator output and tie-line flows to maintain supply-demand balance." },
+        { "label": "How it works", "text": "Core functions are state estimation, economic dispatch, automatic generation control (AGC) to hold frequency and power flow, and contingency analysis that calculates the impact of equipment outages in advance." },
+        { "label": "Selection points", "text": "Check system size, real-time processing performance, application configuration, and integration architecture with existing SCADA and databases." },
+        { "label": "LS ELECTRIC lineup", "text": "EMS provides real-time data acquisition, contingency analysis, economic dispatch and AGC, reconstruction of past fault scenarios, and an open architecture (ODBC, ADO)." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product category page - EMS" }
+      ]
+    },
+    "learnPoints": ["Distinguish EMS for grid operators from xEMS for end customers"]
+  },
+  "dms": {
+    "name": "Distribution management system",
+    "voltage": "Communication",
+    "description": "Collects switch and fault information from distribution lines to automatically isolate faulted sections and restore service.",
+    "overview": {
+      "summary": "Distribution management system that links automated switches and feeder remote terminal units (FRTUs) on distribution lines over communication for remote monitoring and control and to support fault restoration.",
+      "points": [
+        { "label": "Role", "text": "On a fault, locates and isolates the faulted section and re-energizes healthy sections, reducing the extent and duration of outages." },
+        { "label": "How it works", "text": "The central system receives FRTU fault indications (FI) and switch status over wired or wireless communication, identifies the faulted section, and controls the switches." },
+        { "label": "Selection points", "text": "Check the communication method and protocol compatibility of field switches and FRTUs, overhead and underground line configuration, and communication network reliability." },
+        { "label": "LS ELECTRIC lineup", "text": "DMS performs fault location and automatic isolation and restoration of faulted sections, supports SBO and CBO control, and supports RF, CDMA, and fiber-optic communication." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product category page - DMS" }
+      ]
+    },
+    "learnPoints": ["Upper-level system for distribution automation"]
+  },
+  "xems": {
+    "voltage": "Communication",
+    "description": "Manages energy in buildings (BEMS) and factories (FEMS).",
+    "overview": {
+      "summary": "Management system that meters and analyzes electricity and heat use in buildings (BEMS) and factories (FEMS) to cut waste and optimize energy costs.",
+      "points": [
+        { "label": "Role", "text": "Visualizes consumption by time, space, and equipment, and improves operation with alarms for exceeding target usage and peak control." },
+        { "label": "How it works", "text": "Collects and analyzes data from energy meters, power meters, and equipment controllers, and controls heat sources, peak loads, and ESS based on forecasts." },
+        { "label": "Selection points", "text": "Check the scope of metered targets, communication integration with existing meters and controllers, required analysis and control functions, and integration with renewables and ESS." },
+        { "label": "LS ELECTRIC lineup", "text": "BEMS and FEMS provide energy monitoring, peak load control, economic ESS operation, and forecasting of solar generation and consumption." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product category page - BEMS" },
+        { "title": "LS ELECTRIC product category page - FEMS" }
+      ]
+    },
+    "learnPoints": ["BEMS is increasingly mandatory for buildings above a certain size"]
+  },
+  "care": {
+    "name": "Equipment diagnostics & asset management",
+    "voltage": "Communication",
+    "description": "Diagnoses equipment condition and manages service life with Smart MV/LV, Smart Diagnosis, and AMS.",
+    "overview": {
+      "summary": "Family of solutions that monitors the condition of power equipment with sensors and data to prevent failures and manage asset life and replacement timing.",
+      "points": [
+        { "label": "Role", "text": "Detects early signs of abnormality in key equipment such as switchgear, transformers, and GIS, shifting to planned maintenance and setting investment priorities." },
+        { "label": "How it works", "text": "Analyzes data from built-in sensors and partial discharge (PD) and temperature measurements to assess equipment health and calculate failure probability and risk." },
+        { "label": "Selection points", "text": "Check the monitored equipment and number of sites, feasibility of sensor installation, integration with existing monitoring systems, and scope of asset management." },
+        { "label": "LS ELECTRIC lineup", "text": "Provides Smart MV, Smart LV, PD-based wide-area monitoring Smart Diagnosis, and AMS, an asset management solution based on ISO 55000." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product category page - Smart MV" },
+        { "title": "LS ELECTRIC product category page - Smart LV" },
+        { "title": "LS ELECTRIC product category page - Smart Diagnosis" },
+        { "title": "LS ELECTRIC product category page - AMS" }
+      ]
+    },
+    "learnPoints": ["Predictive maintenance before failures occur"]
+  },
+  "amrs": {
+    "name": "Automatic meter reading system",
+    "voltage": "Communication",
+    "description": "Automatically collects energy meter data remotely.",
+    "overview": {
+      "summary": "Automatic meter reading system that collects electricity, gas, water, and heat meter readings from apartment complexes and offices at a reading center without on-site visits.",
+      "points": [
+        { "label": "Role", "text": "The reading center in the management office handles usage inquiries, identification of abnormal units, and billing data preparation." },
+        { "label": "How it works", "text": "Unit meters send data through communication terminals over dedicated lines such as RS-485, and meter reading software collects and stores it." },
+        { "label": "Selection points", "text": "Check meter types and number of units, communication method, home network integration, and meter compatibility." },
+        { "label": "LS ELECTRIC lineup", "text": "Consists of the Amos Plus software, communication terminals (HCUM), and Digital Electricity Meters, integrating with home network and multi air-conditioner systems." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product category page - AMRS" },
+        { "title": "[AMR] Energy meter & automatic meter reading system catalog" },
+        { "title": "[AMR] Energy meter & automatic meter reading system catalog" }
+      ]
+    },
+    "learnPoints": ["Reduces meter reading labor and errors"]
+  },
+  "sst": {
+    "name": "Solid-state transformer (SST)",
+    "description": "Transformation and conversion device that uses power semiconductors to convert MV AC directly to LV DC. The starting point of data center DC distribution.",
+    "overview": {
+      "summary": "Converts MV AC directly to 800 V-class DC using high-frequency power semiconductor converters and compact high-frequency transformers. By eliminating conventional transformer, rectifier, and UPS stages, it is seen as core equipment for data center DC distribution.",
+      "points": [
+        { "label": "Role", "text": "Takes power from the 22.9 kV incoming bus and creates the 800 V DC bus that runs to the racks. Multiple units run in parallel with one spare (N+1) to cover failures." },
+        { "label": "How it works", "text": "Operates in stages: input rectification and power factor correction, high-frequency isolated DC-DC conversion, and output voltage control. Switching at tens of kHz greatly reduces transformer size and weight." },
+        { "label": "Selection points", "text": "Check rated output (MW), input voltage and output DC voltage, efficiency, fault current limiting performance, parallel and redundant operation, and cooling method." }
+      ]
+    },
+    "learnPoints": ["Consolidates multiple transformer, rectifier, and UPS stages into one device", "The starting point of 800 V DC distribution in data centers"]
+  },
+  "sscb": {
+    "name": "Solid-state circuit breaker (SSCB)",
+    "description": "Circuit breaker that uses power semiconductors instead of mechanical contacts to interrupt DC fault current extremely fast.",
+    "overview": {
+      "summary": "DC current does not pass through zero, making it hard to interrupt with mechanical breakers. A solid-state circuit breaker uses power semiconductors to interrupt fault current within a few microseconds, providing protection for DC distribution.",
+      "points": [
+        { "label": "Role", "text": "Sits between the 800 V DC bus and branch circuits, quickly isolating only the faulted section on a short circuit or overcurrent to keep power to other racks." },
+        { "label": "How it works", "text": "Monitors current in real time and, on detecting a fault, turns off the power semiconductors to interrupt the current while protective components absorb the circuit energy. No arc is produced." },
+        { "label": "Selection points", "text": "Check rated voltage and current, interruption time, conduction losses (heat), isolation method (whether mechanical contacts are combined), and monitoring and communication functions." }
+      ]
+    },
+    "learnPoints": ["Interrupts DC fault current extremely fast without an arc"]
+  },
+  "dc-dc": {
+    "name": "DC-DC converter",
+    "voltage": "800 VDC ↔ battery voltage",
+    "description": "Converts one DC voltage to another to connect ESS batteries to the DC bus.",
+    "overview": {
+      "summary": "Matches battery voltage to the 800 V DC bus voltage and controls charging and discharging bidirectionally. In DC distribution, it connects the ESS directly to the bus without AC conversion to maintain power during outages.",
+      "points": [
+        { "label": "Role", "text": "Normally charges the battery from the DC bus, and during an SST failure or outage sends battery power to the bus to keep the racks powered." },
+        { "label": "How it works", "text": "Steps voltage up or down by power semiconductor switching and reverses current direction to switch between charging and discharging." },
+        { "label": "Selection points", "text": "Check rated output, input/output voltage range, efficiency, response speed, and integration with the battery management system (BMS)." }
+      ]
+    },
+    "learnPoints": ["Connects the ESS to the DC bus without AC conversion"]
+  },
+  "it-rack": {
+    "name": "IT server rack",
+    "description": "Final data center load housing servers, storage, and network equipment. Outside LS ELECTRIC's business scope.",
+    "overview": {
+      "summary": "Final load that consumes most of a data center's power. Each rack has power supply units (PSUs) and is fed through PDUs in AC distribution or DC distribution units in DC distribution.",
+      "points": [
+        { "label": "Role", "text": "Consumes power at the last stage of the system. As rack power density rises, the distribution method (AC or DC) and redundancy configuration become more important." },
+        { "label": "Selection points", "text": "Check power per rack (kW), dual power feeds (A/B paths), and PSU input voltage (AC or DC)." }
+      ]
+    },
+    "learnPoints": ["The final load that consumes most of a data center's power"]
+  }
+}

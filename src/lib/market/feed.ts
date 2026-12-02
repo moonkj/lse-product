@@ -3,6 +3,7 @@ import type { SourceRef } from './source';
 import { daysLeft, isRecentNews, matchEquipment, purchaseMarkers, type KeywordRule } from './parse';
 import feedJson from '../../data/market-feed.json';
 import keywordsJson from '../../data/market-keywords.json';
+import { t } from '../i18n';
 
 /**
  * 시장 동향 카드 (P0-1) 데이터 — src/data/market-feed.json (scripts/fetch-market.mjs 가 만드는 스냅샷)
@@ -164,7 +165,7 @@ export function marketCounts(now: Date, data: { feed: MarketFeed; rules: Keyword
 export function feedSourceRef(feed: MarketFeed): SourceRef {
   const asof = new Date(Date.parse(feed.fetchedAt) + 9 * 3600_000).toISOString().slice(0, 10);
   return {
-    title: `${feed.source.title} (나라장터·한전 전자입찰 공고, 언론 기사 모음)`,
+    title: t('{title} (나라장터·한전 전자입찰 공고, 언론 기사 모음)', { title: t(feed.source.title) }),
     url: feed.source.url,
     asof,
     confidence: 'secondary',

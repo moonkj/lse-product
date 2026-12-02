@@ -30,6 +30,8 @@ import productImagesJson from './product-images.json';
 import familiesJson from './families.json';
 
 import { DataValidationError } from '../lib/errors';
+import { currentLang, isEnglishReady, type Lang } from '../lib/i18n';
+import { enOverlay, overlay } from '../lib/i18n/overlay';
 /** 호환용 재수출 — 새 코드는 '../lib/errors' 에서 import */
 export { DataValidationError };
 
@@ -60,25 +62,32 @@ export interface AppData {
   familyByEquipmentId: Map<string, EquipmentFamily>;
 }
 
-let cache: AppData | undefined;
+const caches: Partial<Record<Lang, AppData>> = {};
+
+/** 영어면 src/data/en/<name>.json 덮어쓰기를 입힌 원본 (2026-12-02 영문판) */
+const loc = <T>(json: T, name: string, lang: Lang): T => (lang === 'en' ? overlay(json, enOverlay(name)) : json);
 
 /**
  * 데이터 로딩·검증. 모듈 import 시점이 아니라 **렌더 중에** 호출되어야
- * 검증 실패가 ErrorBoundary 로 잡힌다. 결과는 메모해 두고 재사용.
+ * 검증 실패가 ErrorBoundary 로 잡힌다. 결과는 언어마다 메모해 두고 재사용.
+ * 화면 글자를 바꾸지 않고 한국어 원문으로 비교해야 하는 코드(예: 개요 항목 이름 '선정 포인트')는 getSourceData() 를 쓴다.
  */
-export function getData(): AppData {
-  if (cache) return cache;
-  const products = parseOrThrow(ProductsSchema, productsJson, 'products.json');
-  const categories = parseOrThrow(CategoriesSchema, categoriesJson, 'categories.json');
-  const equipmentTypes = parseOrThrow(EquipmentTypesSchema, equipmentTypesJson, 'equipment-types.json');
-  const diagram = parseOrThrow(DiagramSchema, diagramJson, 'diagram.json');
-  const diagramDc = parseOrThrow(DiagramSchema, diagramDcJson, 'diagram-dc.json');
+export function getData(want: Lang = currentLang()): AppData {
+  // 영어 덮어쓰기를 받기 전이면 한국어 원문 (그 사이 만든 값이 영어 캐시로 굳지 않게 — 2026-12-02)
+  const lang: Lang = want === 'en' && !isEnglishReady() ? 'ko' : want;
+  const hit = caches[lang];
+  if (hit) return hit;
+  const products = parseOrThrow(ProductsSchema, loc(productsJson, 'products', lang), 'products.json');
+  const categories = parseOrThrow(CategoriesSchema, loc(categoriesJson, 'categories', lang), 'categories.json');
+  const equipmentTypes = parseOrThrow(EquipmentTypesSchema, loc(equipmentTypesJson, 'equipment-types', lang), 'equipment-types.json');
+  const diagram = parseOrThrow(DiagramSchema, loc(diagramJson, 'diagram', lang), 'diagram.json');
+  const diagramDc = parseOrThrow(DiagramSchema, loc(diagramDcJson, 'diagram-dc', lang), 'diagram-dc.json');
   const docs = parseOrThrow(DocsFileSchema, docsJson, 'docs.json');
   const images = parseOrThrow(EquipmentImagesSchema, equipmentImagesJson, 'equipment-images.json');
   const productImages = parseOrThrow(ProductImagesSchema, productImagesJson, 'product-images.json');
-  const families = parseOrThrow(FamiliesFileSchema, familiesJson, 'families.json');
+  const families = parseOrThrow(FamiliesFileSchema, loc(familiesJson, 'families', lang), 'families.json');
   const productIds = new Set(products.map((p) => p.id));
-  cache = {
+  const data: AppData = {
     products,
     categories,
     equipmentTypes,
@@ -93,11 +102,15 @@ export function getData(): AppData {
     productImageById: new Map(Object.entries(productImages).filter(([id]) => productIds.has(id))),
     familyByEquipmentId: new Map(Object.entries(families.families)),
   };
-  return cache;
+  caches[lang] = data;
+  return data;
 }
 
+/** 한국어 원문 데이터 (언어와 상관없이 원문으로 비교할 때) */
+export const getSourceData = (): AppData => getData('ko');
+
 /** 컴포넌트용 별칭 (렌더 중 호출) */
-export const useData = getData;
+export const useData = (): AppData => getData();
 
 // ───────────── 정격 사양 (specs.json) — 지연 로딩 ─────────────
 // 비교 화면에서만 쓰므로 첫 화면 번들에서 빼고 dynamic import 로 따로 받는다 (2026-11-18 디버그 M6).
@@ -105,27 +118,29 @@ export const useData = getData;
 
 export type SpecsMap = Map<string, ProductSpecs>;
 
-let specsCache: SpecsMap | undefined;
-let specsPromise: Promise<SpecsMap> | undefined;
+const specsCaches: Partial<Record<Lang, SpecsMap>> = {};
+const specsPromises: Partial<Record<Lang, Promise<SpecsMap>>> = {};
 
-/** specs.json 을 불러와 SpecsFileSchema 로 검증한 뒤 제품 id → 사양 Map. 결과는 메모 (실패하면 다음 호출에서 재시도) */
-export function loadSpecs(): Promise<SpecsMap> {
-  specsPromise ??= import('./specs.json')
+/** specs.json 을 불러와 SpecsFileSchema 로 검증한 뒤 제품 id → 사양 Map. 언어마다 메모 (영어면 src/data/en/specs*.json 덮어쓰기). 실패하면 다음 호출에서 재시도 */
+export function loadSpecs(want: Lang = currentLang()): Promise<SpecsMap> {
+  const lang: Lang = want === 'en' && !isEnglishReady() ? 'ko' : want;
+  specsPromises[lang] ??= import('./specs.json')
     .then((m) => {
-      const file = parseOrThrow(SpecsFileSchema, m.default, 'specs.json');
-      specsCache = new Map(Object.entries(file.products));
-      return specsCache;
+      const file = parseOrThrow(SpecsFileSchema, loc(m.default, 'specs', lang), 'specs.json');
+      const map: SpecsMap = new Map(Object.entries(file.products));
+      specsCaches[lang] = map;
+      return map;
     })
     .catch((e: unknown) => {
-      specsPromise = undefined;
+      specsPromises[lang] = undefined;
       throw e;
     });
-  return specsPromise;
+  return specsPromises[lang]!;
 }
 
 /** 이미 불러온 사양 (아직이면 undefined) — 재방문 시 '불러오는 중' 깜빡임 없이 바로 그리기용 */
 export function peekSpecs(): SpecsMap | undefined {
-  return specsCache;
+  return specsCaches[currentLang()];
 }
 
 /** 제품별 자료 조회 */

@@ -27,13 +27,15 @@ import {
   type PlanProject,
   type PlansFile,
 } from '../../lib/market/plans';
+import { koOriginal } from '../../lib/market/source';
+import { t, tTable } from '../../lib/i18n';
 import SourceBadge from './SourceBadge';
 import './plan.css';
 
 /** 카드 최대 폭 (계통도 좌표) — 넓은 빈자리에서도 한 줄이 너무 길어지지 않게 */
 const CARD_MAX_W = 640;
 
-const LAYER_NAMES: Record<PlanLayerId, string> = { L1: 'L1 송전', L2: 'L2 변전', L3: 'L3 배전', REN: '신재생·저장' };
+const LAYER_NAMES: Record<PlanLayerId, string> = tTable({ L1: 'L1 송전', L2: 'L2 변전', L3: 'L3 배전', REN: '신재생·저장' });
 
 /**
  * 계획 파이프라인 레이어 (토론 P0-2) — 도구줄 [계획] 토글이 켜지면 L1~L3·신재생 밴드의 빈자리(타일·연결선·이름표를 피한 곳)에
@@ -69,9 +71,9 @@ function PlanDock() {
   const layer = pinned ?? follow ?? avail[0];
   if (!host || !open || !layer) return null;
   return createPortal(
-    <aside className="mplan-dock" data-testid="plan-dock" aria-label="계획 기반 설비 소요 상세">
+    <aside className="mplan-dock" data-testid="plan-dock" aria-label={t('계획 기반 설비 소요 상세')}>
       <div className="mplan-dock__bar">
-        <div className="mplan-dock__tabs" role="tablist" aria-label="계층">
+        <div className="mplan-dock__tabs" role="tablist" aria-label={t('계층')}>
           {avail.map((l) => (
             <button
               key={l}
@@ -86,7 +88,7 @@ function PlanDock() {
             </button>
           ))}
         </div>
-        <button type="button" className="mplan-dock__close" aria-label="계획 상세 접기" title="접기" onClick={() => setDock(false, null)}>
+        <button type="button" className="mplan-dock__close" aria-label={t('계획 상세 접기')} title={t('접기')} onClick={() => setDock(false, null)}>
           ✕
         </button>
       </div>
@@ -153,7 +155,7 @@ function PlanCard({
     >
       <header className="mplan__head">
         <h2 id={titleId} className="mplan__title">
-          계획 기반 설비 소요 <span className="mplan__layer">{LAYER_NAMES[layer]}</span>
+          {t('계획 기반 설비 소요')} <span className="mplan__layer">{LAYER_NAMES[layer]}</span>
         </h2>
         {pair && (
           <span className="mplan__editions">
@@ -162,7 +164,7 @@ function PlanCard({
         )}
         {!dock && (
           <button type="button" className="mplan__more" data-testid={`plan-more-${layer}`} onClick={() => setDock(true, layer)}>
-            자세히 →
+            {t('자세히')} →
           </button>
         )}
       </header>
@@ -180,10 +182,10 @@ function PlanCard({
 function Value({ g, strong }: { g: PlanFigure; strong?: boolean }) {
   return (
     <span className={`mplan__val${strong ? ' mplan__val--main' : ''}`}>
-      {g.kind === 'actual' && g.needsCheck ? '약 ' : ''}
+      {g.kind === 'actual' && g.needsCheck ? t('약 ') : ''}
       {fmtNum(g.value)}
       <small>{g.unit}</small>
-      {g.year !== undefined && <span className="mplan__year">({g.year}{g.kind === 'actual' ? ' 실적' : ''})</span>}
+      {g.year !== undefined && <span className="mplan__year">({g.year}{g.kind === 'actual' ? t(' 실적') : ''})</span>}
     </span>
   );
 }
@@ -197,13 +199,13 @@ function PlanItemRow({ item, plans, types }: { item: PlanItem; plans: PlansFile;
   const cov = coverageRows(item.equipment, types);
   const warn = cov.filter((c) => PLAN_WARN_COVERAGES.includes(c.coverage));
   const rest = cov.length - warn.length;
-  const tip = `${head.method} · ${head.source.title}`;
+  const tip = `${head.method} · ${head.source.title}${koOriginal()}`;
   return (
     <li className="mplan__item" data-testid={`plan-item-${item.id}`} data-warn={warn.length > 0 ? 'true' : undefined}>
       <div className="mplan__line">
         <span className="mplan__label">
           {item.label}
-          {warn.length > 0 && <span className="mplan__warncount"> · 미보유·일부 {warn.length}</span>}
+          {warn.length > 0 && <span className="mplan__warncount"> · {t('미보유·일부 {n}', { n: warn.length })}</span>}
         </span>
         <span className="mplan__main" title={tip}>
           {head.edition && <span className="mplan__ed">{editions.get(head.edition)?.short}</span>}
@@ -220,7 +222,7 @@ function PlanItemRow({ item, plans, types }: { item: PlanItem; plans: PlansFile;
                 {cmp.delta > 0 ? '▲' : cmp.delta < 0 ? '▼' : '='} {fmtNum(Math.abs(cmp.delta))}
               </b>
             ) : (
-              <i className="mplan__nocmp">단위 달라 비교 불가</i>
+              <i className="mplan__nocmp">{t('단위 달라 비교 불가')}</i>
             )}
             <SourceBadge source={cmp.from.source} needsCheck={cmp.from.needsCheck} />
           </span>
@@ -233,20 +235,20 @@ function PlanItemRow({ item, plans, types }: { item: PlanItem; plans: PlansFile;
         )}
         {extra.map((g, i) => (
           <span key={i} className="mplan__cmp" title={`${g.method} · ${g.source.title}`}>
-            전망 <Value g={g} />
+            {t('전망')} <Value g={g} />
             <SourceBadge source={g.source} needsCheck={g.needsCheck} />
           </span>
         ))}
       </div>
       {item.note && <div className="mplan__note">{item.note}</div>}
       {cov.length > 0 && (
-        <div className="mplan__cov" aria-label="연결 기기 자사 보유 상태">
+        <div className="mplan__cov" aria-label={t('연결 기기 자사 보유 상태')}>
           {warn.map((c) => (
             <span key={c.id} className={`mplan__chip mplan__chip--${c.coverage}`} data-coverage={c.coverage}>
               {COVERAGE_LABELS[c.coverage]} · {c.name}
             </span>
           ))}
-          {rest > 0 && <span className="mplan__chip mplan__chip--rest">그 밖 {rest}종 보유·계열사</span>}
+          {rest > 0 && <span className="mplan__chip mplan__chip--rest">{t('그 밖 {n}종 보유·계열사', { n: rest })}</span>}
         </div>
       )}
     </li>
@@ -260,7 +262,7 @@ function ProjectTimeline({ projects, from, to, plans }: { projects: PlanProject[
   return (
     <div className="mplan__tl" data-testid="plan-timeline">
       <div className="mplan__tl-head">
-        <span>사업 준공 일정</span>
+        <span>{t('사업 준공 일정')}</span>
         <span className="mplan__tl-legend">
           <i className="mplan__mk mplan__mk--prev" /> {editions.get(from)?.short} <i className="mplan__mk mplan__mk--next" /> {editions.get(to)?.short}
         </span>
@@ -293,12 +295,12 @@ function ProjectTimeline({ projects, from, to, plans }: { projects: PlanProject[
                 {shift && shift.months !== 0 ? (
                   <b className={shift.months > 0 ? 'mplan__delta--down' : 'mplan__delta--up'}>
                     {shift.months > 0 ? '+' : '−'}
-                    {shift.yearOnly ? `${Math.abs(shift.months / 12)}년` : `${Math.abs(shift.months)}개월`}
+                    {shift.yearOnly ? t('{n}년', { n: Math.abs(shift.months / 12) }) : t('{n}개월', { n: Math.abs(shift.months) })}
                   </b>
                 ) : shift ? (
-                  '변동 없음'
+                  t('변동 없음')
                 ) : null}
-                {marks.length > 2 && <span className="mplan__tl-phase">단계 준공</span>}
+                {marks.length > 2 && <span className="mplan__tl-phase">{t('단계 준공')}</span>}
               </span>
               <SourceBadge source={src} needsCheck={check} />
             </li>

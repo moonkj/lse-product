@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePlanStore } from '../../lib/market/planStore';
@@ -53,15 +54,15 @@ export default function ViewOptions() {
         aria-expanded={open}
         aria-controls={panelId}
         data-testid="view-options"
-        title="보기 옵션 — 계획 겹쳐 보기, 전력시장 지표"
+        title={t('보기 옵션 — 계획 겹쳐 보기, 전력시장 지표')}
         onClick={() => setOpen((o) => !o)}
       >
         <span aria-hidden="true">☰</span>
-        <span className="dflow-toggle__label"> 보기 옵션</span>
+        <span className="dflow-toggle__label"> {t('보기 옵션')}</span>
         {planOn && (
           <>
             <span className="dopts__dot" aria-hidden="true" />
-            <span className="visually-hidden"> (계획 켜짐)</span>
+            <span className="visually-hidden"> ({t('계획 켜짐')})</span>
           </>
         )}
         <span className="dopts__caret" aria-hidden="true">▾</span>
@@ -77,16 +78,16 @@ export default function ViewOptions() {
             data-testid="plan-toggle"
             onClick={() => {
               setPlanOn(!planOn);
-              announce(planOn ? '계획 기반 설비 소요 끔' : '계획 기반 설비 소요 켬');
+              announce(planOn ? t('계획 기반 설비 소요 끔') : t('계획 기반 설비 소요 켬'));
             }}
           >
             <span className="dopts__icon" aria-hidden="true">▤</span>
             <span className="dopts__text">
-              계획 기반 설비 소요
-              <small>송변전·전력수급 계획 물량을 계통도에 겹쳐 보기</small>
+              {t('계획 기반 설비 소요')}
+              <small>{t('송변전·전력수급 계획 물량을 계통도에 겹쳐 보기')}</small>
             </span>
             <span className={`dopts__state${planOn ? ' is-on' : ''}`} aria-hidden="true">
-              {planOn ? '켬' : '끔'}
+              {planOn ? t('켬') : t('끔')}
             </span>
           </button>
           <button
@@ -97,16 +98,16 @@ export default function ViewOptions() {
             data-testid="market-overlay-toggle"
             onClick={() => {
               setMarketOn(!marketOn);
-              announce(marketOn ? '시장 신호 끔' : '시장 신호 켬 — 입찰·뉴스가 걸린 기기에 배지');
+              announce(marketOn ? t('시장 신호 끔') : t('시장 신호 켬 — 입찰·뉴스가 걸린 기기에 배지'));
             }}
           >
             <span className="dopts__icon" aria-hidden="true">◉</span>
             <span className="dopts__text">
-              시장 신호
-              <small>최근 입찰·뉴스가 걸린 기기에 건수 배지</small>
+              {t('시장 신호')}
+              <small>{t('최근 입찰·뉴스가 걸린 기기에 건수 배지')}</small>
             </span>
             <span className={`dopts__state${marketOn ? ' is-on' : ''}`} aria-hidden="true">
-              {marketOn ? '켬' : '끔'}
+              {marketOn ? t('켬') : t('끔')}
             </span>
           </button>
           <button
@@ -120,16 +121,16 @@ export default function ViewOptions() {
           >
             <span className="dopts__icon" aria-hidden="true">▶</span>
             <span className="dopts__text">
-              계층 투어
-              <small>전체화면으로 L1부터 계층을 차례로 넘기며 설명 (←/→, Esc)</small>
+              {t('계층 투어')}
+              <small>{t('전체화면으로 L1부터 계층을 차례로 넘기며 설명 (←/→, Esc)')}</small>
             </span>
             <span className="dopts__state" aria-hidden="true">→</span>
           </button>
           <Link to="/market" className="dopts__item" data-testid="market-link" onClick={() => setOpen(false)}>
             <span className="dopts__icon" aria-hidden="true">📈</span>
             <span className="dopts__text">
-              전력시장 지표
-              <small>연간 수요·설비·전원믹스 추이 화면</small>
+              {t('전력시장 지표')}
+              <small>{t('연간 수요·설비·전원믹스 추이 화면')}</small>
             </span>
             <span className="dopts__state" aria-hidden="true">→</span>
           </Link>

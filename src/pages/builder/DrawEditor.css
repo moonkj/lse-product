@@ -631,3 +631,5 @@
 .drw-edge--error .drw-arrow { fill: var(--cov-missing); }
 .drw-node.is-linked .drw-node__body { border-color: var(--color-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 22%, transparent); }
 
+/* 영어 상자 이름은 길어 잘림 → 두 줄까지, 전체 이름은 툴팁 (2026-12-02 페르소나 검토) */
+:root:lang(en) .drw-pal-item > span:last-child { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }

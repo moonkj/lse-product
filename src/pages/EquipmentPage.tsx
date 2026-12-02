@@ -16,6 +16,7 @@ import ProductVisual from '../components/pages/ProductVisual';
 import { CATEGORY_LABELS, abbrShown, isGapCoverage, pageTitle } from '../lib/labels';
 import { diagramHref, layerStyle, nodeForEquipment, productsForEquipment } from '../lib/pages/catalog';
 import NotFoundPage from './NotFoundPage';
+import { t } from '../lib/i18n';
 import './pages.css';
 import './EquipmentPage.css';
 import { useSpecs } from '../components/compare/useSpecs';
@@ -49,7 +50,7 @@ export default function EquipmentPage() {
     <div className="pg" data-testid="equipment-page">
       <PageHeader
         crumbs={[
-          { label: '계통도', to: diagramHref(node?.id) },
+          { label: t('계통도'), to: diagramHref(node?.id) },
           { label: `${eq.layer} ${LAYER_LABELS[eq.layer]}`, layer: eq.layer },
           { label: eq.name },
         ]}
@@ -57,7 +58,7 @@ export default function EquipmentPage() {
 
       <section className="pg-hero pg-hero--compact" aria-labelledby="equipment-title">
         <div className={`pg-hero__media${eq.coverage === 'missing' ? ' pg-hero__media--missing' : ''}`}>
-          <EquipmentVisual eq={eq} alt={`${eq.name} 대표 사진`} />
+          <EquipmentVisual eq={eq} alt={t('{name} 대표 사진', { name: eq.name })} />
         </div>
         <div className="pg-hero__body">
           <div className="pg-badges">
@@ -72,29 +73,29 @@ export default function EquipmentPage() {
           </h1>
           <div className="pg-badges">
             <CoverageBadge coverage={eq.coverage} variant="pill" testId="equipment-coverage-badge" />
-            <Tag>{showRelated ? `관련 제품 ${relatedCount}개` : `자사 제품 ${products.length}개`}</Tag>
+            <Tag>{showRelated ? t('관련 제품 {n}개', { n: relatedCount }) : t('자사 제품 {n}개', { n: products.length })}</Tag>
           </div>
 
           <div className="pg-role">
-            <span className="pg-role__label">계통에서 하는 일</span>
+            <span className="pg-role__label">{t('계통에서 하는 일')}</span>
             <EquipmentOverview eq={eq} testId="equipment-role-text" />
           </div>
 
           {eq.affiliateName && (
             <p className="pg-note pg-note--affiliate">
-              계열사 공급: <strong data-testid="equipment-affiliate-name">{eq.affiliateName}</strong>
+              {t('계열사 공급:')} <strong data-testid="equipment-affiliate-name">{eq.affiliateName}</strong>
             </p>
           )}
 
           <div className="pg-actions">
             {node && (
               <ButtonLink variant="primary" to={diagramHref(node.id, isGap ? 'gap' : undefined)}>
-                {DIAGRAM_CTA_LABEL}
+                {t(DIAGRAM_CTA_LABEL)}
               </ButtonLink>
             )}
             {isGap && (
               <ButtonLink variant="secondary" to="/gap">
-                라인업 현황에서 보기
+                {t('라인업 현황에서 보기')}
               </ButtonLink>
             )}
             <CompareToggle kind="equipment" id={eq.id} name={eq.name} />
@@ -106,7 +107,7 @@ export default function EquipmentPage() {
         <div className="pg-split__main eqp-main">
           <section className="pg-card" aria-labelledby="eq-products-h">
             <h2 id="eq-products-h">
-              {showRelated ? '관련 제품' : '자사 제품'} <Count>· {showRelated ? relatedCount : products.length}</Count>
+              {showRelated ? t('관련 제품') : t('자사 제품')} <Count>· {showRelated ? relatedCount : products.length}</Count>
             </h2>
             {products.length > 0 ? (
               <ul className="eqp-products" data-testid="equipment-product-list">
@@ -124,7 +125,7 @@ export default function EquipmentPage() {
                         </span>
                         {p.discontinued && (
                           <Tag dot className="eqp-product__off">
-                            단종
+                            {t('단종')}
                           </Tag>
                         )}
                       </span>
@@ -146,7 +147,7 @@ export default function EquipmentPage() {
 
           {docProducts.length > 0 && (
             <section className="pg-card" aria-labelledby="eq-docs-h">
-              <h2 id="eq-docs-h">자료</h2>
+              <h2 id="eq-docs-h">{t('자료')}</h2>
               {docProducts.map((p) => (
                 <div key={p.id} className="eqp-docs">
                   <h3 className="eqp-docs__title">
@@ -156,7 +157,7 @@ export default function EquipmentPage() {
                 </div>
               ))}
               {products.length > docProducts.length && (
-                <p className="pg-muted">다른 제품의 자료는 각 제품 페이지에서 볼 수 있습니다.</p>
+                <p className="pg-muted">{t('다른 제품의 자료는 각 제품 페이지에서 볼 수 있습니다.')}</p>
               )}
             </section>
           )}

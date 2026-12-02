@@ -3,6 +3,7 @@
  *  - MarketBadges: '시장 신호' 켜면 최근 입찰·뉴스가 걸린 기기 타일에 건수 배지
  *  - HoverPreview: 마우스를 기기 타일에 잠시 올리면 자사 제품 사진·보유 상태 미리보기 (클릭 없이 훑기)
  */
+import { t } from '../../lib/i18n';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { productImageUrl, resolveProducts } from '../../data/load';
@@ -53,13 +54,13 @@ export const MarketBadges = memo(function MarketBadges({ model }: { model: Diagr
           key={n.id}
           className="dmarket__badge"
           style={{ left: n.x + TILE_W / 2, top: n.y - TILE_H / 2 - 3 }}
-          title={`${n.title}: 진행 중 입찰 ${bids}건 · 최근 뉴스 ${news}건`}
+          title={t('{name}: 진행 중 입찰 {bids}건 · 최근 뉴스 {news}건', { name: n.title, bids, news })}
           data-testid={`market-badge-${n.id}`}
         >
           {/* 타일 위 테두리 바로 위·오른쪽 끝에 붙고, 확대·축소와 상관없이 화면에서 같은 크기 (타일의 보유 표시와 겹치지 않게) */}
           <span className="dmarket__chips">
-            {bids > 0 && <b>입찰 {bids}</b>}
-            {news > 0 && <i>뉴스 {news}</i>}
+            {bids > 0 && <b>{t('입찰 {n}', { n: bids })}</b>}
+            {news > 0 && <i>{t('뉴스 {n}', { n: news })}</i>}
           </span>
         </span>
       ))}
@@ -121,16 +122,16 @@ export function HoverPreview({ model, hostRef }: { model: DiagramModel; hostRef:
             const img = productImageUrl(p.id, true);
             return (
               <li key={p.id}>
-                <span className="dhover__pic">{img ? <img src={img} alt="" /> : <i>사진 없음</i>}</span>
+                <span className="dhover__pic">{img ? <img src={img} alt="" /> : <i>{t('사진 없음')}</i>}</span>
                 <span className="dhover__name">{p.name}</span>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="dhover__none">자사 개별 제품 없음</p>
+        <p className="dhover__none">{t('자사 개별 제품 없음')}</p>
       )}
-      <p className="dhover__hint">눌러서 상세 보기</p>
+      <p className="dhover__hint">{t('눌러서 상세 보기')}</p>
     </div>
   );
 }

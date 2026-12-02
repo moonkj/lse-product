@@ -20,6 +20,7 @@ import { todayIso } from '../../lib/labels';
 import { itemKA, kaText } from '../../lib/draw/ratings';
 import { POLED_EQ, RATED_EQ, ampsOptions, itemSpecText, variantFor, variantOptions } from '../../lib/draw/ratings';
 import type { DFix, DIssue } from '../../lib/draw/validate';
+import { t } from '../../lib/i18n';
 
 interface Props {
   d: Diagram;
@@ -50,7 +51,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
   const feederVd = lowV ? cumulativeFeederDrop(d, n.id) : 0;
   const vdLimit = d.vdLimit ?? VDROP_WARN;
   const sldRef = useRef<HTMLDivElement>(null);
-  const fileBase = `회로표_${(n.label ?? pt.label).replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}`;
+  const fileBase = `${t('회로표')}_${(n.label ?? pt.label).replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}`;
 
   useEffect(() => {
     const dlg = ref.current;
@@ -61,7 +62,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
   const fillThis = () => {
     const filled = fillProducts(d, specs);
     const mine = filled.nodes.find((x) => x.id === n.id);
-    if (mine) onCommit(updateNode(d, n.id, { product: mine.product, items: mine.items }), '이 반의 비어 있는 제품·정격을 채웠습니다');
+    if (mine) onCommit(updateNode(d, n.id, { product: mine.product, items: mine.items }), t('이 반의 비어 있는 제품·정격을 채웠습니다'));
   };
 
   return (
@@ -69,19 +70,19 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
       <div className="pnl__head">
         <div>
           <h2 id="pnl-title" className="pnl__title">
-            {n.label ?? pt.label} <small>반 안 구성</small>
+            {n.label ?? pt.label} <small>{t('반 안 구성')}</small>
           </h2>
           <p className="pnl__meta">
-            {pt.label} · {voltageLabel(n.v)} · {items.length}종 {items.reduce((s, i) => s + (i.qty ?? 1), 0)}개
+            {pt.label} · {voltageLabel(n.v)} · {t('{kinds}종 {count}개', { kinds: items.length, count: items.reduce((s, i) => s + (i.qty ?? 1), 0) })}
             {isc ? (
               <>
                 {' '}
-                · <span data-testid="panel-isc">예상 단락전류 약 {isc.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}kA{scInfo?.kind === 'ok' && scInfo.feeders ? ` (피더 전선 반영)` : ''}</span>
+                · <span data-testid="panel-isc">{t('예상 단락전류 약 {ka}kA', { ka: isc.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) })}{scInfo?.kind === 'ok' && scInfo.feeders ? ` ${t('(피더 전선 반영)')}` : ''}</span>
               </>
             ) : scInfo?.kind === 'missing' ? (
               <>
                 {' '}
-                · <span data-testid="panel-isc-missing">단락전류: 이 반으로 오는 선에 피더 전선 굵기·길이를 넣으면 계산합니다</span>
+                · <span data-testid="panel-isc-missing">{t('단락전류: 이 반으로 오는 선에 피더 전선 굵기·길이를 넣으면 계산합니다')}</span>
               </>
             ) : null}
           </p>
@@ -92,11 +93,11 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
             className="btn btn--secondary btn--sm"
             onClick={() => {
               downloadText(`${fileBase}.csv`, scheduleCsv(d, specs, todayIso(), [n]), 'text/csv;charset=utf-8');
-              announce('회로표 CSV를 내려받았습니다');
+              announce(t('회로표 CSV를 내려받았습니다'));
             }}
             data-testid="panel-csv"
           >
-            회로표 CSV
+            {t('회로표 CSV')}
           </button>
           <button
             type="button"
@@ -104,32 +105,32 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
             onClick={() => {
               const svg = sldRef.current?.querySelector('svg')?.outerHTML ?? '';
               printHtml(scheduleHtml(d, n, specs, todayIso(), svg), 'panel-print-frame');
-              announce('회로표 인쇄 창을 열었습니다');
+              announce(t('회로표 인쇄 창을 열었습니다'));
             }}
             data-testid="panel-print"
           >
-            회로표 인쇄
+            {t('회로표 인쇄')}
           </button>
           <button type="button" className="btn btn--secondary btn--sm" onClick={fillThis} disabled={!specs} data-testid="panel-fill">
-            이 반 제품·정격 채우기
+            {t('이 반 제품·정격 채우기')}
           </button>
-          <button type="button" className="pnl__close" onClick={() => ref.current?.close()} aria-label="반 안 구성 닫기" data-testid="panel-close">
+          <button type="button" className="pnl__close" onClick={() => ref.current?.close()} aria-label={t('반 안 구성 닫기')} data-testid="panel-close">
             ×
           </button>
         </div>
       </div>
 
       <div className="pnl__body">
-        <section className="pnl__sld" aria-label="반 안 결선도" ref={sldRef}>
+        <section className="pnl__sld" aria-label={t('반 안 결선도')} ref={sldRef}>
           <InnerDiagram items={items} mainIdx={mainIdx} specs={specs} voltage={voltageLabel(n.v)} issues={issues.filter((i) => i.node === n.id && i.severity !== 'info')} />
         </section>
 
         {lowV && (
-          <section className="pnl__phase" aria-label="상별 부하" data-testid="panel-phase">
+          <section className="pnl__phase" aria-label={t('상별 부하')} data-testid="panel-phase">
             <div className="pnl__phase-bars">
               {PHASES.map((ph) => (
                 <div key={ph} className="pnl__phase-row">
-                  <b>{ph}상</b>
+                  <b>{t('{ph}상', { ph })}</b>
                   <span className="pnl__phase-bar">
                     <span style={{ width: `${(ps.kW[ph] / maxKW) * 100}%` }} className={`pnl__phase-fill pnl__phase-fill--${ph}`} />
                   </span>
@@ -139,25 +140,25 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
             </div>
             <dl className="pnl__phase-sum">
               <div>
-                <dt>총 부하</dt>
+                <dt>{t('총 부하')}</dt>
                 <dd>{ps.totalKW.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}kW</dd>
               </div>
               <div>
-                <dt>최대 상 전류</dt>
+                <dt>{t('최대 상 전류')}</dt>
                 <dd>{ps.maxPhaseA ? `${Math.round(ps.maxPhaseA)}A` : '—'}</dd>
               </div>
               {(() => {
                 const all = downstreamKW(d, n.id);
                 return all > ps.totalKW * (n.demand ?? 1) + 1e-9 ? (
                   <div>
-                    <dt>아래쪽 포함</dt>
+                    <dt>{t('아래쪽 포함')}</dt>
                     <dd data-testid="panel-downstream">{all.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}kW</dd>
                   </div>
                 ) : null;
               })()}
               <div>
                 <dt>
-                  <label htmlFor={`pnl-demand-${n.id}`}>수용률</label>
+                  <label htmlFor={`pnl-demand-${n.id}`}>{t('수용률')}</label>
                 </dt>
                 <dd>
                   <input
@@ -177,17 +178,17 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                 </dd>
               </div>
               <div className={ps.unbalance > UNBALANCE_LIMIT ? 'is-warn' : undefined}>
-                <dt>설비불평형률</dt>
+                <dt>{t('설비불평형률')}</dt>
                 <dd data-testid="panel-unbalance">{ps.counted ? `${Math.round(ps.unbalance)}%` : '—'}</dd>
               </div>
             </dl>
-            <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(balanceNode(d, n.id), '단상 회로를 상에 고르게 나눴습니다')} disabled={!ps.counted} data-testid="panel-balance">
-              상 자동 배분
+            <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(balanceNode(d, n.id), t('단상 회로를 상에 고르게 나눴습니다'))} disabled={!ps.counted} data-testid="panel-balance">
+              {t('상 자동 배분')}
             </button>
-            {!ps.counted && <p className="pnl__hint">회로마다 부하(kW)를 적으면 상별 부하와 불평형률을 계산합니다 (역률 0.9 가정). 전동기 회로는 보호 차단기(MMS·MCCB)에만 적습니다.</p>}
+            {!ps.counted && <p className="pnl__hint">{t('회로마다 부하(kW)를 적으면 상별 부하와 불평형률을 계산합니다 (역률 0.9 가정). 전동기 회로는 보호 차단기(MMS·MCCB)에만 적습니다.')}</p>}
             <div className="pnl__vd">
               <label>
-                전압강하 기준 (단선도 전체)
+                {t('전압강하 기준 (단선도 전체)')}
                 <select value={vdLimit} onChange={(e) => onCommit({ ...d, vdLimit: Number(e.target.value), updatedAt: new Date().toISOString() })} data-testid="panel-vdlimit">
                   {VDROP_LIMITS.map((x) => (
                     <option key={x.pct} value={x.pct}>
@@ -196,8 +197,8 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                   ))}
                 </select>
               </label>
-              <span data-testid="panel-feeder-vd">{feederVd ? `이 반까지 간선 전압강하 약 ${feederVd.toFixed(1)}% (회로표의 강하는 간선 포함)` : '선(피더)에 전선 굵기·길이를 넣으면 간선 전압강하도 더해 계산합니다'}</span>
-              <span className="pnl__hint">* 표시는 부하를 적지 않아 차단기 정격 전류로 계산한 값입니다.</span>
+              <span data-testid="panel-feeder-vd">{feederVd ? t('이 반까지 간선 전압강하 약 {pct}% (회로표의 강하는 간선 포함)', { pct: feederVd.toFixed(1) }) : t('선(피더)에 전선 굵기·길이를 넣으면 간선 전압강하도 더해 계산합니다')}</span>
+              <span className="pnl__hint">{t('* 표시는 부하를 적지 않아 차단기 정격 전류로 계산한 값입니다.')}</span>
             </div>
           </section>
         )}
@@ -209,11 +210,11 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                 <span className="bld-issue__icon" aria-hidden="true">
                   {i.severity === 'error' ? '⛔' : '⚠'}
                 </span>
-                <span className="visually-hidden">{i.severity === 'error' ? '규칙에 맞지 않음: ' : '확인 필요: '}</span>
+                <span className="visually-hidden">{i.severity === 'error' ? t('규칙에 맞지 않음: ') : t('확인 필요: ')}</span>
                 <span className="bld-issue__msg">{i.message}</span>
                 {i.fix && (
                   <span className="bld-issue__actions">
-                    <button type="button" className="bld-fix" onClick={() => onApply(i.fix!.fix, `제안대로 고쳤습니다: ${i.fix!.label}`)} data-testid="panel-fix">
+                    <button type="button" className="bld-fix" onClick={() => onApply(i.fix!.fix, t('제안대로 고쳤습니다: {label}', { label: i.fix!.label }))} data-testid="panel-fix">
                       {i.fix.label}
                     </button>
                   </span>
@@ -225,25 +226,25 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
 
         <div className="pnl__tablewrap">
           <table className="pnl__table" data-testid="panel-table">
-            <caption className="visually-hidden">회로표</caption>
+            <caption className="visually-hidden">{t('회로표')}</caption>
             <thead>
               <tr>
                 <th scope="col">No</th>
-                <th scope="col">회로명</th>
-                <th scope="col">기기</th>
-                <th scope="col">제품</th>
-                <th scope="col">프레임·형식</th>
-                <th scope="col">정격전류</th>
-                <th scope="col">극수</th>
-                {lowV && <th scope="col">부하(kW)</th>}
-                {lowV && <th scope="col">상</th>}
-                {lowV && <th scope="col">차단용량</th>}
-                {lowV && <th scope="col">전선(SQ)</th>}
-                {lowV && <th scope="col">길이(m)</th>}
-                {lowV && <th scope="col">전압강하</th>}
-                <th scope="col">수량</th>
+                <th scope="col">{t('회로명')}</th>
+                <th scope="col">{t('기기')}</th>
+                <th scope="col">{t('제품')}</th>
+                <th scope="col">{t('프레임·형식')}</th>
+                <th scope="col">{t('정격전류')}</th>
+                <th scope="col">{t('극수@@column')}</th>
+                {lowV && <th scope="col">{t('부하(kW)')}</th>}
+                {lowV && <th scope="col">{t('상')}</th>}
+                {lowV && <th scope="col">{t('차단용량')}</th>}
+                {lowV && <th scope="col">{t('전선(SQ)')}</th>}
+                {lowV && <th scope="col">{t('길이(m)')}</th>}
+                {lowV && <th scope="col">{t('전압강하')}</th>}
+                <th scope="col">{t('수량')}</th>
                 <th scope="col">
-                  <span className="visually-hidden">순서·빼기</span>
+                  <span className="visually-hidden">{t('순서·빼기')}</span>
                 </th>
               </tr>
             </thead>
@@ -260,19 +261,19 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                 const branchNo = items.slice(0, idx + 1).filter((_x, k) => k !== mainIdx).length;
                 return (
                   <tr key={it.id} className={`${isMain ? 'is-main' : ''}${bad ? ` is-${bad}` : ''}`} data-testid={`panel-row-${idx}`}>
-                    <td className="pnl__no">{isMain ? <span className="drw-item__tag">주</span> : branchNo}</td>
+                    <td className="pnl__no">{isMain ? <span className="drw-item__tag">{t('주')}</span> : branchNo}</td>
                     <td>
                       <input
-                        aria-label={`${idx + 1}행 회로명`}
+                        aria-label={t('{n}행 회로명', { n: idx + 1 })}
                         value={it.name ?? ''}
-                        placeholder={isMain ? '주차단기' : '회로명'}
+                        placeholder={isMain ? t('주차단기') : t('회로명')}
                         maxLength={30}
                         onChange={(e) => set(it, { name: e.target.value || undefined })}
                         data-testid="panel-name"
                       />
                     </td>
                     <td>
-                      <select aria-label={`${idx + 1}행 기기`} value={it.eq} onChange={(e) => set(it, { eq: e.target.value, product: undefined, variant: undefined })} data-testid="panel-eq">
+                      <select aria-label={t('{n}행 기기', { n: idx + 1 })} value={it.eq} onChange={(e) => set(it, { eq: e.target.value, product: undefined, variant: undefined })} data-testid="panel-eq">
                         {[...new Set([it.eq, ...pt.accepts])].map((id) => (
                           <option key={id} value={id}>
                             {eqName(id)}
@@ -283,7 +284,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                     <td>
                       {products.length ? (
                         <select
-                          aria-label={`${idx + 1}행 제품`}
+                          aria-label={t('{n}행 제품', { n: idx + 1 })}
                           value={it.product ?? ''}
                           onChange={(e) => {
                             const product = e.target.value || undefined;
@@ -291,7 +292,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                           }}
                           data-testid="panel-product"
                         >
-                          <option value="">(제품 고르기)</option>
+                          <option value="">{t('(제품 고르기)')}</option>
                           {products.map((p) => (
                             <option key={p.id} value={p.id}>
                               {p.name}
@@ -299,13 +300,13 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                           ))}
                         </select>
                       ) : (
-                        <span className="pnl__none">자사 제품 없음</span>
+                        <span className="pnl__none">{t('자사 제품 없음')}</span>
                       )}
                     </td>
                     <td>
                       {variants.length ? (
-                        <select aria-label={`${idx + 1}행 프레임`} value={it.variant ?? ''} onChange={(e) => set(it, { variant: e.target.value || undefined })} data-testid="panel-variant">
-                          <option value="">(프레임 고르기)</option>
+                        <select aria-label={t('{n}행 프레임', { n: idx + 1 })} value={it.variant ?? ''} onChange={(e) => set(it, { variant: e.target.value || undefined })} data-testid="panel-variant">
+                          <option value="">{t('(프레임 고르기)')}</option>
                           {variants.map((v) => (
                             <option key={v.id} value={v.id}>
                               {v.label}
@@ -313,13 +314,13 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                           ))}
                         </select>
                       ) : (
-                        <span className="pnl__none">{it.product ? '정보 없음' : '—'}</span>
+                        <span className="pnl__none">{it.product ? t('정보 없음') : '—'}</span>
                       )}
                     </td>
                     <td>
                       {rated ? (
                         <select
-                          aria-label={`${idx + 1}행 정격전류`}
+                          aria-label={t('{n}행 정격전류', { n: idx + 1 })}
                           value={it.amps ?? ''}
                           onChange={(e) => {
                             const a = Number(e.target.value) || undefined;
@@ -342,7 +343,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                     </td>
                     <td>
                       {POLED_EQ.has(it.eq) ? (
-                        <select aria-label={`${idx + 1}행 극수`} value={it.poles ?? ''} onChange={(e) => set(it, { poles: (Number(e.target.value) || undefined) as PanelItem['poles'] })} data-testid="panel-poles">
+                        <select aria-label={t('{n}행 극수', { n: idx + 1 })} value={it.poles ?? ''} onChange={(e) => set(it, { poles: (Number(e.target.value) || undefined) as PanelItem['poles'] })} data-testid="panel-poles">
                           <option value="">-</option>
                           {[1, 2, 3, 4].map((p) => (
                             <option key={p} value={p}>
@@ -357,7 +358,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                     {lowV && (
                       <td>
                         {isMain || NO_LOAD_EQ.has(it.eq) ? (
-                          <span className="pnl__none" title={NO_LOAD_EQ.has(it.eq) ? '부하는 이 회로의 보호 차단기(MMS·MCCB 등)에 적습니다' : undefined}>
+                          <span className="pnl__none" title={NO_LOAD_EQ.has(it.eq) ? t('부하는 이 회로의 보호 차단기(MMS·MCCB 등)에 적습니다') : undefined}>
                             —
                           </span>
                         ) : (
@@ -366,10 +367,10 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                             className="pnl__kw"
                             min={0}
                             step={0.1}
-                            aria-label={`${idx + 1}행 부하 kW`}
+                            aria-label={t('{n}행 부하 kW', { n: idx + 1 })}
                             value={it.loadKW ?? ''}
                             placeholder="kW"
-                            title={it.loadKW ? `약 ${circuitAmps(it).toFixed(1)}A` : undefined}
+                            title={it.loadKW ? t('약 {a}A', { a: circuitAmps(it).toFixed(1) }) : undefined}
                             onChange={(e) => {
                               const kw = Number(e.target.value) > 0 ? Math.min(100000, Number(e.target.value)) : undefined;
                               // 단상 회로에 처음 부하를 적으면 지금 가장 가벼운 상에 붙인다
@@ -388,8 +389,8 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                         ) : isThreePhase(it) ? (
                           <span className="pnl__none">RST</span>
                         ) : (
-                          <select aria-label={`${idx + 1}행 상`} value={it.phase ?? ''} onChange={(e) => set(it, { phase: (e.target.value || undefined) as PanelItem['phase'] })} data-testid="panel-phase-sel">
-                            <option value="">자동</option>
+                          <select aria-label={t('{n}행 상', { n: idx + 1 })} value={it.phase ?? ''} onChange={(e) => set(it, { phase: (e.target.value || undefined) as PanelItem['phase'] })} data-testid="panel-phase-sel">
+                            <option value="">{t('자동')}</option>
                             {PHASES.map((ph) => (
                               <option key={ph} value={ph}>
                                 {ph}
@@ -413,12 +414,12 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                           <span className="pnl__none">—</span>
                         ) : (
                           <select
-                            aria-label={`${idx + 1}행 전선 굵기`}
+                            aria-label={t('{n}행 전선 굵기', { n: idx + 1 })}
                             value={it.cable ?? ''}
                             onChange={(e) => set(it, { cable: Number(e.target.value) || undefined })}
                             data-testid="panel-cable"
                           >
-                            <option value="">{recommendCable(it.amps) ? `권장 ${recommendCable(it.amps)}SQ` : '-'}</option>
+                            <option value="">{recommendCable(it.amps) ? t('권장 {sq}SQ', { sq: recommendCable(it.amps)! }) : '-'}</option>
                             {CABLE_SIZES.map((c) => (
                               <option key={c.mm2} value={c.mm2}>
                                 {c.mm2}SQ
@@ -438,7 +439,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                             className="pnl__len"
                             min={0}
                             step={1}
-                            aria-label={`${idx + 1}행 전선 길이 m`}
+                            aria-label={t('{n}행 전선 길이 m', { n: idx + 1 })}
                             value={it.lengthM ?? ''}
                             placeholder="m"
                             onChange={(e) => set(it, { lengthM: Number(e.target.value) > 0 ? Math.min(5000, Number(e.target.value)) : undefined })}
@@ -454,7 +455,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                           if (vd === undefined) return <span className="pnl__none">—</span>;
                           const total = vd + feederVd;
                           return (
-                            <span className={total > vdLimit ? 'pnl__bad' : total > vdLimit * 0.6 ? 'pnl__warn' : undefined} title={feederVd ? `간선 ${feederVd.toFixed(1)}% + 분기 ${vd.toFixed(1)}%` : undefined}>
+                            <span className={total > vdLimit ? 'pnl__bad' : total > vdLimit * 0.6 ? 'pnl__warn' : undefined} title={feederVd ? t('간선 {f}% + 분기 {b}%', { f: feederVd.toFixed(1), b: vd.toFixed(1) }) : undefined}>
                               {total.toFixed(1)}%{!it.loadKW ? '*' : ''}
                             </span>
                           );
@@ -467,7 +468,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                         className="pnl__qty"
                         min={1}
                         max={99}
-                        aria-label={`${idx + 1}행 수량`}
+                        aria-label={t('{n}행 수량', { n: idx + 1 })}
                         value={it.qty ?? 1}
                         onChange={(e) => onCommit(setItemQty(d, n.id, it.id, Number(e.target.value) || 1))}
                         data-testid="panel-qty"
@@ -475,17 +476,17 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                     </td>
                     <td className="pnl__tools">
                       {(it.qty ?? 1) > 1 && (
-                        <button type="button" className="pnl__split" onClick={() => onCommit(splitItem(d, n.id, it.id), `${it.qty}개 회로로 나눴습니다`)} title="수량만큼 회로를 하나씩 나눠 이름·부하를 따로 줍니다" data-testid="panel-split">
-                          나누기
+                        <button type="button" className="pnl__split" onClick={() => onCommit(splitItem(d, n.id, it.id), t('{n}개 회로로 나눴습니다', { n: it.qty ?? 1 }))} title={t('수량만큼 회로를 하나씩 나눠 이름·부하를 따로 줍니다')} data-testid="panel-split">
+                          {t('나누기')}
                         </button>
                       )}
-                      <button type="button" aria-label={`${idx + 1}행 위로`} disabled={idx === 0} onClick={() => onCommit(moveItem(d, n.id, it.id, -1))}>
+                      <button type="button" aria-label={t('{n}행 위로', { n: idx + 1 })} disabled={idx === 0} onClick={() => onCommit(moveItem(d, n.id, it.id, -1))}>
                         ↑
                       </button>
-                      <button type="button" aria-label={`${idx + 1}행 아래로`} disabled={idx === items.length - 1} onClick={() => onCommit(moveItem(d, n.id, it.id, 1))}>
+                      <button type="button" aria-label={t('{n}행 아래로', { n: idx + 1 })} disabled={idx === items.length - 1} onClick={() => onCommit(moveItem(d, n.id, it.id, 1))}>
                         ↓
                       </button>
-                      <button type="button" aria-label={`${idx + 1}행 빼기`} onClick={() => onCommit(removeItem(d, n.id, it.id), `${it.name || eqName(it.eq)}을(를) 뺐습니다`)} data-testid="panel-remove">
+                      <button type="button" aria-label={t('{n}행 빼기', { n: idx + 1 })} onClick={() => onCommit(removeItem(d, n.id, it.id), t('{name}을(를) 뺐습니다', { name: it.name || eqName(it.eq) }))} data-testid="panel-remove">
                         ✕
                       </button>
                     </td>
@@ -498,7 +499,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
 
         <div className="pnl__add">
           <label>
-            넣을 기기
+            {t('넣을 기기')}
             <select value={addEq} onChange={(e) => setAddEq(e.target.value)} data-testid="panel-add-eq">
               {pt.accepts.map((id) => (
                 <option key={id} value={id}>
@@ -508,7 +509,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
             </select>
           </label>
           <label>
-            회로 수
+            {t('회로 수')}
             <input type="number" min={1} max={48} value={addCount} onChange={(e) => setAddCount(Math.max(1, Math.min(48, Number(e.target.value) || 1)))} data-testid="panel-add-count" />
           </label>
           <button
@@ -518,14 +519,14 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
               // 같은 기기를 이미 넣었으면 그 제품·프레임을 이어 쓴다
               const prev = [...items].reverse().find((i) => i.eq === addEq && i.product);
               const base = prev ? { product: prev.product, variant: prev.variant } : undefined;
-              onCommit(addItems(d, n.id, addEq, addCount, base), `${eqName(addEq)} ${addCount}회로를 넣었습니다`);
-              announce(`${addCount}회로 추가`);
+              onCommit(addItems(d, n.id, addEq, addCount, base), t('{eq} {n}회로를 넣었습니다', { eq: eqName(addEq), n: addCount }));
+              announce(t('{n}회로 추가', { n: addCount }));
             }}
             data-testid="panel-add"
           >
-            ＋ 회로 넣기
+            ＋ {t('회로 넣기')}
           </button>
-          <span className="pnl__hint">회로마다 회로명·제품·프레임·정격·극수를 고르세요. 정격을 고르면 그 정격을 내는 프레임으로 맞춰집니다.</span>
+          <span className="pnl__hint">{t('회로마다 회로명·제품·프레임·정격·극수를 고르세요. 정격을 고르면 그 정격을 내는 프레임으로 맞춰집니다.')}</span>
         </div>
       </div>
     </dialog>
@@ -554,7 +555,7 @@ function InnerDiagram({ items, mainIdx, specs, voltage, issues }: { items: Panel
           {abbr(it.eq)}
         </text>
         <text x={x + w / 2} y={y + 33} textAnchor="middle" className="pnl-t2">
-          {spec || '정격 미선택'}
+          {spec || t('정격 미선택')}
         </text>
         <text x={x + w / 2} y={y + 47} textAnchor="middle" className="pnl-t3">
           {(p ?? '').slice(0, 14)}
@@ -564,10 +565,10 @@ function InnerDiagram({ items, mainIdx, specs, voltage, issues }: { items: Panel
   };
   const busY = main ? 118 : 30;
   return (
-    <div className="pnl__sldscroll" tabIndex={0} role="group" aria-label="반 안 결선도 (옆으로 넘겨 보기)">
-      <svg width={width} height={busY + 150} viewBox={`0 0 ${width} ${busY + 150}`} role="img" aria-label={`반 안 결선도: 주차단기 ${main ? abbr(main.eq) : '없음'}, 분기 ${branches.length}회로`} data-testid="panel-sld">
+    <div className="pnl__sldscroll" tabIndex={0} role="group" aria-label={t('반 안 결선도 (옆으로 넘겨 보기)')}>
+      <svg width={width} height={busY + 150} viewBox={`0 0 ${width} ${busY + 150}`} role="img" aria-label={t('반 안 결선도: 주차단기 {main}, 분기 {n}회로', { main: main ? abbr(main.eq) : t('없음'), n: branches.length })} data-testid="panel-sld">
         <text x={8} y={16} className="pnl-t2">
-          {voltage} 인입
+          {t('{v} 인입', { v: voltage })}
         </text>
         {main && (
           <>
@@ -575,7 +576,7 @@ function InnerDiagram({ items, mainIdx, specs, voltage, issues }: { items: Panel
             {box(main, cx - 70, 24, 140)}
             <line x1={cx} y1={78} x2={cx} y2={busY} className="pnl-line" />
             <text x={cx + 76} y={44} className="pnl-t2">
-              주차단기
+              {t('주차단기')}
             </text>
             {main.variant && (
               <text x={cx + 76} y={60} className="pnl-t3">
@@ -608,7 +609,7 @@ function InnerDiagram({ items, mainIdx, specs, voltage, issues }: { items: Panel
         })}
         {!branches.length && (
           <text x={cx} y={busY + 50} textAnchor="middle" className="pnl-t2">
-            분기 회로가 없습니다. 아래에서 회로를 넣으세요.
+            {t('분기 회로가 없습니다. 아래에서 회로를 넣으세요.')}
           </text>
         )}
       </svg>

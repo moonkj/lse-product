@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { SourceRefSchema, SourcedValueSchema, type SourceRef } from './source';
 import signalsJson from '../../data/market-signals.json';
+import { cacheLang, tTable, type Lang } from '../i18n';
+import { localized } from '../i18n/overlay';
 
 /**
  * 기기 단위 시장 신호 (전력시장 10인 토론 P1 — 조달 난이도 / KEC·기술기준 개정 / 한전 투자 / 신재생 연계 압력).
@@ -25,28 +27,28 @@ const Base = {
 
 /** 조달 난이도 3단계 — 숫자 대신 신호, 해외 수치는 2차 인용만 */
 export const LEAD_LEVELS = ['smooth', 'caution', 'delay'] as const;
-export const LEAD_LEVEL_LABELS: Record<(typeof LEAD_LEVELS)[number], string> = {
+export const LEAD_LEVEL_LABELS: Record<(typeof LEAD_LEVELS)[number], string> = tTable({
   smooth: '원활',
   caution: '주의',
   delay: '지연',
-};
+});
 
 /** 한전 투자 신호 3단계 */
 export const KEPCO_LEVELS = ['expand', 'hold', 'tighten'] as const;
-export const KEPCO_LEVEL_LABELS: Record<(typeof KEPCO_LEVELS)[number], string> = {
-  expand: '확대',
+export const KEPCO_LEVEL_LABELS: Record<(typeof KEPCO_LEVELS)[number], string> = tTable({
+  expand: '확대@@signal',
   hold: '유지',
   tighten: '긴축',
-};
+});
 
 export const REN_METRICS = ['smp', 'rec', 'curtailment', 'deployment', 'ess-auction'] as const;
-export const REN_METRIC_LABELS: Record<(typeof REN_METRICS)[number], string> = {
+export const REN_METRIC_LABELS: Record<(typeof REN_METRICS)[number], string> = tTable({
   smp: 'SMP',
   rec: 'REC',
   curtailment: '출력제어',
   deployment: '보급 진척',
   'ess-auction': 'ESS 중앙계약',
-};
+});
 export const TRENDS = ['up', 'down', 'flat'] as const;
 export const TREND_ARROWS: Record<(typeof TRENDS)[number], string> = { up: '▲', down: '▼', flat: '―' };
 /** 신재생 연계 압력 — 기기 수요 쪽에서 본 방향 (positive=수요 신호 강함 / caution=주의 / negative=부정 / neutral=방향만 표시) */
@@ -106,10 +108,11 @@ export function signalSource(s: MarketSignal): { source: SourceRef; needsCheck: 
   return { source, needsCheck: Boolean(s.needsCheck || s.value?.needsCheck) };
 }
 
-let cached: MarketSignalsFile | null = null;
+// 언어마다 한 번 검증 (영어면 src/data/en/market-signals.json 덮어쓰기를 입힌 값)
+const cached: Partial<Record<Lang, MarketSignalsFile>> = {};
 export function loadMarketSignals(): MarketSignalsFile {
-  if (!cached) cached = MarketSignalsFileSchema.parse(signalsJson);
-  return cached;
+  const lang = cacheLang();
+  return (cached[lang] ??= MarketSignalsFileSchema.parse(localized(signalsJson, 'market-signals')));
 }
 
 /** 기기 하나의 신호 — 계층 규칙에 맞지 않는 종류는 거른다 */

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useData, type AppData } from '../../data/load';
+import { getSourceData, type AppData } from '../../data/load';
 import {
   COVERAGE_LABELS,
   DiagramSchema,
@@ -87,7 +87,8 @@ const EQ_ONLY_STD = '기기 추가·수정·삭제는 편집 계통을 "국내 �
 
 /** /#/admin — 계통도 편집 (정적 사이트: 이 브라우저에 초안 저장 → JSON 내보내기 → 저장소 커밋) */
 export default function AdminPage() {
-  const data = useData();
+  // 관리자는 한국어 원문 데이터를 편집·검증 (영어판 덮어쓰기 값이 원본에 들어가지 않게 — 2026-12-02 페르소나 검토)
+  const data = getSourceData();
   // 편집할 계통도 (2026-11-23): 국내 표준(diagram.json) / 데이터센터(국내)(diagram-dc.json). 계통도마다 초안·되돌리기가 따로.
   // 데이터센터 초안의 기기 정보는 국내 표준 초안 것을 그대로 쓴다 — 기기 추가·수정·삭제는 국내 표준에서만
   const [grid, setGrid] = useState<GridId>('std');

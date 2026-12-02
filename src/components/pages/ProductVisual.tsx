@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { EquipmentType, Product } from '../../lib/schema';
 import { getData, productImageUrl } from '../../data/load';
 import EquipmentVisual from './EquipmentVisual';
+import { t } from '../../lib/i18n';
 
 /** 제품 사진이 없어 기기 대표 사진으로 대체할 때 쓰는 문구 (alt·캡션 공용) */
 export const FALLBACK_PHOTO_LABEL = '대표 사진(기기 공통)';
@@ -60,13 +61,13 @@ export default function ProductVisual({ product, eq, alt, className, thumb = fal
   if (!equipmentPhotoIsOf(eq.id, product.id))
     return (
       <span className={`pvis-none${className ? ` ${className}` : ''}`} data-photo="none">
-        사진 없음
+        {t('사진 없음')}
       </span>
     );
   return (
     <EquipmentVisual
       eq={eq}
-      alt={alt ? `${alt} — ${FALLBACK_PHOTO_LABEL}` : undefined}
+      alt={alt ? `${alt} — ${t(FALLBACK_PHOTO_LABEL)}` : undefined}
       className={className}
       thumb={thumb}
       size={size}

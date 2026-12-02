@@ -17,8 +17,10 @@ import type { Coverage, EquipmentType, Product } from '../schema';
 import { LAYER_LABELS } from '../schema';
 import { productsForEquipment } from '../pages/catalog';
 import { maxOf, productRatings, trSecondaryA, trShortCircuitKA } from './specParse';
-import { slotsOf, type Row, type Slot, type Template } from './templates';
+import { addableSlotLabel, slotsOf, type Row, type Slot, type Template } from './templates';
+import { t as tr, currentLang } from '../i18n';
 
+/** 한국어 원문 — 화면·파일에는 t(DISCLAIMER) 로 */
 export const DISCLAIMER =
   '제품 구성을 미리 그려 보는 참고 도구입니다. 표시되는 확인할 점은 기본 규칙에 따른 안내이며 설계 검토나 적합성 판정이 아닙니다. 실제 정격·차단용량·보호협조는 KEC 등 설계 기준과 제품 카탈로그로 확인하세요.';
 
@@ -80,7 +82,7 @@ const eqName = (id: string) => {
   const e = eqById(id);
   return e ? eqLabel(e, 'suffix') : id;
 };
-const fmt = (n: number, d = 0) => n.toLocaleString('ko-KR', { maximumFractionDigits: d });
+const fmt = (n: number, d = 0) => n.toLocaleString(currentLang() === 'en' ? 'en-US' : 'ko-KR', { maximumFractionDigits: d });
 
 /** 칸에 넣을 수 있는 자사 제품 (단종 제외) */
 export function candidateProducts(eq: string): Product[] {
@@ -138,41 +140,47 @@ export function recommendProduct(eq: string, ctx: Ctx, b: Build, t: Template, sp
 }
 
 const COVERAGE_NOTE: Partial<Record<Coverage, (e: EquipmentType) => string>> = {
-  missing: () => '자사 제품이 없습니다(미보유).',
-  partial: () => '자사 제품이 일부만 있습니다.',
-  developing: () => '자사에서 개발 중이라 아직 고를 제품이 없습니다.',
-  affiliate: (e) => `계열사${e.affiliateName ? `(${e.affiliateName})` : ''} 제품으로 공급합니다.`,
-  sourced: () => '수배전반 구성품으로 타사 제품을 넣어 공급합니다.',
-  na: () => '자사 사업 범위 밖 기기입니다(다른 회사 제품).',
+  missing: () => tr('자사 제품이 없습니다(미보유).'),
+  partial: () => tr('자사 제품이 일부만 있습니다.'),
+  developing: () => tr('자사에서 개발 중이라 아직 고를 제품이 없습니다.'),
+  affiliate: (e) => (e.affiliateName ? tr('계열사({name}) 제품으로 공급합니다.', { name: e.affiliateName }) : tr('계열사 제품으로 공급합니다.')),
+  sourced: () => tr('수배전반 구성품으로 타사 제품을 넣어 공급합니다.'),
+  na: () => tr('자사 사업 범위 밖 기기입니다(다른 회사 제품).'),
 };
 
 /** 한 칸(또는 추가 칸) 확인 */
 function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: Build, t: Template, specs: SpecsMap | undefined, out: Issue[]) {
   const key = `${target.kind}:${target.id}`;
-  const label = `'${ctx.slot.label}' 칸`;
+  const slot = ctx.slot.label;
   if (!p?.eq) {
     if (ctx.slot.required)
       out.push({
         key: `${key}:01`,
         rule: 'BLD-01',
         severity: 'warn',
-        message: `${label}이 비어 있습니다. ${ctx.slot.hint}`,
+        message: tr("'{slot}' 칸이 비어 있습니다. {hint}", { slot, hint: ctx.slot.hint }).trim(),
         target,
-        fix: { label: `${eqName(ctx.slot.default)} 넣기`, fix: { type: 'setEq', target, eq: ctx.slot.default } },
+        fix: { label: tr('{eq} 넣기', { eq: eqName(ctx.slot.default) }), fix: { type: 'setEq', target, eq: ctx.slot.default } },
       });
     return;
   }
   const eq = eqById(p.eq);
   if (!eq) return;
   if (!ctx.slot.accepts.includes(p.eq)) {
-    const where = `${LAYER_LABELS[eq.layer]} ${eq.voltage.split(' ')[0]}`;
+    const where = `${tr(LAYER_LABELS[eq.layer])} ${eq.voltage.split(' ')[0]}`;
     out.push({
       key: `${key}:02`,
       rule: 'BLD-02',
       severity: 'error',
-      message: `${eqName(p.eq)}은(는) ${where} 기기라 ${label}(${ctx.row.voltage})에 맞지 않습니다. 이 칸에는 ${ctx.slot.accepts.map(eqName).join(', ')} 중 하나를 넣습니다.`,
+      message: tr("{eq}은(는) {where} 기기라 '{slot}' 칸({voltage})에 맞지 않습니다. 이 칸에는 {accepts} 중 하나를 넣습니다.", {
+        eq: eqName(p.eq),
+        where,
+        slot,
+        voltage: ctx.row.voltage,
+        accepts: ctx.slot.accepts.map(eqName).join(', '),
+      }),
       target,
-      fix: { label: `${eqName(ctx.slot.default)}(으)로 바꾸기`, fix: { type: 'setEq', target, eq: ctx.slot.default } },
+      fix: { label: tr('{name}(으)로 바꾸기', { name: eqName(ctx.slot.default) }), fix: { type: 'setEq', target, eq: ctx.slot.default } },
     });
     return; // 맞지 않는 기기는 제품·정격 확인을 하지 않음
   }
@@ -183,9 +191,9 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
       key: `${key}:03`,
       rule: 'BLD-03',
       severity: 'info',
-      message: `${eqName(p.eq)}: ${note(eq)}${alt ? ` 이 칸에는 자사 보유 기기 ${eqName(alt)}도 넣을 수 있습니다.` : ''}`,
+      message: `${eqName(p.eq)}: ${note(eq)}${alt ? ` ${tr('이 칸에는 자사 보유 기기 {alt}도 넣을 수 있습니다.', { alt: eqName(alt) })}` : ''}`,
       target,
-      fix: alt ? { label: `${eqName(alt)}(으)로 바꾸기`, fix: { type: 'setEq', target, eq: alt } } : undefined,
+      fix: alt ? { label: tr('{name}(으)로 바꾸기', { name: eqName(alt) }), fix: { type: 'setEq', target, eq: alt } } : undefined,
     });
   }
   const products = candidateProducts(p.eq);
@@ -196,9 +204,9 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
       key: `${key}:04`,
       rule: 'BLD-04',
       severity: 'info',
-      message: `${label}에 넣을 자사 제품을 아직 고르지 않았습니다.`,
+      message: tr("'{slot}' 칸에 넣을 자사 제품을 아직 고르지 않았습니다.", { slot }),
       target,
-      fix: rec ? { label: `${rec.name} 고르기`, fix: { type: 'setProduct', target, product: rec.id } } : undefined,
+      fix: rec ? { label: tr('{name} 고르기', { name: rec.name }), fix: { type: 'setProduct', target, product: rec.id } } : undefined,
     });
     return;
   }
@@ -206,7 +214,7 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
   if (!product) return;
   const spec = specs?.get(product.id);
   if (specs && !spec) {
-    out.push({ key: `${key}:09`, rule: 'BLD-09', severity: 'info', message: `${product.name}은(는) 정격 정보가 없어 정격을 확인하지 않았습니다. 카탈로그로 확인하세요.`, target });
+    out.push({ key: `${key}:09`, rule: 'BLD-09', severity: 'info', message: tr('{name}은(는) 정격 정보가 없어 정격을 확인하지 않았습니다. 카탈로그로 확인하세요.', { name: product.name }), target });
     return;
   }
   // 계전기·계측기: 정격은 PT·CT 2차 입력값이라 계통 정격 판단(05~08)을 하지 않음
@@ -232,7 +240,7 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
       .sort((m, n) => m.score - n.score);
     const best = alts[0];
     if (!best) return undefined;
-    return { label: `${best.x.name}${best.v ? ` ${best.v.label}` : ''}(으)로 바꾸기`, fix: { type: 'setProduct' as const, target, product: best.x.id } };
+    return { label: tr('{name}(으)로 바꾸기', { name: `${best.x.name}${best.v ? ` ${best.v.label}` : ''}` }), fix: { type: 'setProduct' as const, target, product: best.x.id } };
   };
   // 05 정격전압
   const kV = maxOf(r.kV);
@@ -241,7 +249,7 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
       key: `${key}:05`,
       rule: 'BLD-05',
       severity: 'error',
-      message: `${product.name} 정격전압은 최대 ${fmt(kV, 1)}kV라 ${ctx.row.voltage} 구간에 맞지 않습니다.`,
+      message: tr('{name} 정격전압은 최대 {kV}kV라 {voltage} 구간에 맞지 않습니다.', { name: product.name, kV: fmt(kV, 1), voltage: ctx.row.voltage }),
       target,
       fix: betterFix('kV'),
     });
@@ -249,7 +257,7 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
     // 제품은 맞지만 낮은 전압 옵션도 있는 경우 — 고를 옵션 안내
     const v = smallestVariant(r.variants, 'kV', rowKV);
     if (v && r.variants.some((x) => x.kV.length && Math.max(...x.kV) < rowKV))
-      out.push({ key: `${key}:05i`, rule: 'BLD-05', severity: 'info', message: `참고: ${ctx.row.voltage} 구간에는 ${product.name} ${v.label} 이상 옵션을 고르세요.`, target });
+      out.push({ key: `${key}:05i`, rule: 'BLD-05', severity: 'info', message: tr('참고: {voltage} 구간에는 {name} {option} 이상 옵션을 고르세요.', { voltage: ctx.row.voltage, name: product.name, option: v.label }), target });
   }
   // 06·07 변압기 2차 기준 정격전류·차단용량
   if (ctx.slot.rating === 'trSecondary') {
@@ -260,7 +268,7 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
         key: `${key}:06`,
         rule: 'BLD-06',
         severity: 'warn',
-        message: `변압기 ${fmt(b.params.kVA)}kVA의 2차 정격전류는 약 ${fmt(need)}A입니다. ${product.name}은(는) 최대 ${fmt(a)}A라 부족합니다.`,
+        message: tr('변압기 {kVA}kVA의 2차 정격전류는 약 {need}A입니다. {name}은(는) 최대 {a}A라 부족합니다.', { kVA: fmt(b.params.kVA), need: fmt(need), name: product.name, a: fmt(a) }),
         target,
         fix: betterFix('A'),
       });
@@ -270,7 +278,7 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
         key: `${key}:06i`,
         rule: 'BLD-06',
         severity: 'info',
-        message: `참고: 변압기 ${fmt(b.params.kVA)}kVA 2차 정격전류는 약 ${fmt(need)}A입니다.${v ? ` ${product.name}에서는 ${v.label} 이상을 고르세요.` : ''}`,
+        message: `${tr('참고: 변압기 {kVA}kVA 2차 정격전류는 약 {need}A입니다.', { kVA: fmt(b.params.kVA), need: fmt(need) })}${v ? ` ${tr('{name}에서는 {option} 이상을 고르세요.', { name: product.name, option: v.label })}` : ''}`,
         target,
       });
     }
@@ -281,7 +289,7 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
         key: `${key}:07`,
         rule: 'BLD-07',
         severity: 'warn',
-        message: `예상 단락전류 약 ${fmt(isc, 1)}kA(변압기 %Z ${b.params.pctZ}% 가정)보다 ${product.name} 차단용량(최대 ${fmt(ka)}kA)이 작습니다.`,
+        message: tr('예상 단락전류 약 {isc}kA(변압기 %Z {pctZ}% 가정)보다 {name} 차단용량(최대 {ka}kA)이 작습니다.', { isc: fmt(isc, 1), pctZ: b.params.pctZ, name: product.name, ka: fmt(ka) }),
         target,
         fix: betterFix('kA'),
       });
@@ -290,7 +298,7 @@ function checkPlacement(target: Target, p: Placement | undefined, ctx: Ctx, b: B
   if (ctx.slot.transformer) {
     const max = maxOf(r.kVA);
     if (max !== undefined && b.params.kVA > max)
-      out.push({ key: `${key}:08`, rule: 'BLD-08', severity: 'warn', message: `${product.name} 카탈로그 용량은 최대 ${fmt(max)}kVA입니다. 입력한 ${fmt(b.params.kVA)}kVA보다 작습니다.`, target });
+      out.push({ key: `${key}:08`, rule: 'BLD-08', severity: 'warn', message: tr('{name} 카탈로그 용량은 최대 {max}kVA입니다. 입력한 {kVA}kVA보다 작습니다.', { name: product.name, max: fmt(max), kVA: fmt(b.params.kVA) }), target });
   }
 }
 
@@ -303,7 +311,7 @@ export function validateBuild(b: Build, t: Template, specs?: SpecsMap): Issue[] 
     if (!row?.addable) continue;
     const ctx: Ctx = {
       row,
-      slot: { id: x.id, label: row.addable.label.replace(/ 추가$/, ''), accepts: row.addable.accepts, default: row.addable.accepts[0], hint: '', required: false },
+      slot: { id: x.id, label: addableSlotLabel(row.addable.label), accepts: row.addable.accepts, default: row.addable.accepts[0], hint: '', required: false },
     };
     checkPlacement({ kind: 'extra', id: x.id }, x, ctx, b, t, specs, out);
   }
@@ -318,7 +326,7 @@ export function validateBuild(b: Build, t: Template, specs?: SpecsMap): Issue[] 
         severity: 'warn',
         message: rule.message,
         target: { kind: 'slot', id: rule.then },
-        fix: s ? { label: `${eqName(s.default)} 넣기`, fix: { type: 'setEq', target: { kind: 'slot', id: rule.then }, eq: s.default } } : undefined,
+        fix: s ? { label: tr('{eq} 넣기', { eq: eqName(s.default) }), fix: { type: 'setEq', target: { kind: 'slot', id: rule.then }, eq: s.default } } : undefined,
       });
     }
     if (rule.type === 'minCount') {
@@ -330,7 +338,7 @@ export function validateBuild(b: Build, t: Template, specs?: SpecsMap): Issue[] 
           severity: 'warn',
           message: rule.message,
           target: { kind: 'slot', id: rule.fixSlot },
-          fix: !filled(rule.fixSlot) ? { label: `${eqName(rule.eq)} 넣기`, fix: { type: 'setEq', target: { kind: 'slot', id: rule.fixSlot }, eq: rule.eq } } : undefined,
+          fix: !filled(rule.fixSlot) ? { label: tr('{eq} 넣기', { eq: eqName(rule.eq) }), fix: { type: 'setEq', target: { kind: 'slot', id: rule.fixSlot }, eq: rule.eq } } : undefined,
         });
     }
     if (rule.type === 'oneOf' && rule.slots.filter(filled).length > 1)

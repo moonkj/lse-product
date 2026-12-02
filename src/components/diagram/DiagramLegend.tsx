@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { useId, useState } from 'react';
 import { COVERAGES, type Coverage } from '../../lib/schema';
 import { COVERAGE_LABELS, isDimmedCoverage } from '../../lib/labels';
@@ -57,7 +58,7 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
   const toggleFocus = (c: Coverage) => {
     const next = focus === c ? null : c;
     setFocus(next);
-    announce(next ? `${COVERAGE_LABELS[c]} 기기 강조` : '강조 해제');
+    announce(next ? t('{label} 기기 강조', { label: COVERAGE_LABELS[c] }) : t('강조 해제'));
   };
 
   if (collapsed) {
@@ -70,7 +71,7 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
           aria-expanded="false"
           onClick={() => setOpen(true)}
         >
-          범례 <span aria-hidden="true">▴</span>
+          {t('범례')} <span aria-hidden="true">▴</span>
         </button>
       </div>
     );
@@ -83,10 +84,10 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
       data-focus={focus ?? undefined}
       data-diagram-obscures=""
       role="group"
-      aria-label="범례"
+      aria-label={t('범례')}
     >
       <div className="dlegend__row">
-        <ul className="dlegend__list" aria-label="보유 상태 범례" data-testid="legend">
+        <ul className="dlegend__list" aria-label={t('보유 상태 범례')} data-testid="legend">
           {COVERAGES.map((c) => {
             const faded = gap && isDimmedCoverage(c);
             return (
@@ -99,7 +100,7 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
                   type="button"
                   className="dlegend__btn"
                   aria-pressed={focus === c}
-                  title={focus === c ? '강조 해제' : `${COVERAGE_LABELS[c]} 기기만 강조`}
+                  title={focus === c ? t('강조 해제') : t('{label} 기기만 강조', { label: COVERAGE_LABELS[c] })}
                   onClick={() => toggleFocus(c)}
                 >
                   <CoverageBadge coverage={c} variant="icon" />
@@ -120,7 +121,7 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
           aria-controls={linesId}
           onClick={() => setLinesOpen((v) => !v)}
         >
-          선 종류 <span aria-hidden="true">{linesOpen ? '▴' : '▾'}</span>
+          {t('선 종류')} <span aria-hidden="true">{linesOpen ? '▴' : '▾'}</span>
         </button>
         {/* 데스크톱은 늘 펼침 — 끝의 뜻 없는 '▾'(접기) 제거 (E5 P0). 기본 접힘 화면(모바일·압축)만 글자 '접기' 버튼 */}
         {collapsedByDefault && (
@@ -129,40 +130,40 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
             className="dlegend__close"
             data-testid="legend-collapse"
             aria-expanded="true"
-            aria-label="범례 접기"
+            aria-label={t('범례 접기')}
             onClick={() => setOpen(false)}
           >
-            접기
+            {t('접기')}
           </button>
         )}
       </div>
       {linesOpen && (
         <div className="dlegend__more" id={linesId}>
-          <ul className="dlegend__lines" aria-label="선 범례">
+          <ul className="dlegend__lines" aria-label={t('선 범례')}>
             <li>
               <span className="dlegend__sw dlegend__sw--power" aria-hidden="true" />
-              전력선
+              {t('전력선')}
             </li>
             <li>
               <span className="dlegend__sw dlegend__sw--signal" aria-hidden="true" />
-              신호선 (점선)
+              {t('신호선 (점선)')}
             </li>
             <li>
               <span className="dlegend__sw dlegend__sw--bus" aria-hidden="true" />
-              모선
+              {t('모선')}
             </li>
             <li>
               <span className="dlegend__sw dlegend__sw--power" aria-hidden="true" />
               <span className="dlegend__chip" aria-hidden="true">
-                택1
+                {t('택1')}
               </span>
-              택1 연결 (어느 하나)
+              {t('택1 연결 (어느 하나)')}
             </li>
             <li>
               <span className="dlegend__ref" aria-hidden="true">
                 ↗
               </span>
-              참조 타일 (같은 기기 재등장)
+              {t('참조 타일 (같은 기기 재등장)')}
             </li>
           </ul>
         </div>

@@ -3,6 +3,7 @@
  * 검사 결과(validateDiagram)를 항목별 체크리스트·종합 판정·계통 요약·자사 제품 구성으로 묶는다. 화면과 인쇄 검토서가 함께 쓴다.
  */
 import { getData } from '../../data/load';
+import { currentLang, t } from '../i18n';
 import type { DIssue } from './validate';
 import { isTransformer, nodeTitle, type Diagram } from './model';
 
@@ -44,24 +45,24 @@ export function buildReview(d: Diagram, issues: DIssue[]): Review {
   const checks: ReviewCheck[] = GROUPS.map((g) => {
     const list = real.filter((i) => g.rules.includes(i.rule));
     const status: CheckStatus = list.some((i) => i.severity === 'error') ? 'fail' : list.length ? 'warn' : 'pass';
-    return { id: g.id, title: g.title, what: g.what, status, issues: list };
+    return { id: g.id, title: t(g.title), what: t(g.what), status, issues: list };
   });
   // 어느 묶음에도 없는 규칙은 '기타'로
   const known = new Set(GROUPS.flatMap((g) => g.rules));
   const other = real.filter((i) => !known.has(i.rule));
-  if (other.length) checks.push({ id: 'other', title: '기타', what: '그 밖의 확인할 점', status: other.some((i) => i.severity === 'error') ? 'fail' : 'warn', issues: other });
+  if (other.length) checks.push({ id: 'other', title: t('기타'), what: t('그 밖의 확인할 점'), status: other.some((i) => i.severity === 'error') ? 'fail' : 'warn', issues: other });
 
   const errors = real.filter((i) => i.severity === 'error').length;
   const warns = real.length - errors;
   const empty = d.nodes.length === 0;
   const verdict: CheckStatus = empty || errors ? 'fail' : warns ? 'warn' : 'pass';
   const verdictText = empty
-    ? '빈 단선도입니다. 상자를 놓고 이은 뒤 검토하세요.'
+    ? t('빈 단선도입니다. 상자를 놓고 이은 뒤 검토하세요.')
     : errors
-      ? `고칠 점 ${errors}개 — 이대로는 계통을 구성할 수 없습니다${warns ? ` (확인할 점 ${warns}개 더)` : ''}.`
+      ? t('고칠 점 {n}개 — 이대로는 계통을 구성할 수 없습니다{more}.', { n: errors, more: warns ? t(' (확인할 점 {n}개 더)', { n: warns }) : '' })
       : warns
-        ? `확인할 점 ${warns}개 — 구성은 가능하지만 정격·보호·부하를 확인하세요.`
-        : '기본 규칙 검토 통과 — 연결·전압·구성·정격·보호협조·부하에서 걸리는 점이 없습니다.';
+        ? t('확인할 점 {n}개 — 구성은 가능하지만 정격·보호·부하를 확인하세요.', { n: warns })
+        : t('기본 규칙 검토 통과 — 연결·전압·구성·정격·보호협조·부하에서 걸리는 점이 없습니다.');
 
   const data = getData();
   const trs = d.nodes.filter((n) => n.kind === 'equipment' && isTransformer(n.eq));
@@ -103,7 +104,8 @@ export function buildReview(d: Diagram, issues: DIssue[]): Review {
 /** 검토서(인쇄용) HTML — 단선도 그림 + 판정·체크리스트·요약 */
 export function reviewHtml(d: Diagram, r: Review, svg: string, date: string): string {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  const mark = { pass: '✔ 통과', warn: '⚠ 확인', fail: '⛔ 고칠 점' } as const;
+  const mark = { pass: `✔ ${t('통과')}`, warn: `⚠ ${t('확인@@review')}`, fail: `⛔ ${t('고칠 점')}` } as const;
+  const loc = currentLang() === 'en' ? 'en-US' : 'ko-KR';
   const byNode = (i: DIssue) => (i.node ? d.nodes.find((n) => n.id === i.node) : undefined);
   const rows = r.checks
     .map(
@@ -114,7 +116,7 @@ export function reviewHtml(d: Diagram, r: Review, svg: string, date: string): st
     )
     .join('');
   const s = r.system;
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>단선도 검토서 — ${esc(d.name)}</title><style>
+  return `<!doctype html><html lang="${currentLang()}"><head><meta charset="utf-8"><title>${esc(t('단선도 검토서 — {name}', { name: d.name }))}</title><style>
 @page{size:A4 portrait;margin:12mm}body{font:12px/1.5 system-ui,'Malgun Gothic',sans-serif;color:#111;margin:0}
 h1{font-size:18px;margin:0 0 4px}.meta{color:#555;margin:0 0 10px}.verdict{padding:8px 10px;border-radius:6px;font-weight:700;margin:0 0 10px}
 .verdict.pass{background:#e8f5ec;border:1px solid #1a7f37}.verdict.warn{background:#fff6e0;border:1px solid #b7791f}.verdict.fail{background:#fdecec;border:1px solid #c0392b}
@@ -123,17 +125,30 @@ table{width:100%;border-collapse:collapse;margin:0 0 10px}th,td{border:1px solid
 th{width:22%;background:#f6f7f9}td.st{width:14%;white-space:nowrap}tr.fail td.st{color:#c0392b;font-weight:700}tr.warn td.st{color:#b7791f;font-weight:700}tr.pass td.st{color:#1a7f37}
 ul{margin:4px 0 0;padding-left:16px}small{color:#666}.foot{color:#666;font-size:10.5px}
 </style></head><body>
-<h1>단선도 검토서 — ${esc(d.name)}</h1>
-<p class="meta">${date} · LS ELECTRIC 전력계통 제품맵 · 기본 규칙 검토 (설계 검토·적합성 판정 아님)</p>
+<h1>${esc(t('단선도 검토서 — {name}', { name: d.name }))}</h1>
+<p class="meta">${date} · ${esc(t('LS ELECTRIC 전력계통 제품맵 · 기본 규칙 검토 (설계 검토·적합성 판정 아님)'))}</p>
 <p class="verdict ${r.verdict}">${esc(r.verdictText)}</p>
 ${svg}
 <table><tbody>${rows}</tbody></table>
 <table><tbody>
-<tr><th>계통 요약</th><td colspan="2">전원 ${s.sources} · 변압기 ${s.transformers}대(합계 ${s.totalKVA.toLocaleString('ko-KR')}kVA) · 모선 ${s.buses} · 반 ${s.panels} · 기기 ${s.equipment} · 선 ${s.lines} · 입력한 부하 합계 ${s.loadKW.toLocaleString('ko-KR')}kW</td></tr>
-<tr><th>자사 제품 구성</th><td colspan="2">제품을 고른 칸 ${r.products.filled}/${r.products.slots}${
-    r.products.notOwned.length ? ` · 자사 미보유(타사 조달·개발 필요): ${r.products.notOwned.map((x) => `${esc(x.name)}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')}` : ' · 자사 미보유 기기 없음'
+<tr><th>${esc(t('계통 요약'))}</th><td colspan="2">${esc(
+    t('전원 {src} · 변압기 {tr}대(합계 {kva}kVA) · 모선 {bus} · 반 {pnl} · 기기 {eq} · 선 {ln} · 입력한 부하 합계 {kw}kW', {
+      src: s.sources,
+      tr: s.transformers,
+      kva: s.totalKVA.toLocaleString(loc),
+      bus: s.buses,
+      pnl: s.panels,
+      eq: s.equipment,
+      ln: s.lines,
+      kw: s.loadKW.toLocaleString(loc),
+    }),
+  )}</td></tr>
+<tr><th>${esc(t('자사 제품 구성'))}</th><td colspan="2">${esc(t('제품을 고른 칸 {a}/{b}', { a: r.products.filled, b: r.products.slots }))}${
+    r.products.notOwned.length
+      ? ` · ${esc(t('자사 미보유(타사 조달·개발 필요)'))}: ${r.products.notOwned.map((x) => `${esc(x.name)}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')}`
+      : ` · ${esc(t('자사 미보유 기기 없음'))}`
   }</td></tr>
 </tbody></table>
-<p class="foot">실제 정격·차단용량·보호협조는 KEC 등 설계 기준과 제품 카탈로그로 확인하세요.</p>
+<p class="foot">${esc(t('실제 정격·차단용량·보호협조는 KEC 등 설계 기준과 제품 카탈로그로 확인하세요.'))}</p>
 </body></html>`;
 }

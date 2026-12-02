@@ -1,4 +1,5 @@
 import { DataValidationError } from '../../lib/errors';
+import { t } from '../../lib/i18n';
 
 /**
  * 오류 내용 표시 (최상위·페이지 오류 경계 공용).
@@ -26,20 +27,20 @@ export default function ErrorDetails({ error }: { error: Error }) {
   if (isNetworkError(error))
     return (
       <p className="root-error__lead" data-testid="error-network">
-        {NETWORK_ERROR_TEXT} 이미 열어 본 계통도는 그대로 볼 수 있습니다.
+        {t(NETWORK_ERROR_TEXT)} {t('이미 열어 본 계통도는 그대로 볼 수 있습니다.')}
       </p>
     );
   if (!(error instanceof DataValidationError)) return <pre className="root-error__pre">{error.message}</pre>;
   return (
     <>
       <p>
-        파일 <code>{errorFilePath(error.file)}</code> 에서 아래 항목이 형식에 맞지 않습니다. 해당 값을 고친 뒤 다시 배포하세요.
+        {t('파일')} <code>{errorFilePath(error.file)}</code> {t('에서 아래 항목이 형식에 맞지 않습니다. 해당 값을 고친 뒤 다시 배포하세요.')}
       </p>
       <table className="root-error__table">
         <thead>
           <tr>
-            <th scope="col">위치(필드)</th>
-            <th scope="col">문제</th>
+            <th scope="col">{t('위치(필드)')}</th>
+            <th scope="col">{t('문제')}</th>
           </tr>
         </thead>
         <tbody>
@@ -53,9 +54,9 @@ export default function ErrorDetails({ error }: { error: Error }) {
           ))}
         </tbody>
       </table>
-      {error.issues.length > 50 && <p>외 {error.issues.length - 50}건</p>}
+      {error.issues.length > 50 && <p>{t('외 {n}건', { n: error.issues.length - 50 })}</p>}
       <p className="root-error__hint">
-        위치 예: <code>12.coverage</code> = 배열의 13번째 항목의 coverage 필드 (0부터 셈)
+        {t('위치 예:')} <code>12.coverage</code> = {t('배열의 13번째 항목의 coverage 필드 (0부터 셈)')}
       </p>
     </>
   );
@@ -63,7 +64,7 @@ export default function ErrorDetails({ error }: { error: Error }) {
 
 export const errorHeading = (error: Error, scope: '화면' | '이 화면') =>
   isNetworkError(error)
-    ? `${scope}을 불러오지 못했습니다`
+    ? t(`${scope}을 불러오지 못했습니다`)
     : error instanceof DataValidationError
-      ? `데이터 파일에 오류가 있어 ${scope}을 표시할 수 없습니다`
-      : `${scope}을 표시하는 중 오류가 발생했습니다`;
+      ? t(`데이터 파일에 오류가 있어 ${scope}을 표시할 수 없습니다`)
+      : t(`${scope}을 표시하는 중 오류가 발생했습니다`);

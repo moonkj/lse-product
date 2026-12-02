@@ -27,6 +27,7 @@ import { useSpecs } from '../components/compare/useSpecs';
 import CompareToggle from '../components/compare/CompareToggle';
 import PageHeader from '../components/common/PageHeader';
 import type { SpecsMap } from '../data/load';
+import { t } from '../lib/i18n';
 import './pages.css';
 import './ProductsPage.css';
 import { equipmentPhotoIsOf } from '../components/pages/ProductVisual';
@@ -73,12 +74,12 @@ function ProductCard({ row, specs }: { row: ProductRow; specs?: SpecsMap }) {
     <li className="pcard" data-testid={`pcard-${p.id}`}>
       {/* 사진도 상세로 가는 링크 (2026-11-19 사용자). 제목 링크와 같은 곳이라 키보드·화면낭독기에서는 건너뜀(중복 링크 방지) */}
       <Link to={`/product/${encodeURIComponent(p.id)}`} className="pcard__pic" tabIndex={-1} aria-hidden="true" data-testid={`pcard-pic-${p.id}`}>
-        {img ? <img src={img} alt="" loading="lazy" /> : <span className="pcard__nopic">사진 없음</span>}
+        {img ? <img src={img} alt="" loading="lazy" /> : <span className="pcard__nopic">{t('사진 없음')}</span>}
       </Link>
       <div className="pcard__tags">
         <span className="pcard__tag">{BUSINESS_LABELS[p.business]}</span>
         {row.ul && <span className="pcard__tag pcard__tag--ul">UL</span>}
-        {p.discontinued && <span className="pcard__tag pcard__tag--disc">단종</span>}
+        {p.discontinued && <span className="pcard__tag pcard__tag--disc">{t('단종')}</span>}
       </div>
       <h2 className="pcard__name">
         <Link to={`/product/${encodeURIComponent(p.id)}`}>{p.name}</Link>
@@ -87,10 +88,10 @@ function ProductCard({ row, specs }: { row: ProductRow; specs?: SpecsMap }) {
         {p.categoryPath[p.categoryPath.length - 1]}
         {row.equipment.length > 0 && (
           <>
-            {' · 기기: '}
+            {` · ${t('기기:')} `}
             {/* 카드 높이를 맞추려 기기는 하나만 (나머지는 '외 N') — 2026-11-23 UX 토론 */}
             <Link to={`/equipment/${row.equipment[0].id}`}>{row.equipment[0].abbr ?? row.equipment[0].name}</Link>
-            {row.equipment.length > 1 && ` 외 ${row.equipment.length - 1}`}
+            {row.equipment.length > 1 && ` ${t('외 {n}', { n: row.equipment.length - 1 })}`}
           </>
         )}
       </p>
@@ -104,12 +105,12 @@ function ProductCard({ row, specs }: { row: ProductRow; specs?: SpecsMap }) {
           ))}
         </dl>
       ) : (
-        <p className="pcard__nospec">{specs ? '정격 사양 미등록' : ''}</p>
+        <p className="pcard__nospec">{specs ? t('정격 사양 미등록') : ''}</p>
       )}
       <div className="pcard__foot">
         <CompareToggle kind="product" id={p.id} name={p.name} />
         <a className="pcard__ext" href={catalog?.url ?? p.url} target="_blank" rel="noopener noreferrer">
-          {catalog ? '카탈로그' : '공식 페이지'} ↗
+          {catalog ? t('카탈로그') : t('공식 페이지')} ↗
         </a>
       </div>
     </li>
@@ -132,7 +133,7 @@ export default function ProductsPage() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   useEffect(() => {
-    document.title = pageTitle('제품 조회');
+    document.title = pageTitle(t('제품 조회'));
   }, []);
   useEffect(() => setQDraft(filters.q), [filters.q]);
   useEffect(() => setLimit(PAGE_SIZE), [params]);
@@ -149,7 +150,7 @@ export default function ProductsPage() {
 
   const result = useMemo(() => filterProducts(rows, filters), [rows, filters]);
   useEffect(() => {
-    announce(`제품 ${result.length}개`);
+    announce(t('제품 {n}개', { n: result.length }));
   }, [result.length]);
   const counts = (facet: Facet) => facetCounts(rows, filters, facet);
   const toggleIn = <T extends string>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -159,16 +160,16 @@ export default function ProductsPage() {
   return (
     <div className="pg pg--products">
       <PageHeader
-        crumbs={[{ label: '계통도', to: '/' }, { label: '제품 조회' }]}
-        title="제품 조회"
+        crumbs={[{ label: t('계통도'), to: '/' }, { label: t('제품 조회') }]}
+        title={t('제품 조회')}
         titleTestId="products-title"
-        lead="이름·형식명·옵션명으로 찾고, 필터로 좁힌 뒤 최대 4개까지 나란히 비교합니다."
+        lead={t('이름·형식명·옵션명으로 찾고, 필터로 좁힌 뒤 최대 4개까지 나란히 비교합니다.')}
       />
 
       <div className="plist">
-        <aside id="pfil" className="pfil" aria-label="필터" data-open={filterOpen || undefined}>
+        <aside id="pfil" className="pfil" aria-label={t('필터')} data-open={filterOpen || undefined}>
           <div className="pfil__head">
-            <h2 className="pfil__title">필터</h2>
+            <h2 className="pfil__title">{t('필터')}</h2>
             {/* 휴대폰: 필터는 접어 두고 버튼으로 펼침 (결과가 화면 아래로 밀리지 않게) */}
             <button
               type="button"
@@ -178,16 +179,16 @@ export default function ProductsPage() {
               data-testid="pfil-toggle"
               onClick={() => setFilterOpen((o) => !o)}
             >
-              {filterOpen ? '접기' : `펼치기${active > 0 ? ` (${active}개 적용)` : ''}`}
+              {filterOpen ? t('접기') : `${t('펼치기')}${active > 0 ? ` ${t('({n}개 적용)', { n: active })}` : ''}`}
             </button>
             {active > 0 && (
               <button type="button" className="pfil__clear" data-testid="pfil-clear" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
-                모두 지우기
+                {t('모두 지우기')}
               </button>
             )}
           </div>
           <FacetGroup
-            title="사업"
+            title={t('사업')}
             facet="business"
             options={(['power', 'automation'] as const).map((v) => ({ value: v, label: BUSINESS_LABELS[v] }))}
             selected={filters.business}
@@ -195,7 +196,7 @@ export default function ProductsPage() {
             onToggle={(v) => update({ business: toggleIn(filters.business, v as 'power' | 'automation') })}
           />
           <FacetGroup
-            title="단계"
+            title={t('단계')}
             facet="stage"
             options={STAGE_FILTER_IDS.map((v) => ({ value: v, label: STAGE_FILTER_LABELS[v] }))}
             selected={filters.stage}
@@ -203,7 +204,7 @@ export default function ProductsPage() {
             onToggle={(v) => update({ stage: toggleIn(filters.stage, v) })}
           />
           <FacetGroup
-            title="전압 등급"
+            title={t('전압 등급')}
             facet="voltage"
             options={VOLTAGE_ORDER.map((v) => ({ value: v, label: VOLTAGE_LABELS[v] }))}
             selected={filters.voltage}
@@ -211,10 +212,10 @@ export default function ProductsPage() {
             onToggle={(v) => update({ voltage: toggleIn(filters.voltage, v as (typeof VOLTAGE_ORDER)[number]) })}
           />
           <fieldset className="pfil__group">
-            <legend className="pfil__legend">조건</legend>
+            <legend className="pfil__legend">{t('조건')}</legend>
             <label className="pfil__opt">
               <input type="checkbox" checked={filters.ul} onChange={() => update({ ul: !filters.ul })} data-testid="pfil-ul" />
-              <span className="pfil__opt-label">북미 UL 제품만</span>
+              <span className="pfil__opt-label">{t('북미 UL 제품만')}</span>
             </label>
           </fieldset>
         </aside>
@@ -226,17 +227,17 @@ export default function ProductsPage() {
                 <circle cx="11" cy="11" r="7" />
                 <path d="M20 20l-3.5-3.5" />
               </svg>
-              <span className="visually-hidden">제품 검색</span>
+              <span className="visually-hidden">{t('제품 검색')}</span>
               <input
                 type="search"
                 value={qDraft}
-                placeholder="제품명·형식명·옵션명 (예: Susol, AH-06D, MCCB)"
+                placeholder={t('제품명·형식명·옵션명 (예: Susol, AH-06D, MCCB)')}
                 onChange={(e) => setQDraft(e.target.value)}
                 data-testid="products-search"
               />
             </label>
             <label className="pres__sort">
-              정렬
+              {t('정렬')}
               <select value={filters.sort} onChange={(e) => update({ sort: e.target.value as SortKey })} data-testid="products-sort">
                 {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
                   <option key={k} value={k}>
@@ -250,25 +251,25 @@ export default function ProductsPage() {
               className="pres__csv"
               data-testid="products-csv"
               disabled={result.length === 0}
-              onClick={() => downloadText(`제품조회_${result.length}개.csv`, buildProductCsv(result))}
+              onClick={() => downloadText(t('제품조회_{n}개.csv', { n: result.length }), buildProductCsv(result))}
             >
-              CSV 내보내기
+              {t('CSV 내보내기')}
             </button>
           </div>
           <p className="pres__count" data-testid="products-count">
-            <b>{result.length}개</b> 제품 · 전체 {rows.length}개 중
-            {specsState.status === 'loading' && <span className="pres__note"> · 사양 불러오는 중…</span>}
-            {specsState.status === 'error' && <span className="pres__note"> · 사양 데이터를 불러오지 못했습니다</span>}
+            <b>{t('{n}개', { n: result.length })}</b> {t('제품 · 전체 {total}개 중', { total: rows.length })}
+            {specsState.status === 'loading' && <span className="pres__note"> · {t('사양 불러오는 중…')}</span>}
+            {specsState.status === 'error' && <span className="pres__note"> · {t('사양 데이터를 불러오지 못했습니다')}</span>}
           </p>
 
           {active > 0 && (
             // 고른 조건을 결과 위에 모아 보여 주고 하나씩 풀 수 있게 (2026-11-23 UX 토론)
-            <ul className="pchips" aria-label="적용한 조건" data-testid="products-chips">
+            <ul className="pchips" aria-label={t('적용한 조건')} data-testid="products-chips">
               {filters.q && (
                 <li>
                   <button type="button" className="pchip" onClick={() => { setQDraft(''); update({ q: '' }); }}>
-                    검색: {filters.q} <span aria-hidden="true">✕</span>
-                    <span className="visually-hidden"> 조건 지우기</span>
+                    {t('검색:')} {filters.q} <span aria-hidden="true">✕</span>
+                    <span className="visually-hidden"> {t('조건 지우기')}</span>
                   </button>
                 </li>
               )}
@@ -276,7 +277,7 @@ export default function ProductsPage() {
                 <li key={`b-${v}`}>
                   <button type="button" className="pchip" onClick={() => update({ business: filters.business.filter((x) => x !== v) })}>
                     {BUSINESS_LABELS[v]} <span aria-hidden="true">✕</span>
-                    <span className="visually-hidden"> 조건 지우기</span>
+                    <span className="visually-hidden"> {t('조건 지우기')}</span>
                   </button>
                 </li>
               ))}
@@ -284,7 +285,7 @@ export default function ProductsPage() {
                 <li key={`s-${v}`}>
                   <button type="button" className="pchip" onClick={() => update({ stage: filters.stage.filter((x) => x !== v) })}>
                     {STAGE_FILTER_LABELS[v]} <span aria-hidden="true">✕</span>
-                    <span className="visually-hidden"> 조건 지우기</span>
+                    <span className="visually-hidden"> {t('조건 지우기')}</span>
                   </button>
                 </li>
               ))}
@@ -292,21 +293,21 @@ export default function ProductsPage() {
                 <li key={`v-${v}`}>
                   <button type="button" className="pchip" onClick={() => update({ voltage: filters.voltage.filter((x) => x !== v) })}>
                     {VOLTAGE_LABELS[v]} <span aria-hidden="true">✕</span>
-                    <span className="visually-hidden"> 조건 지우기</span>
+                    <span className="visually-hidden"> {t('조건 지우기')}</span>
                   </button>
                 </li>
               ))}
               {filters.ul && (
                 <li>
                   <button type="button" className="pchip" onClick={() => update({ ul: false })}>
-                    북미 UL <span aria-hidden="true">✕</span>
-                    <span className="visually-hidden"> 조건 지우기</span>
+                    {t('북미 UL')} <span aria-hidden="true">✕</span>
+                    <span className="visually-hidden"> {t('조건 지우기')}</span>
                   </button>
                 </li>
               )}
               <li>
                 <button type="button" className="pfil__clear" data-testid="products-chips-clear" onClick={() => { setQDraft(''); setParams(new URLSearchParams(), { replace: true }); }}>
-                  모두 지우기
+                  {t('모두 지우기')}
                 </button>
               </li>
             </ul>
@@ -314,9 +315,9 @@ export default function ProductsPage() {
 
           {result.length === 0 ? (
             <div className="pres__empty" role="status">
-              <p>조건에 맞는 제품이 없습니다.</p>
+              <p>{t('조건에 맞는 제품이 없습니다.')}</p>
               <button type="button" className="pfil__clear" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
-                필터 모두 지우기
+                {t('필터 모두 지우기')}
               </button>
             </div>
           ) : (
@@ -328,7 +329,7 @@ export default function ProductsPage() {
           )}
           {result.length > limit && (
             <button type="button" className="pres__more" data-testid="products-more" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
-              더 보기 ({result.length - limit}개 남음)
+              {t('더 보기 ({n}개 남음)', { n: result.length - limit })}
             </button>
           )}
         </section>

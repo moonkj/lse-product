@@ -16,6 +16,7 @@ import { CATEGORY_LABELS, CATEGORY_ORDER, COVERAGE_ORDER, confidenceLabel, gapCo
 import { edgeKind, isBus, type EdgeKind } from '../diagram/geometry';
 import { hopsAcrossBus } from '../diagram/topology';
 import { gridOfNode } from '../diagram/grid';
+import { t, tTable } from '../i18n';
 
 // 라벨·순서 상수는 lib/labels.ts 가 단일 출처 (기존 import 경로 호환용 재수출)
 export { CATEGORY_LABELS, CATEGORY_ORDER, COVERAGE_ORDER } from '../labels';
@@ -189,7 +190,7 @@ export function csvCell(raw: string): string {
  * 마지막 열 "판정" = 공백 후보/확정 (화면 목록 배지와 같은 gapConfidence — 재확인 기한이 지나면 후보). 보유·해당 없음은 빈칸.
  */
 export function buildGapCsv(list: EquipmentType[], coverageLabel: (c: Coverage) => string, layerLabel: (l: Layer) => string): string {
-  const header = ['상태', '계층', '계층명', '기기 ID', '기기명', '약어', '기능', '계열사', '메모', '판정'];
+  const header = ['상태', '계층', '계층명', '기기 ID', '기기명', '약어', '기능', '계열사', '메모', '판정'].map((h) => t(h));
   const rows = list.map((eq) => [
     coverageLabel(eq.coverage),
     eq.layer,
@@ -220,17 +221,17 @@ export function downloadText(filename: string, text: string, mime = 'text/csv;ch
 
 // ───────────── 자료 표시 ─────────────
 
-const LANG_LABELS: Record<string, string> = { ko: '한국어', en: '영어', es: '스페인어', etc: '기타 언어' };
+const LANG_LABELS: Record<string, string> = tTable({ ko: '한국어', en: '영어', es: '스페인어', etc: '기타 언어' });
 export const langLabel = (lang?: string) => (lang ? (LANG_LABELS[lang] ?? lang.toUpperCase()) : undefined);
 
 /** URL 확장자 → 파일 배지 (PDF, ZIP …). 알 수 없으면 '문서' */
 export function fileBadge(url: string): string {
   const m = /\.([a-z0-9]{2,4})(?:$|[?#])/i.exec(new URL(url).pathname);
-  return m ? m[1].toUpperCase() : '문서';
+  return m ? m[1].toUpperCase() : t('문서');
 }
 
 /** 자료실 출처 라벨 */
-export const DOC_SOURCE_LABELS = { www: 'ls-electric.com 자료실', ssq: 'SSQ 기술자료실' } as const;
+export const DOC_SOURCE_LABELS = tTable({ www: 'ls-electric.com 자료실', ssq: 'SSQ 기술자료실' } as const);
 
 /** 계층 밴드 배경색을 CSS 변수(--layer-bg)로 넘긴다 */
 export function layerStyle(layer: Layer): import('react').CSSProperties {

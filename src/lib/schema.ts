@@ -1,6 +1,24 @@
 import { z } from 'zod';
 
 /**
+ * 화면 라벨 표 번역기 (2026-12-02 영문판) — labels.ts 가 i18n 의 t 를 등록한다.
+ * schema.ts 는 Node 스크립트(fetch-*.mjs)도 직접 불러 쓰므로 i18n(import.meta.glob)을 import 하지 않는다.
+ * 표 값은 한국어 그대로 두고, 읽을 때(표[키]) 등록된 번역기를 거친다.
+ */
+let translateLabel: (ko: string) => string = (ko) => ko;
+export function setLabelTranslator(fn: (ko: string) => string): void {
+  translateLabel = fn;
+}
+function labelTable<T extends Record<string, string>>(table: T): T {
+  return new Proxy(table, {
+    get(target, prop, recv) {
+      const v = Reflect.get(target, prop, recv);
+      return typeof v === 'string' ? translateLabel(v) : v;
+    },
+  });
+}
+
+/**
  * 데이터 계약 (리더·T1·T3 공용). 필드명 변경 금지 — 추가는 optional 로만.
  */
 
@@ -141,7 +159,7 @@ export type DocRef = z.infer<typeof DocRefSchema>;
  */
 export const ProductSourceSchema = z.enum(['ko', 'en', 'ssq', 'us']);
 export type ProductSource = z.infer<typeof ProductSourceSchema>;
-export const PRODUCT_SOURCE_LABELS: Record<ProductSource, string> = { ko: '국문 사이트', en: '영문 사이트', ssq: 'Solution Square', us: 'LS ELECTRIC America' };
+export const PRODUCT_SOURCE_LABELS: Record<ProductSource, string> = labelTable({ ko: '국문 사이트', en: '영문 사이트', ssq: 'Solution Square', us: 'LS ELECTRIC America' });
 
 export const ProductSchema = z.object({
   id: z.string().min(1),
@@ -282,7 +300,8 @@ export type DocsFile = z.infer<typeof DocsFileSchema>;
  * 값마다 출처(카탈로그 제목·URL·페이지)를 남기고, reviewed=false 면 화면에 "카탈로그 추출값 · 검수 전" 표시.
  * key 는 SPEC_KEYS 의 표준 키를 우선 사용 (비교표 행 정렬 기준). 표에 없는 키는 label 로 표시.
  */
-export const SPEC_KEYS = {
+/** 한국어 원문 표 — 데이터 점검·관리자 편집처럼 specs.json 에 쓰는 값과 비교·기록할 때 (언어와 무관) */
+export const SPEC_KEYS_RAW = {
   ratedVoltage: '정격전압',
   ratedCurrent: '정격전류',
   breakingCapacity: '정격차단전류',
@@ -297,7 +316,9 @@ export const SPEC_KEYS = {
   mounting: '설치·인출 방식',
   standards: '적용 규격',
 } as const;
-export type StandardSpecKey = keyof typeof SPEC_KEYS;
+/** 화면 표시용 (영어판이면 번역) */
+export const SPEC_KEYS: Record<keyof typeof SPEC_KEYS_RAW, string> = labelTable({ ...SPEC_KEYS_RAW });
+export type StandardSpecKey = keyof typeof SPEC_KEYS_RAW;
 
 export const SpecItemSchema = z.object({
   key: z.string().min(1),
@@ -400,7 +421,7 @@ export const ProductsSchema = z.array(ProductSchema);
 export const CategoriesSchema = z.array(CategorySchema);
 
 /** UI 라벨 (한국어) */
-export const LAYER_LABELS: Record<Layer, string> = {
+export const LAYER_LABELS: Record<Layer, string> = labelTable({
   L1: '초고압 발전·송전',
   L2: '송변전',
   L3: '특고압 배전',
@@ -410,9 +431,9 @@ export const LAYER_LABELS: Record<Layer, string> = {
   L7: '분전반 및 부하',
   REN: '신재생·저장 연계',
   MON: '감시·제어',
-};
+});
 
-export const COVERAGE_LABELS: Record<Coverage, string> = {
+export const COVERAGE_LABELS: Record<Coverage, string> = labelTable({
   owned: '보유',
   partial: '일부 보유',
   affiliate: '계열사 보유',
@@ -420,9 +441,9 @@ export const COVERAGE_LABELS: Record<Coverage, string> = {
   developing: '개발 중',
   missing: '미보유',
   na: '해당 없음',
-};
+});
 
-export const DOC_TYPE_LABELS: Record<DocRef['type'], string> = {
+export const DOC_TYPE_LABELS: Record<DocRef['type'], string> = labelTable({
   catalog: '카탈로그',
   datasheet: '데이터시트',
   manual: '매뉴얼',
@@ -430,7 +451,7 @@ export const DOC_TYPE_LABELS: Record<DocRef['type'], string> = {
   software: '소프트웨어',
   cad: 'CAD',
   other: '기타',
-};
+});
 
 /**
  * src/data/families.json — 개별 제품 목록이 없는 시스템·솔루션 기기(변전소·GIS·HVDC·EMS 등)의 공식 제품군 정보.

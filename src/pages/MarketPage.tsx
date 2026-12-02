@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import AnnualIndicators from '../components/market/AnnualIndicators';
 import PageHeader from '../components/common/PageHeader';
 import { pageTitle } from '../lib/labels';
+import { t } from '../lib/i18n';
 import './pages.css';
 
 /**
@@ -10,15 +11,15 @@ import './pages.css';
  */
 export default function MarketPage() {
   useEffect(() => {
-    document.title = pageTitle('전력시장 지표');
+    document.title = pageTitle(t('전력시장 지표'));
   }, []);
   return (
     <div className="pg pg--market">
       <PageHeader
-        crumbs={[{ label: '계통도', to: '/' }, { label: '전력시장 지표' }]}
-        title="전력시장 지표"
+        crumbs={[{ label: t('계통도'), to: '/' }, { label: t('전력시장 지표') }]}
+        title={t('전력시장 지표')}
         titleTestId="market-title"
-        lead="전력 수요·설비·전원믹스 등 연간 추이를 공식 통계(실적)와 공식 계획(전망)으로 봅니다. 값마다 출처가 붙어 있습니다."
+        lead={t('전력 수요·설비·전원믹스 등 연간 추이를 공식 통계(실적)와 공식 계획(전망)으로 봅니다. 값마다 출처가 붙어 있습니다.')}
       />
       <AnnualIndicators defaultOpen />
     </div>

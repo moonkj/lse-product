@@ -1,3 +1,4 @@
+import { t, tTable } from '../../lib/i18n';
 /**
  * 보호협조 곡선(TCC) — 트립된(또는 차단 실패한) 기기와 후비 기기의 대표 시간-전류 곡선을 한 그림에 (2026-11-27)
  * 가로 = 정격 배수(1~100×, 로그), 세로 = 동작 시간(0.005~1000초, 로그). 기기 종류별 대표 곡선이며 실제 설정·제품 곡선이 아님.
@@ -41,7 +42,7 @@ export function tccTime(kind: TccKind, I: number): number | null {
   }
 }
 
-const KIND_LABEL: Record<TccKind, string> = { mcb: '소형·누전 차단기', mccb: '배선용 차단기', acb: '기중차단기(장한시·단한시·순시)', ocr: '과전류 계전기 + 차단기', fuse: '한류 퓨즈', thermal: '열동 계전기', drive: '전자식 보호' };
+const KIND_LABEL: Record<TccKind, string> = tTable({ mcb: '소형·누전 차단기', mccb: '배선용 차단기', acb: '기중차단기(장한시·단한시·순시)', ocr: '과전류 계전기 + 차단기', fuse: '한류 퓨즈', thermal: '열동 계전기', drive: '전자식 보호' });
 
 interface Curve {
   id: string;
@@ -80,7 +81,7 @@ export default function TccChart({ curves, faultMultiple }: { curves: Curve[]; f
   const yt = [0.01, 0.1, 1, 10, 100, 1000];
   return (
     <figure className="dsim-tcc" data-testid="sim-tcc">
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="보호협조 대표 곡선: 가로 정격 배수, 세로 동작 시간">
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={t('보호협조 대표 곡선: 가로 정격 배수, 세로 동작 시간')}>
         <rect x={PAD.l} y={PAD.t} width={W - PAD.l - PAD.r} height={H - PAD.t - PAD.b} fill="none" stroke="#d0d5dd" />
         {xt.map((x) => (
           <g key={`x${x}`}>
@@ -100,23 +101,23 @@ export default function TccChart({ curves, faultMultiple }: { curves: Curve[]; f
         ))}
         <line x1={sx(faultMultiple)} x2={sx(faultMultiple)} y1={PAD.t} y2={H - PAD.b} stroke="#d92d20" strokeDasharray="4 3" />
         <text x={sx(faultMultiple) + 3} y={PAD.t + 10} fontSize="9" fill="#d92d20">
-          사고 전류 {faultMultiple}×
+          {t('사고 전류 {n}×', { n: faultMultiple })}
         </text>
         {curves.map((c) => (
           <path key={c.id} d={tccPath(c.kind)} fill="none" stroke={COLOR[c.role]} strokeWidth={2} strokeDasharray={c.role === 'failed' ? '5 3' : undefined} />
         ))}
         <text x={(W + PAD.l) / 2} y={H - 2} fontSize="9" textAnchor="middle" fill="#667085">
-          정격 배수 (로그)
+          {t('정격 배수 (로그)')}
         </text>
       </svg>
       <figcaption>
         {curves.map((c) => (
           <span key={c.id} className="dsim-tcc__leg">
             <i style={{ background: COLOR[c.role] }} />
-            {c.role === 'primary' ? '1차' : c.role === 'failed' ? '1차(차단 실패)' : '후비'} {c.label} — {KIND_LABEL[c.kind]}
+            {c.role === 'primary' ? t('1차') : c.role === 'failed' ? t('1차(차단 실패)') : t('후비')} {c.label} — {KIND_LABEL[c.kind]}
           </span>
         ))}
-        <span className="dsim-tcc__note">기기 종류별 대표 곡선(참고) · 실제 정격·설정 곡선은 제품 카탈로그로 확인</span>
+        <span className="dsim-tcc__note">{t('기기 종류별 대표 곡선(참고) · 실제 정격·설정 곡선은 제품 카탈로그로 확인')}</span>
       </figcaption>
     </figure>
   );

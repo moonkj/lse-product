@@ -9,6 +9,7 @@ import {
   type MarketSignal,
   type SignalKind,
 } from '../../lib/market/signals';
+import { t } from '../../lib/i18n';
 import './signals.css';
 
 /**
@@ -30,7 +31,7 @@ function tag(s: MarketSignal): { tone: Tone; label: string } {
     case 'leadtime':
       return { tone: s.level === 'delay' ? 'bad' : s.level === 'caution' ? 'warn' : 'good', label: LEAD_LEVEL_LABELS[s.level] };
     case 'code':
-      return { tone: s.status === 'upcoming' ? 'warn' : 'info', label: s.status === 'upcoming' ? '시행 예정' : '시행 중' };
+      return { tone: s.status === 'upcoming' ? 'warn' : 'info', label: s.status === 'upcoming' ? t('시행 예정') : t('시행 중') };
     case 'kepco':
       return { tone: s.level === 'expand' ? 'good' : s.level === 'hold' ? 'neutral' : 'bad', label: KEPCO_LEVEL_LABELS[s.level] };
     case 'renewable': {
@@ -56,7 +57,7 @@ function SignalRow({ s }: { s: MarketSignal }) {
         {s.text}
         {s.kind === 'code' && (
           <span className="esig__meta">
-            {s.noticeNo} ({s.publishedAt}) · 시행: {s.effective} · 경과조치: {s.transition}
+            {s.noticeNo} ({s.publishedAt}) · {t('시행:')} {s.effective} · {t('경과조치:')} {s.transition}
           </span>
         )}
       </span>
@@ -70,13 +71,13 @@ export default function EquipmentSignals({ equipmentId, layer }: { equipmentId: 
   if (signals.length === 0) return null;
   return (
     <details className="esig" open>
-      <summary className="esig__summary">기기 신호 {signals.length}건</summary>
+      <summary className="esig__summary">{t('기기 신호 {n}건', { n: signals.length })}</summary>
       {GROUPS.map(({ kind, title }) => {
         const rows = signals.filter((s) => s.kind === kind);
         if (rows.length === 0) return null;
         return (
-          <section key={kind} className="esig__group" aria-label={title}>
-            <h4 className="esig__title">{title}</h4>
+          <section key={kind} className="esig__group" aria-label={t(title)}>
+            <h4 className="esig__title">{t(title)}</h4>
             <ul className="esig__list">
               {rows.map((s) => (
                 <SignalRow key={s.id} s={s} />

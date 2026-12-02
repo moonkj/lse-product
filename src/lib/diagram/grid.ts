@@ -4,16 +4,17 @@
  *
  * 계통도 모델(getDiagramModel)은 렌더 중 "지금 계통"을 읽는다 → AppLayout 이 자식보다 먼저 setActiveGrid 로 맞춘다.
  */
+import { tTable } from '../i18n';
 import { useSearchParams } from 'react-router-dom';
 import type { Diagram } from '../schema';
 
 export type GridId = 'std' | 'dc';
 export const GRID_IDS: readonly GridId[] = ['std', 'dc'];
-export const GRID_LABELS: Record<GridId, string> = { std: '국내 표준', dc: '데이터센터(국내)' };
-export const GRID_TITLES: Record<GridId, string> = {
+export const GRID_LABELS: Record<GridId, string> = tTable({ std: '국내 표준', dc: '데이터센터(국내)' });
+export const GRID_TITLES: Record<GridId, string> = tTable({
   std: '발전·송변전부터 수용가 부하까지 국내 표준 전력계통',
   dc: '22.9kV 수전 데이터센터 — 기존 AC(변압기·UPS) 경로와 차세대 DC(SST·800V DC) 경로',
-};
+});
 
 export const parseGrid = (v: string | null | undefined): GridId => (v === 'dc' ? 'dc' : 'std');
 

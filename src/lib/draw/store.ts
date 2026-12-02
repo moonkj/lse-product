@@ -4,6 +4,7 @@
  */
 import { create } from 'zustand';
 import { emptyDiagram, type Diagram } from './model';
+import { t } from '../i18n';
 import { encodeDiagram } from './share';
 
 export const DRAW_STORAGE_KEY = 'lse-draw:v1';
@@ -89,7 +90,8 @@ const deduped = raw ? dedupeSaved(raw) : undefined;
 /** 처음 열 때 정리한 같은 단선도 수 (화면 안내용) */
 export const DEDUPED_ON_LOAD = deduped?.removed ?? 0;
 const saved = deduped?.saved ?? null;
-const first = emptyDiagram('단선도 1');
+// 처음 만드는 단선도 이름은 그때 언어로 (이후 이름은 사용자 데이터라 바꾸지 않음)
+const first = emptyDiagram(t('단선도 {n}', { n: 1 }));
 const init: Saved = saved ?? { currentId: first.id, order: [first.id], diagrams: { [first.id]: first } };
 
 export const useDrawStore = create<DrawState>()((set, get) => ({
@@ -130,7 +132,7 @@ export const useDrawStore = create<DrawState>()((set, get) => ({
   },
   create: (d) => {
     const { order, diagrams } = get();
-    const next = d ?? emptyDiagram(`단선도 ${order.length + 1}`);
+    const next = d ?? emptyDiagram(t('단선도 {n}', { n: order.length + 1 }));
     set({ diagrams: { ...diagrams, [next.id]: next }, order: [...order, next.id], currentId: next.id, past: [], future: [] });
   },
   rename: (name) => {
@@ -142,7 +144,7 @@ export const useDrawStore = create<DrawState>()((set, get) => ({
   duplicate: () => {
     const { currentId, diagrams } = get();
     const src = diagrams[currentId];
-    const copy = emptyDiagram(`${src.name} 사본`);
+    const copy = emptyDiagram(t('{name} 사본', { name: src.name }));
     get().create({ ...copy, nodes: structuredClone(src.nodes), edges: structuredClone(src.edges) });
   },
   remove: (id) => {
@@ -152,7 +154,7 @@ export const useDrawStore = create<DrawState>()((set, get) => ({
     const nextDiagrams = { ...diagrams };
     delete nextDiagrams[id];
     if (!rest.length) {
-      const fresh = emptyDiagram('단선도 1');
+      const fresh = emptyDiagram(t('단선도 {n}', { n: 1 }));
       set({ diagrams: { [fresh.id]: fresh }, order: [fresh.id], currentId: fresh.id, past: [], future: [] });
       return;
     }

@@ -1,7 +1,8 @@
+import { t, tTable } from '../../lib/i18n';
 import { COVERAGE_LABELS, gapConfidence } from '../../lib/labels';
 import { getDiagramModel, type NodeItem } from '../../lib/diagram/model';
 
-const KIND_SUFFIX = { power: '', signal: ' · 신호', alt: ' · 택1' } as const;
+const KIND_SUFFIX = tTable({ power: '', signal: ' · 신호', alt: ' · 택1' });
 
 /**
  * "계통에서 연결된 기기" 칩 — 누르면 그 기기로 선택 이동.
@@ -15,13 +16,13 @@ export default function NeighborChips({ node, onSelect }: { node: NodeItem; onSe
   return (
     <section className="dp-section dp-section--divided" aria-labelledby="dp-neighbors">
       <h3 id="dp-neighbors" className="dp-label">
-        계통에서 연결된 기기
+        {t('계통에서 연결된 기기')}
       </h3>
       {list.length > 0 && (
         <div className="dp-chips">
           {list.map((n) => {
             const name = n.node.eq.abbr ?? n.node.eq.name;
-            const refText = n.node.ref ? ` (참조${n.node.refLabel ? ` · ${n.node.refLabel}` : ''})` : '';
+            const refText = n.node.ref ? ` (${t('참조')}${n.node.refLabel ? ` · ${n.node.refLabel}` : ''})` : '';
             // 접근 이름은 화면 글자(약어·참조·연결 종류)로 시작 — label-content-name-mismatch 방지, 약어면 기기명을 덧붙인다
             const visible = `${name}${refText}${KIND_SUFFIX[n.kind]}`;
             return (
@@ -32,8 +33,8 @@ export default function NeighborChips({ node, onSelect }: { node: NodeItem; onSe
                 data-confidence={gapConfidence(n.node.eq)}
                 data-testid={`neighbor-chip-${n.node.id}`}
                 onClick={() => onSelect(n.node.id)}
-                title={n.via ? `${n.via} 경유${n.sibling ? ' · 같은 모선에서 갈라진 회로' : ''}` : undefined}
-                aria-label={`${visible}${name !== n.node.eq.name ? ` ${n.node.eq.name}` : ''}, ${COVERAGE_LABELS[n.node.coverage]}${n.via ? `, ${n.via} 경유` : ''} — 선택`}
+                title={n.via ? `${t('{name} 경유', { name: n.via })}${n.sibling ? ` · ${t('같은 모선에서 갈라진 회로')}` : ''}` : undefined}
+                aria-label={`${visible}${name !== n.node.eq.name ? ` ${n.node.eq.name}` : ''}, ${COVERAGE_LABELS[n.node.coverage]}${n.via ? `, ${t('{name} 경유', { name: n.via })}` : ''} — ${t('선택')}`}
               >
                 {n.arrow && <span aria-hidden="true">{n.arrow} </span>}
                 {name}

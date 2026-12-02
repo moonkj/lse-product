@@ -1,0 +1,7 @@
+{
+  "basis": "Compiled from each company's public product information (2026-12-02) — needs business unit review",
+  "equipment": {
+    "pole-tr": [{ "series": "Pole-mounted transformer (Cooper)" }, { "series": "Distribution transformer" }],
+    "ct-pt-ehv": [null, { "series": "Instrument transformer" }]
+  }
+}

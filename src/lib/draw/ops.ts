@@ -1,5 +1,6 @@
 /** 단선도 그리기 — 편집 동작(순수 함수), 제안대로 고치기, 제품 목록 */
-import { getData, type SpecsMap } from '../../data/load';
+import { getData, getSourceData, type SpecsMap } from '../../data/load';
+import { t } from '../i18n';
 import { busOffset } from './geometry';
 import { COVERAGE_LABELS } from '../schema';
 import { csvCell } from '../pages/catalog';
@@ -136,7 +137,7 @@ export function addItems(d: Diagram, node: string, eq: string, count: number, ba
       id: newId('i'),
       eq,
       ...def,
-      ...(isMain ? {} : { name: `회로 ${start + k + 1}` }),
+      ...(isMain ? {} : { name: t('회로 {n}', { n: start + k + 1 }) }),
       ...base,
     }));
     return [...items, ...add];
@@ -268,7 +269,7 @@ export function diagramBom(d: Diagram, specs?: SpecsMap): DBomRow[] {
       format: p?.name ?? '',
       equipment: eqName(eq) + extra,
       coverage: COVERAGE_LABELS[e.coverage],
-      product: p?.name ?? (e.coverage === 'owned' || e.coverage === 'partial' ? '(제품 미선택)' : '자사 제품 없음'),
+      product: p?.name ?? (e.coverage === 'owned' || e.coverage === 'partial' ? t('(제품 미선택)') : t(e.coverage === 'sourced' ? '자사 제품 없음@@sourced' : '자사 제품 없음')),
       rating: ratingText(product, specs),
       qty,
     });
@@ -277,7 +278,7 @@ export function diagramBom(d: Diagram, specs?: SpecsMap): DBomRow[] {
   for (const n of sorted) {
     if (!n.eq) continue;
     const where = nodeTitle(n);
-    const extra = n.kind === 'equipment' && isTransformer(n.eq) ? ` ${voltageLabel(n.hv)}/${voltageLabel(n.lv)} ${n.kVA ?? ''}kVA` : n.kind === 'panel' ? ' (함체)' : '';
+    const extra = n.kind === 'equipment' && isTransformer(n.eq) ? ` ${voltageLabel(n.hv)}/${voltageLabel(n.lv)} ${n.kVA ?? ''}kVA` : n.kind === 'panel' ? ` (${t('함체')})` : '';
     add(n.id, where, n.eq, n.product, n.qty ?? 1, extra);
     for (const it of n.items ?? []) {
       const before = rows.length;
@@ -316,10 +317,16 @@ export function bomByFormat(rows: DBomRow[]): DFormatRow[] {
 }
 
 export function diagramBomCsv(d: Diagram, rows: DBomRow[], today: string): string {
-  const head = [[`단선도 — ${d.name}`], [`기준일 ${today} · 상자 ${d.nodes.length} · 선 ${d.edges.length}`], [DISCLAIMER], [], ['위치', '기기', '보유 상태', '선택 제품', '형식(발주용)', '대표 정격', '수량']];
+  const head = [
+    [t('단선도 — {name}', { name: d.name })],
+    [t('기준일 {date} · 상자 {n} · 선 {m}', { date: today, n: d.nodes.length, m: d.edges.length })],
+    [t(DISCLAIMER)],
+    [],
+    ['위치', '기기', '보유 상태', '선택 제품', '형식(발주용)', '대표 정격', '수량'].map((h) => t(h)),
+  ];
   const body = rows.map((r) => [r.where, r.equipment, r.coverage, r.product, r.format, r.rating, String(r.qty)]);
   const sum = bomByFormat(rows);
-  body.push([], ['형식별 합계'], ['기기', '보유 상태', '형식', '수량', '위치']);
+  body.push([], [t('형식별 합계')], ['기기', '보유 상태', '형식', '수량', '위치'].map((h) => t(h)));
   for (const s of sum) body.push([s.equipment, s.coverage, s.format, String(s.qty), s.where.join(', ')]);
   return '﻿' + [...head, ...body].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
@@ -330,10 +337,13 @@ export function diagramBomCsv(d: Diagram, rows: DBomRow[], today: string): strin
  */
 export function fillProducts(d: Diagram, specs?: SpecsMap): Diagram {
   if (!specs) return d;
+  // 제품 이름 비교는 한국어 원문으로 (영어 화면에서도 같은 제품을 고르게)
+  const src = getSourceData();
+  const koName = (x: { id: string; name: string }) => src.productById.get(x.id)?.name ?? x.name;
   const pick = (eq: string, v: DNode['v'], needA?: number, needKA?: number, prefer?: string): string | undefined => {
     const vo = voltageOf(v);
     // 분전반 안 품목은 '분전반용' 제품을 먼저
-    const list = [...candidateProducts(eq)].sort((a, b) => (prefer ? Number(b.name.includes(prefer)) - Number(a.name.includes(prefer)) : 0));
+    const list = [...candidateProducts(eq)].sort((a, b) => (prefer ? Number(koName(b).includes(prefer)) - Number(koName(a).includes(prefer)) : 0));
     const ok = list.filter((p) => {
       const s = specs.get(p.id);
       if (!s) return false;

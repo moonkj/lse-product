@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { currentLang, t, tTable } from '../i18n';
+
+/** 영어 화면에서 한국어 원문(출처 제목·기사 제목 등) 옆에 붙이는 표시 — 한국어 화면이면 빈 글자 */
+export const koOriginal = (): string => (currentLang() === 'en' ? ` ${t('(한국어 원문)')}` : '');
 
 /**
  * 시장 연계 기능 공통 — 출처가 붙은 값 (전력시장 10인 토론 '숫자 표기 규칙').
@@ -8,11 +12,11 @@ import { z } from 'zod';
 export const CONFIDENCES = ['official-stat', 'official-plan', 'secondary'] as const;
 export type Confidence = (typeof CONFIDENCES)[number];
 
-export const CONFIDENCE_LABELS: Record<Confidence, string> = {
+export const CONFIDENCE_LABELS: Record<Confidence, string> = tTable({
   'official-stat': '공식 통계',
   'official-plan': '공식 계획',
   secondary: '2차 인용',
-};
+});
 
 export const SourceRefSchema = z.object({
   /** 기관·자료명 — 예: "산업통상자원부, 제11차 전력수급기본계획" */

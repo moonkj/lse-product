@@ -104,10 +104,13 @@
 .cnt-gap__dl { display: grid; grid-template-columns: 160px 1fr; gap: 8px 12px; margin: 12px 0 0; font-size: 14px; }
 .cnt-gap__dl dt { font-weight: 700; color: var(--color-text-muted); font-size: 13px; }
 .cnt-gap__dl dd { margin: 0; }
+/* 영어 항목 이름이 길어 ('Specs to check for development or sourcing') 이름 칸을 넓힘 */
+:lang(en) .cnt-gap__dl { grid-template-columns: 210px 1fr; }
 .cnt-gap__opts { margin: 0; padding-left: 18px; }
 #cnt-gap { scroll-margin-top: 80px; }
 @media (max-width: 640px) {
-  .cnt-gap__dl { grid-template-columns: 1fr; gap: 2px; }
+  .cnt-gap__dl,
+  :lang(en) .cnt-gap__dl { grid-template-columns: 1fr; gap: 2px; }
   .cnt-gap__dl dd { margin-bottom: 8px; }
   .cnt-gap__origin { margin-left: 0; }
 }

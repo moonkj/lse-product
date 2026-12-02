@@ -435,3 +435,8 @@
 .mplan--dock .mplan__tl-row { grid-template-columns: minmax(0, 1fr) 120px auto; row-gap: 2px; padding: 4px 0; border-bottom: 1px dashed var(--color-border); }
 .mplan--dock .mplan__tl-name { white-space: normal; overflow: visible; }
 .mplan--dock .mplan__tl-row > :last-child { grid-column: 1 / -1; justify-self: end; }
+
+/* 영어: 단위(tn KRW 등)가 글자라 숫자와 띄움 */
+:lang(en) .mplan__val small {
+  margin-left: 0.25em;
+}

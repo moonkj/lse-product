@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { peekSpecs, useData } from '../../data/load';
 import { COMPARE_MAX, compareHref, compareIdInData, splitCompareId, useCompareStore, type CompareKind } from '../../store/useCompareStore';
 import { announce } from '../../lib/announce';
+import { t } from '../../lib/i18n';
 import './Compare.css';
 
 const KIND_LABEL: Record<CompareKind, string> = { equipment: '기기', product: '제품' };
@@ -82,10 +83,10 @@ export default function CompareTray() {
   const ready = items.length >= 2;
 
   return (
-    <section ref={ref} className="cmp-tray" data-testid="compare-tray" data-type={active} aria-label="비교 목록">
+    <section ref={ref} className="cmp-tray" data-testid="compare-tray" data-type={active} aria-label={t('비교 목록')}>
       <div className="cmp-tray__head">
         {both ? (
-          <div className="cmp-tray__kinds" role="group" aria-label="비교 목록 종류">
+          <div className="cmp-tray__kinds" role="group" aria-label={t('비교 목록 종류')}>
             {(['equipment', 'product'] as const).map((k) => (
               <button
                 key={k}
@@ -95,18 +96,18 @@ export default function CompareTray() {
                 data-testid={`compare-tray-kind-${k}`}
                 onClick={() => setActive(k)}
               >
-                {KIND_LABEL[k]} {counts[k]}
+                {t(KIND_LABEL[k])} {counts[k]}
                 <span className="cmp-tray__count">/{COMPARE_MAX}</span>
               </button>
             ))}
           </div>
         ) : (
           <strong className="cmp-tray__title">
-            {KIND_LABEL[active]} 비교 <span className="cmp-tray__count">{items.length}/{COMPARE_MAX}</span>
+            {t('{kind} 비교', { kind: t(KIND_LABEL[active]) })} <span className="cmp-tray__count">{items.length}/{COMPARE_MAX}</span>
           </strong>
         )}
       </div>
-      <ul className="cmp-tray__items" aria-label={`담긴 ${KIND_LABEL[active]}`}>
+      <ul className="cmp-tray__items" aria-label={t('담긴 {kind}', { kind: t(KIND_LABEL[active]) })}>
         {items.map((it) => (
           <li key={it.id} className="cmp-tray__item" data-testid={`compare-tray-item-${it.id}`}>
             <span className="cmp-tray__name" title={it.name}>
@@ -115,10 +116,10 @@ export default function CompareTray() {
             <button
               type="button"
               className="cmp-tray__remove"
-              aria-label={`${it.name} 비교에서 빼기`}
+              aria-label={t('{name} 비교에서 빼기', { name: it.name })}
               onClick={() => {
                 remove(active, it.id);
-                announce(`비교에서 ${it.name} 뺌 (${useCompareStore.getState()[active].length}/${COMPARE_MAX})`);
+                announce(t('비교에서 {name} 뺌 ({n}/{max})', { name: it.name, n: useCompareStore.getState()[active].length, max: COMPARE_MAX }));
               }}
             >
               ×
@@ -129,17 +130,17 @@ export default function CompareTray() {
       <div className="cmp-tray__actions">
         <button type="button" className="cmp-tray__clear" data-testid="compare-clear" onClick={() => {
             clear(active);
-            announce(`${KIND_LABEL[active]} 비교 목록을 비웠습니다`);
+            announce(t('{kind} 비교 목록을 비웠습니다', { kind: t(KIND_LABEL[active]) }));
           }}>
-          모두 비우기
+          {t('모두 비우기')}
         </button>
         {ready ? (
           <Link className="cmp-tray__go" data-testid="compare-go" to={compareHref(active, items.map((i) => i.id))}>
-            비교하기 ({items.length})
+            {t('비교하기 ({n})', { n: items.length })}
           </Link>
         ) : (
           <span className="cmp-tray__go is-disabled" data-testid="compare-go" aria-disabled="true">
-            1개 더 담으면 비교
+            {t('1개 더 담으면 비교')}
           </span>
         )}
       </div>

@@ -5,8 +5,10 @@ import SearchBox from './SearchBox';
 import BrandLogo from '../common/BrandLogo';
 import { useUiStore } from '../../store/useUiStore';
 import ThemeToggle from './ThemeToggle';
+import LangToggle from './LangToggle';
 import QrButton from './QrButton';
 import MobileMenu from './MobileMenu';
+import { t } from '../../lib/i18n';
 
 /** 화면 메뉴 — 순서 = 업무 흐름 (계통 이해 → 제품 찾기 → 보유 현황 → 구성 설계 → 경쟁 대응) */
 const NAV: { to: string; label: string; desc: string; testId?: string; icon: ReactNode }[] = [
@@ -86,7 +88,7 @@ export default function Header() {
       <Link to="/" className="app-header__logo">
         <BrandLogo className="app-header__brand" size="md" />
         <span className="app-header__title">
-          전력계통 제품맵
+          {t('전력계통 제품맵')}
         </span>
       </Link>
 
@@ -94,17 +96,17 @@ export default function Header() {
           현재 화면 = 흰 알약 채움 + 네이비 굵은 글자(도구줄 눌림 상태와 같은 '채움 = 선택' 문법) */}
       {/* 화면 메뉴 (2026-11-27 디자인 고도화: 하나의 캡슐 안 탭 묶음 · 의미에 맞는 아이콘 · 현재 화면 = 흰 알약 + CI 레드 아이콘 · 설명 툴팁).
           관리자는 화면 오른쪽 맨 아래(AdminCorner). 계통맵/단계별·제품/Gap 전환은 계통도 도구줄. */}
-      <nav className="app-nav app-nav--pill" aria-label="화면" ref={navRef}>
+      <nav className="app-nav app-nav--pill" aria-label={t('화면')} ref={navRef}>
         {/* 리퀴드 알약 (useLiquidPill): 현재 화면 뒤 흰 알약이 메뉴를 옮길 때 물방울처럼 늘었다 줄며 이동 */}
         <span className="app-nav__pill" ref={pillRef} aria-hidden="true" />
         {NAV.map((m) => {
           const current = m.to === '/' ? pathname === '/' : pathname.startsWith(m.to);
           return (
-            <Link key={m.to} to={m.to} className="app-nav__link" data-testid={m.testId} aria-current={current ? 'page' : undefined} title={m.desc}>
+            <Link key={m.to} to={m.to} className="app-nav__link" data-testid={m.testId} aria-current={current ? 'page' : undefined} title={t(m.desc)}>
               <svg className="app-nav__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 {m.icon}
               </svg>
-              <span className="app-nav__label">{m.label}</span>
+              <span className="app-nav__label">{t(`${m.label}@@nav`)}</span>
             </Link>
           );
         })}
@@ -118,15 +120,17 @@ export default function Header() {
         className="present-toggle"
         aria-pressed={present}
         data-testid="present-toggle"
-        title={present ? '넓게 보기 끄기 — 사이드바·상세 패널 다시 펼치기' : '넓게 보기 — 사이드바·빈 상세 패널을 접어 계통도를 넓게'}
+        title={present ? t('넓게 보기 끄기 — 사이드바·상세 패널 다시 펼치기') : t('넓게 보기 — 사이드바·빈 상세 패널을 접어 계통도를 넓게')}
         onClick={togglePresent}
       >
         <svg className="present-toggle__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="4" width="18" height="12" rx="1.5" />
           <path d="M12 16v4M8 20h8" />
         </svg>
-        <span className="present-toggle__label">넓게 보기</span>
+        <span className="present-toggle__label">{t('넓게 보기')}</span>
       </button>
+
+      <LangToggle className="lang-toggle--hdr" />
 
       <ThemeToggle />
 
@@ -135,7 +139,7 @@ export default function Header() {
         type="button"
         className="theme-toggle help-toggle"
         data-testid="help-toggle"
-        title="사용법 보기"
+        title={t('사용법 보기')}
         onClick={() => {
           if (pathname !== '/' || window.location.hash.includes('view=stage')) navigate('/');
           window.setTimeout(openGuide, pathname === '/' ? 0 : 400);
@@ -146,7 +150,7 @@ export default function Header() {
           <path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" />
           <path d="M12 17h.01" />
         </svg>
-        <span className="theme-toggle__label">사용법</span>
+        <span className="theme-toggle__label">{t('사용법')}</span>
       </button>
 
       {/* 휴대폰·태블릿(≤900px) ☰ 메뉴 — 위 화면 메뉴가 숨겨지는 폭 */}

@@ -10,6 +10,7 @@ import { getData, productImageUrl, type SpecsMap } from '../../data/load';
 import CoverageBadge from '../../components/common/CoverageBadge';
 import { useSpecs } from '../../components/compare/useSpecs';
 import { announce } from '../../lib/announce';
+import { currentLang, t } from '../../lib/i18n';
 import { COVERAGE_ORDER, eqLabel, todayIso } from '../../lib/labels';
 import { LAYER_LABELS, type Layer } from '../../lib/schema';
 import { downloadText } from '../../lib/pages/catalog';
@@ -118,6 +119,14 @@ export default function DrawEditor() {
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setName(d.name), [d.id, d.name]);
+  // 자동으로 붙은 빈 단선도 이름('단선도 1' / 'Diagram 1')은 지금 언어로 — 처음 단선도는 영어 사전을 받기 전에 만들어짐 (2026-12-02)
+  useEffect(() => {
+    const m = d.name.match(/^(?:단선도|Diagram) (\d+)$/);
+    if (!m || d.nodes.length > 0) return;
+    const want = t('단선도 {n}', { n: m[1] });
+    if (want !== d.name) st.rename(want);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d.id]);
 
   /** 화면 맞추기 — 단선도 전체가 캔버스 창에 들어오도록 배율을 정하고 왼쪽 위로 */
   const fitView = () => {
@@ -134,8 +143,8 @@ export default function DrawEditor() {
     setSel(null);
     setConnectFrom(null);
     // 단선도를 열면 한눈에 보이게
-    const t = window.setTimeout(fitView, 0);
-    return () => window.clearTimeout(t);
+    const tm = window.setTimeout(fitView, 0);
+    return () => window.clearTimeout(tm);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d.id]);
   // 지운 상자·선을 고르고 있으면 해제
@@ -199,7 +208,7 @@ export default function DrawEditor() {
     let next = addNode(d, n);
     // 고른 상자 아래에 붙여 놓기: 고른 상자가 있으면 바로 잇는다
     if (!at && sel?.type === 'node' && kind !== 'source') next = connect(next, sel.id, n.id);
-    commit(next, `${nodeTitle(n)}을(를) 놓았습니다`);
+    commit(next, t('{name}을(를) 놓았습니다', { name: nodeTitle(n) }));
     setSel({ type: 'node', id: n.id });
   };
 
@@ -347,12 +356,12 @@ export default function DrawEditor() {
       if (n.kind === 'bus' || n.kind === 'source') return;
       if (isBreaker(simGraph.eqOf(n.id))) setSimOpen((s0) => toggleIn(s0, n.id));
       else setSimFault((s0) => toggleIn(s0, n.id));
-      announce(`${nodeTitle(n)} ${isBreaker(simGraph.eqOf(n.id)) ? '열기/닫기' : '사고'}`);
+      announce(`${nodeTitle(n)} ${isBreaker(simGraph.eqOf(n.id)) ? t('열기/닫기') : t('사고')}`);
       return;
     }
     if (connectFrom && connectFrom !== n.id) {
       // 연결하기는 '완료'를 누를 때까지 이어서 여러 상자에 이을 수 있음 (2026-12-01)
-      commit(connect(d, connectFrom, n.id), `'${nodeTitle(d.nodes.find((x) => x.id === connectFrom)!)}'와 '${nodeTitle(n)}'을(를) 이었습니다. 더 이을 상자를 누르거나 완료를 누르세요`);
+      commit(connect(d, connectFrom, n.id), t("'{a}'와 '{b}'을(를) 이었습니다. 더 이을 상자를 누르거나 완료를 누르세요", { a: nodeTitle(d.nodes.find((x) => x.id === connectFrom)!), b: nodeTitle(n) }));
       return;
     }
     setSel({ type: 'node', id: n.id });
@@ -382,7 +391,7 @@ export default function DrawEditor() {
     if (target) {
       const a = d.nodes.find((x) => x.id === wire.from)!;
       const b = d.nodes.find((x) => x.id === target)!;
-      commit(connect(d, wire.from, target), `'${nodeTitle(a)}'와 '${nodeTitle(b)}'을(를) 이었습니다`);
+      commit(connect(d, wire.from, target), t("'{a}'와 '{b}'을(를) 이었습니다", { a: nodeTitle(a), b: nodeTitle(b) }));
     }
     setWire(null);
   };
@@ -395,7 +404,7 @@ export default function DrawEditor() {
       commit(moveNode(d, n.id, n.x + mv[ev.key][0], n.y + mv[ev.key][1]));
     } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
       ev.preventDefault();
-      commit(removeNode(d, n.id), `'${nodeTitle(n)}'을(를) 지웠습니다`);
+      commit(removeNode(d, n.id), t("'{name}'을(를) 지웠습니다", { name: nodeTitle(n) }));
       setNote({ kind: 'deleted', url: nodeTitle(n) });
     }
   };
@@ -405,11 +414,11 @@ export default function DrawEditor() {
   const nodeNote = (n: DNode): string | undefined => {
     if (n.kind === 'equipment' && isTransformer(n.eq)) {
       const pct = transformerLoadPct(d, n);
-      return pct !== undefined ? `부하율 ${Math.round(pct)}%` : undefined;
+      return pct !== undefined ? t('부하율 {pct}%', { pct: Math.round(pct) }) : undefined;
     }
     if (n.kind === 'panel') {
       const kw = downstreamKW(d, n.id);
-      return kw ? `합산 ${kw.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}kW` : undefined;
+      return kw ? t('합산 {kw}kW', { kw: kw.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) }) : undefined;
     }
     if (n.kind === 'equipment' && n.loadKW) return `${n.loadKW * (n.qty ?? 1)}kW`;
     return undefined;
@@ -459,10 +468,10 @@ export default function DrawEditor() {
     const same = s0.order.find((id) => s0.diagrams[id].name === fresh.name && encodeDiagram(s0.diagrams[id]) === key);
     if (same) {
       s0.open(same);
-      announce(`이미 있는 ${label} 예시 단선도를 열었습니다`);
+      announce(t('이미 있는 {label} 예시 단선도를 열었습니다', { label }));
     } else {
       s0.create(fresh);
-      announce(`${label} 예시로 새 단선도를 만들었습니다`);
+      announce(t('{label} 예시로 새 단선도를 만들었습니다', { label }));
     }
   };
   const presetParam = params.get('preset');
@@ -480,7 +489,7 @@ export default function DrawEditor() {
     if (shared) {
       useDrawStore.getState().create(shared);
       setNote({ kind: 'loaded' });
-      announce('공유받은 단선도를 사본으로 추가했습니다');
+      announce(t('공유받은 단선도를 사본으로 추가했습니다'));
     } else setNote({ kind: 'bad' });
     setParams({}, { replace: true });
   }, [code, setParams]);
@@ -490,17 +499,17 @@ export default function DrawEditor() {
     try {
       await navigator.clipboard.writeText(url);
       setNote({ kind: 'copied' });
-      announce('공유 링크를 복사했습니다');
+      announce(t('공유 링크를 복사했습니다'));
     } catch {
       setNote({ kind: 'manual', url });
     }
   };
-  const fileBase = `단선도_${d.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}`;
+  const fileBase = `${t('단선도@@filename')}_${d.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}`;
   // 제품 사진을 데이터 URL 로 넣은 그림 (사진 없으면 기호)
   const svgText = () => diagramSvgWithImages(d, issues, todayIso());
   const downloadSvg = async () => {
     downloadText(`${fileBase}.svg`, await svgText(), 'image/svg+xml;charset=utf-8');
-    announce('단선도 그림(SVG)을 내려받았습니다');
+    announce(t('단선도 그림(SVG)을 내려받았습니다'));
   };
   const downloadPng = async () => {
     const svg = await svgText();
@@ -527,7 +536,7 @@ export default function DrawEditor() {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        announce('단선도 그림(PNG)을 내려받았습니다');
+        announce(t('단선도 그림(PNG)을 내려받았습니다'));
       }, 'image/png');
     };
     img.src = url;
@@ -547,7 +556,7 @@ export default function DrawEditor() {
     f.setAttribute('data-testid', 'draw-print-frame');
     f.setAttribute('aria-hidden', 'true');
     f.tabIndex = -1;
-    f.title = '단선도 인쇄';
+    f.title = t('단선도 인쇄');
     Object.assign(f.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0', visibility: 'hidden' });
     document.body.appendChild(f);
     const doc = f.contentDocument;
@@ -556,7 +565,7 @@ export default function DrawEditor() {
     const title = d.name.replace(/[<>&]/g, '');
     doc.open();
     doc.write(
-      `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${title}</title><style>` +
+      `<!doctype html><html lang="${currentLang()}"><head><meta charset="utf-8"><title>${title}</title><style>` +
         `@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:10mm}` +
         `html,body{margin:0;background:#fff}svg{display:block;width:100%;height:auto;max-height:190mm}` +
         `</style></head><body>${svg}</body></html>`,
@@ -567,7 +576,7 @@ export default function DrawEditor() {
     setTimeout(() => {
       win.focus();
       win.print();
-      announce('단선도 인쇄 창을 열었습니다');
+      announce(t('단선도 인쇄 창을 열었습니다'));
     }, 150);
   };
 
@@ -580,7 +589,7 @@ export default function DrawEditor() {
     f.setAttribute('data-testid', 'draw-review-print-frame');
     f.setAttribute('aria-hidden', 'true');
     f.tabIndex = -1;
-    f.title = '단선도 검토서';
+    f.title = t('단선도 검토서');
     Object.assign(f.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0', visibility: 'hidden' });
     document.body.appendChild(f);
     const doc = f.contentDocument;
@@ -596,22 +605,22 @@ export default function DrawEditor() {
       // 인쇄 창이 닫히면 키보드 초점을 다시 검토 창으로 (Esc 로 닫을 수 있게)
       window.focus();
       (document.querySelector('[data-testid="draw-review-panel"]') as HTMLElement | null)?.focus();
-      announce('검토서 인쇄 창을 열었습니다');
+      announce(t('검토서 인쇄 창을 열었습니다'));
     }, 150);
   };
 
   const exportCsv = () => {
     const rows = diagramBom(d, specs);
-    downloadText(`단선도_${d.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}.csv`, diagramBomCsv(d, rows, todayIso()), 'text/csv;charset=utf-8');
-    announce('제품 목록 CSV를 내려받았습니다');
+    downloadText(`${t('단선도@@filename')}_${d.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}.csv`, diagramBomCsv(d, rows, todayIso()), 'text/csv;charset=utf-8');
+    announce(t('제품 목록 CSV를 내려받았습니다'));
   };
 
   return (
     <div className="drw" data-testid="draw-editor">
       {/* 단선도 고르기·관리 */}
-      <div className="drw-bar" role="toolbar" aria-label="단선도">
+      <div className="drw-bar" role="toolbar" aria-label={t('단선도')}>
         <label className="drw-bar__pick">
-          <span className="visually-hidden">단선도 고르기</span>
+          <span className="visually-hidden">{t('단선도 고르기')}</span>
           <select value={d.id} onChange={(e) => st.open(e.target.value)} data-testid="draw-pick">
             {st.order.map((id) => (
               <option key={id} value={id}>
@@ -621,14 +630,14 @@ export default function DrawEditor() {
           </select>
         </label>
         <label className="drw-bar__name">
-          <span className="visually-hidden">단선도 이름</span>
+          <span className="visually-hidden">{t('단선도 이름')}</span>
           <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} onBlur={() => st.rename(name)} onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()} data-testid="draw-name" />
         </label>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => (st.create(), announce('새 단선도를 만들었습니다'))} data-testid="draw-new">
-          ＋ 새 단선도
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => (st.create(), announce(t('새 단선도를 만들었습니다')))} data-testid="draw-new">
+          ＋ {t('새 단선도')}
         </button>
         <label className="drw-bar__preset">
-          <span className="visually-hidden">예시로 시작</span>
+          <span className="visually-hidden">{t('예시로 시작')}</span>
           <select
             value=""
             onChange={(e) => {
@@ -639,7 +648,7 @@ export default function DrawEditor() {
             disabled={!specs}
             data-testid="draw-preset"
           >
-            <option value="">{specs ? '예시로 시작…' : '정격 불러오는 중…'}</option>
+            <option value="">{specs ? t('예시로 시작…') : t('정격 불러오는 중…')}</option>
             {PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
@@ -647,32 +656,32 @@ export default function DrawEditor() {
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => setManaging(true)} disabled={st.order.length < 2} title="쌓인 단선도를 한 번에 골라 지우기" data-testid="draw-manage">
-          목록 정리
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => setManaging(true)} disabled={st.order.length < 2} title={t('쌓인 단선도를 한 번에 골라 지우기')} data-testid="draw-manage">
+          {t('목록 정리')}
         </button>
         {managing && (
           <DiagramManager
             onClose={(n) => {
               setManaging(false);
-              if (n) announce(`단선도 ${n}개를 지웠습니다`);
+              if (n) announce(t('단선도 {n}개를 지웠습니다', { n }));
             }}
           />
         )}
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => (st.duplicate(), announce('단선도를 복제했습니다'))} data-testid="draw-dup">
-          복제
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => (st.duplicate(), announce(t('단선도를 복제했습니다')))} data-testid="draw-dup">
+          {t('복제')}
         </button>
         <button
           type="button"
           className="btn btn--secondary btn--sm"
           onClick={() => {
-            if (window.confirm(`'${d.name}' 단선도를 지울까요? 이 브라우저에서 없어지며 되돌릴 수 없습니다.`)) {
+            if (window.confirm(t("'{name}' 단선도를 지울까요? 이 브라우저에서 없어지며 되돌릴 수 없습니다.", { name: d.name }))) {
               st.remove(d.id);
-              announce('단선도를 지웠습니다');
+              announce(t('단선도를 지웠습니다'));
             }
           }}
           data-testid="draw-delete"
         >
-          지우기
+          {t('지우기')}
         </button>
         <span className="drw-bar__sep" aria-hidden="true" />
         {simEnabled && (
@@ -685,60 +694,60 @@ export default function DrawEditor() {
             setSimOpen(new Set());
             setSimFault(new Set());
             setSel(null);
-            announce(simOn ? '사고 시뮬레이션 끝' : '사고 시뮬레이션 — 상자를 누르면 사고, 차단기·반은 열고 닫기');
+            announce(simOn ? t('사고 시뮬레이션 끝') : t('사고 시뮬레이션 — 상자를 누르면 사고, 차단기·반은 열고 닫기'));
           }}
-          title="내 단선도에서 사고 시뮬레이션 — 상자를 누르면 사고, 차단기·반(주 차단기)은 열고 닫기"
+          title={t('내 단선도에서 사고 시뮬레이션 — 상자를 누르면 사고, 차단기·반(주 차단기)은 열고 닫기')}
           data-testid="draw-sim"
         >
-          ⚠ 사고 시뮬레이션
+          ⚠ {t('사고 시뮬레이션')}
         </button>
         )}
         <button type="button" className="btn btn--secondary btn--sm" onClick={st.undo} disabled={!st.past.length} title="Ctrl+Z" data-testid="draw-undo">
-          ↶ 되돌리기
+          ↶ {t('되돌리기')}
         </button>
         <button type="button" className="btn btn--secondary btn--sm" onClick={st.redo} disabled={!st.future.length} title="Ctrl+Shift+Z" data-testid="draw-redo">
-          ↷ 다시
+          ↷ {t('다시')}
         </button>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => commit(fillProducts(d, specs), '비어 있는 제품을 정격이 맞는 자사 제품으로 채웠습니다')} disabled={!specs} data-testid="draw-fill">
-          {specs ? '제품 채우기' : '정격 불러오는 중…'}
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => commit(fillProducts(d, specs), t('비어 있는 제품을 정격이 맞는 자사 제품으로 채웠습니다'))} disabled={!specs} data-testid="draw-fill">
+          {specs ? t('제품 채우기') : t('정격 불러오는 중…')}
         </button>
-        <span className="drw-bar__zoom" role="group" aria-label="확대·축소">
-          <button type="button" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(1)))} aria-label="축소" data-testid="draw-zoom-out">
+        <span className="drw-bar__zoom" role="group" aria-label={t('확대·축소')}>
+          <button type="button" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(1)))} aria-label={t('축소')} data-testid="draw-zoom-out">
             −
           </button>
           <span aria-live="polite">{Math.round(zoom * 100)}%</span>
-          <button type="button" onClick={() => setZoom((z) => Math.min(1.5, +(z + 0.1).toFixed(1)))} aria-label="확대" data-testid="draw-zoom-in">
+          <button type="button" onClick={() => setZoom((z) => Math.min(1.5, +(z + 0.1).toFixed(1)))} aria-label={t('확대')} data-testid="draw-zoom-in">
             ＋
           </button>
           <button type="button" className="drw-bar__fit" onClick={fitView} data-testid="draw-fit">
-            화면 맞추기
+            {t('화면 맞추기')}
           </button>
         </span>
       </div>
-      <div className="drw-bar drw-bar--out" role="toolbar" aria-label="내보내기">
+      <div className="drw-bar drw-bar--out" role="toolbar" aria-label={t('내보내기')}>
         <button type="button" className="btn btn--secondary btn--sm" onClick={copyShare} disabled={!d.nodes.length} data-testid="draw-share">
-          공유 링크 복사
+          {t('공유 링크 복사')}
         </button>
         <button type="button" className="btn btn--secondary btn--sm" onClick={downloadPng} disabled={!d.nodes.length} data-testid="draw-png">
-          그림 PNG
+          {t('그림 PNG')}
         </button>
         <button type="button" className="btn btn--secondary btn--sm" onClick={downloadSvg} disabled={!d.nodes.length} data-testid="draw-svg">
-          그림 SVG
+          {t('그림 SVG')}
         </button>
         <button
           type="button"
           className="btn btn--secondary btn--sm"
           onClick={() => {
             downloadText(`${fileBase}.json`, diagramFile(d), 'application/json;charset=utf-8');
-            announce('단선도 파일(.json)을 저장했습니다');
+            announce(t('단선도 파일(.json)을 저장했습니다'));
           }}
           disabled={!d.nodes.length}
           data-testid="draw-save-file"
         >
-          파일 저장
+          {t('파일 저장')}
         </button>
         <label className="btn btn--secondary btn--sm drw-file">
-          파일 불러오기
+          {t('파일 불러오기')}
           <input
             type="file"
             accept=".json,application/json"
@@ -751,42 +760,42 @@ export default function DrawEditor() {
               if (loaded) {
                 useDrawStore.getState().create(loaded);
                 setNote({ kind: 'file' });
-                announce('단선도 파일을 불러왔습니다');
+                announce(t('단선도 파일을 불러왔습니다'));
               } else setNote({ kind: 'badfile' });
             }}
             data-testid="draw-load-file"
           />
         </label>
         <button type="button" className="btn btn--secondary btn--sm" onClick={printDiagram} disabled={!d.nodes.length} data-testid="draw-print">
-          단선도 인쇄
+          {t('단선도 인쇄')}
         </button>
         <button type="button" className="btn btn--primary btn--sm" onClick={() => setShowReview(true)} disabled={!d.nodes.length} data-testid="draw-review">
-          검토하기
+          {t('검토하기')}
         </button>
       </div>
       {note && (
         <div className={`bld-share-note${note.kind === 'bad' ? ' is-bad' : ''}`} role="status" data-testid="draw-share-note">
-          {note.kind === 'loaded' && <span>공유받은 단선도를 내 목록에 사본으로 추가했습니다. 원래 단선도들은 그대로 있습니다.</span>}
-          {note.kind === 'bad' && <span>공유 링크를 읽을 수 없습니다. 링크가 잘렸는지 확인하세요.</span>}
-          {note.kind === 'file' && <span>단선도 파일을 불러와 목록에 추가했습니다.</span>}
-          {note.kind === 'deduped' && <span data-testid="draw-deduped">이름과 내용이 완전히 같은 단선도 {note.url}개를 정리했습니다 (같은 것 하나씩은 남김, 고친 단선도는 그대로).</span>}
+          {note.kind === 'loaded' && <span>{t('공유받은 단선도를 내 목록에 사본으로 추가했습니다. 원래 단선도들은 그대로 있습니다.')}</span>}
+          {note.kind === 'bad' && <span>{t('공유 링크를 읽을 수 없습니다. 링크가 잘렸는지 확인하세요.')}</span>}
+          {note.kind === 'file' && <span>{t('단선도 파일을 불러와 목록에 추가했습니다.')}</span>}
+          {note.kind === 'deduped' && <span data-testid="draw-deduped">{t('이름과 내용이 완전히 같은 단선도 {n}개를 정리했습니다 (같은 것 하나씩은 남김, 고친 단선도는 그대로).', { n: note.url ?? '' })}</span>}
           {note.kind === 'deleted' && (
             <span>
-              '{note.url}'을(를) 지웠습니다.{' '}
+              {t("'{name}'을(를) 지웠습니다.", { name: note.url ?? '' })}{' '}
               <button type="button" className="drw-undo-link" onClick={() => (st.undo(), setNote(null))} data-testid="draw-undo-delete">
-                되돌리기
+                {t('되돌리기')}
               </button>
             </span>
           )}
-          {note.kind === 'badfile' && <span>단선도 파일이 아니거나 더 새 버전에서 저장한 파일이라 읽을 수 없습니다.</span>}
-          {note.kind === 'copied' && <span>공유 링크를 복사했습니다. 받는 사람이 열면 이 단선도가 사본으로 추가됩니다.</span>}
+          {note.kind === 'badfile' && <span>{t('단선도 파일이 아니거나 더 새 버전에서 저장한 파일이라 읽을 수 없습니다.')}</span>}
+          {note.kind === 'copied' && <span>{t('공유 링크를 복사했습니다. 받는 사람이 열면 이 단선도가 사본으로 추가됩니다.')}</span>}
           {note.kind === 'manual' && (
             <label>
-              복사가 막혀 있습니다. 아래 링크를 직접 복사하세요.
+              {t('복사가 막혀 있습니다. 아래 링크를 직접 복사하세요.')}
               <input readOnly value={note.url} onFocus={(e) => e.currentTarget.select()} data-testid="draw-share-url" />
             </label>
           )}
-          <button type="button" className="bld-share-note__x" onClick={() => setNote(null)} aria-label="알림 닫기">
+          <button type="button" className="bld-share-note__x" onClick={() => setNote(null)} aria-label={t('알림 닫기')}>
             ×
           </button>
         </div>
@@ -794,20 +803,23 @@ export default function DrawEditor() {
 
       {saveError && (
         <p className="bld-share-note is-bad" role="alert" data-testid="draw-save-error">
-          이 브라우저에 저장하지 못했습니다(저장 공간 부족 등). 지금 단선도는 '파일 저장'으로 따로 보관하세요.
+          {t("이 브라우저에 저장하지 못했습니다(저장 공간 부족 등). 지금 단선도는 '파일 저장'으로 따로 보관하세요.")}
         </p>
       )}
       {connectFrom && (
         <p className="drw-connecting" role="status" data-testid="draw-connecting">
-          '{nodeTitle(d.nodes.find((n) => n.id === connectFrom)!)}'에서 이을 상자를 누르세요.
+          {t("'{name}'에서 이을 상자를 누르세요.", { name: nodeTitle(d.nodes.find((n) => n.id === connectFrom)!) })}
           {guide && guide.from === connectFrom && (
             <span className="drw-connecting__guide" data-testid="draw-connecting-guide">
               {' '}
-              파란 점선 상자 {guide.ok.length}개에 이을 수 있습니다{guide.blocked.length > 0 ? ` · 흐린 상자 ${guide.blocked.length}개는 전압 등이 맞지 않아 이을 수 없음` : ''}.
+              {t('파란 점선 상자 {n}개에 이을 수 있습니다{more}.', {
+                n: guide.ok.length,
+                more: guide.blocked.length > 0 ? t(' · 흐린 상자 {n}개는 전압 등이 맞지 않아 이을 수 없음', { n: guide.blocked.length }) : '',
+              })}
             </span>
           )}{' '}
-          <button type="button" className="drw-done" onClick={() => (setConnectFrom(null), announce('연결을 마쳤습니다'))} data-testid="draw-connect-done">
-            연결 완료 (Esc)
+          <button type="button" className="drw-done" onClick={() => (setConnectFrom(null), announce(t('연결을 마쳤습니다')))} data-testid="draw-connect-done">
+            {t('연결 완료 (Esc)')}
           </button>
         </p>
       )}
@@ -825,15 +837,15 @@ export default function DrawEditor() {
           {simResult && (
             <div className="drw-simbar" role="status" aria-live="polite" data-testid="draw-sim-bar">
               {!simOpen.size && !simFault.size ? (
-                <span>상자를 누르면 그 자리에 사고가 납니다 — 전원 쪽 가장 가까운 차단기(반은 주 차단기)가 동작합니다. 차단기·반을 누르면 열고 닫습니다.</span>
+                <span>{t('상자를 누르면 그 자리에 사고가 납니다 — 전원 쪽 가장 가까운 차단기(반은 주 차단기)가 동작합니다. 차단기·반을 누르면 열고 닫습니다.')}</span>
               ) : (
                 <>
-                  <b className="drw-simbar__dead">정전 {simResult.dead.filter((id) => d.nodes.some((n) => n.id === id && n.kind !== 'bus')).length}</b>
-                  <b className="drw-simbar__backup">비상 공급 {simResult.backup.length}</b>
-                  {simResult.tripped.length > 0 && <span>트립: {simResult.tripped.map((id) => nodeTitle(d.nodes.find((n) => n.id === id)!)).join(', ')}</span>}
-                  {simResult.transferred.length > 0 && <span>절체: {simResult.transferred.map((id) => nodeTitle(d.nodes.find((n) => n.id === id)!)).join(', ')}</span>}
+                  <b className="drw-simbar__dead">{t('정전')} {simResult.dead.filter((id) => d.nodes.some((n) => n.id === id && n.kind !== 'bus')).length}</b>
+                  <b className="drw-simbar__backup">{t('비상 공급')} {simResult.backup.length}</b>
+                  {simResult.tripped.length > 0 && <span>{t('트립')}: {simResult.tripped.map((id) => nodeTitle(d.nodes.find((n) => n.id === id)!)).join(', ')}</span>}
+                  {simResult.transferred.length > 0 && <span>{t('절체')}: {simResult.transferred.map((id) => nodeTitle(d.nodes.find((n) => n.id === id)!)).join(', ')}</span>}
                   <button type="button" className="btn btn--secondary btn--sm" onClick={() => (setSimOpen(new Set()), setSimFault(new Set()))} data-testid="draw-sim-reset">
-                    처음으로
+                    {t('처음으로')}
                   </button>
                 </>
               )}
@@ -847,7 +859,7 @@ export default function DrawEditor() {
               if (e.target === e.currentTarget) setSel(null);
             }}
             role="region"
-            aria-label={`${d.name} 캔버스 — 상자 ${d.nodes.length}개, 선 ${d.edges.length}개`}
+            aria-label={t('{name} 캔버스 — 상자 {n}개, 선 {m}개', { name: d.name, n: d.nodes.length, m: d.edges.length })}
             data-testid="draw-canvas"
           >
             <div className="drw-canvas__inner" style={{ transform: `scale(${zoom})`, width: CANVAS_W, height: CANVAS_H }}>
@@ -929,10 +941,11 @@ export default function DrawEditor() {
               </svg>
               {d.nodes.length === 0 && (
                 <div className="drw-empty" data-testid="draw-empty">
-                  <b>빈 단선도입니다</b>
-                  <span>왼쪽 목록에서 전원·모선·반·기기를 끌어다 놓거나 누르세요.</span>
+                  <b>{t('빈 단선도입니다')}</b>
+                  <span>{t('왼쪽 목록에서 전원·모선·반·기기를 끌어다 놓거나 누르세요.')}</span>
                   <span>
-                    처음이면 위 <b>예시로 시작…</b>에서 수전설비·데이터센터·전체 계통을 골라 보세요.
+                    {t('처음이면 위')} <b>{t('예시로 시작…')}</b>
+                    {t('에서 수전설비·데이터센터·전체 계통을 골라 보세요.')}
                   </span>
                 </div>
               )}
@@ -944,15 +957,15 @@ export default function DrawEditor() {
           <div className="drw-mobilebar" data-testid="draw-mobilebar">
             <b>{nodeTitle(selNode)}</b>
             {!(selNode.kind === 'equipment' && isOffLine(selNode.eq)) && (
-              <button type="button" onClick={() => (setConnectFrom(selNode.id), announce('이을 상자를 누르세요'))}>
-                연결하기
+              <button type="button" onClick={() => (setConnectFrom(selNode.id), announce(t('이을 상자를 누르세요')))}>
+                {t('연결하기')}
               </button>
             )}
-            <button type="button" onClick={() => (commit(removeNode(d, selNode.id), `'${nodeTitle(selNode)}'을(를) 지웠습니다`), setNote({ kind: 'deleted', url: nodeTitle(selNode) }))}>
-              지우기
+            <button type="button" onClick={() => (commit(removeNode(d, selNode.id), t("'{name}'을(를) 지웠습니다", { name: nodeTitle(selNode) })), setNote({ kind: 'deleted', url: nodeTitle(selNode) }))}>
+              {t('지우기')}
             </button>
             <button type="button" onClick={() => document.querySelector('.drw-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-              자세히 ↓
+              {t('자세히')} ↓
             </button>
           </div>
         )}
@@ -966,28 +979,28 @@ export default function DrawEditor() {
           onCommit={commit}
           onApply={apply}
           onSelect={setSel}
-          onConnect={(id) => (setConnectFrom(id), announce('이을 상자를 누르세요'))}
+          onConnect={(id) => (setConnectFrom(id), announce(t('이을 상자를 누르세요')))}
           onOpenPanel={setPanelOpen}
-          onDone={() => (setConnectFrom(null), setSel(null), announce('편집을 마쳤습니다'))}
+          onDone={() => (setConnectFrom(null), setSel(null), announce(t('편집을 마쳤습니다')))}
           guide={guide}
         />
       </div>
 
       <div className="bld-summary drw-summary" role="status" data-testid="draw-summary">
         <span>
-          상자 <b>{summary.nodes}</b>
+          {t('상자')} <b>{summary.nodes}</b>
         </span>
         <span>
-          선 <b>{summary.edges}</b>
+          {t('선')} <b>{summary.edges}</b>
         </span>
         <span className={summary.attention ? 'is-warn' : undefined}>
-          확인할 점 <b>{summary.attention}</b>
+          {t('확인할 점')} <b>{summary.attention}</b>
         </span>
         <span>
-          자사 보유 아님 <b>{summary.notOwned}</b>
+          {t('자사 보유 아님')} <b>{summary.notOwned}</b>
         </span>
         <button type="button" className="bld-summary__btn" aria-expanded={showBom} onClick={() => setShowBom((v) => !v)} data-testid="draw-bom-toggle">
-          제품 목록 {showBom ? '접기 ▴' : '보기 ▾'}
+          {t('제품 목록')} {showBom ? `${t('접기')} ▴` : `${t('보기')} ▾`}
         </button>
       </div>
       {showBom && <Bom d={d} specs={specs} onCsv={exportCsv} />}
@@ -1050,7 +1063,7 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
       : isTransformer(n.eq)
         ? `${voltageLabel(n.hv)} → ${voltageLabel(n.lv)} · ${n.kVA ?? '-'}kVA`
         : n.kind === 'equipment' && isOffLine(n.eq)
-          ? '신호·감시'
+          ? t('신호·감시')
           : voltageLabel(n.v);
   const img = p ? productImageUrl(p.id, true) : undefined;
   const itemSummary = (n.items ?? []).map((i) => `${eqById(i.eq)?.abbr ?? eqName(i.eq)}${i.qty && i.qty > 1 ? `×${i.qty}` : ''}`);
@@ -1060,13 +1073,13 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
       data-guide={guide}
       style={{ left: n.x, top: n.y, width: s.w, height: s.h }}
       data-sim={sim && sim !== 'normal' ? sim : undefined}
-      data-sim-label={sim ? SIM_LABEL[sim] : undefined}
+      data-sim-label={sim && SIM_LABEL[sim] ? t(SIM_LABEL[sim]!) : undefined}
     >
       <button
         type="button"
         className="drw-node__body"
         data-node={n.id}
-        title={[title, sub, p?.name, note, guide === 'blocked' && guideReason ? `이을 수 없음: ${guideReason}` : guide === 'ok' ? '이을 수 있음' : ''].filter(Boolean).join(' · ')}
+        title={[title, sub, p?.name, note, guide === 'blocked' && guideReason ? `${t('이을 수 없음')}: ${guideReason}` : guide === 'ok' ? t('이을 수 있음') : ''].filter(Boolean).join(' · ')}
         aria-pressed={selected}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -1095,7 +1108,7 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
               <b>{title}</b>
               <small>{sub}</small>
             </span>
-            <span className="drw-node__items">{itemSummary.length ? itemSummary.slice(0, 8).join(' · ') + (itemSummary.length > 8 ? ' …' : '') : '안이 비어 있음'}</span>
+            <span className="drw-node__items">{itemSummary.length ? itemSummary.slice(0, 8).join(' · ') + (itemSummary.length > 8 ? ' …' : '') : t('안이 비어 있음')}</span>
             <span className="drw-node__product">{note ?? (p ? p.name : pt?.label)}</span>
           </>
         ) : (
@@ -1108,11 +1121,11 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
               {n.qty && n.qty > 1 ? <span className="drw-node__qty"> ×{n.qty}</span> : null}
             </span>
             <span className="drw-node__sub">{sub}</span>
-            <span className="drw-node__product">{note ?? p?.name ?? (e && e.coverage !== 'owned' && e.coverage !== 'partial' ? '자사 제품 없음' : '')}</span>
+            <span className="drw-node__product">{note ?? p?.name ?? (e && e.coverage !== 'owned' && e.coverage !== 'partial' ? t(e.coverage === 'sourced' ? '자사 제품 없음@@sourced' : '자사 제품 없음') : '')}</span>
           </>
         )}
         {n.kind === 'bus' && <span className="visually-hidden">, {sub}</span>}
-        {errors + warns > 0 && <span className="visually-hidden">, 확인할 점 {errors + warns}개</span>}
+        {errors + warns > 0 && <span className="visually-hidden">, {t('확인할 점 {n}개', { n: errors + warns })}</span>}
       </button>
       {/* 버튼은 내용을 잘라내므로(overflow) 배지는 버튼 밖, 상자 모서리에 (2026-12-01 오른쪽 위 잘림) */}
       {(errors > 0 || warns > 0) && (
@@ -1121,12 +1134,12 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
         </span>
       )}
       {!(n.kind === 'equipment' && isOffLine(n.eq)) && (
-        <span className="drw-port" title="끌어서 다른 상자에 놓으면 선이 이어집니다" onPointerDown={onPortDown} onPointerMove={onPortMove} onPointerUp={onPortUp} data-testid={`draw-port-${n.id}`} aria-hidden="true" />
+        <span className="drw-port" title={t('끌어서 다른 상자에 놓으면 선이 이어집니다')} onPointerDown={onPortDown} onPointerMove={onPortMove} onPointerUp={onPortUp} data-testid={`draw-port-${n.id}`} aria-hidden="true" />
       )}
       {selected && (
         <span
           className={`drw-resize${n.kind === 'bus' ? ' drw-resize--bus' : ''}`}
-          title="끌어서 상자 크기 조정"
+          title={t('끌어서 상자 크기 조정')}
           onPointerDown={onResizeDown}
           onPointerMove={onResizeMove}
           onPointerUp={onResizeUp}
@@ -1164,28 +1177,28 @@ function Palette({ onPick }: { onPick: (code: string) => void }) {
         data-testid={`draw-pal-${code.replace(':', '-')}`}
       >
         {extra}
-        <span>{label}</span>
+        <span title={label}>{label}</span>
       </button>
     </li>
   );
   return (
-    <aside className="drw-palette" aria-label="상자 목록">
-      <h2 className="drw-palette__title">상자 목록</h2>
-      <p className="drw-palette__hint">캔버스로 끌어 놓거나 누르세요. 상자를 고른 채 누르면 그 아래에 이어 붙습니다.</p>
-      <h3 className="drw-palette__h">기본</h3>
+    <aside className="drw-palette" aria-label={t('상자 목록')}>
+      <h2 className="drw-palette__title">{t('상자 목록')}</h2>
+      <p className="drw-palette__hint">{t('캔버스로 끌어 놓거나 누르세요. 상자를 고른 채 누르면 그 아래에 이어 붙습니다.')}</p>
+      <h3 className="drw-palette__h">{t('기본')}</h3>
       <ul className="drw-palette__list">
-        {item('source:', '전원 (한전 수전)', <span className="drw-pal-ico" aria-hidden="true">⚡</span>)}
-        {item('bus:', '모선', <span className="drw-pal-ico" aria-hidden="true">━</span>)}
+        {item('source:', t('전원 (한전 수전)'), <span className="drw-pal-ico" aria-hidden="true">⚡</span>)}
+        {item('bus:', t('모선'), <span className="drw-pal-ico" aria-hidden="true">━</span>)}
       </ul>
-      <h3 className="drw-palette__h">반 (안에 제품 구성)</h3>
+      <h3 className="drw-palette__h">{t('반 (안에 제품 구성)')}</h3>
       <ul className="drw-palette__list">{PANEL_TYPES.map((p) => item(`panel:${p.id}`, p.label, <span className="drw-pal-ico" aria-hidden="true">▤</span>))}</ul>
       <label className="visually-hidden" htmlFor="drw-pal-q">
-        기기 검색
+        {t('기기 검색')}
       </label>
-      <input id="drw-pal-q" className="drw-palette__search" type="search" placeholder="기기 검색 (예: VCB, 변압기)" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input id="drw-pal-q" className="drw-palette__search" type="search" placeholder={t('기기 검색 (예: VCB, 변압기)')} value={q} onChange={(e) => setQ(e.target.value)} />
       {groups.map((g) => (
         <section key={g.layer}>
-          <h3 className="drw-palette__h">{LAYER_LABELS[g.layer]}</h3>
+          <h3 className="drw-palette__h">{t(LAYER_LABELS[g.layer])}</h3>
           <ul className="drw-palette__list">{g.items.map((e) => item(`equipment:${e.id}`, eqLabel(e), <CoverageBadge coverage={e.coverage} variant="icon" />))}</ul>
         </section>
       ))}
@@ -1214,14 +1227,14 @@ interface InspectorProps {
 const NO_ISSUES: DIssue[] = [];
 
 function fitNote(productId: string, v: VoltageId | undefined, specs?: SpecsMap): { ok: boolean | null; text: string } {
-  if (!specs) return { ok: null, text: '정격 불러오는 중' };
+  if (!specs) return { ok: null, text: t('정격 불러오는 중') };
   const s = specs.get(productId);
-  if (!s) return { ok: null, text: '정격 정보 없음' };
-  if (isInstrumentProduct(productId)) return { ok: true, text: 'PT·CT로 연결' };
+  if (!s) return { ok: null, text: t('정격 정보 없음') };
+  if (isInstrumentProduct(productId)) return { ok: true, text: t('PT·CT로 연결') };
   const vo = voltageOf(v);
   const kv = maxOf(productRatings(s).kV);
-  if (!vo || vo.dc || kv === undefined) return { ok: true, text: '정격 정보 있음' };
-  return kv >= vo.kV * 0.95 ? { ok: true, text: '전압 맞음' } : { ok: false, text: `최대 ${kv}kV — 안 맞음` };
+  if (!vo || vo.dc || kv === undefined) return { ok: true, text: t('정격 정보 있음') };
+  return kv >= vo.kV * 0.95 ? { ok: true, text: t('전압 맞음') } : { ok: false, text: t('최대 {kv}kV — 안 맞음', { kv }) };
 }
 
 function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, onConnect, onOpenPanel, onDone, guide }: InspectorProps) {
@@ -1230,23 +1243,23 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
     const b = d.nodes.find((n) => n.id === edge.to);
     const list = issues.filter((i) => i.edge === edge.id);
     return (
-      <aside className="drw-panel" aria-label="선" data-testid="draw-panel">
-        <h2 className="drw-panel__title">선</h2>
+      <aside className="drw-panel" aria-label={t('선')} data-testid="draw-panel">
+        <h2 className="drw-panel__title">{t('선')}</h2>
         <p className="drw-panel__meta">
           {a ? nodeTitle(a) : '?'} → {b ? nodeTitle(b) : '?'}
         </p>
         {a?.kind === 'panel' || (a?.kind === 'bus' && b?.kind === 'panel') || edge.cable ? (
           <EdgeFeeder d={d} edge={edge} specs={specs} onCommit={onCommit} />
         ) : (
-          <p className="drw-panel__note">반에서 다른 반으로 가는 선(피더)이면 전선 굵기·길이를 넣어 아래 반의 단락전류를 계산할 수 있습니다.</p>
+          <p className="drw-panel__note">{t('반에서 다른 반으로 가는 선(피더)이면 전선 굵기·길이를 넣어 아래 반의 단락전류를 계산할 수 있습니다.')}</p>
         )}
         {list.length > 0 && <IssueList issues={list} onApply={onApply} />}
         <div className="drw-panel__actions">
-          <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(reverseEdge(d, edge.id), '선 방향을 바꿨습니다')}>
-            방향 바꾸기
+          <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(reverseEdge(d, edge.id), t('선 방향을 바꿨습니다'))}>
+            {t('방향 바꾸기')}
           </button>
-          <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(removeEdge(d, edge.id), '선을 지웠습니다')} data-testid="draw-edge-delete">
-            선 지우기
+          <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(removeEdge(d, edge.id), t('선을 지웠습니다'))} data-testid="draw-edge-delete">
+            {t('선 지우기')}
           </button>
         </div>
       </aside>
@@ -1255,12 +1268,14 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
   if (!node) {
     const list = issues.filter((i) => i.severity !== 'info');
     return (
-      <aside className="drw-panel" aria-label="확인할 점" data-testid="draw-panel">
-        <h2 className="drw-panel__title">확인할 점 {list.length}</h2>
+      <aside className="drw-panel" aria-label={t('확인할 점')} data-testid="draw-panel">
+        <h2 className="drw-panel__title">
+          {t('확인할 점')} {list.length}
+        </h2>
         {d.nodes.length === 0 ? (
-          <p className="drw-panel__ok">상자를 놓으면 연결·전압·반 구성·정격을 확인해 알려 줍니다.</p>
+          <p className="drw-panel__ok">{t('상자를 놓으면 연결·전압·반 구성·정격을 확인해 알려 줍니다.')}</p>
         ) : list.length === 0 ? (
-          <p className="drw-panel__ok">지금 단선도에서 규칙에 걸리는 곳이 없습니다. 상자를 누르면 제품과 반 안 구성을 고를 수 있습니다.</p>
+          <p className="drw-panel__ok">{t('지금 단선도에서 규칙에 걸리는 곳이 없습니다. 상자를 누르면 제품과 반 안 구성을 고를 수 있습니다.')}</p>
         ) : (
           <IssueList issues={list} onApply={onApply} onGo={(id) => onSelect({ type: 'node', id })} />
         )}
@@ -1278,35 +1293,35 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
   const pt = n.kind === 'panel' ? panelTypeById(n.eq) : undefined;
   const e = n.eq ? eqById(n.eq) : undefined;
   return (
-    <aside className="drw-panel" aria-label={`${title} 상자`} data-testid="draw-panel">
+    <aside className="drw-panel" aria-label={t('{name} 상자', { name: title })} data-testid="draw-panel">
       <div className="drw-panel__top">
         <h2 className="drw-panel__title">{title}</h2>
-        <button type="button" className="drw-done" onClick={onDone} data-testid="draw-edit-done" title="편집 끝내기 (Esc)">
-          완료
+        <button type="button" className="drw-done" onClick={onDone} data-testid="draw-edit-done" title={t('편집 끝내기 (Esc)')}>
+          {t('완료')}
         </button>
       </div>
       <p className="drw-panel__meta">
-        {n.kind === 'panel' ? pt?.hint : n.kind === 'bus' ? '여러 선이 붙는 모선' : n.kind === 'source' ? '전원 — 단선도의 시작점' : e ? `${LAYER_LABELS[e.layer]} · ${e.voltage}` : ''}
+        {n.kind === 'panel' ? pt?.hint : n.kind === 'bus' ? t('여러 선이 붙는 모선') : n.kind === 'source' ? t('전원 — 단선도의 시작점') : e ? `${t(LAYER_LABELS[e.layer])} · ${e.voltage}` : ''}
       </p>
       {e && n.kind === 'equipment' && <CoverageBadge coverage={e.coverage} />}
 
       <label className="drw-field">
-        이름
+        {t('이름')}
         <input value={n.label ?? ''} placeholder={title} maxLength={30} onChange={(ev) => set({ label: ev.target.value || undefined })} data-testid="draw-label" />
       </label>
 
       {tr ? (
         <div className="drw-fields">
           <label className="drw-field">
-            1차 전압
+            {t('1차 전압')}
             <VoltageSelect value={n.hv} onChange={(v) => set({ hv: v })} testId="draw-hv" />
           </label>
           <label className="drw-field">
-            2차 전압
+            {t('2차 전압')}
             <VoltageSelect value={n.lv} onChange={(v) => set({ lv: v })} testId="draw-lv" />
           </label>
           <label className="drw-field">
-            용량 (kVA)
+            {t('용량 (kVA)')}
             <input type="number" min={10} step={50} value={n.kVA ?? ''} onChange={(ev) => set({ kVA: Math.max(1, Number(ev.target.value) || 0) })} data-testid="draw-kva" />
           </label>
           <label className="drw-field">
@@ -1316,31 +1331,31 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
         </div>
       ) : !offline ? (
         <label className="drw-field">
-          전압
+          {t('전압')}
           <VoltageSelect value={n.v} onChange={(v) => set({ v })} testId="draw-voltage" />
         </label>
       ) : (
-        <p className="drw-panel__note">계전기·계측기·감시 기기는 PT·CT나 통신으로 연결되므로 선을 잇지 않아도 됩니다.</p>
+        <p className="drw-panel__note">{t('계전기·계측기·감시 기기는 PT·CT나 통신으로 연결되므로 선을 잇지 않아도 됩니다.')}</p>
       )}
 
       {n.kind === 'bus' ? (
         <label className="drw-field">
-          모선 길이 (px)
+          {t('모선 길이 (px)')}
           <input type="number" min={160} max={2000} step={20} value={n.w ?? 420} onChange={(ev) => set({ w: Math.min(2000, Math.max(160, Number(ev.target.value) || 420)) })} data-testid="draw-bus-w" />
         </label>
       ) : (
-        <div className="drw-fields drw-size" role="group" aria-label="상자 크기">
+        <div className="drw-fields drw-size" role="group" aria-label={t('상자 크기')}>
           <label className="drw-field">
-            너비 (px)
+            {t('너비 (px)')}
             <input type="number" min={SIZE_MIN.w} max={SIZE_MAX.w} step={20} value={nodeSize(n).w} onChange={(ev) => set({ w: Math.min(SIZE_MAX.w, Math.max(SIZE_MIN.w, Number(ev.target.value) || defaultSize(n.kind).w)) })} data-testid="draw-w" />
           </label>
           <label className="drw-field">
-            높이 (px)
+            {t('높이 (px)')}
             <input type="number" min={SIZE_MIN.h} max={SIZE_MAX.h} step={20} value={nodeSize(n).h} onChange={(ev) => set({ h: Math.min(SIZE_MAX.h, Math.max(SIZE_MIN.h, Number(ev.target.value) || defaultSize(n.kind).h)) })} data-testid="draw-h" />
           </label>
           {(n.w || n.h) && (
-            <button type="button" className="drw-size__reset" onClick={() => set({ w: undefined, h: undefined }, '상자 크기를 기본으로 되돌렸습니다')} data-testid="draw-size-reset">
-              기본 크기
+            <button type="button" className="drw-size__reset" onClick={() => set({ w: undefined, h: undefined }, t('상자 크기를 기본으로 되돌렸습니다'))} data-testid="draw-size-reset">
+              {t('기본 크기')}
             </button>
           )}
         </div>
@@ -1348,9 +1363,9 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
 
       {products.length > 0 && (
         <label className="drw-field">
-          {n.kind === 'panel' ? '반 제품 (함체)' : '자사 제품'}
+          {n.kind === 'panel' ? t('반 제품 (함체)') : t('자사 제품')}
           <select value={n.product ?? ''} onChange={(ev) => set({ product: ev.target.value || undefined })} data-testid="draw-product">
-            <option value="">(제품 고르기)</option>
+            <option value="">{t('(제품 고르기)')}</option>
             {products.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} — {fitNote(p.id, tr ? n.hv : n.v, specs).text}
@@ -1361,7 +1376,7 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
       )}
       {n.product && (
         <p className="drw-panel__link">
-          <Link to={`/product/${encodeURIComponent(n.product)}`}>제품 상세 보기 →</Link>
+          <Link to={`/product/${encodeURIComponent(n.product)}`}>{t('제품 상세 보기')} →</Link>
         </p>
       )}
       {n.kind === 'equipment' && n.eq && (
@@ -1369,8 +1384,8 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
       )}
       {n.kind === 'equipment' && n.eq && !tr && !offline && (
         <label className="drw-field">
-          부하 (kW, 1대)
-          <input type="number" min={0} step={0.1} value={n.loadKW ?? ''} placeholder="예: 15" onChange={(ev) => set({ loadKW: Number(ev.target.value) > 0 ? Math.min(1_000_000, Number(ev.target.value)) : undefined })} data-testid="draw-load" />
+          {t('부하 (kW, 1대)')}
+          <input type="number" min={0} step={0.1} value={n.loadKW ?? ''} placeholder={t('예: 15')} onChange={(ev) => set({ loadKW: Number(ev.target.value) > 0 ? Math.min(1_000_000, Number(ev.target.value)) : undefined })} data-testid="draw-load" />
         </label>
       )}
       {(tr || n.kind === 'panel') && (() => {
@@ -1379,51 +1394,55 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
         const pct = tr ? transformerLoadPct(d, n) : undefined;
         return (
           <p className="drw-panel__note" data-testid="draw-downstream">
-            아래쪽 합산 부하 {kw.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}kW{pct !== undefined ? ` · 변압기 부하율 약 ${Math.round(pct)}% (역률 0.9)` : ''}
+            {t('아래쪽 합산 부하 {kw}kW', { kw: kw.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) })}
+            {pct !== undefined ? t(' · 변압기 부하율 약 {pct}% (역률 0.9)', { pct: Math.round(pct) }) : ''}
           </p>
         );
       })()}
 
       {pt && <PanelItems d={d} n={n} specs={specs} issues={issues} onCommit={onCommit} onApply={onApply} onOpen={() => onOpenPanel(n.id)} />}
 
-      <h3 className="drw-panel__h">확인할 점</h3>
-      {list.length === 0 ? <p className="drw-panel__ok">이 상자에는 확인할 점이 없습니다.</p> : <IssueList issues={list} onApply={onApply} />}
+      <h3 className="drw-panel__h">{t('확인할 점')}</h3>
+      {list.length === 0 ? <p className="drw-panel__ok">{t('이 상자에는 확인할 점이 없습니다.')}</p> : <IssueList issues={list} onApply={onApply} />}
 
-      <h3 className="drw-panel__h">연결 {conns.length}</h3>
+      <h3 className="drw-panel__h">
+        {t('연결')} {conns.length}
+      </h3>
       {guide && guide.from === n.id && (
         <div className="drw-guide" data-testid="draw-guide">
           <p className="drw-guide__h">
-            {conns.length === 0 ? '아직 이어지지 않았습니다. ' : ''}이을 수 있는 곳 <b>{guide.ok.length}</b>
-            {guide.blocked.length > 0 && <span className="drw-guide__muted"> · 이을 수 없는 곳 {guide.blocked.length}</span>}
+            {conns.length === 0 ? `${t('아직 이어지지 않았습니다.')} ` : ''}
+            {t('이을 수 있는 곳')} <b>{guide.ok.length}</b>
+            {guide.blocked.length > 0 && <span className="drw-guide__muted"> · {t('이을 수 없는 곳 {n}', { n: guide.blocked.length })}</span>}
           </p>
           {guide.ok.length > 0 ? (
             <ul className="drw-guide__list">
-              {guide.ok.slice(0, 6).map((t) => {
+              {guide.ok.slice(0, 6).map((tg) => {
                 return (
-                  <li key={t.id}>
-                    <span>{t.title}</span>
+                  <li key={tg.id}>
+                    <span>{tg.title}</span>
                     <button
                       type="button"
                       onClick={() => {
                         // 아직 아무 데도 안 이어진 상자(새로 놓은 상자)는 위 상자 바로 밑 빈 자리로 옮겨 선이 곧게
-                        const linked = connect(d, n.id, t.id);
+                        const linked = connect(d, n.id, tg.id);
                         const ne = linked.edges[linked.edges.length - 1];
-                        onCommit(conns.length === 0 && ne && ne.to === n.id ? placeBelow(linked, n.id, ne.from) : linked, `'${title}'와 '${t.title}'을(를) 이었습니다`);
+                        onCommit(conns.length === 0 && ne && ne.to === n.id ? placeBelow(linked, n.id, ne.from) : linked, t("'{a}'와 '{b}'을(를) 이었습니다", { a: title, b: tg.title }));
                       }}
-                      data-testid={`draw-guide-link-${t.id}`}
+                      data-testid={`draw-guide-link-${tg.id}`}
                     >
-                      잇기
+                      {t('잇기')}
                     </button>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="drw-guide__muted">지금 단선도에는 이 상자와 전압이 맞는 곳이 없습니다. 전압이 맞는 모선·변압기를 먼저 놓아 보세요.</p>
+            <p className="drw-guide__muted">{t('지금 단선도에는 이 상자와 전압이 맞는 곳이 없습니다. 전압이 맞는 모선·변압기를 먼저 놓아 보세요.')}</p>
           )}
           {guide.blocked.length > 0 && (
             <p className="drw-guide__muted" data-testid="draw-guide-blocked">
-              예: {guide.blocked[0].title} — {guide.blocked[0].reason}
+              {t('예:')} {guide.blocked[0].title} — {guide.blocked[0].reason}
             </p>
           )}
         </div>
@@ -1435,11 +1454,11 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
             return (
               <li key={c.id}>
                 <span>
-                  {c.from === n.id ? '아래로 → ' : '위에서 ← '}
+                  {c.from === n.id ? `${t('아래로')} → ` : `${t('위에서')} ← `}
                   {other ? nodeTitle(other) : '?'}
                 </span>
-                <button type="button" onClick={() => onCommit(removeEdge(d, c.id), '선을 지웠습니다')} aria-label={`${other ? nodeTitle(other) : ''} 선 지우기`}>
-                  지우기
+                <button type="button" onClick={() => onCommit(removeEdge(d, c.id), t('선을 지웠습니다'))} aria-label={t('{name} 선 지우기', { name: other ? nodeTitle(other) : '' })}>
+                  {t('지우기')}
                 </button>
               </li>
             );
@@ -1449,14 +1468,14 @@ function Inspector({ d, node, edge, issues, specs, onCommit, onApply, onSelect, 
       <div className="drw-panel__actions">
         {!offline && (
           <button type="button" className="btn btn--secondary btn--sm" onClick={() => onConnect(n.id)} data-testid="draw-connect">
-            연결하기
+            {t('연결하기')}
           </button>
         )}
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(removeNode(d, n.id), `'${title}'을(를) 지웠습니다`)} data-testid="draw-node-delete">
-          상자 지우기
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(removeNode(d, n.id), t("'{name}'을(를) 지웠습니다", { name: title }))} data-testid="draw-node-delete">
+          {t('상자 지우기')}
         </button>
         <button type="button" className="btn btn--primary btn--sm" onClick={onDone} data-testid="draw-edit-done-bottom">
-          완료
+          {t('완료')}
         </button>
       </div>
     </aside>
@@ -1476,12 +1495,12 @@ function EdgeFeeder({ d, edge, specs, onCommit }: { d: Diagram; edge: DEdge; spe
   const plan = feederPlan(d, edge);
   return (
     <div className="drw-feeder" data-testid="draw-feeder">
-      <h3 className="drw-panel__h">피더</h3>
+      <h3 className="drw-panel__h">{t('피더')}</h3>
       {feederItems.length > 0 && (
         <label className="drw-field">
-          보내는 회로 ({a ? nodeTitle(a) : ''})
+          {t('보내는 회로')} ({a ? nodeTitle(a) : ''})
           <select value={edge.feeder ?? ''} onChange={(e) => set({ feeder: e.target.value || undefined })} data-testid="draw-feeder-item">
-            <option value="">{fm?.auto ? `자동: ${[fm.item.name, eqName(fm.item.eq), fm.item.amps ? `${fm.item.amps}A` : ''].filter(Boolean).join(' · ')}` : '(자동으로 정할 회로 없음)'}</option>
+            <option value="">{fm?.auto ? `${t('자동')}: ${[fm.item.name, eqName(fm.item.eq), fm.item.amps ? `${fm.item.amps}A` : ''].filter(Boolean).join(' · ')}` : t('(자동으로 정할 회로 없음)')}</option>
             {feederItems.map((i) => (
               <option key={i.id} value={i.id}>
                 {[i.name, eqName(i.eq), i.amps ? `${i.amps}A` : ''].filter(Boolean).join(' · ')}
@@ -1492,9 +1511,9 @@ function EdgeFeeder({ d, edge, specs, onCommit }: { d: Diagram; edge: DEdge; spe
       )}
       <div className="drw-fields">
         <label className="drw-field">
-          전선 (SQ)
+          {t('전선 (SQ)')}
           <select value={edge.cable ?? ''} onChange={(e) => set({ cable: Number(e.target.value) || undefined })} data-testid="draw-feeder-cable">
-            <option value="">{feederA && recommendCable(feederA) ? `권장 ${recommendCable(feederA)}SQ` : '(모름)'}</option>
+            <option value="">{feederA && recommendCable(feederA) ? t('권장 {c}SQ', { c: recommendCable(feederA)! }) : t('(모름)')}</option>
             {CABLE_SIZES.map((c) => (
               <option key={c.mm2} value={c.mm2}>
                 {c.mm2}SQ
@@ -1503,15 +1522,16 @@ function EdgeFeeder({ d, edge, specs, onCommit }: { d: Diagram; edge: DEdge; spe
           </select>
         </label>
         <label className="drw-field">
-          길이 (m)
+          {t('길이 (m)')}
           <input type="number" min={0} step={1} value={edge.lengthM ?? ''} onChange={(e) => set({ lengthM: Number(e.target.value) > 0 ? Math.min(5000, Number(e.target.value)) : undefined })} data-testid="draw-feeder-length" />
         </label>
       </div>
       {plan && (
         <div className="drw-feeder__plan" data-testid="draw-feeder-plan">
           <p className="drw-panel__note">
-            제안: 보내는 회로 {plan.amps}A{plan.item ? ` (${plan.item.name || eqName(plan.item.eq)} 올림)` : ' (새 MCCB 회로)'}
-            {plan.cable ? ` · 피더 전선 ${plan.cable}SQ` : ''} — 아래 {b?.kind === 'panel' ? '반 주차단기의 1.6배' : '부하 전류의 1.25배'} 기준
+            {t('제안: 보내는 회로 {a}A', { a: plan.amps })}
+            {plan.item ? t(' ({name} 올림)', { name: plan.item.name || eqName(plan.item.eq) }) : t(' (새 MCCB 회로)')}
+            {plan.cable ? t(' · 피더 전선 {c}SQ', { c: plan.cable }) : ''} — {b?.kind === 'panel' ? t('아래 반 주차단기의 1.6배 기준') : t('아래 부하 전류의 1.25배 기준')}
           </p>
           <button
             type="button"
@@ -1520,29 +1540,33 @@ function EdgeFeeder({ d, edge, specs, onCommit }: { d: Diagram; edge: DEdge; spe
             onClick={() => {
               const fixes: DFix[] = pinFeederFixes(d, edge, plan.src, plan.item, plan.amps, {
                 cable: plan.cable,
-                name: b ? `${nodeTitle(b)} 피더` : undefined,
+                name: b ? t('{b} 피더', { b: nodeTitle(b) }) : undefined,
                 variantOf: (p, amps) => variantFor(p, amps, specs)?.id,
               });
-              onCommit(applyDFix(d, { type: 'multi', fixes }), '피더 정격·전선을 제안대로 맞췄습니다');
+              onCommit(applyDFix(d, { type: 'multi', fixes }), t('피더 정격·전선을 제안대로 맞췄습니다'));
             }}
             data-testid="draw-feeder-apply"
           >
-            {plan.enough ? '이미 충분합니다' : '제안대로 맞추기'}
+            {plan.enough ? t('이미 충분합니다') : t('제안대로 맞추기')}
           </button>
         </div>
       )}
       {vd !== undefined && (
         <p className="drw-panel__note" data-testid="draw-feeder-vd">
-          간선 전압강하 약 {vd.toFixed(1)}% (아래쪽 합산 부하 기준)
+          {t('간선 전압강하 약 {vd}% (아래쪽 합산 부하 기준)', { vd: vd.toFixed(1) })}
         </p>
       )}
       {b?.kind === 'panel' && sc && (
         <p className="drw-panel__note" data-testid="draw-feeder-isc">
           {sc.kind === 'ok'
-            ? `'${nodeTitle(b)}' 예상 단락전류 약 ${sc.ka.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}kA${sc.feeders ? ` (피더 전선 ${sc.feeders}구간 반영)` : ''}`
+            ? t("'{name}' 예상 단락전류 약 {ka}kA{more}", {
+                name: nodeTitle(b),
+                ka: sc.ka.toLocaleString('ko-KR', { maximumFractionDigits: 1 }),
+                more: sc.feeders ? t(' (피더 전선 {n}구간 반영)', { n: sc.feeders }) : '',
+              })
             : sc.kind === 'missing'
-              ? '전선 굵기와 길이를 넣으면 아래 반의 예상 단락전류를 계산합니다.'
-              : '위쪽에 변압기가 없어 단락전류를 계산하지 않습니다.'}
+              ? t('전선 굵기와 길이를 넣으면 아래 반의 예상 단락전류를 계산합니다.')
+              : t('위쪽에 변압기가 없어 단락전류를 계산하지 않습니다.')}
         </p>
       )}
     </div>
@@ -1552,7 +1576,7 @@ function EdgeFeeder({ d, edge, specs, onCommit }: { d: Diagram; edge: DEdge; spe
 function VoltageSelect({ value, onChange, testId }: { value?: VoltageId; onChange: (v: VoltageId) => void; testId: string }) {
   return (
     <select value={value ?? ''} onChange={(e) => onChange(e.target.value as VoltageId)} data-testid={testId}>
-      {!value && <option value="">(전압 없음)</option>}
+      {!value && <option value="">{t('(전압 없음)')}</option>}
       {VOLTAGES.map((v) => (
         <option key={v.id} value={v.id}>
           {v.label}
@@ -1562,14 +1586,14 @@ function VoltageSelect({ value, onChange, testId }: { value?: VoltageId; onChang
   );
 }
 
-function QtyField({ value, onChange, testId, label = '수량' }: { value: number; onChange: (q: number) => void; testId: string; label?: string }) {
+function QtyField({ value, onChange, testId, label = t('수량') }: { value: number; onChange: (q: number) => void; testId: string; label?: string }) {
   return (
     <div className="drw-qty" role="group" aria-label={label}>
-      <button type="button" aria-label={`${label} 줄이기`} disabled={value <= 1} onClick={() => onChange(value - 1)}>
+      <button type="button" aria-label={t('{label} 줄이기', { label })} disabled={value <= 1} onClick={() => onChange(value - 1)}>
         −
       </button>
       <input type="number" min={1} max={QTY_MAX} aria-label={label} value={value} onChange={(e) => onChange(Math.min(QTY_MAX, Math.max(1, Number(e.target.value) || 1)))} data-testid={testId} />
-      <button type="button" aria-label={`${label} 늘리기`} disabled={value >= QTY_MAX} onClick={() => onChange(value + 1)}>
+      <button type="button" aria-label={t('{label} 늘리기', { label })} disabled={value >= QTY_MAX} onClick={() => onChange(value + 1)}>
         ＋
       </button>
     </div>
@@ -1585,12 +1609,12 @@ function PanelItems({ d, n, specs, issues, onCommit, onApply, onOpen }: { d: Dia
   return (
     <section className="drw-items" aria-labelledby={`drw-items-${n.id}`} data-testid="draw-items">
       <h3 id={`drw-items-${n.id}`} className="drw-panel__h">
-        반 안 구성 <small>{items.length}종 · {items.reduce((s, i) => s + (i.qty ?? 1), 0)}개</small>
+        {t('반 안 구성')} <small>{t('{k}종 · {n}개', { k: items.length, n: items.reduce((s, i) => s + (i.qty ?? 1), 0) })}</small>
       </h3>
       <button type="button" className="btn btn--primary btn--sm drw-items__open" onClick={onOpen} data-testid="draw-panel-open">
-        반 안 구성 열기 (회로표·결선도)
+        {t('반 안 구성 열기 (회로표·결선도)')}
       </button>
-      {items.length === 0 && <p className="drw-panel__note">비어 있습니다. 아래에서 기기를 넣으세요.</p>}
+      {items.length === 0 && <p className="drw-panel__note">{t('비어 있습니다. 아래에서 기기를 넣으세요.')}</p>}
       <ol className="drw-items__list">
         {items.map((it, idx) => {
           const own = issues.filter((i) => i.node === n.id && i.item === it.id && i.severity !== 'info');
@@ -1601,16 +1625,16 @@ function PanelItems({ d, n, specs, issues, onCommit, onApply, onOpen }: { d: Dia
               <div className="drw-item__head">
                 <b>
                   {eqName(it.eq)}
-                  {isMain && <span className="drw-item__tag">주차단기</span>}
+                  {isMain && <span className="drw-item__tag">{t('주차단기')}</span>}
                 </b>
                 <span className="drw-item__tools">
-                  <button type="button" aria-label="위로" disabled={idx === 0} onClick={() => onCommit(moveItem(d, n.id, it.id, -1))}>
+                  <button type="button" aria-label={t('위로')} disabled={idx === 0} onClick={() => onCommit(moveItem(d, n.id, it.id, -1))}>
                     ↑
                   </button>
-                  <button type="button" aria-label="아래로" disabled={idx === items.length - 1} onClick={() => onCommit(moveItem(d, n.id, it.id, 1))}>
+                  <button type="button" aria-label={t('아래로')} disabled={idx === items.length - 1} onClick={() => onCommit(moveItem(d, n.id, it.id, 1))}>
                     ↓
                   </button>
-                  <button type="button" aria-label={`${eqName(it.eq)} 빼기`} onClick={() => onCommit(removeItem(d, n.id, it.id), `${eqName(it.eq)}을(를) 뺐습니다`)} data-testid="draw-item-remove">
+                  <button type="button" aria-label={t('{name} 빼기', { name: eqName(it.eq) })} onClick={() => onCommit(removeItem(d, n.id, it.id), t('{name}을(를) 뺐습니다', { name: eqName(it.eq) }))} data-testid="draw-item-remove">
                     ✕
                   </button>
                 </span>
@@ -1620,8 +1644,8 @@ function PanelItems({ d, n, specs, issues, onCommit, onApply, onOpen }: { d: Dia
               )}
               <div className="drw-item__row">
                 {products.length > 0 ? (
-                  <select aria-label={`${eqName(it.eq)} 제품`} value={it.product ?? ''} onChange={(e) => onCommit(updateItem(d, n.id, it.id, { product: e.target.value || undefined }))} data-testid="draw-item-product">
-                    <option value="">(제품 고르기)</option>
+                  <select aria-label={t('{name} 제품', { name: eqName(it.eq) })} value={it.product ?? ''} onChange={(e) => onCommit(updateItem(d, n.id, it.id, { product: e.target.value || undefined }))} data-testid="draw-item-product">
+                    <option value="">{t('(제품 고르기)')}</option>
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name} — {fitNote(p.id, n.v, specs).text}
@@ -1629,9 +1653,9 @@ function PanelItems({ d, n, specs, issues, onCommit, onApply, onOpen }: { d: Dia
                     ))}
                   </select>
                 ) : (
-                  <span className="drw-item__none">{eqById(it.eq)?.coverage === 'owned' ? '개별 제품 없음' : '자사 제품 없음'}</span>
+                  <span className="drw-item__none">{eqById(it.eq)?.coverage === 'owned' ? t('개별 제품 없음') : t('자사 제품 없음')}</span>
                 )}
-                <QtyField value={it.qty ?? 1} onChange={(q) => onCommit(setItemQty(d, n.id, it.id, q))} testId="draw-item-qty" label={`${eqName(it.eq)} 수량`} />
+                <QtyField value={it.qty ?? 1} onChange={(q) => onCommit(setItemQty(d, n.id, it.id, q))} testId="draw-item-qty" label={t('{name} 수량', { name: eqName(it.eq) })} />
               </div>
               {own.length > 0 && <IssueList issues={own} onApply={onApply} compact />}
             </li>
@@ -1640,7 +1664,7 @@ function PanelItems({ d, n, specs, issues, onCommit, onApply, onOpen }: { d: Dia
       </ol>
       <div className="drw-items__add">
         <label>
-          <span className="visually-hidden">넣을 기기</span>
+          <span className="visually-hidden">{t('넣을 기기')}</span>
           <select value={add} onChange={(e) => setAdd(e.target.value)} data-testid="draw-item-add-eq">
             {pt.accepts.map((id) => (
               <option key={id} value={id}>
@@ -1649,8 +1673,8 @@ function PanelItems({ d, n, specs, issues, onCommit, onApply, onOpen }: { d: Dia
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(addItem(d, n.id, add), `${eqName(add)}을(를) 넣었습니다`)} data-testid="draw-item-add">
-          ＋ 넣기
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => onCommit(addItem(d, n.id, add), t('{name}을(를) 넣었습니다', { name: eqName(add) }))} data-testid="draw-item-add">
+          ＋ {t('넣기')}
         </button>
       </div>
     </section>
@@ -1666,19 +1690,20 @@ function ReviewPanel({ review: rv, onClose, onApply, onGo, onPrint }: { review: 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  const mark = { pass: '통과', warn: '확인', fail: '고칠 점' } as const;
+  const mark = { pass: t('통과'), warn: t('확인@@review'), fail: t('고칠 점') } as const;
   const sy = rv.system;
+  const loc = currentLang() === 'en' ? 'en-US' : 'ko-KR';
   return (
     <div className="drw-review__backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="drw-review" role="dialog" aria-modal="true" aria-labelledby="drw-review-h" tabIndex={-1} ref={ref} data-testid="draw-review-panel">
         <div className="drw-review__head">
-          <h2 id="drw-review-h">단선도 검토</h2>
+          <h2 id="drw-review-h">{t('단선도 검토')}</h2>
           <div className="drw-review__actions">
             <button type="button" className="btn btn--secondary btn--sm" onClick={() => onPrint(rv)} data-testid="draw-review-print">
-              검토서 인쇄
+              {t('검토서 인쇄')}
             </button>
             <button type="button" className="drw-done" onClick={onClose} data-testid="draw-review-close">
-              닫기
+              {t('닫기')}
             </button>
           </div>
         </div>
@@ -1699,29 +1724,37 @@ function ReviewPanel({ review: rv, onClose, onApply, onGo, onPrint }: { review: 
         </ol>
         <div className="drw-review__grid">
           <section>
-            <h3>계통 요약</h3>
+            <h3>{t('계통 요약')}</h3>
             <p>
-              전원 {sy.sources} · 변압기 {sy.transformers}대 (합계 {sy.totalKVA.toLocaleString('ko-KR')}kVA) · 모선 {sy.buses} · 반 {sy.panels} · 기기 {sy.equipment} · 선 {sy.lines}
+              {t('전원 {src} · 변압기 {tr}대 (합계 {kva}kVA) · 모선 {bus} · 반 {pnl} · 기기 {eq} · 선 {ln}', {
+                src: sy.sources,
+                tr: sy.transformers,
+                kva: sy.totalKVA.toLocaleString(loc),
+                bus: sy.buses,
+                pnl: sy.panels,
+                eq: sy.equipment,
+                ln: sy.lines,
+              })}
               <br />
-              입력한 부하 합계 {sy.loadKW.toLocaleString('ko-KR')}kW
+              {t('입력한 부하 합계 {kw}kW', { kw: sy.loadKW.toLocaleString(loc) })}
             </p>
           </section>
           <section data-testid="draw-review-products">
-            <h3>자사 제품 구성</h3>
+            <h3>{t('자사 제품 구성')}</h3>
             <p>
-              제품을 고른 칸 <b>{rv.products.filled}</b> / {rv.products.slots}
-              {rv.products.filled < rv.products.slots && ' — 위 도구줄 "제품 채우기"로 한 번에 채울 수 있습니다.'}
+              {t('제품을 고른 칸')} <b>{rv.products.filled}</b> / {rv.products.slots}
+              {rv.products.filled < rv.products.slots && t(' — 위 도구줄 "제품 채우기"로 한 번에 채울 수 있습니다.')}
             </p>
             {rv.products.notOwned.length > 0 ? (
               <p className="drw-review__miss">
-                자사 미보유 (타사 조달 또는 개발 필요): {rv.products.notOwned.map((x) => `${x.name}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')}
+                {t('자사 미보유 (타사 조달 또는 개발 필요)')}: {rv.products.notOwned.map((x) => `${x.name}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')}
               </p>
             ) : (
-              <p>자사 미보유 기기 없음</p>
+              <p>{t('자사 미보유 기기 없음')}</p>
             )}
           </section>
         </div>
-        <p className="drw-review__foot">기본 규칙 검토이며 설계 검토·적합성 판정이 아닙니다. 실제 정격·차단용량·보호협조는 KEC 등 설계 기준과 제품 카탈로그로 확인하세요.</p>
+        <p className="drw-review__foot">{t('기본 규칙 검토이며 설계 검토·적합성 판정이 아닙니다. 실제 정격·차단용량·보호협조는 KEC 등 설계 기준과 제품 카탈로그로 확인하세요.')}</p>
       </div>
     </div>
   );
@@ -1735,17 +1768,17 @@ function IssueList({ issues, onApply, onGo, compact }: { issues: DIssue[]; onApp
           <span className="bld-issue__icon" aria-hidden="true">
             {i.severity === 'error' ? '⛔' : i.severity === 'warn' ? '⚠' : 'ℹ'}
           </span>
-          <span className="visually-hidden">{i.severity === 'error' ? '규칙에 맞지 않음: ' : i.severity === 'warn' ? '확인 필요: ' : '안내: '}</span>
+          <span className="visually-hidden">{i.severity === 'error' ? `${t('규칙에 맞지 않음')}: ` : i.severity === 'warn' ? `${t('확인 필요')}: ` : `${t('안내')}: `}</span>
           <span className="bld-issue__msg">{i.message}</span>
           <span className="bld-issue__actions">
             {i.fix && (
-              <button type="button" className="bld-fix" onClick={() => onApply(i.fix!.fix, `제안대로 고쳤습니다: ${i.fix!.label}`)} data-testid="draw-fix">
+              <button type="button" className="bld-fix" onClick={() => onApply(i.fix!.fix, t('제안대로 고쳤습니다: {fix}', { fix: i.fix!.label }))} data-testid="draw-fix">
                 {i.fix.label}
               </button>
             )}
             {onGo && i.node && (
               <button type="button" className="bld-go" onClick={() => onGo(i.node!)}>
-                상자로
+                {t('상자로')}
               </button>
             )}
           </span>
@@ -1762,13 +1795,15 @@ function Bom({ d, specs, onCsv }: { d: Diagram; specs?: SpecsMap; onCsv: () => v
   return (
     <section className="pg-card bld-bom" aria-labelledby="drw-bom-h" data-testid="draw-bom">
       <div className="bld-bom__head">
-        <h2 id="drw-bom-h">제품 목록 {byFormat ? sums.length : rows.length}</h2>
-        <div className="bld-modes drw-bom-modes" role="group" aria-label="제품 목록 보기">
+        <h2 id="drw-bom-h">
+          {t('제품 목록')} {byFormat ? sums.length : rows.length}
+        </h2>
+        <div className="bld-modes drw-bom-modes" role="group" aria-label={t('제품 목록 보기')}>
           <button type="button" aria-pressed={!byFormat} aria-selected={!byFormat} onClick={() => setByFormat(false)} data-testid="draw-bom-rows">
-            위치별
+            {t('위치별')}
           </button>
           <button type="button" aria-pressed={byFormat} aria-selected={byFormat} onClick={() => setByFormat(true)} data-testid="draw-bom-format">
-            형식별 합계
+            {t('형식별 합계')}
           </button>
         </div>
         <div className="bld-bom__actions">
@@ -1777,19 +1812,19 @@ function Bom({ d, specs, onCsv }: { d: Diagram; specs?: SpecsMap; onCsv: () => v
               type="button"
               className="btn btn--secondary btn--sm"
               onClick={() => {
-                downloadText(`회로표_${d.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}.csv`, scheduleCsv(d, specs, todayIso()), 'text/csv;charset=utf-8');
-                announce('모든 반의 회로표 CSV를 내려받았습니다');
+                downloadText(`${t('회로표@@filename')}_${d.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}.csv`, scheduleCsv(d, specs, todayIso()), 'text/csv;charset=utf-8');
+                announce(t('모든 반의 회로표 CSV를 내려받았습니다'));
               }}
               data-testid="draw-schedule-csv"
             >
-              회로표 CSV (모든 반)
+              {t('회로표 CSV (모든 반)')}
             </button>
           )}
           <button type="button" className="btn btn--secondary btn--sm" onClick={onCsv} data-testid="draw-csv">
-            CSV 내려받기
+            {t('CSV 내려받기')}
           </button>
           <button type="button" className="btn btn--secondary btn--sm" onClick={() => window.print()}>
-            인쇄
+            {t('인쇄')}
           </button>
         </div>
       </div>
@@ -1798,18 +1833,18 @@ function Bom({ d, specs, onCsv }: { d: Diagram; specs?: SpecsMap; onCsv: () => v
           <table className="bld-table" data-testid="draw-bom-format-table">
             <thead>
               <tr>
-                <th scope="col">기기</th>
-                <th scope="col">형식 (발주용)</th>
-                <th scope="col">보유 상태</th>
-                <th scope="col">수량</th>
-                <th scope="col">위치</th>
+                <th scope="col">{t('기기')}</th>
+                <th scope="col">{t('형식 (발주용)')}</th>
+                <th scope="col">{t('보유 상태')}</th>
+                <th scope="col">{t('수량')}</th>
+                <th scope="col">{t('위치')}</th>
               </tr>
             </thead>
             <tbody>
               {sums.map((r) => (
                 <tr key={r.key}>
                   <td>{r.equipment}</td>
-                  <td>{r.format || '(제품 미선택)'}</td>
+                  <td>{r.format || t('(제품 미선택)')}</td>
                   <td>{r.coverage}</td>
                   <td>{r.qty}</td>
                   <td>{r.where.join(', ')}</td>
@@ -1821,12 +1856,12 @@ function Bom({ d, specs, onCsv }: { d: Diagram; specs?: SpecsMap; onCsv: () => v
           <table className="bld-table">
             <thead>
               <tr>
-                <th scope="col">위치</th>
-                <th scope="col">기기</th>
-                <th scope="col">보유 상태</th>
-                <th scope="col">선택 제품</th>
-                <th scope="col">형식 (발주용)</th>
-                <th scope="col">수량</th>
+                <th scope="col">{t('위치')}</th>
+                <th scope="col">{t('기기')}</th>
+                <th scope="col">{t('보유 상태')}</th>
+                <th scope="col">{t('선택 제품')}</th>
+                <th scope="col">{t('형식 (발주용)')}</th>
+                <th scope="col">{t('수량')}</th>
               </tr>
             </thead>
             <tbody>

@@ -1,3 +1,4 @@
+import { t, tTable } from '../../lib/i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import type { Coverage, Product } from '../../lib/schema';
@@ -41,12 +42,12 @@ const MAX_PRODUCTS = 8;
 
 /** 패널 헤더 커버리지 문구 */
 function pillText(coverage: Coverage, productCount: number, confirmed: boolean, relatedCount = 0): string {
-  if (coverage === 'missing') return confirmed ? '미보유 · 보완 확정' : '미보유 · 보완 후보';
+  if (coverage === 'missing') return confirmed ? t('미보유 · 보완 확정') : t('미보유 · 보완 후보');
   const base = COVERAGE_LABELS[coverage];
   if (coverage !== 'owned' && coverage !== 'partial') return base;
-  if (productCount > 0) return `${base} · 제품 ${productCount}개`;
+  if (productCount > 0) return `${base} · ${t('제품 {n}개', { n: productCount })}`;
   // 시스템·솔루션 기기: 개별 제품 대신 공식 제품군의 관련 제품 수 (2026-11-19 사용자)
-  return relatedCount > 0 ? `${base} · 관련 제품 ${relatedCount}개` : base;
+  return relatedCount > 0 ? `${base} · ${t('관련 제품 {n}개', { n: relatedCount })}` : base;
 }
 
 
@@ -92,8 +93,8 @@ function representative(products: Product[]): Product | undefined {
 type SheetSize = 'peek' | 'half' | 'full';
 type SheetHistoryState = Omit<PanelHistoryState, 'sheet'> & { sheet?: 'expanded' | 'half' };
 const SHEET_NEXT: Record<SheetSize, SheetSize> = { peek: 'half', half: 'full', full: 'peek' };
-const SHEET_TOGGLE_TEXT: Record<SheetSize, string> = { peek: '더 보기', half: '전체 보기', full: '시트 줄이기' };
-const SHEET_SIZE_NAME: Record<SheetSize, string> = { peek: '요약', half: '반', full: '전체' };
+const SHEET_TOGGLE_TEXT: Record<SheetSize, string> = tTable({ peek: '더 보기', half: '전체 보기', full: '시트 줄이기' });
+const SHEET_SIZE_NAME: Record<SheetSize, string> = tTable({ peek: '요약', half: '반', full: '전체' });
 
 /**
  * 패널 고정 버튼 줄의 "비교에 담기 ↔ ✓ 담김 n/4" (P1). 누르면 빼기, 상태는 aria-pressed.
@@ -114,7 +115,7 @@ function PanelDescription({ eq }: { eq: Parameters<typeof EquipmentOverview>[0][
     <section className="dp-section dp-descsec" aria-labelledby="dp-desc-title">
       <div className="dp-descsec__head">
         <h3 id="dp-desc-title" className="dp-label">
-          설명
+          {t('설명')}
         </h3>
         {canExpand && (
           <button
@@ -125,7 +126,7 @@ function PanelDescription({ eq }: { eq: Parameters<typeof EquipmentOverview>[0][
             data-testid="detail-desc-toggle"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? '접기' : '펼치기'}
+            {open ? t('접기') : t('펼치기')}
           </button>
         )}
       </div>
@@ -158,8 +159,8 @@ function EmptyPanel() {
           type="button"
           className="detail-panel-rail__btn"
           aria-expanded={false}
-          aria-label="상세 정보 창 열기"
-          title="상세 정보 창 열기"
+          aria-label={t('상세 정보 창 열기')}
+          title={t('상세 정보 창 열기')}
           data-testid="panel-rail-open"
           onClick={() => {
             pending.current = 'title';
@@ -168,7 +169,7 @@ function EmptyPanel() {
         >
           <span aria-hidden="true">‹</span>
           <span className="detail-panel-rail__label" aria-hidden="true">
-            상세
+            {t('상세')}
           </span>
         </button>
       </div>
@@ -178,13 +179,13 @@ function EmptyPanel() {
     <aside className="detail-panel detail-panel--empty detail-panel--side" aria-labelledby={PANEL_TITLE_ID} data-testid="detail-panel-empty">
       <div className="dp-head">
         <h2 id={PANEL_TITLE_ID} className="dp-empty-title" tabIndex={-1}>
-          상세 정보
+          {t('상세 정보')}
         </h2>
         <button
           type="button"
           className="dp-close"
-          aria-label="상세 정보 창 접기"
-          title="접기"
+          aria-label={t('상세 정보 창 접기')}
+          title={t('접기')}
           aria-expanded
           data-testid="panel-rail-close"
           onClick={() => {
@@ -195,8 +196,8 @@ function EmptyPanel() {
           ›
         </button>
       </div>
-      <p>계통도에서 기기를 누르면 역할·자사 제품·데이터시트가 여기에 표시됩니다.</p>
-      <p className="dp-muted">키보드: Tab 으로 기기 이동, Enter 로 선택, Esc 로 닫기</p>
+      <p>{t('계통도에서 기기를 누르면 역할·자사 제품·데이터시트가 여기에 표시됩니다.')}</p>
+      <p className="dp-muted">{t('키보드: Tab 으로 기기 이동, Enter 로 선택, Esc 로 닫기')}</p>
     </aside>
   );
 }
@@ -225,7 +226,7 @@ export default function DetailPanel() {
     const prev = (location.state ?? {}) as Record<string, unknown>;
     const sheet: SheetHistoryState['sheet'] = v === 'full' ? 'expanded' : v === 'half' ? 'half' : undefined;
     navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: { ...prev, sheet } satisfies SheetHistoryState });
-    announce(`시트 크기: ${SHEET_SIZE_NAME[v]}`);
+    announce(t('시트 크기: {size}', { size: SHEET_SIZE_NAME[v] }));
   };
   const setEmptyPanelOpen = useUiStore((s) => s.setEmptyPanelOpen);
   const panelRef = useRef<HTMLElement>(null);
@@ -305,7 +306,7 @@ export default function DetailPanel() {
       titleFocusedRef.current = false;
       return;
     }
-    announce(`${openedName} 상세 열림`);
+    announce(t('{name} 상세 열림', { name: openedName }));
   }, [selectedId, openedName]);
 
   // 접힌 하단 시트(요약)일 때만 실측 — 펼치면 비교 바는 숨고, 사이드 패널은 바와 겹치지 않음
@@ -354,8 +355,8 @@ export default function DetailPanel() {
         <button
           type="button"
           className="dp-handle"
-          aria-label={`시트 크기 바꾸기 (지금: ${SHEET_SIZE_NAME[sheetSize]})`}
-          title="시트 크기 바꾸기"
+          aria-label={t('시트 크기 바꾸기 (지금: {size})', { size: SHEET_SIZE_NAME[sheetSize] })}
+          title={t('시트 크기 바꾸기')}
           data-testid="detail-sheet-handle"
           onClick={() => setSheetSize(SHEET_NEXT[sheetSize])}
         />
@@ -368,7 +369,7 @@ export default function DetailPanel() {
         <div className="dp-titlebox">
           <span className="dp-meta" data-testid="detail-meta">
             {layerTitle(node.layer)}
-            {placeVoltage ? ` · ${placeVoltage}` : ''} · {node.ref ? '참조 타일' : CATEGORY_LABELS[eq.category]}
+            {placeVoltage ? ` · ${placeVoltage}` : ''} · {node.ref ? t('참조 타일') : CATEGORY_LABELS[eq.category]}
           </span>
           <h2 id={PANEL_TITLE_ID} className="dp-title" data-testid="detail-title" tabIndex={-1}>
             {eq.name}
@@ -381,7 +382,7 @@ export default function DetailPanel() {
             testId="detail-coverage-badge"
           />
         </div>
-        <button type="button" className="dp-close" aria-label="상세 정보 닫기" title="닫기 (Esc)" data-testid="detail-panel-close" onClick={close}>
+        <button type="button" className="dp-close" aria-label={t('상세 정보 닫기')} title={t('닫기 (Esc)')} data-testid="detail-panel-close" onClick={close}>
           ×
         </button>
       </div>
@@ -398,24 +399,24 @@ export default function DetailPanel() {
             <PanelCompareButton id={eq.id} name={eq.name} />
             {/* 2026-11-19 사용자: 너무 작음 → 주 버튼(CI 네이비 채움, 40px·터치 44px) */}
             <ButtonLink to={`/equipment/${eq.id}`} variant="primary" size="md" className="dp-eq-link" testId="detail-eq-link">
-              기기 상세 페이지 →
+              {t('기기 상세 페이지 →')}
             </ButtonLink>
           </div>
 
           {node.ref && (
             <div className="dp-refnote" data-testid="detail-ref-note" role="note">
               <span>
-                <b>참조 타일</b>
-                {node.refLabel ? ` · ${node.refLabel}` : ''} — 같은 기기가 계통에 다시 나오는 자리입니다.
+                <b>{t('참조 타일')}</b>
+                {node.refLabel ? ` · ${node.refLabel}` : ''} — {t('같은 기기가 계통에 다시 나오는 자리입니다.')}
                 <br />
                 <span data-testid="detail-ref-origin">
-                  원래 위치: {layerTitle(eq.layer)}
+                  {t('원래 위치:')} {layerTitle(eq.layer)}
                   {eq.voltage ? ` · ${eq.voltage}` : ''} · {CATEGORY_LABELS[eq.category]}
                 </span>
               </span>
               {mainNodeId && (
                 <button type="button" className="dp-refnote__go" data-testid="detail-ref-go" onClick={() => selectFromPanel(mainNodeId)}>
-                  원래 위치로 이동 →
+                  {t('원래 위치로 이동 →')}
                 </button>
               )}
             </div>
@@ -424,7 +425,7 @@ export default function DetailPanel() {
           {/* ③ 자사 제품 목록 */}
           <section className="dp-section" aria-labelledby="dp-products-title">
             <h3 id="dp-products-title" className="dp-label">
-              {products.length > 0 ? `자사 제품 · ${products.length}개` : relatedCount > 0 ? `관련 제품 · ${relatedCount}개` : '자사 제품'}
+              {products.length > 0 ? t('자사 제품 · {n}개', { n: products.length }) : relatedCount > 0 ? t('관련 제품 · {n}개', { n: relatedCount }) : t('자사 제품')}
             </h3>
             {products.length > 0 ? (
               <>
@@ -440,7 +441,7 @@ export default function DetailPanel() {
                             </span>
                           )}
                           <strong className="dp-product__name">{p.name}</strong>
-                          <span className={n > 0 ? 'dp-product__docs' : 'dp-muted'}>{n > 0 ? `자료 ${n} →` : '→'}</span>
+                          <span className={n > 0 ? 'dp-product__docs' : 'dp-muted'}>{n > 0 ? t('자료 {n} →', { n }) : '→'}</span>
                         </Link>
                         <CompareToggle kind="product" id={p.id} name={p.name} variant="icon" />
                       </li>
@@ -449,7 +450,7 @@ export default function DetailPanel() {
                 </ul>
                 {products.length > MAX_PRODUCTS && (
                   <Link to={`/equipment/${eq.id}`} className="dp-more">
-                    외 {products.length - MAX_PRODUCTS}개 — 기기 상세 페이지에서 모두 보기 →
+                    {t('외 {n}개 — 기기 상세 페이지에서 모두 보기 →', { n: products.length - MAX_PRODUCTS })}
                   </Link>
                 )}
               </>
@@ -465,7 +466,7 @@ export default function DetailPanel() {
 
           {eq.affiliateName && (
             <p className="dp-affiliate">
-              계열사: <strong data-testid="detail-affiliate-name">{eq.affiliateName}</strong>
+              {t('계열사:')} <strong data-testid="detail-affiliate-name">{eq.affiliateName}</strong>
             </p>
           )}
 
@@ -476,7 +477,7 @@ export default function DetailPanel() {
           {rep && (
             <section className="dp-section" aria-labelledby="dp-docs-title">
               <h3 id="dp-docs-title" className="dp-label">
-                데이터시트·매뉴얼 <span className="dp-label__sub">· {rep.name}</span>
+                {t('데이터시트·매뉴얼')} <span className="dp-label__sub">· {rep.name}</span>
               </h3>
               <DocsList product={rep} max={5} testIdPrefix="detail-doc" />
             </section>
@@ -495,12 +496,12 @@ export default function DetailPanel() {
           {compact && (
             // 접힌 시트에서도 기기 상세로 바로 (2026-11-19 사용자: 기기 상세 페이지가 안 들어가짐 — 펼쳐야만 보였음)
             <ButtonLink to={`/equipment/${eq.id}`} variant="primary" size="md" className="dp-sheet-eqlink" testId="detail-eq-link-sheet">
-              기기 상세 →
+              {t('기기 상세 →')}
             </ButtonLink>
           )}
           {sheetSize === 'half' && (
             <button type="button" className="dp-shrink" data-testid="detail-sheet-shrink" onClick={() => setSheetSize('peek')}>
-              줄이기
+              {t('줄이기')}
             </button>
           )}
           <button

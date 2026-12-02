@@ -21,7 +21,8 @@ import {
   type Scenario,
 } from '../../lib/market/presets';
 import { usePresetStore } from '../../lib/market/presetStore';
-import { CONFIDENCE_LABELS } from '../../lib/market/source';
+import { CONFIDENCE_LABELS, koOriginal } from '../../lib/market/source';
+import { t } from '../../lib/i18n';
 import SourceBadge from './SourceBadge';
 import './preset.css';
 
@@ -82,7 +83,7 @@ function Counts({ rows }: { rows: ChecklistRow[] }) {
       ))}
       {scen > 0 && (
         <span className="mpre__count mpre__count--scenario">
-          <i aria-hidden="true" /> 수전 방식 추가 {scen}
+          <i aria-hidden="true" /> {t('수전 방식 추가')} {scen}
         </span>
       )}
     </p>
@@ -94,10 +95,10 @@ function Checklist({ rows }: { rows: ChecklistRow[] }) {
     <table className="mpre__table">
       <thead>
         <tr>
-          <th scope="col">등급</th>
-          <th scope="col">기기</th>
-          <th scope="col">계층</th>
-          <th scope="col">보유 상태</th>
+          <th scope="col">{t('등급')}</th>
+          <th scope="col">{t('기기')}</th>
+          <th scope="col">{t('계층')}</th>
+          <th scope="col">{t('보유 상태')}</th>
         </tr>
       </thead>
       <tbody>
@@ -105,7 +106,7 @@ function Checklist({ rows }: { rows: ChecklistRow[] }) {
           <tr key={r.eq.id} data-warn={r.warn ? 'true' : undefined}>
             <td>
               <span className={`mpre__tier mpre__tier--${markTier(r)}`}>{rowTierLabel(r)}</span>
-              {r.tier && r.scenario && <span className="mpre__plus"> +수전</span>}
+              {r.tier && r.scenario && <span className="mpre__plus"> {t('+수전')}</span>}
             </td>
             <td>
               {r.eq.name}
@@ -131,29 +132,29 @@ function PrintSheet({ preset, scenario, rows }: { preset: Preset; scenario?: Sce
   return createPortal(
     <div className="mpre-print" data-testid="preset-print">
       <h1>
-        수요처 체크리스트 — {preset.label}
-        {scenario ? ` · 수전 방식: ${scenario.label}` : ''}
+        {t('수요처 체크리스트 — {label}', { label: preset.label })}
+        {scenario ? ` · ${t('수전 방식: {label}', { label: scenario.label })}` : ''}
       </h1>
       <p>
-        출력 {todayIso()} · 기준 {preset.basis} · 보유 상태 = 제품맵 기준
+        {t('출력 {date} · 기준 {basis} · 보유 상태 = 제품맵 기준', { date: todayIso(), basis: preset.basis })}
       </p>
       {demand && (
         <p>
           {demand.label}: {demand.value.value}
-          {demand.value.unit} ({demand.value.kind === 'forecast' ? '전망' : '실적'}, {demand.value.method}
-          {demand.value.needsCheck ? ', 확인 필요' : ''})
+          {demand.value.unit} ({demand.value.kind === 'forecast' ? t('전망') : t('실적')}, {demand.value.method}
+          {demand.value.needsCheck ? `, ${t('확인 필요')}` : ''})
         </p>
       )}
       {scenario && <p>{scenario.summary}</p>}
       <table>
         <thead>
           <tr>
-            <th>등급</th>
-            <th>계층</th>
-            <th>기기</th>
-            <th>보유 상태</th>
-            <th>경고</th>
-            <th>메모</th>
+            <th>{t('등급')}</th>
+            <th>{t('계층')}</th>
+            <th>{t('기기')}</th>
+            <th>{t('보유 상태')}</th>
+            <th>{t('경고')}</th>
+            <th>{t('메모')}</th>
           </tr>
         </thead>
         <tbody>
@@ -161,14 +162,14 @@ function PrintSheet({ preset, scenario, rows }: { preset: Preset; scenario?: Sce
             <tr key={r.eq.id}>
               <td>
                 {rowTierLabel(r)}
-                {r.tier && r.scenario ? ' +수전' : ''}
+                {r.tier && r.scenario ? ` ${t('+수전')}` : ''}
               </td>
               <td>
                 {r.eq.layer} {LAYER_LABELS[r.eq.layer]}
               </td>
               <td>{r.eq.name}</td>
               <td>{COVERAGE_LABELS[r.coverage]}</td>
-              <td>{r.warn ? '⚠ 경고' : ''}</td>
+              <td>{r.warn ? `⚠ ${t('경고')}` : ''}</td>
               <td>{r.note}</td>
             </tr>
           ))}
@@ -177,7 +178,8 @@ function PrintSheet({ preset, scenario, rows }: { preset: Preset; scenario?: Sce
       <ol className="mpre-print__src">
         {sourcesOf(keys).map((s) => (
           <li key={s.url}>
-            {s.title} · 기준 {s.asof} · {CONFIDENCE_LABELS[s.confidence]} · {s.url}
+            {s.title}
+            {koOriginal()} · {t('기준 {asof}', { asof: s.asof })} · {CONFIDENCE_LABELS[s.confidence]} · {s.url}
           </li>
         ))}
       </ol>
@@ -272,13 +274,15 @@ export default function PresetPicker() {
   const choose = (p: Preset | null) => {
     if (!p) {
       clear();
-      announce('수요처 강조를 해제했습니다');
+      announce(t('수요처 강조를 해제했습니다'));
       return;
     }
     setPreset(p.id);
     const list = buildChecklist(p, p.scenarios ? scenarioById(scenarioId) : undefined, getData().equipmentTypeById);
     const w = list.filter((r) => r.warn).length;
-    announce(`${p.label} — 기기 ${list.length}종 강조${w ? `, 미보유·일부 보유 경고 ${w}종` : ''}`);
+    announce(
+      `${t('{label} — 기기 {n}종 강조', { label: p.label, n: list.length })}${w ? t(', 미보유·일부 보유 경고 {n}종', { n: w }) : ''}`,
+    );
   };
 
   const exportCsv = () => {
@@ -298,25 +302,26 @@ export default function PresetPicker() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-pressed={!!preset}
-        title="수요처·프로젝트 유형별 필요 기기 강조"
+        title={t('수요처·프로젝트 유형별 필요 기기 강조')}
         onClick={() => setOpen((o) => !o)}
       >
-        수요처{preset ? <b className="mpre__cur"> · {preset.label}</b> : ''}
+        {t('수요처')}
+        {preset ? <b className="mpre__cur"> · {preset.label}</b> : ''}
         {warns.length > 0 && (
-          <span className="mpre__warnbadge" aria-label={`경고 ${warns.length}종`}>
+          <span className="mpre__warnbadge" aria-label={t('경고 {n}종', { n: warns.length })}>
             ⚠{warns.length}
           </span>
         )}
       </button>
       {open && (
-        <div className="mpre__panel" id={panelId} role="dialog" aria-label="수요처·프로젝트 유형" data-testid="preset-panel">
+        <div className="mpre__panel" id={panelId} role="dialog" aria-label={t('수요처·프로젝트 유형')} data-testid="preset-panel">
           <div className="mpre__head">
-            <strong>수요처·프로젝트 유형</strong>
-            <button type="button" className="mpre__close" aria-label="닫기" onClick={() => setOpen(false)}>
+            <strong>{t('수요처·프로젝트 유형')}</strong>
+            <button type="button" className="mpre__close" aria-label={t('닫기')} onClick={() => setOpen(false)}>
               ✕
             </button>
           </div>
-          <div className="mpre__seg" role="group" aria-label="수요처 유형">
+          <div className="mpre__seg" role="group" aria-label={t('수요처 유형')}>
             {file.presets.map((p) => (
               <button
                 key={p.id}
@@ -333,19 +338,19 @@ export default function PresetPicker() {
           {preset && rows && (
             <>
               <p className="mpre__basis">
-                근거: {preset.basis} <Sources keys={preset.sourceKeys} />
+                {t('근거:')} {preset.basis} <Sources keys={preset.sourceKeys} />
               </p>
               {demand && (
                 <p className="mpre__demand">
-                  {demand.label} <b>{demand.value.value}{demand.value.unit}</b> ({demand.value.kind === 'forecast' ? '전망' : '실적'}){' '}
+                  {demand.label} <b>{demand.value.value}{demand.value.unit}</b> ({demand.value.kind === 'forecast' ? t('전망') : t('실적')}){' '}
                   <SourceBadge source={demand.value.source} needsCheck={demand.value.needsCheck} />
                 </p>
               )}
 
               {preset.scenarios && (
                 <div className="mpre__scen">
-                  <div className="mpre__seg mpre__seg--sm" role="group" aria-label="수전 방식">
-                    <span className="mpre__seglabel">수전 방식</span>
+                  <div className="mpre__seg mpre__seg--sm" role="group" aria-label={t('수전 방식')}>
+                    <span className="mpre__seglabel">{t('수전 방식')}</span>
                     {file.scenarios.map((s) => (
                       <button
                         key={s.id}
@@ -370,7 +375,7 @@ export default function PresetPicker() {
 
               {warns.length > 0 ? (
                 <div className="mpre__warns" role="note" data-testid="preset-warns">
-                  <b>⚠ 필요 기기 중 자사 미보유·일부 보유 {warns.length}종</b>
+                  <b>⚠ {t('필요 기기 중 자사 미보유·일부 보유 {n}종', { n: warns.length })}</b>
                   <ul>
                     {warns.map((r) => (
                       <li key={r.eq.id}>
@@ -380,27 +385,27 @@ export default function PresetPicker() {
                   </ul>
                 </div>
               ) : (
-                <p className="mpre__ok">필요 기기 중 미보유·일부 보유 없음</p>
+                <p className="mpre__ok">{t('필요 기기 중 미보유·일부 보유 없음')}</p>
               )}
 
               <details className="mpre__list">
-                <summary>체크리스트 {rows.length}종</summary>
+                <summary>{t('체크리스트 {n}종', { n: rows.length })}</summary>
                 <Checklist rows={rows} />
               </details>
 
               <div className="mpre__actions">
                 <button type="button" className="dtool__btn" data-testid="preset-csv" onClick={exportCsv}>
-                  CSV 저장
+                  {t('CSV 저장')}
                 </button>
                 <button type="button" className="dtool__btn" data-testid="preset-print-btn" onClick={() => setPrinting(true)} disabled={printing}>
-                  A4 인쇄
+                  {t('A4 인쇄')}
                 </button>
                 <button type="button" className="dtool__btn" data-testid="preset-clear" onClick={() => choose(null)}>
-                  강조 해제
+                  {t('강조 해제')}
                 </button>
               </div>
               <p className="mpre__foot">
-                {file.note} (정리 {file.asof})
+                {file.note} ({t('정리 {date}', { date: file.asof })})
               </p>
             </>
           )}

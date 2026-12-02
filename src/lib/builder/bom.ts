@@ -3,7 +3,8 @@ import { eqLabel } from '../labels';
 import { getData, type SpecsMap } from '../../data/load';
 import { COVERAGE_LABELS } from '../schema';
 import { csvCell } from '../pages/catalog';
-import { slotsOf, type Template } from './templates';
+import { addableSlotLabel, slotsOf, type Template } from './templates';
+import { t as tr } from '../i18n';
 import { DISCLAIMER, candidateProducts, type Build } from './validate';
 
 export interface BomRow {
@@ -44,8 +45,8 @@ export function buildBom(b: Build, t: Template, specs?: SpecsMap): BomRow[] {
       section,
       slot,
       equipment: eqLabel(eq, 'suffix'),
-      coverage: COVERAGE_LABELS[eq.coverage],
-      product: product?.name ?? (eq.coverage === 'owned' || eq.coverage === 'partial' ? (candidateProducts(eqId).length ? '(제품 미선택)' : '(개별 제품 없음 · 일괄 공급)') : '자사 제품 없음'),
+      coverage: tr(COVERAGE_LABELS[eq.coverage]),
+      product: product?.name ?? (eq.coverage === 'owned' || eq.coverage === 'partial' ? (candidateProducts(eqId).length ? tr('(제품 미선택)') : tr('(개별 제품 없음 · 일괄 공급)')) : tr('자사 제품 없음')),
       rating: ratingText(productId, specs),
       qty,
     });
@@ -56,18 +57,18 @@ export function buildBom(b: Build, t: Template, specs?: SpecsMap): BomRow[] {
   }
   for (const x of b.extras) {
     const row = t.rows.find((r) => r.id === x.row);
-    if (row) add(x.id, `${row.label} ${row.voltage}`, row.addable?.label.replace(/ 추가$/, '') ?? '추가', x.eq, x.product, x.qty ?? 1);
+    if (row) add(x.id, `${row.label} ${row.voltage}`, (row.addable ? addableSlotLabel(row.addable.label) : tr('추가')), x.eq, x.product, x.qty ?? 1);
   }
   return rows;
 }
 
 export function bomCsv(rows: BomRow[], t: Template, b: Build, today: string): string {
   const head = [
-    [`계통 구성 시뮬레이션 — ${t.label}`],
-    [`기준일 ${today} · 변압기 ${b.params.kVA}kVA · %Z ${b.params.pctZ}%`],
-    [DISCLAIMER],
+    [tr('계통 구성 시뮬레이션 — {name}', { name: t.label })],
+    [tr('기준일 {today} · 변압기 {kVA}kVA · %Z {pctZ}%', { today, kVA: b.params.kVA, pctZ: b.params.pctZ })],
+    [tr(DISCLAIMER)],
     [],
-    ['구간', '칸', '기기', '보유 상태', '선택 제품', '대표 정격', '수량'],
+    [tr('구간'), tr('칸'), tr('기기'), tr('보유 상태'), tr('선택 제품'), tr('대표 정격'), tr('수량')],
   ];
   const body = rows.map((r) => [r.section, r.slot, r.equipment, r.coverage, r.product, r.rating, String(r.qty)]);
   return '﻿' + [...head, ...body].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';

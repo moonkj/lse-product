@@ -8,6 +8,8 @@ import stagesFile from '../data/stages.json';
 import diagramFile from '../data/diagram.json';
 import type { Coverage, EquipmentCategory, EquipmentType, Layer } from './schema';
 import { CATEGORY_LABELS } from './labels';
+import { t } from './i18n';
+import { localized } from './i18n/overlay';
 
 interface RowFileEntry {
   id: string;
@@ -92,6 +94,15 @@ export const STAGE_DEFS: StageDef[] = FILE.rows.flatMap((r) =>
 );
 export const MONITORING_LABEL = LAYER_INFO.get(MONITORING_LAYER)?.label ?? '감시·제어';
 
+/** 지금 언어의 층 이름·전압 (영어면 src/data/en/diagram.json 덮어쓰기) — 렌더 중에 부른다 */
+function layerInfoNow(): Map<string, LayerInfo> {
+  const layers = localized(diagramFile as { layers: LayerInfo[] }, 'diagram').layers;
+  return new Map(layers.map((l) => [l.id, { id: l.id, label: l.label, voltage: l.voltage }]));
+}
+
+/** 지금 언어의 감시·제어 띠 이름 */
+export const monitoringLabelNow = (): string => layerInfoNow().get(MONITORING_LAYER)?.label ?? t(MONITORING_LABEL);
+
 /** 기능 소제목 순서 — 큰 묶음(배전반 등 시스템)을 먼저, 부하는 끝 */
 export const GROUP_CATEGORY_ORDER: EquipmentCategory[] = [
   'system',
@@ -153,7 +164,7 @@ export function buildStageBoard(
     const code = main.length > 1 ? `${main[0]}~${main[main.length - 1]}` : (main[0] ?? '');
     return { id: r.id, label: r.label, sub: r.sub, code, columns: cols, ...counts(cols.flatMap((c) => c.groupsList.flatMap((g) => g.items))) };
   });
-  return { rows, columns, monitoring, monitoringLabel: MONITORING_LABEL, unassigned };
+  return { rows, columns, monitoring, monitoringLabel: monitoringLabelNow(), unassigned };
 }
 
 /**
@@ -168,10 +179,14 @@ export const DC_STAGE_ROWS: RowFileEntry[] = [
 
 /** 계통 종류별 열·줄 정의 — 층 이름·전압은 그 계통도(diagram.layers)에서 */
 export function stageSetupFor(grid: 'std' | 'dc', layers: readonly { id: string; label: string; voltage: string }[]): { defs: StageDef[]; rows: RowFileEntry[] } {
-  if (grid === 'std') return { defs: STAGE_DEFS, rows: STAGE_ROWS };
+  // 줄 이름은 지금 언어로 (영어면 src/data/en/stages.json 덮어쓰기·사전), 층 이름·전압은 넘겨받은 계통도 층(getData — 이미 지금 언어)
+  const rows: RowFileEntry[] =
+    grid === 'std'
+      ? (localized(FILE, 'stages') as typeof FILE).rows
+      : DC_STAGE_ROWS.map((r) => ({ ...r, label: t(r.label), sub: t(r.sub) }));
   const info = new Map(layers.map((l) => [l.id, l]));
-  const defs = DC_STAGE_ROWS.flatMap((r) =>
+  const defs = rows.flatMap((r) =>
     r.stages.map((id): StageDef => ({ id, code: isMain(id) ? id : '', label: info.get(id)?.label ?? id, voltage: info.get(id)?.voltage ?? '', layers: [id], row: r.id })),
   );
-  return { defs, rows: DC_STAGE_ROWS };
+  return { defs, rows };
 }

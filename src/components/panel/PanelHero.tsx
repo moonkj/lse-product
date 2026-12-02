@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import type { EquipmentType } from '../../lib/schema';
 import { equipmentImageUrl, getData } from '../../data/load';
 import EquipmentVisual from '../pages/EquipmentVisual';
@@ -11,7 +12,7 @@ export default function PanelHero({ eq, compact }: { eq: EquipmentType; compact:
     <div className={cls}>
       <EquipmentVisual
         eq={eq}
-        alt={hasPhoto && meta?.productName ? `${meta.productName} 제품 사진` : undefined}
+        alt={hasPhoto && meta?.productName ? t('{name} 제품 사진', { name: meta.productName }) : undefined}
         thumb={compact}
         size={compact ? 72 : 200}
         symbolSize={compact ? 56 : 110}

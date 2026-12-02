@@ -7,7 +7,8 @@ import { useSpecs } from '../components/compare/useSpecs';
 import { announce } from '../lib/announce';
 import { COVERAGE_LABELS, COVERAGE_ORDER, eqLabel as fmtEq, pageTitle, todayIso } from '../lib/labels';
 import { downloadText } from '../lib/pages/catalog';
-import { TEMPLATES, equipmentOf, slotsOf, templateById, type Row, type Template } from '../lib/builder/templates';
+import { addableSlotLabel, equipmentOf, getTemplates, slotsOf, templateById, type Row, type Template } from '../lib/builder/templates';
+import { t as tr } from '../lib/i18n';
 import { isInstrumentProduct, QTY_MAX,
   DISCLAIMER,
   applyFix,
@@ -73,7 +74,7 @@ function TemplateBuilder() {
       st.setTemplate(shared.template);
       useBuilderStore.getState().commit(shared);
       setShareNote({ kind: 'loaded' });
-      announce('공유받은 구성을 불러왔습니다');
+      announce(tr('공유받은 구성을 불러왔습니다'));
     } else setShareNote({ kind: 'bad' });
     setParams({}, { replace: true });
   }, [code, setParams]);
@@ -83,14 +84,14 @@ function TemplateBuilder() {
     try {
       await navigator.clipboard.writeText(url);
       setShareNote({ kind: 'copied' });
-      announce('공유 링크를 복사했습니다');
+      announce(tr('공유 링크를 복사했습니다'));
     } catch {
       setShareNote({ kind: 'manual', url });
     }
   };
 
   useEffect(() => {
-    document.title = pageTitle('계통 구성');
+    document.title = pageTitle(tr('계통 구성'));
   }, []);
   useEffect(() => setSelected(null), [templateId]);
 
@@ -121,7 +122,7 @@ function TemplateBuilder() {
     const x = build.extras.find((e) => e.id === target.id);
     const row = x && t.rows.find((r) => r.id === x.row);
     if (!row?.addable) return null;
-    return { row, slot: { id: target.id, label: row.addable.label.replace(/ 추가$/, ''), accepts: row.addable.accepts, default: row.addable.accepts[0], hint: '', required: false } };
+    return { row, slot: { id: target.id, label: addableSlotLabel(row.addable.label), accepts: row.addable.accepts, default: row.addable.accepts[0], hint: '', required: false } };
   };
   const placementOf = (target: Target) => (target.kind === 'slot' ? build.slots[target.id] : build.extras.find((e) => e.id === target.id));
 
@@ -136,7 +137,7 @@ function TemplateBuilder() {
     commit(next);
     setSelected(target);
     const n = validateBuild(next, t, specs).filter((i) => i.severity !== 'info' && sameTarget(target, i.target)).length;
-    announce(`${eqLabel(eq)}을(를) ${ctx?.slot.label ?? ''} 칸에 넣었습니다${n ? ` · 확인할 점 ${n}개` : ''}`);
+    announce(`${tr('{eq}을(를) {slot} 칸에 넣었습니다', { eq: eqLabel(eq), slot: ctx?.slot.label ?? '' })}${n ? ` · ${tr('확인할 점 {n}개', { n })}` : ''}`);
   };
 
   /** 왼쪽 목록에서 고른 기기: 선택한 칸 → 없으면 그 기기를 받는 첫 빈 칸 */
@@ -158,15 +159,15 @@ function TemplateBuilder() {
   const issuesFor = (target: Target) => issues.filter((i) => sameTarget(target, i.target));
 
   const exportCsv = () => {
-    downloadText(`계통구성_${t.label}_${todayIso()}.csv`, bomCsv(buildBom(build, t, specs), t, build, todayIso()));
+    downloadText(`${tr('계통구성')}_${t.label}_${todayIso()}.csv`, bomCsv(buildBom(build, t, specs), t, build, todayIso()));
   };
 
   return (
     <div className="bld-template" data-testid="builder-template">
 
       <div className="bld-top">
-        <div className="bld-templates" role="group" aria-label="템플릿">
-          {TEMPLATES.map((x) => (
+        <div className="bld-templates" role="group" aria-label={tr('템플릿')}>
+          {getTemplates().map((x) => (
             <button key={x.id} type="button" className="bld-tpl" aria-pressed={x.id === t.id} onClick={() => setTemplate(x.id)} data-testid={`builder-tpl-${x.id}`}>
               <b>{x.label}</b>
               <small>{x.desc}</small>
@@ -178,35 +179,35 @@ function TemplateBuilder() {
           <button
             type="button"
             className="btn btn--secondary btn--md"
-            onClick={() => (commit(defaultBuild(t, specs)), announce('기본 구성으로 채웠습니다'))}
+            onClick={() => (commit(defaultBuild(t, specs)), announce(tr('기본 구성으로 채웠습니다')))}
             disabled={specsState.status === 'loading'}
             data-testid="builder-fill"
           >
-            {specsState.status === 'loading' ? '정격 불러오는 중…' : '기본 구성 채우기'}
+            {specsState.status === 'loading' ? tr('정격 불러오는 중…') : tr('기본 구성 채우기')}
           </button>
           <button type="button" className="btn btn--secondary btn--md" onClick={undo} disabled={!canUndo} title="Ctrl+Z" data-testid="builder-undo">
-            ↶ 되돌리기
+            ↶ {tr('되돌리기')}
           </button>
-          <button type="button" className="btn btn--secondary btn--md" onClick={() => (commit(emptyBuild(t)), setSelected(null), announce('모든 칸을 비웠습니다'))} data-testid="builder-reset">
-            초기화
+          <button type="button" className="btn btn--secondary btn--md" onClick={() => (commit(emptyBuild(t)), setSelected(null), announce(tr('모든 칸을 비웠습니다')))} data-testid="builder-reset">
+            {tr('초기화')}
           </button>
           <button type="button" className="btn btn--secondary btn--md" onClick={copyShare} data-testid="builder-share">
-            공유 링크 복사
+            {tr('공유 링크 복사')}
           </button>
         </div>
       </div>
       {shareNote && (
         <div className={`bld-share-note${shareNote.kind === 'bad' ? ' is-bad' : ''}`} role="status" data-testid="builder-share-note">
-          {shareNote.kind === 'loaded' && <span>공유받은 구성을 불러왔습니다. 원래 구성은 ↶ 되돌리기로 돌아갈 수 있습니다.</span>}
-          {shareNote.kind === 'bad' && <span>공유 링크를 읽을 수 없습니다. 링크가 잘렸는지 확인하세요.</span>}
-          {shareNote.kind === 'copied' && <span>공유 링크를 복사했습니다. 받는 사람이 열면 이 구성이 그대로 보입니다.</span>}
+          {shareNote.kind === 'loaded' && <span>{tr('공유받은 구성을 불러왔습니다. 원래 구성은 ↶ 되돌리기로 돌아갈 수 있습니다.')}</span>}
+          {shareNote.kind === 'bad' && <span>{tr('공유 링크를 읽을 수 없습니다. 링크가 잘렸는지 확인하세요.')}</span>}
+          {shareNote.kind === 'copied' && <span>{tr('공유 링크를 복사했습니다. 받는 사람이 열면 이 구성이 그대로 보입니다.')}</span>}
           {shareNote.kind === 'manual' && (
             <label>
-              복사가 막혀 있습니다. 아래 링크를 직접 복사하세요.
+              {tr('복사가 막혀 있습니다. 아래 링크를 직접 복사하세요.')}
               <input readOnly value={shareNote.url} onFocus={(e) => e.currentTarget.select()} data-testid="builder-share-url" />
             </label>
           )}
-          <button type="button" className="bld-share-note__x" onClick={() => setShareNote(null)} aria-label="알림 닫기">
+          <button type="button" className="bld-share-note__x" onClick={() => setShareNote(null)} aria-label={tr('알림 닫기')}>
             ×
           </button>
         </div>
@@ -215,7 +216,7 @@ function TemplateBuilder() {
       <div className="bld-grid">
         <Palette t={t} onPick={placeFromPalette} />
 
-        <section className="bld-rows" aria-label={`${t.label} 계통`}>
+        <section className="bld-rows" aria-label={tr('{name} 계통', { name: t.label })}>
           {t.rows.map((row) => (
             <section key={row.id} className="bld-row" aria-labelledby={`bld-row-${row.id}`} data-testid={`builder-row-${row.id}`}>
               <h2 id={`bld-row-${row.id}`} className="bld-row__title">
@@ -238,7 +239,7 @@ function TemplateBuilder() {
                         selected={sameTarget(selected, target)}
                         onSelect={() => setSelected(target)}
                         onDropEq={(eq) => place(target, eq)}
-                        onClear={() => apply({ type: 'clear', target }, `${slot.label} 칸을 비웠습니다`)}
+                        onClear={() => apply({ type: 'clear', target }, tr('{slot} 칸을 비웠습니다', { slot: slot.label }))}
                       />
                     </li>
                   );
@@ -251,7 +252,7 @@ function TemplateBuilder() {
                       <li key={x.id}>
                         <SlotCard
                           target={target}
-                          label={row.addable?.label.replace(/ 추가$/, '') ?? '추가'}
+                          label={row.addable ? addableSlotLabel(row.addable.label) : tr('추가')}
                           hint=""
                           required={false}
                           eq={x.eq}
@@ -261,7 +262,7 @@ function TemplateBuilder() {
                           selected={sameTarget(selected, target)}
                           onSelect={() => setSelected(target)}
                           onDropEq={(eq) => place(target, eq)}
-                          onClear={() => (apply({ type: 'clear', target }, '추가한 칸을 지웠습니다'), setSelected(null))}
+                          onClear={() => (apply({ type: 'clear', target }, tr('추가한 칸을 지웠습니다')), setSelected(null))}
                         />
                       </li>
                     );
@@ -297,16 +298,16 @@ function TemplateBuilder() {
 
       <div className="bld-summary" role="status" data-testid="builder-summary">
         <span>
-          채운 칸 <b>{summary.filled}</b>/{summary.total}
+          {tr('채운 칸')} <b>{summary.filled}</b>/{summary.total}
         </span>
         <span className={summary.attention ? 'is-warn' : undefined}>
-          확인할 점 <b>{summary.attention}</b>
+          {tr('확인할 점')} <b>{summary.attention}</b>
         </span>
         <span>
-          자사 보유 아님 <b>{summary.notOwned}</b>
+          {tr('자사 보유 아님')} <b>{summary.notOwned}</b>
         </span>
         <button type="button" className="bld-summary__btn" aria-expanded={showBom} onClick={() => setShowBom((v) => !v)} data-testid="builder-bom-toggle">
-          제품 목록 {showBom ? '접기 ▴' : '보기 ▾'}
+          {showBom ? tr('제품 목록 접기 ▴') : tr('제품 목록 보기 ▾')}
         </button>
       </div>
 
@@ -325,13 +326,13 @@ function Palette({ t, onPick }: { t: Template; onPick: (eq: string) => void }) {
       .sort((a, b) => rank(a) - rank(b));
   }, [t, q]);
   return (
-    <aside className="bld-palette" aria-label="기기 목록">
-      <h2 className="bld-palette__title">기기 목록</h2>
-      <p className="bld-palette__hint">칸으로 끌어 놓거나 눌러서 넣습니다.</p>
+    <aside className="bld-palette" aria-label={tr('기기 목록')}>
+      <h2 className="bld-palette__title">{tr('기기 목록')}</h2>
+      <p className="bld-palette__hint">{tr('칸으로 끌어 놓거나 눌러서 넣습니다.')}</p>
       <label className="visually-hidden" htmlFor="bld-pal-q">
-        기기 검색
+        {tr('기기 검색')}
       </label>
-      <input id="bld-pal-q" className="bld-palette__search" type="search" placeholder="기기 검색" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input id="bld-pal-q" className="bld-palette__search" type="search" placeholder={tr('기기 검색')} value={q} onChange={(e) => setQ(e.target.value)} />
       <ul className="bld-palette__list">
         {list.map((id) => {
           const e = eqById(id)!;
@@ -414,7 +415,7 @@ function SlotCard({ target, label, hint, required, eq, product, qty, issues, sel
     >
       <span className="bld-slot__label">
         {label}
-        {required && <span className="bld-slot__req" aria-label="필수"> *</span>}
+        {required && <span className="bld-slot__req" aria-label={tr('필수')}> *</span>}
       </span>
       {e ? (
         <>
@@ -423,15 +424,15 @@ function SlotCard({ target, label, hint, required, eq, product, qty, issues, sel
           </span>
           <span className="bld-slot__eq">
             {e.abbr ?? e.name}
-            {qty && qty > 1 ? <span className="bld-slot__qty" aria-label={`${qty}대`}> ×{qty}</span> : null}
+            {qty && qty > 1 ? <span className="bld-slot__qty" aria-label={tr('{n}대', { n: qty })}> ×{qty}</span> : null}
           </span>
-          <span className="bld-slot__product">{p ? p.name : e.coverage === 'owned' || e.coverage === 'partial' ? (candidateProducts(e.id).length ? '제품 미선택' : '일괄 공급') : COVERAGE_LABELS[e.coverage]}</span>
+          <span className="bld-slot__product">{p ? p.name : e.coverage === 'owned' || e.coverage === 'partial' ? (candidateProducts(e.id).length ? tr('제품 미선택') : tr('일괄 공급')) : tr(COVERAGE_LABELS[e.coverage])}</span>
         </>
       ) : (
-        <span className="bld-slot__empty">{hint ? `여기엔 보통 ${hint.split(/[—(]/)[0].trim()}` : '비어 있음'}</span>
+        <span className="bld-slot__empty">{hint ? tr('여기엔 보통 {x}', { x: hint.split(/[—(]/)[0].trim() }) : tr('비어 있음')}</span>
       )}
       {(errors > 0 || warns > 0) && (
-        <span className={`bld-slot__badge bld-slot__badge--${errors ? 'error' : 'warn'}`} aria-label={`확인할 점 ${errors + warns}개`}>
+        <span className={`bld-slot__badge bld-slot__badge--${errors ? 'error' : 'warn'}`} aria-label={tr('확인할 점 {n}개', { n: errors + warns })}>
           {errors ? '⛔' : '⚠'} {errors + warns}
         </span>
       )}
@@ -460,10 +461,10 @@ function Panel({ t, build, selected, ctx, placement, issues, allIssues, specsLoa
   if (!selected || !ctx) {
     const list = allIssues.filter((i) => i.severity !== 'info');
     return (
-      <aside className="bld-panel" aria-label="확인할 점" data-testid="builder-panel">
-        <h2 className="bld-panel__title">확인할 점 {list.length}</h2>
+      <aside className="bld-panel" aria-label={tr('확인할 점')} data-testid="builder-panel">
+        <h2 className="bld-panel__title">{tr('확인할 점')} {list.length}</h2>
         {list.length === 0 ? (
-          <p className="bld-panel__ok">지금 구성에서 규칙에 걸리는 곳이 없습니다. 칸을 누르면 제품을 고를 수 있습니다.</p>
+          <p className="bld-panel__ok">{tr('지금 구성에서 규칙에 걸리는 곳이 없습니다. 칸을 누르면 제품을 고를 수 있습니다.')}</p>
         ) : (
           <IssueList issues={list} onApply={onApply} onGo={onSelectTarget} />
         )}
@@ -474,15 +475,15 @@ function Panel({ t, build, selected, ctx, placement, issues, allIssues, specsLoa
   const eqInfo = eq ? eqById(eq) : undefined;
   const products = eq && ctx.slot.accepts.includes(eq) ? candidateProducts(eq) : [];
   return (
-    <aside className="bld-panel" aria-label={`${ctx.slot.label} 칸`} data-testid="builder-panel">
+    <aside className="bld-panel" aria-label={tr('{slot} 칸', { slot: ctx.slot.label })} data-testid="builder-panel">
       <h2 className="bld-panel__title">{ctx.slot.label}</h2>
       <p className="bld-panel__meta">
         {ctx.row.label} · {ctx.row.voltage}
         {ctx.slot.hint && <> · {ctx.slot.hint}</>}
       </p>
 
-      <h3 className="bld-panel__h">기기</h3>
-      <div className="bld-panel__eqs" role="group" aria-label="이 칸에 넣을 기기">
+      <h3 className="bld-panel__h">{tr('기기')}</h3>
+      <div className="bld-panel__eqs" role="group" aria-label={tr('이 칸에 넣을 기기')}>
         {ctx.slot.accepts.map((id) => {
           const e = eqById(id)!;
           return (
@@ -496,11 +497,11 @@ function Panel({ t, build, selected, ctx, placement, issues, allIssues, specsLoa
       {ctx.slot.transformer && (
         <div className="bld-panel__params">
           <label>
-            용량 (kVA)
+            {tr('용량 (kVA)')}
             <input type="number" min={50} step={50} value={build.params.kVA} onChange={(e) => onParams({ kVA: Math.max(1, Number(e.target.value) || 0) })} data-testid="builder-kva" />
           </label>
           <label>
-            임피던스 %Z
+            {tr('임피던스 %Z')}
             <input type="number" min={1} max={20} step={0.5} value={build.params.pctZ} onChange={(e) => onParams({ pctZ: Math.max(0.5, Number(e.target.value) || 0) })} />
           </label>
         </div>
@@ -508,11 +509,11 @@ function Panel({ t, build, selected, ctx, placement, issues, allIssues, specsLoa
 
       {eq && (
         <>
-          <h3 className="bld-panel__h">자사 제품 {products.length > 0 && <small>{products.length}개</small>}</h3>
+          <h3 className="bld-panel__h">{tr('자사 제품')} {products.length > 0 && <small>{tr('{n}개', { n: products.length })}</small>}</h3>
           {products.length === 0 ? (
-            <p className="bld-panel__none">{eqInfo && (eqInfo.coverage === 'owned' || eqInfo.coverage === 'partial') ? '자사 보유 기기지만 제품맵에 개별 제품으로 올라 있지 않습니다 (시스템·일괄 공급).' : '고를 수 있는 자사 제품이 없습니다.'}</p>
+            <p className="bld-panel__none">{eqInfo && (eqInfo.coverage === 'owned' || eqInfo.coverage === 'partial') ? tr('자사 보유 기기지만 제품맵에 개별 제품으로 올라 있지 않습니다 (시스템·일괄 공급).') : tr('고를 수 있는 자사 제품이 없습니다.')}</p>
           ) : (
-            <div className="bld-products" role="radiogroup" aria-label="제품">
+            <div className="bld-products" role="radiogroup" aria-label={tr('제품')}>
               {products.map((p) => {
                 const fits = productFits(p, ctx, build, t, specs);
                 const img = productImageUrl(p.id, true);
@@ -523,14 +524,14 @@ function Panel({ t, build, selected, ctx, placement, issues, allIssues, specsLoa
                       role="radio"
                       aria-checked={placement?.product === p.id}
                       className={`bld-product${fits ? '' : ' is-unfit'}`}
-                      onClick={() => onApply({ type: 'setProduct', target: selected, product: p.id }, `${p.name} 선택`)}
+                      onClick={() => onApply({ type: 'setProduct', target: selected, product: p.id }, tr('{name} 선택', { name: p.name }))}
                       data-testid={`builder-product-${p.id}`}
                     >
                       <span className="bld-product__pic" aria-hidden="true">
                         {img ? <img src={img} alt="" loading="lazy" /> : null}
                       </span>
                       <span className="bld-product__name">{p.name}</span>
-                      <span className="bld-product__note">{!specs && specsLoading ? '정격 불러오는 중' : !specs?.has(p.id) ? '정격 정보 없음' : isInstrumentProduct(p.id) ? 'PT·CT로 연결 (계통 정격 무관)' : fits ? '조건에 맞음' : '정격이 맞지 않음'}</span>
+                      <span className="bld-product__note">{!specs && specsLoading ? tr('정격 불러오는 중') : !specs?.has(p.id) ? tr('정격 정보 없음') : isInstrumentProduct(p.id) ? tr('PT·CT로 연결 (계통 정격 무관)') : fits ? tr('조건에 맞음') : tr('정격이 맞지 않음')}</span>
                     </button>
                   </div>
                 );
@@ -539,7 +540,7 @@ function Panel({ t, build, selected, ctx, placement, issues, allIssues, specsLoa
           )}
           {placement?.product && (
             <p className="bld-panel__link">
-              <Link to={`/product/${encodeURIComponent(placement.product)}`}>제품 상세 보기 →</Link>
+              <Link to={`/product/${encodeURIComponent(placement.product)}`}>{tr('제품 상세 보기 →')}</Link>
             </p>
           )}
         </>
@@ -547,34 +548,34 @@ function Panel({ t, build, selected, ctx, placement, issues, allIssues, specsLoa
 
       {eq && ctx.slot.accepts.includes(eq) && (
         <div className="bld-qty">
-          <span className="bld-qty__label" id="bld-qty-l">수량</span>
+          <span className="bld-qty__label" id="bld-qty-l">{tr('수량')}</span>
           <div className="bld-qty__ctl" role="group" aria-labelledby="bld-qty-l">
-            <button type="button" aria-label="수량 줄이기" disabled={(placement?.qty ?? 1) <= 1} onClick={() => onApply({ type: 'setQty', target: selected, qty: (placement?.qty ?? 1) - 1 })} data-testid="builder-qty-minus">
+            <button type="button" aria-label={tr('수량 줄이기')} disabled={(placement?.qty ?? 1) <= 1} onClick={() => onApply({ type: 'setQty', target: selected, qty: (placement?.qty ?? 1) - 1 })} data-testid="builder-qty-minus">
               −
             </button>
             <input
               type="number"
               min={1}
               max={QTY_MAX}
-              aria-label="수량"
+              aria-label={tr('수량')}
               value={placement?.qty ?? 1}
               onChange={(e) => onApply({ type: 'setQty', target: selected, qty: Number(e.target.value) || 1 })}
               data-testid="builder-qty"
             />
-            <button type="button" aria-label="수량 늘리기" disabled={(placement?.qty ?? 1) >= QTY_MAX} onClick={() => onApply({ type: 'setQty', target: selected, qty: (placement?.qty ?? 1) + 1 })} data-testid="builder-qty-plus">
+            <button type="button" aria-label={tr('수량 늘리기')} disabled={(placement?.qty ?? 1) >= QTY_MAX} onClick={() => onApply({ type: 'setQty', target: selected, qty: (placement?.qty ?? 1) + 1 })} data-testid="builder-qty-plus">
               ＋
             </button>
           </div>
-          <small>대 · 제품 목록·CSV에 반영</small>
+          <small>{tr('대 · 제품 목록·CSV에 반영')}</small>
         </div>
       )}
 
-      <h3 className="bld-panel__h">확인할 점</h3>
-      {issues.length === 0 ? <p className="bld-panel__ok">이 칸에는 확인할 점이 없습니다.</p> : <IssueList issues={issues} onApply={onApply} />}
+      <h3 className="bld-panel__h">{tr('확인할 점')}</h3>
+      {issues.length === 0 ? <p className="bld-panel__ok">{tr('이 칸에는 확인할 점이 없습니다.')}</p> : <IssueList issues={issues} onApply={onApply} />}
 
       {eq && (
-        <button type="button" className="bld-panel__clear" onClick={() => onApply({ type: 'clear', target: selected }, `${ctx.slot.label} 칸을 비웠습니다`)} data-testid="builder-clear">
-          이 칸 비우기
+        <button type="button" className="bld-panel__clear" onClick={() => onApply({ type: 'clear', target: selected }, tr('{slot} 칸을 비웠습니다', { slot: ctx.slot.label }))} data-testid="builder-clear">
+          {tr('이 칸 비우기')}
         </button>
       )}
     </aside>
@@ -589,17 +590,17 @@ function IssueList({ issues, onApply, onGo }: { issues: Issue[]; onApply: (fix: 
           <span className="bld-issue__icon" aria-hidden="true">
             {i.severity === 'error' ? '⛔' : i.severity === 'warn' ? '⚠' : 'ℹ'}
           </span>
-          <span className="visually-hidden">{i.severity === 'error' ? '규칙에 맞지 않음: ' : i.severity === 'warn' ? '확인 필요: ' : '안내: '}</span>
+          <span className="visually-hidden">{i.severity === 'error' ? tr('규칙에 맞지 않음: ') : i.severity === 'warn' ? tr('확인 필요: ') : tr('안내: ')}</span>
           <span className="bld-issue__msg">{i.message}</span>
           <span className="bld-issue__actions">
             {i.fix && (
-              <button type="button" className="bld-fix" onClick={() => onApply(i.fix!.fix, `제안대로 고쳤습니다: ${i.fix!.label}`)} data-testid="builder-fix">
+              <button type="button" className="bld-fix" onClick={() => onApply(i.fix!.fix, tr('제안대로 고쳤습니다: {label}', { label: i.fix!.label }))} data-testid="builder-fix">
                 {i.fix.label}
               </button>
             )}
             {onGo && i.target && (
               <button type="button" className="bld-go" onClick={() => onGo(i.target!)}>
-                칸으로
+                {tr('칸으로')}
               </button>
             )}
           </span>
@@ -614,30 +615,30 @@ function Bom({ t, build, specs, onCsv }: { t: Template; build: Build; specs?: Sp
   return (
     <section className="pg-card bld-bom" aria-labelledby="bld-bom-h" data-testid="builder-bom">
       <div className="bld-bom__head">
-        <h2 id="bld-bom-h">제품 목록 {rows.length}</h2>
+        <h2 id="bld-bom-h">{tr('제품 목록')} {rows.length}</h2>
         <span className="bld-bom__actions">
           <button type="button" className="btn btn--secondary btn--md" onClick={onCsv} disabled={rows.length === 0} data-testid="builder-csv">
-            CSV 내보내기
+            {tr('CSV 내보내기')}
           </button>
           <button type="button" className="btn btn--secondary btn--md" onClick={() => window.print()}>
-            인쇄
+            {tr('인쇄')}
           </button>
         </span>
       </div>
       {rows.length === 0 ? (
-        <p className="bld-panel__none">칸을 채우면 제품 목록이 만들어집니다.</p>
+        <p className="bld-panel__none">{tr('칸을 채우면 제품 목록이 만들어집니다.')}</p>
       ) : (
         <div className="bld-bom__scroll">
           <table className="bld-table">
             <thead>
               <tr>
-                <th scope="col">구간</th>
-                <th scope="col">칸</th>
-                <th scope="col">기기</th>
-                <th scope="col">보유 상태</th>
-                <th scope="col">선택 제품</th>
-                <th scope="col">대표 정격</th>
-                <th scope="col">수량</th>
+                <th scope="col">{tr('구간')}</th>
+                <th scope="col">{tr('칸')}</th>
+                <th scope="col">{tr('기기')}</th>
+                <th scope="col">{tr('보유 상태')}</th>
+                <th scope="col">{tr('선택 제품')}</th>
+                <th scope="col">{tr('대표 정격')}</th>
+                <th scope="col">{tr('수량')}</th>
               </tr>
             </thead>
             <tbody>
@@ -656,7 +657,7 @@ function Bom({ t, build, specs, onCsv }: { t: Template; build: Build; specs?: Sp
           </table>
         </div>
       )}
-      <p className="bld-bom__note">{DISCLAIMER}</p>
+      <p className="bld-bom__note">{tr(DISCLAIMER)}</p>
     </section>
   );
 }
@@ -685,7 +686,7 @@ export default function BuilderPage() {
     if (params.get('d') || params.get('preset')) setMode('draw');
   }, [params]);
   useEffect(() => {
-    document.title = pageTitle('계통 구성');
+    document.title = pageTitle(tr('계통 구성'));
     try {
       localStorage.setItem(MODE_KEY, mode);
     } catch {
@@ -693,24 +694,24 @@ export default function BuilderPage() {
     }
   }, [mode]);
   const tabs: { id: Mode; label: string }[] = [
-    { id: 'draw', label: '단선도 그리기' },
-    { id: 'template', label: '템플릿 점검' },
+    { id: 'draw', label: tr('단선도 그리기') },
+    { id: 'template', label: tr('템플릿 점검') },
   ];
   return (
     <div className={`pg pg--wide bld${mode === 'draw' ? ' bld--draw' : ''}`} data-testid="builder-page">
       <PageHeader
-        crumbs={[{ label: '계통도', to: '/' }, { label: '계통 구성' }]}
-        title="계통 구성"
+        crumbs={[{ label: tr('계통도'), to: '/' }, { label: tr('계통 구성') }]}
+        title={tr('계통 구성')}
         lead={
           mode === 'draw'
-            ? '전원·모선·반·기기 상자를 캔버스에 놓고 선으로 이어 단선도를 그립니다. 반을 누르면 안에 들어갈 차단기·계측기 등을 구성할 수 있고, 잘못 이은 곳은 이유와 함께 고치는 방법을 알려 줍니다.'
-            : '템플릿을 고르고 칸마다 자사 기기·제품을 넣어 계통을 구성해 봅니다. 잘못 넣은 곳은 이유와 함께 고치는 방법을 알려 줍니다.'
+            ? tr('전원·모선·반·기기 상자를 캔버스에 놓고 선으로 이어 단선도를 그립니다. 반을 누르면 안에 들어갈 차단기·계측기 등을 구성할 수 있고, 잘못 이은 곳은 이유와 함께 고치는 방법을 알려 줍니다.')
+            : tr('템플릿을 고르고 칸마다 자사 기기·제품을 넣어 계통을 구성해 봅니다. 잘못 넣은 곳은 이유와 함께 고치는 방법을 알려 줍니다.')
         }
       />
       <p className="bld-disclaimer" role="note">
-        {DISCLAIMER}
+        {tr(DISCLAIMER)}
       </p>
-      <div className="bld-modes" role="tablist" aria-label="계통 구성 방식">
+      <div className="bld-modes" role="tablist" aria-label={tr('계통 구성 방식')}>
         {tabs.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={mode === t.id} aria-controls={`bld-mode-${t.id}`} id={`bld-tab-${t.id}`} onClick={() => setMode(t.id)} data-testid={`builder-mode-${t.id}`}>
             {t.label}

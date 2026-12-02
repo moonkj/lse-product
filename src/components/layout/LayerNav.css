@@ -575,3 +575,14 @@
 @media (prefers-reduced-motion: reduce) {
   .layer-nav__curpill[data-dir] { transition: none; }
 }
+html[lang='en'] .layer-nav__range::after { content: 'View'; }
+
+/* 영어 계층 이름은 길어 잘림(Transmission sub…) → 두 줄까지 (2026-12-02 페르소나 검토) */
+:root:lang(en) .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  line-height: 16px;
+  font-size: 13px;
+}

@@ -3,18 +3,19 @@
  * 좌표는 20px 격자. 선은 위(전원) → 아래(부하).
  */
 import { emptyDiagram, makeNode, newId, type DNode, type Diagram } from './model';
+import { t } from '../i18n';
 
 type Spec = { k: string; kind: DNode['kind']; x: number; y: number; eq?: string; patch?: Partial<DNode> };
 
 function build(name: string, specs: Spec[], links: [string, string][]): Diagram {
-  const d = emptyDiagram(name);
+  const d = emptyDiagram(t(name));
   const ids = new Map<string, string>();
   // 2026-11-26 상자·글자를 키우며 예시 배치도 같은 비율로 넓힘 (가로 1.3배, 세로 1.35배)
   const SX = 1.3;
   const SY = 1.35;
   for (const s of specs) {
     const patch = s.patch?.w ? { ...s.patch, w: Math.round((s.patch.w * SX) / 20) * 20 } : s.patch;
-    const n = { ...makeNode(s.kind, s.x * SX, s.y * SY, s.eq), ...patch };
+    const n = { ...makeNode(s.kind, s.x * SX, s.y * SY, s.eq), ...patch, ...(patch?.label ? { label: t(patch.label) } : {}) };
     ids.set(s.k, n.id);
     d.nodes.push(n);
   }
@@ -25,8 +26,8 @@ function build(name: string, specs: Spec[], links: [string, string][]): Diagram 
 export const PRESETS: { id: string; label: string; desc: string; make: () => Diagram }[] = [
   {
     id: 'substation',
-    label: '수전설비',
-    desc: '한전 22.9kV → 특고압 수배전반 → 변압기 → 저압 배전반 → 모선 → MCC·분전반',
+    get label() { return t('수전설비'); },
+    get desc() { return t('한전 22.9kV → 특고압 수배전반 → 변압기 → 저압 배전반 → 모선 → MCC·분전반'); },
     make: () =>
       build(
         '수전설비 단선도',
@@ -55,8 +56,8 @@ export const PRESETS: { id: string; label: string; desc: string; make: () => Dia
   },
   {
     id: 'datacenter',
-    label: '데이터센터 (국내)',
-    desc: '22.9kV 2회선 → 수배전반 → AC 경로(변압기·UPS·발전기 ATS) + DC 경로(SST·800V DC) → IT 랙',
+    get label() { return t('데이터센터 (국내)'); },
+    get desc() { return t('22.9kV 2회선 → 수배전반 → AC 경로(변압기·UPS·발전기 ATS) + DC 경로(SST·800V DC) → IT 랙'); },
     make: () =>
       build(
         '데이터센터 단선도',
@@ -99,8 +100,8 @@ export const PRESETS: { id: string; label: string; desc: string; make: () => Dia
   },
   {
     id: 'grid',
-    label: '전체 계통 (L1~L7)',
-    desc: '발전 → 승압 → 345kV 송전 → 154kV 변전 → 22.9kV 배전 → 수용가 수전·변압 → 저압 → 말단 부하',
+    get label() { return t('전체 계통 (L1~L7)'); },
+    get desc() { return t('발전 → 승압 → 345kV 송전 → 154kV 변전 → 22.9kV 배전 → 수용가 수전·변압 → 저압 → 말단 부하'); },
     make: () =>
       build(
         '전체 계통 단선도',

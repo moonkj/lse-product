@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import templatesJson from '../../data/builder-templates.json';
+import { localized } from '../i18n/overlay';
 
 const SlotSchema = z.object({
   id: z.string().min(1),
@@ -50,8 +51,14 @@ export type Template = z.infer<typeof TemplateSchema>;
 
 export const TemplatesFileSchema = z.object({ note: z.string(), templates: z.array(TemplateSchema).min(1) });
 
+/** 한국어 원문 템플릿 (id·구조 확인용) — 화면에는 getTemplates() 를 쓴다 */
 export const TEMPLATES: Template[] = TemplatesFileSchema.parse(templatesJson).templates;
-export const templateById = (id: string | null | undefined) => TEMPLATES.find((t) => t.id === id);
+/** 지금 언어의 템플릿 (영어면 src/data/en/builder-templates.json 덮어쓰기) — 쓸 때 부른다 */
+export const getTemplates = (): Template[] => localized({ templates: TEMPLATES }, 'builder-templates').templates;
+export const templateById = (id: string | null | undefined) => getTemplates().find((t) => t.id === id);
+
+/** '분기 차단기 추가' → '분기 차단기' (영어 'Add branch breaker' → 'Branch breaker') */
+export const addableSlotLabel = (label: string) => label.replace(/ 추가$/, '').replace(/^Add (\w)/, (_m, c: string) => c.toUpperCase());
 
 /** 템플릿의 모든 칸 (줄 정보와 함께) */
 export function slotsOf(t: Template): { row: Row; slot: Slot }[] {

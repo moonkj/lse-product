@@ -4,6 +4,7 @@
  * 읽을 때 모르는 기기·전압·반 종류는 버리고 숫자는 범위 안으로 자른다.
  */
 import { getData } from '../../data/load';
+import { t } from '../i18n';
 import { clampQty } from '../builder/validate';
 import { CABLE_SIZES } from './cable';
 import { NO_LOAD_EQ } from './load';
@@ -70,8 +71,8 @@ export function decodeDiagram(code: string, opts: { suffix?: string; loose?: boo
   const data = getData();
   const okEq = (id: unknown): id is string => typeof id === 'string' && data.equipmentTypeById.has(id);
   const okProduct = (id: unknown): id is string => typeof id === 'string' && data.productById.has(id);
-  const suffix = opts.suffix ?? ' (공유)';
-  const d = emptyDiagram(typeof v.n === 'string' && v.n.trim() ? `${v.n.trim().slice(0, L.name)}${suffix}` : '공유받은 단선도');
+  const suffix = opts.suffix ?? ` (${t('공유')})`;
+  const d = emptyDiagram(typeof v.n === 'string' && v.n.trim() ? `${v.n.trim().slice(0, L.name)}${suffix}` : t('공유받은 단선도'));
   const ids: (string | null)[] = [];
   for (const raw of (v.s as unknown[]).slice(0, L.nodes)) {
     if (!Array.isArray(raw)) {

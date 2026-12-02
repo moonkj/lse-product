@@ -16,6 +16,7 @@
  *  - 동작 순서(타임라인): 대표 동작 시간으로 사고 → 트립 → 무순단(UPS)·절체(ALTS)·발전기 기동(ATS) 순서
  *  - 정전 퍼짐: 막힌 지점에서 몇 단계 아래인지(step) — 화면이 사고 지점부터 차례로 꺼지는 연출에 씀
  */
+import { t, tTable } from '../i18n';
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { EquipmentType } from '../schema';
@@ -24,7 +25,7 @@ import type { FlowDir } from './flow';
 export type SimNodeState = 'normal' | 'backup' | 'dead' | 'open' | 'tripped' | 'fault' | 'failed' | 'unused';
 /** 사고 종류 */
 export type FaultType = 'short' | 'ground' | 'overload';
-export const FAULT_TYPE_LABEL: Record<FaultType, string> = { short: '단락', ground: '지락(누전)', overload: '과부하' };
+export const FAULT_TYPE_LABEL: Record<FaultType, string> = tTable({ short: '단락', ground: '지락(누전)', overload: '과부하' });
 
 export interface SimOptions {
   faultType?: FaultType;
@@ -356,14 +357,14 @@ export function simulate(g0: SimGraph, opened: ReadonlySet<string>, faults: Read
   const important = [...reach(standby.filter((id) => !MICROGRID_SOURCE.has(g.eqOf(id)?.id ?? '')), out, new Set())].filter((id) => !isStandby(id) && !TRANSFER.has(g.eqOf(id)?.id ?? ''));
   const name = (id: string) => g.eqOf(id)?.abbr ?? g.eqOf(id)?.name ?? id;
   const restore: string[] = [];
-  if (faults.size) restore.push(`사고 기기 분리·점검·보수: ${[...faults].map(name).join(', ')}`);
+  if (faults.size) restore.push(t('사고 기기 분리·점검·보수: {names}', { names: [...faults].map(name).join(', ') }));
   const reclose = [...tripped, ...failed].sort((a, b) => (depth.get(a) ?? 99) - (depth.get(b) ?? 99));
-  if (reclose.length) restore.push(`차단기 재투입 — 전원 쪽부터: ${reclose.map(name).join(' → ')}`);
-  if (opened.size) restore.push(`수동 개방한 차단기 재투입: ${[...opened].map(name).join(', ')}`);
-  if (transferred.some((id) => g.eqOf(id)?.id === 'lv-ats')) restore.push('상용 전원 복귀 확인 → ATS 상용 쪽으로 재절체 → 비상발전기 냉각 운전 후 정지');
-  if (transferred.some((id) => g.eqOf(id)?.id === 'alts')) restore.push('ALTS 원래 회선으로 복귀 (자동 복귀 설정 시 자동)');
-  if (backup.some((id) => g.eqOf(id)?.id === 'ups')) restore.push('UPS 상용 전원 복귀 · 배터리 재충전 확인');
-  if (opts.microgrid && backup.some((id) => ['pcs', 'ess'].includes(g.eqOf(id)?.id ?? ''))) restore.push('계통 복귀 시 PCS 동기 투입 → 자립 운전 종료');
+  if (reclose.length) restore.push(t('차단기 재투입 — 전원 쪽부터: {names}', { names: reclose.map(name).join(' → ') }));
+  if (opened.size) restore.push(t('수동 개방한 차단기 재투입: {names}', { names: [...opened].map(name).join(', ') }));
+  if (transferred.some((id) => g.eqOf(id)?.id === 'lv-ats')) restore.push(t('상용 전원 복귀 확인 → ATS 상용 쪽으로 재절체 → 비상발전기 냉각 운전 후 정지'));
+  if (transferred.some((id) => g.eqOf(id)?.id === 'alts')) restore.push(t('ALTS 원래 회선으로 복귀 (자동 복귀 설정 시 자동)'));
+  if (backup.some((id) => g.eqOf(id)?.id === 'ups')) restore.push(t('UPS 상용 전원 복귀 · 배터리 재충전 확인'));
+  if (opts.microgrid && backup.some((id) => ['pcs', 'ess'].includes(g.eqOf(id)?.id ?? ''))) restore.push(t('계통 복귀 시 PCS 동기 투입 → 자립 운전 종료'));
   return { nodes, edges, tripped: [...tripped], baseline, dead, backup, transferred, failed: [...failed], step, timeline, depth, important, restore };
 }
 
@@ -384,36 +385,36 @@ function buildTimeline(x: {
   const { g, ftype } = x;
   const steps: SimStep[] = [];
   const eqId = (id: string) => g.eqOf(id)?.id;
-  if (x.faults.size) steps.push({ t: 0, kind: 'fault', ids: [...x.faults], text: `${FAULT_TYPE_LABEL[ftype]} 사고 발생` });
-  if (x.opened.size) steps.push({ t: 0, kind: 'open', ids: [...x.opened], text: '차단기 수동 개방' });
+  if (x.faults.size) steps.push({ t: 0, kind: 'fault', ids: [...x.faults], text: t('{type} 사고 발생', { type: FAULT_TYPE_LABEL[ftype] }) });
+  if (x.opened.size) steps.push({ t: 0, kind: 'open', ids: [...x.opened], text: t('차단기 수동 개방') });
   if (x.opts.failPrimary) {
-    if (x.failed.size) steps.push({ t: Math.max(...[...x.failed].map((id) => tripTime(eqId(id), ftype))), kind: 'failed', ids: [...x.failed], text: '1차 보호기기 차단 실패' });
+    if (x.failed.size) steps.push({ t: Math.max(...[...x.failed].map((id) => tripTime(eqId(id), ftype))), kind: 'failed', ids: [...x.failed], text: t('1차 보호기기 차단 실패') });
     if (x.backupTrip.size) {
       // 후비 보호: 시간차 협조 — 1차보다 0.2~0.3초 늦게 (과부하는 더 늦게)
-      const t = Math.max(...[...x.backupTrip].map((id) => tripTime(eqId(id), ftype))) + (ftype === 'overload' ? 10 : 0.3);
-      steps.push({ t, kind: 'backup-trip', ids: [...x.backupTrip], text: '후비 보호 동작 (상위 차단기 시간차 차단)' });
+      const at = Math.max(...[...x.backupTrip].map((id) => tripTime(eqId(id), ftype))) + (ftype === 'overload' ? 10 : 0.3);
+      steps.push({ t: at, kind: 'backup-trip', ids: [...x.backupTrip], text: t('후비 보호 동작 (상위 차단기 시간차 차단)') });
     }
   } else {
     // 같은 시간대끼리 묶음
     const byT = new Map<number, string[]>();
     for (const id of x.primary) {
-      const t = tripTime(eqId(id), ftype);
-      byT.set(t, [...(byT.get(t) ?? []), id]);
+      const at = tripTime(eqId(id), ftype);
+      byT.set(at, [...(byT.get(at) ?? []), id]);
     }
-    for (const [t, ids] of byT) steps.push({ t, kind: 'trip', ids, text: '보호기기 차단(트립)' });
+    for (const [at, ids] of byT) steps.push({ t: at, kind: 'trip', ids, text: t('보호기기 차단(트립)') });
   }
   // 사고는 났는데 동작한 보호기기가 없음 (발전기·승압변압기처럼 상위에 차단기를 그리지 않은 곳)
-  if (x.faults.size && !x.primary.size) steps.push({ t: 0.1, kind: 'trip', ids: [...x.faults], text: '상위 보호기기가 계통도에 없음 — 그 자리에서 전원 정지로 처리' });
+  if (x.faults.size && !x.primary.size) steps.push({ t: 0.1, kind: 'trip', ids: [...x.faults], text: t('상위 보호기기가 계통도에 없음 — 그 자리에서 전원 정지로 처리') });
   const base = steps.length ? Math.max(...steps.map((s) => s.t)) : 0;
   const ups = x.backup.filter((id) => eqId(id) === 'ups');
-  if (ups.length) steps.push({ t: base, kind: 'ups', ids: ups, text: 'UPS 무순단 배터리 공급 (끊김 없음)' });
+  if (ups.length) steps.push({ t: base, kind: 'ups', ids: ups, text: t('UPS 무순단 배터리 공급 (끊김 없음)') });
   const alts = x.transferred.filter((id) => eqId(id) === 'alts');
-  if (alts.length) steps.push({ t: base + 0.5, kind: 'transfer', ids: alts, text: 'ALTS 다른 회선으로 자동 절체' });
+  if (alts.length) steps.push({ t: base + 0.5, kind: 'transfer', ids: alts, text: t('ALTS 다른 회선으로 자동 절체') });
   const ats = x.transferred.filter((id) => eqId(id) === 'lv-ats');
   const egens = x.backup.filter((id) => eqId(id) === 'emergency-gen');
-  if (ats.length || egens.length) steps.push({ t: base + 10, kind: 'genstart', ids: [...egens, ...ats], text: '비상발전기 기동 → ATS 절체, 비상 부하 재공급 (약 10초 정전)' });
+  if (ats.length || egens.length) steps.push({ t: base + 10, kind: 'genstart', ids: [...egens, ...ats], text: t('비상발전기 기동 → ATS 절체, 비상 부하 재공급 (약 10초 정전)') });
   const mg = x.backup.filter((id) => ['pcs', 'ess', 'pv'].includes(eqId(id) ?? ''));
-  if (x.opts.microgrid && mg.length) steps.push({ t: base + 0.2, kind: 'microgrid', ids: mg, text: 'ESS·태양광 자립 운전으로 380V 모선 공급' });
+  if (x.opts.microgrid && mg.length) steps.push({ t: base + 0.2, kind: 'microgrid', ids: mg, text: t('ESS·태양광 자립 운전으로 380V 모선 공급') });
   return steps.sort((a, b) => a.t - b.t);
 }
 

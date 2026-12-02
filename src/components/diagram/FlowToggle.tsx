@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { useFlowOn, useSetFlow } from '../../lib/diagram/flow';
 import { useViewMode } from '../../lib/diagram/url';
 import { announce } from '../../lib/announce';
@@ -11,7 +12,7 @@ export default function FlowToggle() {
   const on = useFlowOn();
   const setFlow = useSetFlow();
   const gap = useViewMode() === 'gap';
-  const title = gap ? '보완 필요 보기에서는 전기 흐름을 표시하지 않습니다' : on ? '전기 흐름 끄기' : '전기 흐름 켜기 — 기기를 고르면 그 기기의 상류·하류만';
+  const title = gap ? t('보완 필요 보기에서는 전기 흐름을 표시하지 않습니다') : on ? t('전기 흐름 끄기') : t('전기 흐름 켜기 — 기기를 고르면 그 기기의 상류·하류만');
   return (
     <button
       type="button"
@@ -23,10 +24,10 @@ export default function FlowToggle() {
       onClick={() => {
         if (gap) return;
         setFlow(!on);
-        announce(on ? '전기 흐름 끔' : '전기 흐름 켬');
+        announce(on ? t('전기 흐름 끔') : t('전기 흐름 켬'));
       }}
     >
-      <span aria-hidden="true">⚡</span><span className="dflow-toggle__label"> 흐름</span>
+      <span aria-hidden="true">⚡</span><span className="dflow-toggle__label"> {t('흐름')}</span>
     </button>
   );
 }

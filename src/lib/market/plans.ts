@@ -2,6 +2,8 @@ import { z } from 'zod';
 import type { Coverage, EquipmentType } from '../schema';
 import { SourceRefSchema, SourcedValueSchema } from './source';
 import plansJson from '../../data/market-plans.json';
+import { cacheLang, type Lang } from '../i18n';
+import { localized } from '../i18n/overlay';
 
 /**
  * 계획 파이프라인 레이어 (전력시장 10인 토론 P0-2) — 공식 계획 물량·사업 일정을 계통도 L1~L3·신재생 밴드에 겹치고,
@@ -94,11 +96,11 @@ export const PlansFileSchema = z
   });
 export type PlansFile = z.infer<typeof PlansFileSchema>;
 
-let cached: PlansFile | null = null;
-/** market-plans.json 검증 후 반환 (실패 = 예외 → 빌드·테스트 실패) */
+const cached: Partial<Record<Lang, PlansFile>> = {};
+/** market-plans.json 검증 후 반환 (실패 = 예외 → 빌드·테스트 실패). 영어면 src/data/en/market-plans.json 덮어쓰기를 입힌 값 */
 export function getPlans(): PlansFile {
-  cached ??= PlansFileSchema.parse(plansJson);
-  return cached;
+  const lang = cacheLang();
+  return (cached[lang] ??= PlansFileSchema.parse(localized(plansJson, 'market-plans')));
 }
 
 // ───────────── 계산 (순수 함수) ─────────────

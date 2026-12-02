@@ -1,0 +1,295 @@
+{
+  "source": "LS ELECTRIC official website, Korean product category pages and download library (101 sequential requests, 82 images)",
+  "families": {
+    "step-up-tr": {
+      "summary": "LS ELECTRIC HV power transformers use thin laminated cores of non-aging grain-oriented silicon steel with high permeability and low hysteresis loss, and step-lap joints to reduce losses and noise. Built to IEC, ANSI (IEEE) and KEPCO standards up to 550 kV and 800 MVA three-phase (500 MVA single-phase), for indoor and outdoor use, with ONAN/ONAF/OFAF/OFWF cooling.",
+      "products": [
+        { "name": "Oil-immersed transformer", "desc": "Related product: oil-immersed transformer" },
+        { "name": "Cast resin transformer", "desc": "Related product: cast resin transformer" }
+      ],
+      "catalogs": [
+        { "title": "[Power Transformer] HV power transformer catalog" }
+      ]
+    },
+    "ehv-gis": {
+      "summary": "GIS (gas-insulated switchgear) safely switches lines in indoor and outdoor power plants and substations under load current as well as fault and short-circuit conditions, protecting the power system. It meets the latest ratings from 25.8 kV to 420 kV, and its compact, space-saving modular design is the most compact in its class for an economical solution. Main components are sealed in an earthed metal enclosure filled with insulating gas (SF6 or eco-friendly gas), so it is largely unaffected by pollution and weather and reduces the risk of accidental contact.",
+      "products": [
+        { "desc": "Rated voltage 25.8–420 kV, rated breaking current up to 63 kA (category description table)" },
+        { "desc": "Related product: cubicle-type gas-insulated switchgear" },
+        { "name": "Power transformer", "desc": "HV oil-immersed transformer up to 550 kV / 800 MVA" }
+      ],
+      "catalogs": [{}, {}]
+    },
+    "hvdc": {
+      "summary": "HVDC (high-voltage direct current) is an HV DC transmission system that converts AC power from the power plant to DC for transmission and converts it back to AC at the receiving end. It is more economical than AC for overhead lines over 300 km or submarine/underground cables over 40 km, and it is greener because fewer and smaller transmission towers are needed. It delivers bulk power directly to load centers while minimizing overload on the existing AC grid.",
+      "products": [
+        { "name": "FACTS (Flexible AC transmission system)", "desc": "Power-electronics-based flexible transmission equipment such as SVC and STATCOM" }
+      ],
+      "catalogs": [
+        { "title": "LS Solution Overview (general transmission, not HVDC-specific)" }
+      ]
+    },
+    "facts": {
+      "summary": "FACTS (Flexible AC Transmission System) applies power semiconductor switching control to AC transmission lines to increase grid flexibility and offset the limitations of AC systems. Going beyond first-generation systems based on mechanical breakers, capacitors and reactors, LS ELECTRIC produces power-electronics-based SVC and STATCOM. Available in building, container and panel types for connection up to 345 kV, with up to 150 Mvar per bank.",
+      "products": [
+        { "desc": "Thyristor-based shunt static var compensator (TSC/TCR replace capacitor and reactor banks)" },
+        { "desc": "HV, high-power IGBT voltage-source MMC technology; faster response, smaller footprint and lower harmonics than SVC" },
+        { "desc": "Track record of 345 kV connection at PCC, up to 150 Mvar per bank" },
+        { "desc": "45 ft container, up to 50 Mvar per bank; can be trailer-mounted or used in an E-House" },
+        { "desc": "Direct connection at 380/440 V (12 kV with transformer), 90 kvar–2 Mvar, up to 24 Mvar in parallel" },
+        { "name": "HVDC (High-voltage direct current transmission)", "desc": "HV DC transmission system that converts AC to DC for transmission and back to AC at the receiving end" }
+      ],
+      "catalogs": [
+        { "title": "[FACTS] Catalog" },
+        {}
+      ]
+    },
+    "substation": {
+      "summary": "Delivers turnkey projects and total engineering for HV power facilities, including transmission line construction, substation construction, substation design and power system analysis. Covers 22.9/154/345 kV substation construction, underground and overhead line work, layout, foundation and earthing grid design, and short-circuit, relay coordination, harmonic and stability studies. The parent Power Transmission business is a total solution spanning EPC and O&M for HV facilities such as substations, FACTS and HVDC.",
+      "products": [
+        { "name": "GIS (Gas-insulated switchgear)", "desc": "25.8–420 kV gas-insulated switchgear for power plants and substations" },
+        { "name": "Power transformer", "desc": "HV oil-immersed transformer up to 550 kV / 800 MVA" }
+      ],
+      "catalogs": [
+        { "title": "HV substation equipment company profile" },
+        { "title": "HV proposal (2018)" }
+      ]
+    },
+    "gis-154": {
+      "summary": "GIS (gas-insulated switchgear) safely switches both normal load current and fault/short-circuit current in power plants and substations to protect the grid. LS ELECTRIC GIS covers the full range from 25.8 kV to 420 kV; the 170 kV class used on 154 kV systems is rated 1250–4000 A with 50 kA breaking current. Earthed enclosures sealed with insulating gas and separate gas compartments prevent faults from spreading and make installation and maintenance easy.",
+      "products": [
+        { "desc": "Rated voltage 25.8–420 kV, rated breaking current up to 63 kA (category description table)" },
+        { "desc": "Related product: cubicle-type gas-insulated switchgear" },
+        { "name": "Power transformer", "desc": "HV oil-immersed transformer up to 550 kV / 800 MVA" }
+      ],
+      "catalogs": [{}, {}]
+    },
+    "main-tr": {
+      "summary": "LS ELECTRIC HV power transformers use thin laminated cores of non-aging grain-oriented silicon steel and step-lap joints to reduce losses and noise. Built to IEC, ANSI (IEEE) and KEPCO standards up to 550 kV and 800 MVA three-phase, for indoor and outdoor use, with various cooling methods (ONAN/ONAF/OFAF/OFWF). In-house production capacity is about 150 units per year on a 100 MVA basis.",
+      "products": [
+        { "name": "Oil-immersed transformer", "desc": "Related product: oil-immersed transformer" },
+        { "name": "Cast resin transformer", "desc": "Related product: cast resin transformer" }
+      ],
+      "catalogs": [
+        { "title": "[Power Transformer] HV power transformer catalog" }
+      ]
+    },
+    "sas": {
+      "summary": "SAS (Substation Automation System) equips each substation with digital-relay-based equipment and protective devices to acquire operating data quickly and accurately and to monitor and control it in real time. Automatic operation programs enable unmanned digital substations, with support for communication with various digital multifunction relays, fault analysis and remote setting. A sub-solution of the SCADA product family.",
+      "products": [
+        { "desc": "Collects field data via TCP/IP from the CSD; real-time processing of all substation equipment, fault detection, automatic transfer and power factor control" },
+        { "desc": "Communication control unit for substation automation that links to the upstream dispatch center system, providing operating data and executing commands" },
+        { "desc": "Acquires operating data from breakers and protective equipment without IEDs, sends it to the CSD and executes commands" },
+        { "name": "Protection relay panel", "desc": "Houses digital multifunction relays (IEDs) for GIS and transformer protection, with high-speed communication to the CSD" },
+        { "name": "SCADA (Supervisory control and data acquisition)", "desc": "Collects field data via RTUs for centralized online monitoring and control" }
+      ],
+      "catalogs": [
+        { "title": "[SCADA] Catalog" },
+        {},
+        {}
+      ]
+    },
+    "fcl": {
+      "summary": "A fault current limiter (FCL) protects the power system by limiting the fault current from earth faults and short circuits within a few milliseconds. It reduces mechanical and thermal stress caused by fault current and is used for grid and distributed generation interconnection, superconducting cable protection, and preventing voltage sags from spreading to adjacent lines. With superconducting current-limiting elements, a high-speed switch and a limiting resistor, it recovers automatically within minutes after operation and can be reused.",
+      "products": [
+        { "name": "Superconducting fault current limiter 22.9 kV / 2000 A", "desc": "Rated short-circuit current 25 kA / 0.4 s, impedance 6.0 Ω (negotiable), 5,000 × 3,250 × 3,000 mm" }
+      ],
+      "catalogs": [
+        { "title": "[FCL] Catalog" }
+      ]
+    },
+    "pf": {
+      "summary": "A current-limiting power fuse (PF) interrupts the circuit when a short circuit occurs on an MV line, protecting equipment and lines. It limits the short-circuit current to far below the circuit's prospective short-circuit current, and a striker shows operation at a glance. High breaking capacity and a sealed design suit tight spaces such as cubicles, and standardized connection sizes make replacement and maintenance easy.",
+      "products": [
+        { "name": "Current-limiting power fuse (DIN standard)", "desc": "3.6/7.2 kV 5–200 A and 24 kV 5–200 A, rated breaking current 40 kA (25 kA for some 24 kV types)" },
+        { "name": "G-type fuse (KS, general loads)", "desc": "3.6/7.2 kV, G/T/C characteristics, rated breaking current 40 kA" },
+        { "name": "M-type fuse (KS, motors)", "desc": "3.6/7.2 kV, M 50–400 A and C 35–300 A, rated breaking current 40 kA" },
+        { "name": "P-type/J-type fuse (KS, for VTs)", "desc": "3.6/7.2 kV (P1) and 24 kV (J1), rated breaking current 40 kA" }
+      ],
+      "catalogs": [
+        { "title": "[PF] Catalog" },
+        { "title": "[PF] Selection chart" }
+      ]
+    },
+    "vc-vi": {
+      "summary": "The vacuum contactor (VC) uses in-house vacuum interrupters and has passed development tests at accredited laboratories, with improved short-circuit withstand and rated short-time current, a range of cradles (fixed, draw-out and combination) and accessories. The vacuum interrupter (VI) consists of a ceramic envelope, fixed and moving contacts, an arc shield and bellows, and maintains a vacuum of about 5×10⁻⁵ Torr. More than 20 years of vacuum technology deliver compact, lightweight design, fast interruption and long life, compliant with IEC, ANSI and KEMA standards.",
+      "products": [
+        { "name": "Susol VCS 3.6/7.2 kV fixed type (Z)", "desc": "Vacuum contactor 3.6/7.2 kV fixed type (Z), rated current 200/400 A" },
+        { "name": "Susol VCS 3.6/7.2 kV draw-out type (Z)", "desc": "Vacuum contactor 3.6/7.2 kV draw-out type (Z), rated current 200/400 A" },
+        { "name": "Susol VCS 3.6/7.2 kV external draw-out type (K, P)", "desc": "Vacuum contactor 3.6/7.2 kV external draw-out type (K, P), rated current 200/400 A" },
+        { "name": "Susol VCS 3.6/7.2 kV combination draw-out type (G)", "desc": "Vacuum contactor 3.6/7.2 kV combination draw-out type (G), rated current 200/400 A" },
+        { "name": "Susol VCS 3.6/7.2 kV combination external draw-out type (B, T)", "desc": "Vacuum contactor 3.6/7.2 kV combination external draw-out type (B, T), rated current 200/400 A" },
+        { "name": "Susol VCS 3.6/7.2 kV external draw-out type (K, P)", "desc": "Vacuum contactor 3.6/7.2 kV external draw-out type (K, P), rated current 200/400 A" },
+        { "name": "Susol VCS 12 kV fixed type (Z)", "desc": "Vacuum contactor 12 kV fixed type (Z), rated current 400 A" },
+        { "name": "Susol VCS 12 kV external draw-out type (K)", "desc": "Vacuum contactor 12 kV external draw-out type (K), rated current 400 A" },
+        { "name": "Susol VCS 12 kV combination external draw-out type (B)", "desc": "Vacuum contactor 12 kV combination external draw-out type (B), rated current 400 A" },
+        { "name": "Vacuum interrupter LV2", "desc": "Rated voltage 7.2 kV, rated current 400/630 A" },
+        { "name": "Vacuum interrupter LV3", "desc": "Rated voltage 7.2 kV, rated current 630/1250 A" },
+        { "name": "Vacuum interrupter LV4-E", "desc": "Rated voltage 24/25.8 kV, rated current 630 A" },
+        { "name": "Vacuum interrupter LV5-P", "desc": "Rated voltage 12/17.5 kV, rated current 630/1250 A" },
+        { "name": "Vacuum interrupter LV5A", "desc": "Rated voltage 12/17.5 kV, rated current 2000 A" },
+        { "name": "Vacuum interrupter LV7-P1", "desc": "Rated voltage 24/25.8 kV, rated current 2500 A" },
+        { "name": "Vacuum interrupter LV8", "desc": "Rated voltage 17.5/36 kV, rated current up to 3150 A" },
+        { "name": "Vacuum interrupter LV8-P", "desc": "Rated voltage 7.2/12 kV, rated current up to 3150–4000 A" },
+        { "name": "Vacuum interrupter LV10404", "desc": "Rated voltage 25.8 kV, rated current 3150 A" }
+      ],
+      "catalogs": [
+        { "title": "[Susol VCS] Korean" },
+        { "title": "[Susol VCS] English" },
+        {}
+      ]
+    },
+    "mv-drive": {
+      "summary": "LS ELECTRIC MV drives are compact integrated systems built on the latest technology, delivering optimal energy savings through high efficiency and high power factor. A user-centered interface makes operation easy, and they are used across industries such as gas, water treatment, shipbuilding, power generation and cement. The flagship M1000 needs no input or output filters, and its simple configuration and compact size lower customer TCO.",
+      "products": [
+        { "name": "M1000 MV drive", "desc": "MV drive, e.g. 3 kV class 200–3,700 kVA (no input/output filters, compact design)" }
+      ],
+      "catalogs": [
+        { "title": "M1000 catalog" }
+      ]
+    },
+    "sag-protector": {
+      "summary": "Most faults on transmission and distribution networks cause voltage sags of less than one second, but even such short interruptions can stop production equipment. The voltage sag compensator supplies power with ultra-fast switching within 2 ms even during a complete outage, protecting loads and equipment. It features 15-year long-life capacitors, 98% efficiency and a 7\" TFT LCD.",
+      "products": [
+        { "name": "Voltage sag compensator VSP (Sag Protector)", "desc": "Uninterrupted transfer within 2 ms, 98% efficiency, 15-year long-life capacitors" }
+      ],
+      "catalogs": [
+        { "title": "[VSP] Catalog" }
+      ]
+    },
+    "aps": {
+      "summary": "APS (Arc Protection System) is an active solution that detects arc faults in switchgear and quenches them quickly, protecting people and minimizing equipment damage and secondary damage. With the Arc Eliminator, arcs are cleared within 4 ms, and it holds KERI test reports to KOEMA 0930–0932. Optical communication between APRs (OptoLink) protects multi-source systems; one set protects up to 25 panels, and the APR, AEC and AE can be installed in a single panel.",
+      "products": [
+        { "desc": "7.2/12 kV and 24 kV, 40 kA / 1 s, fault current diverted within 4 ms, cradle-type Arc Eliminator" }
+      ],
+      "catalogs": [
+        { "title": "[APS] Catalog" }
+      ]
+    },
+    "ev-charger": {
+      "summary": "Drawing on its accumulated expertise, LS ELECTRIC provides safe, economical EV chargers and a convenient, efficient management system. The lineup includes 50–100 kW fast (DC) chargers and 7/14 kW slow (AC) chargers; the management system handles charger status, charging rates, charging history and users, and suits self-contained sites such as apartment complexes and business centers.",
+      "products": [
+        { "name": "Fast charger 100 kW (LECF100-2M15S)", "desc": "DC, 2 modes, DC 200–600 V, up to 200 A, efficiency up to 94%" },
+        { "name": "Fast charger 50 kW (LECF050-1M10S)", "desc": "DC, 1 mode, DC 200–600 V, up to 120 A, efficiency up to 96%" },
+        { "name": "Slow charger 14 kW (LECS014-2CH07BS)", "desc": "AC 220 V, 2 ch × 32 A, stand type" },
+        { "name": "Slow charger 7 kW (LECS007-1CH07BS)", "desc": "AC 220 V, 32 A, stand type" },
+        { "name": "EV-CHARGER Solution (Charging management system)", "desc": "Management of charger status, information, users, rates, history and statistics" },
+        { "desc": "Related product: DC energy meter" }
+      ],
+      "catalogs": [
+        { "title": "[EV CHARGER] Catalog" }
+      ]
+    },
+    "mms": {
+      "summary": "The manual motor starter (MMS) is a high-performance, reliable motor protection device providing short-circuit, overload and phase-loss protection, compliant with IEC and UL standards. It features compact 45/55/70 mm widths, shared accessories, a rotary handle with OFF-position locking, automatic ambient temperature compensation and finger-safe terminal covers.",
+      "products": [
+        { "desc": "Rated current 0.1–40 A, 690 V, Class 10, standard / high-breaking / instantaneous types" },
+        { "desc": "Rated current 6–65 A, 690 V, Class 10, standard / high-breaking / instantaneous types" },
+        { "desc": "Rated current 11–100 A, 690 V, Class 10, standard / high-breaking / instantaneous types" }
+      ],
+      "catalogs": [
+        { "title": "[Metasol MMS] Catalog" }
+      ]
+    },
+    "dmc": {
+      "summary": "The DMC (Digital Metering and Controller) controls MCCBs (MOP) and performs metering and monitoring, making LV switchgear, panelboards and MCC panels smart. A built-in MCU enables real-time, high-accuracy processing, with voltage, current and energy metering, storage of fault causes (overcurrent, earth fault, undervoltage) and Modbus RS-485 communication.",
+      "products": [
+        { "desc": "OCR/GR/UVR alarms; current, voltage, THD, power factor and energy metering; MOP breaker control; RS-485" }
+      ],
+      "catalogs": [
+        { "title": "[DMC] Catalog (Korean)" }
+      ]
+    },
+    "pv": {
+      "summary": "Building on its generation, transmission and distribution expertise, LS ELECTRIC offers a one-stop total PV solution from consulting and design to installation and after-sales service. It builds plants with high-efficiency modules and highly reliable inverters, holds Korea's largest PV and floating PV track record, and supports plant operation through its own O&M Center.",
+      "products": [
+        { "name": "PV modules", "desc": "Monocrystalline monofacial and bifacial, high-efficiency half-cut, DC 1,500 V products" },
+        { "name": "PV inverters", "desc": "Utility scale, outdoor models for salt-damage areas, multi-MPPT" },
+        { "desc": "Cloud-based O&M Center monitoring, big-data generation forecasting, mobile and SNS alarms" }
+      ],
+      "catalogs": [
+        { "title": "[PV] Catalog (2018)" }
+      ]
+    },
+    "microgrid": {
+      "summary": "A microgrid manages power supply and demand using various distributed energy resources and load controllers, and can operate grid-connected or islanded. Distributed generation and energy storage reduce operating costs, direct supply of renewable energy cuts greenhouse gas emissions, and it delivers stable, consistent, high-quality power.",
+      "products": [
+        { "name": "SCADA (Supervisory control and data acquisition)", "desc": "Collects field data via RTUs for centralized online monitoring and control" },
+        { "name": "ESS (Energy storage system)", "desc": "Related product: energy storage system" }
+      ],
+      "catalogs": [{}]
+    },
+    "railway": {
+      "summary": "LS ELECTRIC provides integrated power solutions for railway power transmission and distribution, from HV to distribution level. The AC system consists of GIS, HV/Scott transformers, MV products such as C-GIS, MCSG and APS, LV switchgear, and monitoring and control systems such as SCADA, PQMS and SAS; the DC system uses DC switchgear and DC rectifiers to support stable railway operation.",
+      "products": [
+        { "desc": "Railway AC power equipment, from HV GIS and transformers to MV/LV switchgear and monitoring and control systems" },
+        { "desc": "Railway DC power equipment such as DC switchgear and DC rectifiers" },
+        { "name": "DC switchgear", "desc": "DC 900 (750) / 1800 (1500) V, 4000/6000 A, 100 kA breaking, IEC 61992 / EN 50123" },
+        { "name": "DC rectifier", "desc": "Silicon-based AC-to-DC rectifier, high capacity, simplified design" },
+        { "name": "GIS (Gas-insulated switchgear)", "desc": "25.8–420 kV gas-insulated switchgear for power plants and substations" },
+        { "name": "Power transformer", "desc": "HV oil-immersed transformer up to 550 kV / 800 MVA" },
+        { "name": "MV SWGR (MV switchgear)", "desc": "Related product" },
+        { "name": "LV SWGR & MCC (LV switchgear)", "desc": "Related product" }
+      ],
+      "catalogs": []
+    },
+    "ems": {
+      "summary": "EMS (Energy Management System) monitors and controls large-scale generation, transmission and distribution systems, applying control methods suited to generator and transmission characteristics to operate the grid stably and efficiently. It offers an open architecture, a general-purpose database, real-time data acquisition on a real-time OS, economic dispatch and automatic generation control, and contingency analysis and scenario reconstruction.",
+      "products": [
+        { "name": "SCADA (Supervisory control and data acquisition)", "desc": "Collects field data via RTUs for centralized online monitoring and control" }
+      ],
+      "catalogs": [{}]
+    },
+    "dms": {
+      "summary": "DMS (Distribution Management System) remotely monitors and controls the operating status of gas-insulated switches on distribution lines using computer and communication technology. When a fault occurs, it automatically locates and isolates the faulted section and quickly restores healthy sections that lost power. It consists of a central system, DAUs, wired and wireless communication devices, FRTUs and underground/overhead switches.",
+      "products": [
+        { "name": "SCADA (Supervisory control and data acquisition)", "desc": "Collects field data via RTUs for centralized online monitoring and control" }
+      ],
+      "catalogs": [{}]
+    },
+    "xems": {
+      "summary": "xEMS is a set of tailored solutions (FEMS, BEMS, HEMS) for energy generation, storage and consumption, delivering customer value such as energy savings, efficient operation and demand management. BEMS reduces waste by lowering building energy loads and running high-efficiency equipment, while FEMS uses ICT to track energy use and operating status of factory processes and equipment, forecast demand and optimize costs.",
+      "products": [
+        { "name": "BEMS (Smart building energy management system)", "desc": "Building energy monitoring, target management, peak control, ESS operation and generation forecasting" },
+        { "name": "FEMS (Smart factory energy management system)", "desc": "Demand forecasting and optimal control based on factory energy use and operating status" },
+        { "name": "SCADA (Supervisory control and data acquisition)", "desc": "Collects field data via RTUs for centralized online monitoring and control" },
+        { "name": "ESS (Energy storage system)", "desc": "Related product: energy storage system" }
+      ],
+      "catalogs": [{}, {}]
+    },
+    "care": {
+      "summary": "CARE is an integrated digital power equipment management platform that combines IoT-based smart devices with DX technologies such as AI, big data and cloud to strengthen reliability, safety, convenience and efficiency across all power equipment. It connects equipment to collect data (Connectivity) and analyzes it precisely (Analysis) to raise reliability (Reliability) and efficiency (Efficiency). It consists of Smart MV, Smart LV, Smart Diagnosis (wide-area T&D monitoring and diagnosis) and AMS (ISO 55000-based asset management).",
+      "products": [
+        { "name": "Smart MV (Smart MV switchgear)", "desc": "Switchgear solution with built-in sensors and digital technology for enhanced system monitoring and preventive maintenance" },
+        { "name": "Smart LV (Smart LV switchgear / panelboard)", "desc": "Switchgear solution with IoT-based remote monitoring and control of ACBs through MCBs, plus enhanced metering and monitoring" },
+        { "name": "Smart Diagnosis (Integrated wide-area T&D monitoring and diagnosis system)", "desc": "Monitors and diagnoses failure precursors such as partial discharge in advance; integrated monitoring of up to 200 sites" },
+        { "name": "AMS (Power equipment asset management solution)", "desc": "ISO 55000-based APM, WP and AIP modules to set maintenance and investment priorities" },
+        { "desc": "Smart LV related product" },
+        { "desc": "Smart LV related product" },
+        { "name": "Smart devices", "desc": "Related product" },
+        { "name": "SCADA (Supervisory control and data acquisition)", "desc": "Collects field data via RTUs for centralized online monitoring and control" }
+      ],
+      "catalogs": [
+        {},
+        {},
+        { "title": "Beyond X integrated wide-area T&D monitoring and diagnosis system" },
+        {},
+        {}
+      ]
+    },
+    "amrs": {
+      "summary": "The automatic meter reading system (AMRS) reads electricity, gas, water, hot water and heat meters in apartment complexes and offices automatically from the management office's reading center without on-site visits, and lets staff search and print the reading data on a computer. It consists of the Amos Plus software, communication terminals (HCUM), rotary energy meters and utility meters, with KS-certified energy meters and compatibility with home network systems.",
+      "products": [
+        { "desc": "Automatic meter reading software (MS-SQL / local DB)" },
+        { "name": "Communication terminal (HCUM)", "desc": "Communication terminal for automatic meter reading" },
+        { "name": "Digital energy meter (rotary energy meter)", "desc": "AMR system component: energy meter" },
+        { "name": "Utility meters", "desc": "AMR system component" },
+        { "name": "Energy meters", "desc": "Related product" }
+      ],
+      "catalogs": [
+        { "title": "[AMR] Energy meters & automatic meter reading system" },
+        { "title": "[AMR] Utility meters" }
+      ]
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SourcedValueSchema } from './source';
+import { tTable } from '../i18n';
 
 /**
  * 연간 전력시장 지표(접힌 섹션) + 공백 매트릭스(성장 방향 × 보유) 데이터 스키마.
@@ -36,13 +37,13 @@ export type Indicator = z.infer<typeof IndicatorSchema>;
 
 export const MIX_KEYS = ['nuclear', 'coal', 'lng', 'renewable', 'other'] as const;
 export type MixKey = (typeof MIX_KEYS)[number];
-export const MIX_LABELS: Record<MixKey, string> = {
+export const MIX_LABELS: Record<MixKey, string> = tTable({
   nuclear: '원전',
   coal: '석탄',
   lng: 'LNG',
   renewable: '신재생',
   other: '기타',
-};
+});
 
 const Share = z.number().min(0).max(100);
 export const MixPointSchema = SourcedValueSchema.omit({ value: true }).extend({
@@ -73,12 +74,12 @@ export type GrowthDirection = (typeof GROWTH_DIRECTIONS)[number];
 export type GrowthRow = GrowthDirection | 'none';
 export const GROWTH_ROWS: readonly GrowthRow[] = ['up2', 'up', 'flat', 'none'];
 export const GROWTH_SYMBOLS: Record<GrowthRow, string> = { up2: '↑↑', up: '↑', flat: '→', none: '—' };
-export const GROWTH_LABELS: Record<GrowthRow, string> = {
+export const GROWTH_LABELS: Record<GrowthRow, string> = tTable({
   up2: '크게 증가',
   up: '증가',
   flat: '유지·감소',
   none: '근거 없음',
-};
+});
 
 export const GrowthBasisSchema = YearPointSchema.extend({
   label: z.string().min(1),

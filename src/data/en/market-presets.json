@@ -1,0 +1,321 @@
+{
+  "note": "Equipment and tiers by type are an editorial summary based on public design standards (sources below). Actual site configurations vary with contract demand, incoming voltage and design criteria. Coverage uses the product map values as is.",
+  "presets": {
+    "datacenter": {
+      "label": "Data center",
+      "basis": "Tier definitions (UPS and emergency generator as baseline; dual paths and concurrent maintenance for Tier III and above) + general KEC incoming substation rules",
+      "demand": {
+        "label": "11th Basic Plan: new data center demand by 2038",
+        "value": {
+          "method": "Figure quoted from press reports (not yet checked against the ministry original)"
+        }
+      },
+      "items": {
+        "mof": {
+          "note": "Utility incoming metering"
+        },
+        "ups": {
+          "note": "UPS required from Tier I"
+        },
+        "emergency-gen": {
+          "note": "Generator required from Tier I"
+        },
+        "lv-ats": {
+          "note": "Utility ↔ generator transfer"
+        },
+        "scada": {
+          "note": "Power monitoring (EPMS)"
+        },
+        "alts": {
+          "note": "MV dual-circuit incoming transfer"
+        },
+        "mccb": {
+          "note": "Dual distribution paths (Tier III and above)"
+        },
+        "capacitor": {
+          "note": "Depending on load power factor"
+        }
+      }
+    },
+    "fab": {
+      "label": "Semiconductor fab",
+      "basis": "SEMI F47 (voltage sag immunity) + general KEC incoming substation rules; large loads may take 154 kV supply",
+      "items": {
+        "sag-protector": {
+          "note": "SEMI F47 voltage sag protection"
+        },
+        "ups": {
+          "note": "Critical process and control loads"
+        },
+        "capacitor": {
+          "note": "Power factor correction for motor loads"
+        },
+        "alts": {
+          "note": "Dual-circuit incoming transfer"
+        },
+        "main-tr": {
+          "note": "Multiple main transformers for 154 kV supply"
+        },
+        "gis-154": {
+          "note": "For 154 kV supply"
+        }
+      }
+    },
+    "building": {
+      "label": "Commercial building",
+      "basis": "General KEC rules for incoming substation, LV distribution and emergency power",
+      "items": {
+        "emergency-gen": {
+          "note": "Emergency and standby power"
+        },
+        "mcc": {
+          "note": "Water supply/drainage and HVAC power"
+        },
+        "alts": {
+          "note": "For dual-circuit supply"
+        },
+        "ups": {
+          "note": "Server room and disaster control room"
+        },
+        "busway": {
+          "note": "High-rise feeders"
+        }
+      }
+    },
+    "factory": {
+      "label": "Factory",
+      "basis": "General KEC rules for incoming substation and motor circuits",
+      "items": {
+        "capacitor": {
+          "note": "Power factor correction for motor loads"
+        },
+        "alts": {
+          "note": "For dual-circuit supply"
+        },
+        "lv-ats": {
+          "note": "When a generator is installed"
+        }
+      }
+    },
+    "pv-ess": {
+      "label": "Solar + ESS",
+      "basis": "KEC distributed generation (solar and energy storage) facilities + grid-connected incoming substation",
+      "items": {
+        "protection-relay": {
+          "note": "Grid interconnection protection"
+        },
+        "meter": {
+          "note": "Bidirectional export/import metering"
+        },
+        "oil-tr": {
+          "note": "Step-up for interconnection"
+        },
+        "scada": {
+          "note": "Remote monitoring and output control"
+        }
+      }
+    },
+    "hospital": {
+      "label": "Hospital",
+      "basis": "KEC medical location power (emergency power, insulation monitoring) + general incoming substation rules — uninterruptible power for operating rooms and ICUs",
+      "items": {
+        "emergency-gen": {
+          "note": "Emergency power for medical locations"
+        },
+        "ups": {
+          "note": "Uninterruptible power for operating rooms and ICUs"
+        },
+        "alts": {
+          "note": "For dual-circuit supply"
+        },
+        "mcc": {
+          "note": "HVAC and water supply/drainage power"
+        }
+      }
+    },
+    "apartment": {
+      "label": "Apartment complex",
+      "basis": "KEC incoming substation, LV distribution and unit panelboards + EV charging installation mandate under the Eco-Friendly Vehicles Act",
+      "items": {
+        "emergency-gen": {
+          "note": "Emergency power for common areas"
+        },
+        "panelboard": {
+          "note": "Unit and common-area panelboards"
+        },
+        "ev-charger": {
+          "note": "Mandatory charging facilities"
+        },
+        "alts": {
+          "note": "For dual-circuit supply"
+        },
+        "amrs": {
+          "note": "Remote meter reading per unit"
+        },
+        "mcc": {
+          "note": "Water supply and drainage pumps"
+        }
+      }
+    },
+    "logistics": {
+      "label": "Logistics center",
+      "basis": "General KEC rules for incoming substation and motor circuits — power for conveyors, automated warehouses and refrigeration",
+      "items": {
+        "capacitor": {
+          "note": "Power factor correction for motor loads"
+        },
+        "mcc": {
+          "note": "Conveyor and refrigeration power"
+        },
+        "lv-drive": {
+          "note": "Conveyor speed control"
+        },
+        "lv-ats": {
+          "note": "When a generator is installed"
+        },
+        "emergency-gen": {
+          "note": "Outage backup for cold storage"
+        },
+        "ups": {
+          "note": "WMS servers"
+        },
+        "soft-starter": {
+          "note": "Refrigeration compressors"
+        },
+        "servo": {
+          "note": "Automated warehouse"
+        },
+        "pv": {
+          "note": "Rooftop solar"
+        }
+      }
+    },
+    "battery": {
+      "label": "Battery plant",
+      "basis": "Voltage sag countermeasures (per SEMI F47) + KEC incoming substation and motor circuits — continuous processes, high-capacity supply",
+      "items": {
+        "sag-protector": {
+          "note": "Process voltage sag countermeasures"
+        },
+        "ups": {
+          "note": "Uninterruptible power for control and instrumentation"
+        },
+        "power-meter": {
+          "note": "Power metering by process"
+        },
+        "alts": {
+          "note": "For dual-circuit supply"
+        },
+        "lv-ats": {
+          "note": "When a generator is installed"
+        },
+        "oil-tr": {
+          "note": "Main transformer for 154 kV supply"
+        }
+      }
+    },
+    "water": {
+      "label": "Water treatment (water and wastewater)",
+      "basis": "KEC incoming substation and motor circuits — large pump starting, speed control and remote monitoring",
+      "items": {
+        "mcc": {
+          "note": "Pump power"
+        },
+        "lv-drive": {
+          "note": "Pump speed control"
+        },
+        "soft-starter": {
+          "note": "Pump starting"
+        },
+        "empr": {
+          "note": "Pump motor protection"
+        },
+        "scada": {
+          "note": "Remote monitoring of treatment plants and reservoirs"
+        },
+        "alts": {
+          "note": "For dual-circuit supply"
+        },
+        "emergency-gen": {
+          "note": "Keep water supply during outages"
+        },
+        "lv-ats": {
+          "note": "When a generator is installed"
+        },
+        "mv-drive": {
+          "note": "Large MV pumps"
+        },
+        "vc-vi": {
+          "note": "MV motor switching"
+        }
+      }
+    },
+    "offshore-wind": {
+      "label": "Wind (offshore)",
+      "basis": "KEC distributed generation (wind) facilities + Offshore Wind Special Act — collection, step-up and transmission connection",
+      "items": {
+        "generator": {
+          "note": "Wind turbine generators"
+        },
+        "mv-swgr": {
+          "note": "Collector switchgear"
+        },
+        "step-up-tr": {
+          "note": "Wind farm step-up"
+        },
+        "transmission-line": {
+          "note": "Subsea and onshore transmission cables"
+        },
+        "scada": {
+          "note": "Wind farm remote monitoring"
+        },
+        "modular-substation": {
+          "note": "Offshore and onshore substations"
+        },
+        "hvdc": {
+          "note": "Long-distance bulk transmission"
+        },
+        "facts": {
+          "note": "Reactive power compensation"
+        },
+        "ess": {
+          "note": "Output smoothing"
+        }
+      }
+    }
+  },
+  "scenarios": {
+    "kepco": {
+      "label": "KEPCO supply",
+      "summary": "Basic configuration receiving power from the KEPCO grid. Centered on incoming metering and protection."
+    },
+    "ppa": {
+      "label": "Direct PPA",
+      "summary": "Configuration with a direct power purchase agreement with a renewable generator, delivered over the KEPCO grid. Incoming equipment stays the same; metering for trade verification and energy management are added.",
+      "items": {
+        "amrs": {
+          "note": "Remote metering of traded energy"
+        },
+        "xems": {
+          "note": "Renewable energy usage management"
+        }
+      }
+    },
+    "zone": {
+      "label": "Distributed energy zone",
+      "summary": "Configuration trading with local distributed sources inside a designated distributed energy zone. Local generation and storage plus interconnected operation equipment are added."
+    },
+    "self": {
+      "label": "On-site generation + ESS",
+      "summary": "Configuration with an on-site generator (such as CHP) and ESS running in parallel with KEPCO supply. Generation and storage plus interconnection protection and control are added.",
+      "items": {
+        "generator": {
+          "note": "On-site generator (CHP, etc.)"
+        },
+        "protection-relay": {
+          "note": "Grid interconnection protection"
+        }
+      }
+    }
+  }
+}

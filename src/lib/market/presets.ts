@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { COVERAGE_LABELS, LAYERS, LAYER_LABELS, type Coverage, type EquipmentType, type Layer } from '../schema';
 import { SourceRefSchema, type SourceRef, type SourcedValue } from './source';
 import presetsJson from '../../data/market-presets.json';
+import { cacheLang, t, tTable, type Lang } from '../i18n';
+import { localized } from '../i18n/overlay';
 
 /**
  * 수요처·프로젝트 유형 프리셋 (전력시장 10인 토론 P0-3) + 수전 방식 시나리오 (P1).
@@ -12,11 +14,11 @@ import presetsJson from '../../data/market-presets.json';
 
 export const PRESET_TIERS = ['required', 'redundant', 'optional'] as const;
 export type PresetTier = (typeof PRESET_TIERS)[number];
-export const PRESET_TIER_LABELS: Record<PresetTier, string> = {
+export const PRESET_TIER_LABELS: Record<PresetTier, string> = tTable({
   required: '필수',
   redundant: '이중화',
-  optional: '선택',
-};
+  optional: '선택@@tier',
+});
 
 export const SCENARIO_IDS = ['kepco', 'ppa', 'zone', 'self'] as const;
 export type ScenarioId = (typeof SCENARIO_IDS)[number];
@@ -94,9 +96,11 @@ export type PresetsFile = z.infer<typeof PresetsFileSchema>;
 export type Preset = PresetsFile['presets'][number];
 export type Scenario = PresetsFile['scenarios'][number];
 
-let cache: PresetsFile | undefined;
+// 언어마다 한 번 검증 (영어면 src/data/en/market-presets.json 덮어쓰기를 입힌 값)
+const cache: Partial<Record<Lang, PresetsFile>> = {};
 export function getPresets(): PresetsFile {
-  return (cache ??= PresetsFileSchema.parse(presetsJson));
+  const lang = cacheLang();
+  return (cache[lang] ??= PresetsFileSchema.parse(localized(presetsJson, 'market-presets')));
 }
 
 export const presetById = (id: string | null | undefined) => (id ? getPresets().presets.find((p) => p.id === id) : undefined);
@@ -153,7 +157,7 @@ export function buildChecklist(preset: Preset, scenario: Scenario | undefined, e
 }
 
 export const rowTierLabel = (r: Pick<ChecklistRow, 'tier' | 'scenario'>) =>
-  r.tier ? PRESET_TIER_LABELS[r.tier] : r.scenario ? '수전 방식 추가' : '';
+  r.tier ? PRESET_TIER_LABELS[r.tier] : r.scenario ? t('수전 방식 추가') : '';
 
 function csvCell(raw: string): string {
   // 수식 주입 방지 (catalog.ts buildGapCsv 와 같은 규칙)
@@ -163,7 +167,7 @@ function csvCell(raw: string): string {
 
 /** 체크리스트 CSV (UTF-8 BOM — Excel 한글) */
 export function buildPresetCsv(preset: Preset, scenario: Scenario | undefined, rows: ChecklistRow[]): string {
-  const header = ['수요처', '수전 방식', '등급', '계층', '계층명', '기기 ID', '기기명', '보유 상태', '경고', '수전 방식 추가', '메모'];
+  const header = ['수요처', '수전 방식', '등급', '계층', '계층명', '기기 ID', '기기명', '보유 상태', '경고', '수전 방식 추가', '메모'].map((h) => t(h));
   const scen = preset.scenarios && scenario ? scenario.label : '';
   const body = rows.map((r) => [
     preset.label,
@@ -174,8 +178,8 @@ export function buildPresetCsv(preset: Preset, scenario: Scenario | undefined, r
     r.eq.id,
     r.eq.name,
     COVERAGE_LABELS[r.coverage],
-    r.warn ? '경고' : '',
-    r.scenario ? '예' : '',
+    r.warn ? t('경고') : '',
+    r.scenario ? t('예') : '',
     r.note,
   ]);
   return '﻿' + [header, ...body].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';

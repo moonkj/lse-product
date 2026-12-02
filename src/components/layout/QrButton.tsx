@@ -1,5 +1,6 @@
 import './QrButton.css';
 import { useEffect, useRef } from 'react';
+import { t } from '../../lib/i18n';
 
 /**
  * 휴대폰으로 열기 QR (2026-11-19 사용자: 마켓뉴스처럼 QR 넣기).
@@ -41,12 +42,16 @@ export default function QrButton() {
   }, []);
   return (
     <details className="hdr-qr" ref={ref} data-testid="qr">
-      <summary className="hdr-qr__btn" aria-label="휴대폰으로 열기 — QR 코드 크게 보기" title="휴대폰 카메라로 찍으면 제품맵이 열려요">
+      <summary className="hdr-qr__btn" aria-label={t('휴대폰으로 열기 — QR 코드 크게 보기')} title={t('휴대폰 카메라로 찍으면 제품맵이 열려요')}>
         <QrSvg className="hdr-qr__mini" />
       </summary>
-      <div className="hdr-qr__pop" role="dialog" aria-label="휴대폰으로 열기">
+      <div className="hdr-qr__pop" role="dialog" aria-label={t('휴대폰으로 열기')}>
         <QrSvg className="hdr-qr__big" />
-        <p className="hdr-qr__t">휴대폰 카메라로 찍으면<br />제품맵이 열려요</p>
+        <p className="hdr-qr__t">
+          {t('휴대폰 카메라로 찍으면')}
+          <br />
+          {t('제품맵이 열려요')}
+        </p>
         <p className="hdr-qr__u">{QR_URL}</p>
       </div>
     </details>

@@ -1,0 +1,227 @@
+{
+  "note": "Volumes and schedules from published government and KEPCO plans. These are not actual order volumes and should be read together with tender notice records.",
+  "editions": {
+    "tx10": {
+      "short": "10th T&S plan"
+    },
+    "tx11": {
+      "short": "11th T&S plan"
+    },
+    "bp10": {
+      "short": "10th Basic Plan"
+    },
+    "bp11": {
+      "short": "11th Basic Plan"
+    }
+  },
+  "items": {
+    "tx-invest": {
+      "label": "Transmission and substation investment outlook",
+      "note": "Shared by L1 and L2 (breakdown by voltage not published)",
+      "figures": [
+        {
+          "unit": "tn KRW",
+          "method": "Source figure — investment needed through 2038 (press release p.2)"
+        },
+        {
+          "unit": "tn KRW",
+          "method": "Source figure — 10th plan comparison value in the 11th plan press release (KRW 56.5 trillion; up KRW 16.3 trillion)"
+        }
+      ]
+    },
+    "tx-line": {
+      "label": "Total transmission line length",
+      "figures": [
+        {
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2038; about 1.72× the 2023 level)"
+        },
+        {
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2023; total of 765/345/154 kV and HVDC)"
+        },
+        {
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2030)"
+        },
+        {
+          "method": "Source figure — 10th plan body p.12, table 「전압별·설비별 송변전설비 증가 추이」 (2036; about 1.64× the 2021 level of 35,190 C-km)"
+        }
+      ]
+    },
+    "tx-hvdc": {
+      "label": "HVDC transmission lines",
+      "figures": [
+        {
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2038 HVDC)"
+        },
+        {
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2023 HVDC)"
+        },
+        {
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2030 HVDC)"
+        },
+        {
+          "method": "Source figure — 10th plan body p.12, table 「전압별·설비별 송변전설비 증가 추이」 (2036 HVDC)"
+        }
+      ],
+      "note": "HVDC converter stations: 6 (2023) → 17 (2030) → 28 (2038); the 10th plan had 27 by 2036 · tables in each plan body"
+    },
+    "gen-new": {
+      "label": "New generation capacity needed",
+      "figures": [
+        {
+          "method": "Source figure — target capacity 157.8 GW − committed capacity"
+        },
+        {
+          "method": "Sum of source figures — 2 large nuclear units 2.8 GW (2037–38) + 1 SMR 0.7 GW (2035–36)"
+        }
+      ]
+    },
+    "tx-substation": {
+      "label": "Substations",
+      "figures": [
+        {
+          "unit": "sites",
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2038; up 391, about 1.43×)"
+        },
+        {
+          "unit": "sites",
+          "method": "Source figure — 10th plan body p.12, table 「전압별·설비별 송변전설비 증가 추이」 (2021 actual)"
+        },
+        {
+          "unit": "sites",
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2023; total of 765/345/154 kV and HVDC converter stations)"
+        },
+        {
+          "unit": "sites",
+          "method": "Source figure — plan body p.13, table 「전압별·설비별 송변전설비 증가 추이」 (2030)"
+        },
+        {
+          "unit": "sites",
+          "method": "Source figure — 10th plan body p.12, table 「전압별·설비별 송변전설비 증가 추이」 (2036; about 1.38× the 2021 level)"
+        }
+      ]
+    },
+    "dist-der": {
+      "label": "Distribution-connected distributed generation",
+      "note": "Figures from KEPCO 「제1차 장기 배전계획(2024~2028)」 (finalized July 2025)",
+      "figures": [
+        {
+          "method": "Source figure — end-2024, survey of generation licenses in 173 local governments"
+        },
+        {
+          "method": "Source figure — end-2028 outlook (about +44%)"
+        }
+      ]
+    },
+    "dist-invest": {
+      "label": "Estimated distribution network investment",
+      "figures": [
+        {
+          "unit": "tn KRW",
+          "method": "Source figure — 5-year total for 2024–2028 (about KRW 2 trillion for the distribution network, including customer networks), excluding maintenance and undergrounding"
+        },
+        {
+          "unit": "tn KRW",
+          "method": "Source figure — KEPCO estimate based on the 10th Basic Plan (period not stated)"
+        }
+      ]
+    },
+    "re-capacity": {
+      "label": "Renewable capacity",
+      "figures": [
+        {
+          "method": "Source figure (2022, rated capacity)"
+        },
+        {
+          "method": "Source figure"
+        },
+        {
+          "method": "Source figure — rated capacity at end-2036"
+        }
+      ]
+    },
+    "re-storage": {
+      "label": "Long-duration storage (pumped hydro, BESS)",
+      "figures": [
+        {
+          "method": "Source figure — mainland 22.5 GW + Jeju 0.5 GW"
+        }
+      ]
+    },
+    "re-share": {
+      "label": "Renewable and new energy share of generation (2030)",
+      "figures": [
+        {
+          "method": "Source figure — compared with the 10th plan"
+        },
+        {
+          "method": "Source figure — 10th plan comparison value in 11th plan materials"
+        }
+      ]
+    }
+  },
+  "projects": {
+    "honam-hvdc": {
+      "name": "Honam–Seoul metro HVDC",
+      "milestones": [
+        {
+          "unit": "yr",
+          "method": "Source figure — previous plan stated in the 11th plan press release: two 4 GW-class routes completed in 2036"
+        },
+        {
+          "unit": "yr",
+          "method": "Source figure — four 2 GW-class routes completed in phases (press release p.1, plan body p.3: phase 1 2031, phase 2 2036, phase 3 2038)",
+          "label": "2 GW×4 phase 1"
+        },
+        {
+          "unit": "yr",
+          "method": "Source figure — four 2 GW-class routes completed in phases (press release p.1, plan body p.3: phase 1 2031, phase 2 2036, phase 3 2038)",
+          "label": "Phase 2"
+        },
+        {
+          "unit": "yr",
+          "method": "Source figure — four 2 GW-class routes completed in phases (press release p.1, plan body p.3: phase 1 2031, phase 2 2036, phase 3 2038)",
+          "label": "Phase 3"
+        }
+      ]
+    },
+    "donghae-1": {
+      "name": "East Coast–Singapyeong HVDC phase 1",
+      "milestones": [
+        {
+          "unit": "yr",
+          "method": "Source figure — 10th plan appendix 「연도별 송변전설비계획」, completion dates p.13: 신한울#1C/S-신가평C/S June 2025 (named 동해안#1C/S in the 11th plan)"
+        },
+        {
+          "unit": "yr",
+          "method": "Source figure — plan body appendix 2 「연도별 송변전설비계획」, completion dates"
+        }
+      ]
+    },
+    "donghae-2": {
+      "name": "East Coast–East Seoul HVDC phase 2",
+      "milestones": [
+        {
+          "unit": "yr",
+          "method": "Source figure — 10th plan appendix 「연도별 송변전설비계획」, completion dates p.13: 신한울#2C/S-수도권#2C/S June 2026 (named 동해안#2C/S-동서울C/S in the 11th plan)"
+        },
+        {
+          "unit": "yr",
+          "method": "Source figure — plan body appendix 2 「연도별 송변전설비계획」, completion dates"
+        }
+      ]
+    },
+    "dangjin-345": {
+      "name": "Dangjin TPP–Sinsongsan 345 kV",
+      "milestones": [
+        {
+          "unit": "yr",
+          "method": "Source figure — 10th plan appendix 「연도별 송변전설비계획」, completion dates p.16: ☆당진TP-신석문 December 2025 and 신석문-신송산 October 2025 (both December 2028 in the 11th plan)"
+        },
+        {
+          "unit": "yr",
+          "method": "Source figure — plan body appendix 2 「연도별 송변전설비계획」, completion dates"
+        }
+      ]
+    }
+  }
+}

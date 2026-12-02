@@ -1,0 +1,48 @@
+{
+  "review": {
+    "reviewedBy": "Product map operations team"
+  },
+  "layers": {
+    "L1": { "label": "HV generation & transmission" },
+    "L2": { "label": "Transmission substation" },
+    "L3": { "label": "MV distribution" },
+    "L4": { "label": "Incoming substation" },
+    "L5": { "label": "Transformation" },
+    "L6": { "label": "LV distribution" },
+    "L7": { "label": "Panelboards & loads", "voltage": "380/220 V branch" },
+    "MON": { "label": "Monitoring & control", "voltage": "Communication" },
+    "REN": { "label": "Renewables & storage", "voltage": "Linked per layer" }
+  },
+  "nodes": {
+    "n-acb-2": { "label": "TR2 secondary main breaker" },
+    "bus-229": { "label": "22.9 kV bus" },
+    "bus-380": { "label": "380 V bus" },
+    "ep-mv-motor": { "label": "MV motor" },
+    "ep-emergency": { "label": "Emergency loads (fire safety, elevators)" },
+    "ep-pcs-out": { "label": "→ To 380 V bus" },
+    "ep-pcs-in": { "label": "← From renewable PCS" }
+  },
+  "edges": {
+    "e001": { "voltage": "Generator voltage" },
+    "e018": { "voltage": "22.9 kV normal" },
+    "e020": { "voltage": "22.9 kV normal" },
+    "e021": { "voltage": "Standby line (separate feeder)" },
+    "e022": { "label": "Incoming switching: single-line LBS/ASS or dual-line ALTS (either-or)" },
+    "e023": { "label": "Incoming switching: single-line LBS/ASS or dual-line ALTS (either-or)" },
+    "e026": { "label": "Metering" },
+    "e028": { "voltage": "Trip" },
+    "e030": { "label": "CB-type feeder (VCB+CT+OCR per feeder ×n)" },
+    "e031": { "label": "PF-type feeder (LBS+PF, small TR)" },
+    "e033": { "label": "MV motor feeder" },
+    "e034": { "label": "MV motor starting, either-or: VC direct-on-line / MV drive" },
+    "e035": { "label": "MV motor starting, either-or: VC direct-on-line / MV drive" },
+    "e045": { "voltage": "Normal" },
+    "e050": { "voltage": "Emergency" },
+    "e062": { "label": "Starting method, either-or: DOL starter / soft starter / LV drive" },
+    "e065": { "label": "Starting method, either-or: DOL starter / soft starter / LV drive" },
+    "e067": { "label": "Starting method, either-or: DOL starter / soft starter / LV drive" },
+    "e087": { "label": "Arc detection" },
+    "e088": { "label": "Motor shaft coupling (mechanical)" },
+    "e090": { "label": "Uninterruptible control power" }
+  }
+}

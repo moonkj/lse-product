@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { memo } from 'react';
 import type { AltBadge, BusNodeItem, EndpointItem } from '../../lib/diagram/model';
 import { ENDPOINT_H, ENDPOINT_W } from '../../lib/diagram/geometry';
@@ -19,7 +20,7 @@ export const BusNodes = memo(function BusNodes({ buses }: { buses: readonly BusN
           data-testid={`diagram-bus-${b.id}`}
           data-node-id={b.id}
           role="img"
-          aria-label={`모선: ${b.label}`}
+          aria-label={t('모선: {name}', { name: b.label })}
         >
           <span className="dbusnode__label" aria-hidden="true">
             {b.label}
@@ -42,7 +43,7 @@ export const EndpointNodes = memo(function EndpointNodes({ endpoints }: { endpoi
           data-node-id={p.id}
           title={p.label}
           role="note"
-          aria-label={`끝점: ${p.label}`}
+          aria-label={t('끝점: {name}', { name: p.label })}
         >
           {/* 끝점 = 실선 상자 + "→" (점선은 공백 후보·신호선 전용, E3 P0). 라벨에 화살표가 이미 있으면 덧붙이지 않음 */}
           <span>
@@ -78,10 +79,10 @@ export const AltBadges = memo(function AltBadges({
             style={{ left: b.x, top: b.y }}
             title={b.label}
             role="note"
-            aria-label={`택1: ${b.label}`}
+            aria-label={t('택1: {name}', { name: b.label === '택1' ? t('택1') : b.label })}
             data-testid={`diagram-alt-badge-${b.edgeIds[0]}`}
           >
-            <span aria-hidden="true">{open ? b.label : '택1'}</span>
+            <span aria-hidden="true">{open && b.label !== '택1' ? b.label : t('택1')}</span>
           </span>
         );
       })}

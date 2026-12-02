@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import ErrorDetails, { errorHeading } from './ErrorDetails';
+import { t } from '../../lib/i18n';
 import './RootErrorBoundary.css';
 import { reloadFresh } from '../../lib/freshReload';
 
@@ -28,7 +29,7 @@ export default class RootErrorBoundary extends Component<{ children: ReactNode }
         <h1>{errorHeading(error, '화면')}</h1>
         <ErrorDetails error={error} />
         <button type="button" onClick={() => reloadFresh()}>
-          새로고침
+          {t('새로고침')}
         </button>
       </div>
     );

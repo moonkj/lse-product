@@ -15,12 +15,13 @@ import './AppLayout.css';
 import { setActiveGrid, useGrid } from '../../lib/diagram/grid';
 import FirstGuide from '../guide/FirstGuide';
 import { useUiStore } from '../../store/useUiStore';
+import { t } from '../../lib/i18n';
 
 /** 지연 로딩되는 페이지 청크를 받는 동안 */
 function PageLoading() {
   return (
     <p className="app-main__loading" role="status">
-      화면을 불러오는 중…
+      {t('화면을 불러오는 중…')}
     </p>
   );
 }
@@ -103,7 +104,7 @@ export default function AppLayout() {
       data-density={compact ? 'compact' : 'default'}
     >
       <a href="#main" className="skip-link" data-testid="skip-to-diagram" onClick={skipToMain}>
-        {pathname === '/' ? '계통도로 건너뛰기' : '본문으로 건너뛰기'}
+        {pathname === '/' ? t('계통도로 건너뛰기') : t('본문으로 건너뛰기')}
       </a>
       <Header />
       {showNav && <LayerNav />}
@@ -119,12 +120,12 @@ export default function AppLayout() {
       <CompareTray />
       {showNav && <FirstGuide />}
       {/* 관리자 = 화면 오른쪽 맨 아래 작은 버튼 (2026-11-23 사용자: 헤더 메뉴에서 이동). 휴대폰은 ☰ 메뉴 안 */}
-      <Link to="/admin" className="admin-corner" data-testid="admin-link" title="관리자 — 제품맵 편집">
+      <Link to="/admin" className="admin-corner" data-testid="admin-link" title={t('관리자 — 제품맵 편집')}>
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z" />
           <path d="M13.5 6.5l4 4" />
         </svg>
-        관리자
+        {t('관리자')}
       </Link>
       <LiveRegion />
     </div>

@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDrawStore } from '../../lib/draw/store';
+import { t } from '../../lib/i18n';
 
 interface Props {
   onClose: (removed: number) => void;
@@ -40,7 +41,7 @@ export default function DiagramManager({ onClose }: Props) {
   const all = picked.size === order.length;
   const remove = () => {
     if (!picked.size) return;
-    if (!window.confirm(`단선도 ${picked.size}개를 지울까요? 이 브라우저에서 없어지며 되돌릴 수 없습니다.`)) return;
+    if (!window.confirm(t('단선도 {n}개를 지울까요? 이 브라우저에서 없어지며 되돌릴 수 없습니다.', { n: picked.size }))) return;
     const st = useDrawStore.getState();
     for (const id of picked) st.remove(id);
     ref.current?.close();
@@ -49,12 +50,12 @@ export default function DiagramManager({ onClose }: Props) {
   return (
     <dialog ref={ref} className="pnl drw-mgr" aria-labelledby="drw-mgr-title" onClose={() => onClose(0)} data-testid="draw-manager">
       <div className="drw-mgr__head">
-        <h2 id="drw-mgr-title">단선도 목록 정리</h2>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => ref.current?.close()} aria-label="닫기">
-          닫기
+        <h2 id="drw-mgr-title">{t('단선도 목록 정리')}</h2>
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => ref.current?.close()} aria-label={t('닫기')}>
+          {t('닫기')}
         </button>
       </div>
-      <p className="drw-mgr__desc">이 브라우저에 저장된 단선도입니다. 같은 이름이 여러 개면 첫 번째(지금 보는 것)만 남기고 나머지를 미리 골라 두었습니다. 지울 것만 체크하세요.</p>
+      <p className="drw-mgr__desc">{t('이 브라우저에 저장된 단선도입니다. 같은 이름이 여러 개면 첫 번째(지금 보는 것)만 남기고 나머지를 미리 골라 두었습니다. 지울 것만 체크하세요.')}</p>
       <ul className="drw-mgr__list">
         {order.map((id) => {
           const d = diagrams[id];
@@ -66,9 +67,9 @@ export default function DiagramManager({ onClose }: Props) {
               <label className="drw-mgr__row">
                 <input type="checkbox" checked={picked.has(id)} onChange={() => toggle(id)} data-testid="draw-manager-check" />
                 <span className="drw-mgr__name">{d.name}</span>
-                {dup && <span className="drw-mgr__tag">같은 이름 {k}번째</span>}
-                {id === currentId && <span className="drw-mgr__tag drw-mgr__tag--cur">지금 보는 것</span>}
-                <span className="drw-mgr__meta">상자 {d.nodes.length}개 · 선 {d.edges.length}개</span>
+                {dup && <span className="drw-mgr__tag">{t('같은 이름 {k}번째', { k })}</span>}
+                {id === currentId && <span className="drw-mgr__tag drw-mgr__tag--cur">{t('지금 보는 것')}</span>}
+                <span className="drw-mgr__meta">{t('상자 {nodes}개 · 선 {edges}개', { nodes: d.nodes.length, edges: d.edges.length })}</span>
               </label>
             </li>
           );
@@ -76,10 +77,10 @@ export default function DiagramManager({ onClose }: Props) {
       </ul>
       <div className="drw-mgr__foot">
         <button type="button" className="btn btn--secondary btn--sm" onClick={() => setPicked(all ? new Set() : new Set(order))}>
-          {all ? '모두 해제' : '모두 선택'}
+          {all ? t('모두 해제') : t('모두 선택')}
         </button>
         <button type="button" className="btn btn--primary btn--sm" disabled={!picked.size} onClick={remove} data-testid="draw-manager-remove">
-          선택한 {picked.size}개 지우기
+          {t('선택한 {n}개 지우기', { n: picked.size })}
         </button>
       </div>
     </dialog>

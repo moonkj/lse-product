@@ -4,6 +4,7 @@
  * SVG 내려받기·PNG 변환·인쇄에 같이 쓴다. 아래에 제목·기준일·안내 문구 칸.
  */
 import { eqLabel } from '../labels';
+import { t as tr } from '../i18n';
 import { getData, productImageUrl } from '../../data/load';
 import { symbolPath } from '../symbols';
 import { DISCLAIMER } from '../builder/validate';
@@ -58,7 +59,7 @@ function nodeSvg(n: DNode, state?: 'error' | 'warn', imgs?: ImageMap): string {
   }
   if (n.kind === 'panel') {
     const items = (n.items ?? []).map((i) => `${getData().equipmentTypeById.get(i.eq)?.abbr ?? eqName(i.eq)}${i.amps ? ` ${i.amps}A` : ''}${i.qty && i.qty > 1 ? `×${i.qty}` : ''}`).join(' · ');
-    const lines = wrap(items || '안이 비어 있음', w - 20, 13, Math.max(1, Math.floor((h - 64) / 19)));
+    const lines = wrap(items || tr('안이 비어 있음'), w - 20, 13, Math.max(1, Math.floor((h - 64) / 19)));
     return [
       `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="${stroke}" stroke-width="2"/>`,
       `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="32" rx="5" fill="#f2f4f7"/>`,
@@ -69,7 +70,7 @@ function nodeSvg(n: DNode, state?: 'error' | 'warn', imgs?: ImageMap): string {
     ].join('');
   }
   const e = n.eq ? getData().equipmentTypeById.get(n.eq) : undefined;
-  const sub = isTransformer(n.eq) ? `${voltageLabel(n.hv)}/${voltageLabel(n.lv)} ${n.kVA ?? '-'}kVA` : isOffLine(n.eq) ? '신호·감시' : voltageLabel(n.v);
+  const sub = isTransformer(n.eq) ? `${voltageLabel(n.hv)}/${voltageLabel(n.lv)} ${n.kVA ?? '-'}kVA` : isOffLine(n.eq) ? tr('신호·감시') : voltageLabel(n.v);
   const head = `${e ? eqLabel({ name: n.label ?? e.name, abbr: e.abbr }) : (n.label ?? title)}${n.qty && n.qty > 1 ? ` ×${n.qty}` : ''}`;
   // 상자 높이에 맞춰 기호·글자를 배치 (기본 210×140, 사용자가 키우면 같이 내려감)
   const k = Math.max(0.7, Math.min(1.6, h / 140));
@@ -120,8 +121,8 @@ export function diagramSvg(d: Diagram, issues: DIssue[] = [], today = '', imgs?:
   const footerSvg = [
     `<line x1="${minX + 10}" y1="${fy}" x2="${minX + width - 10}" y2="${fy}" stroke="#d0d5dd"/>`,
     `<text x="${minX + 10}" y="${fy + 22}" font-size="15" font-weight="700">${esc(d.name)}</text>`,
-    `<text x="${minX + width - 10}" y="${fy + 22}" font-size="12" text-anchor="end" fill="#667085">${esc(`LS ELECTRIC 전력계통 제품맵 · 상자 ${nodes.length} · 선 ${d.edges.length}${today ? ` · ${today}` : ''}`)}</text>`,
-    `<text x="${minX + 10}" y="${fy + 44}" font-size="11" fill="#667085">${esc(clip(DISCLAIMER, width - 20, 11))}</text>`,
+    `<text x="${minX + width - 10}" y="${fy + 22}" font-size="12" text-anchor="end" fill="#667085">${esc(`${tr('LS ELECTRIC 전력계통 제품맵 · 상자 {n} · 선 {m}', { n: nodes.length, m: d.edges.length })}${today ? ` · ${today}` : ''}`)}</text>`,
+    `<text x="${minX + 10}" y="${fy + 44}" font-size="11" fill="#667085">${esc(clip(tr(DISCLAIMER), width - 20, 11))}</text>`,
   ].join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${minX} ${minY} ${width} ${height}" font-family="${esc(FONT)}" fill="#101828"><rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="#fff"/>${edges}${body}${footerSvg}</svg>`;
 }

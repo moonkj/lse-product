@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { EquipmentFamily, EquipmentType } from '../../lib/schema';
 import { resolveCategories, useData } from '../../data/load';
 import ExternalLink from './ExternalLink';
+import { t } from '../../lib/i18n';
 import './EmptyProducts.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -30,8 +31,10 @@ export function FamilyInfo({ family, prefix }: { family: EquipmentFamily; prefix
       <p className="fam__summary">{family.summary}</p>
       {family.products.length > 0 && (
         <>
-          <h3 className="fam__title">관련 제품 · {family.products.length}</h3>
-          {hasPagelessModel && <p className="fam__note">‘개별 페이지 없음’ 표시 모델은 공식 사이트에 따로 소개 페이지가 없고, 제품군 페이지 안에서 함께 설명됩니다.</p>}
+          <h3 className="fam__title">
+            {t('관련 제품')} · {family.products.length}
+          </h3>
+          {hasPagelessModel && <p className="fam__note">{t('‘개별 페이지 없음’ 표시 모델은 공식 사이트에 따로 소개 페이지가 없고, 제품군 페이지 안에서 함께 설명됩니다.')}</p>}
           <ul className="fam__list" data-testid={`${prefix}-family-products`}>
             {family.products.map((p, i) => {
               const body = (
@@ -42,10 +45,10 @@ export function FamilyInfo({ family, prefix }: { family: EquipmentFamily; prefix
                   <span className="fam__text">
                     <span className="fam__name">
                       {p.name}
-                      <span className="fam__kind">{KIND_LABEL[p.kind]}</span>
+                      <span className="fam__kind">{t(KIND_LABEL[p.kind])}</span>
                     </span>
                     {p.desc && <span className="fam__desc">{p.desc}</span>}
-                    {!p.productId && noOwnPage(p.url, p.kind) && <span className="fam__nopage">개별 페이지 없음</span>}
+                    {!p.productId && noOwnPage(p.url, p.kind) && <span className="fam__nopage">{t('개별 페이지 없음')}</span>}
                   </span>
                 </>
               );
@@ -71,7 +74,9 @@ export function FamilyInfo({ family, prefix }: { family: EquipmentFamily; prefix
       )}
       {family.catalogs.length > 0 && (
         <>
-          <h3 className="fam__title">카탈로그 · {family.catalogs.length}</h3>
+          <h3 className="fam__title">
+            {t('카탈로그')} · {family.catalogs.length}
+          </h3>
           <ul className="fam__docs">
             {family.catalogs.map((c) => (
               <li key={c.url}>
@@ -104,12 +109,12 @@ export default function EmptyProducts({ eq, testIdPrefix, className, listClassNa
   const categories = resolveCategories(eq);
   const family = useData().familyByEquipmentId.get(eq.id);
   let body;
-  if (eq.coverage === 'missing') body = <p>자사 제품 미보유</p>;
-  else if (eq.coverage === 'affiliate') body = <p>계열사 제품으로 공급합니다.</p>;
+  if (eq.coverage === 'missing') body = <p>{t('자사 제품 미보유')}</p>;
+  else if (eq.coverage === 'affiliate') body = <p>{t('계열사 제품으로 공급합니다.')}</p>;
   else if (eq.coverage === 'sourced')
-    body = <p>패널 구성품 — 수배전반에 타사 제품을 넣어 함께 공급합니다.</p>;
-  else if (eq.coverage === 'developing') body = <p>개발 중 — 출시되면 제품이 연결됩니다.</p>;
-  else if (eq.coverage === 'na') body = <p>해당 없음 — 자사 공급 대상이 아닌 기기입니다.</p>;
+    body = <p>{t('패널 구성품 — 수배전반에 타사 제품을 넣어 함께 공급합니다.')}</p>;
+  else if (eq.coverage === 'developing') body = <p>{t('개발 중 — 출시되면 제품이 연결됩니다.')}</p>;
+  else if (eq.coverage === 'na') body = <p>{t('해당 없음 — 자사 공급 대상이 아닌 기기입니다.')}</p>;
   else if (family)
     body = (
       <>
@@ -117,7 +122,7 @@ export default function EmptyProducts({ eq, testIdPrefix, className, listClassNa
         <ul className={listClassName} data-testid={`${testIdPrefix}-category-links`}>
           <li>
             <ExternalLink className={linkClassName} href={family.familyUrl}>
-              공식 제품군 페이지 ↗
+              {t('공식 제품군 페이지')} ↗
             </ExternalLink>
           </li>
           {categories.map((c) => (
@@ -133,7 +138,7 @@ export default function EmptyProducts({ eq, testIdPrefix, className, listClassNa
   else if (categories.length > 0)
     body = (
       <>
-        <p>개별 제품 대신 공식 제품군 페이지에서 확인하세요.</p>
+        <p>{t('개별 제품 대신 공식 제품군 페이지에서 확인하세요.')}</p>
         <ul className={listClassName} data-testid={`${testIdPrefix}-category-links`}>
           {categories.map((c) => (
             <li key={c.code}>
@@ -145,7 +150,7 @@ export default function EmptyProducts({ eq, testIdPrefix, className, listClassNa
         </ul>
       </>
     );
-  else body = <p>자료 준비 중</p>;
+  else body = <p>{t('자료 준비 중')}</p>;
 
   return (
     <div className={className} data-testid={`${testIdPrefix}-empty-products`}>

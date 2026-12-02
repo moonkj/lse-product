@@ -1,0 +1,127 @@
+{
+  "rule": "↑↑ official plan volume is 2× or more of the base year and directly linked to the equipment · ↑ plan volume increases (under 2× or base volume unconfirmed) or indirect link via end markets · → flat or declining · No evidence = equipment with no official plan volume found. KRW amounts are not used for the rating.",
+  "items": {
+    "renewable": {
+      "label": "Renewable capacity deployment",
+      "reason": "Renewable capacity outlook for 2038 is about 4.1× the 2023 level. Directly linked to solar equipment and its power conversion systems.",
+      "basis": [
+        {
+          "label": "Renewable capacity (2023)",
+          "method": "Source figure — capacity table in the plan document (year-end, rated)"
+        },
+        {
+          "label": "Renewable capacity outlook (2038)",
+          "method": "Source figure — capacity outlook table (year-end, rated)"
+        }
+      ]
+    },
+    "ess": {
+      "label": "Long-duration ESS procurement",
+      "reason": "23 GW of long-duration ESS needed by 2038 (new capacity). Current capacity is not confirmed in the same source, so the ↑↑ rating is on hold.",
+      "basis": [
+        {
+          "label": "Long-duration ESS need (2038)",
+          "method": "Source figure — mainland 22.5 GW + Jeju 0.5 GW"
+        }
+      ]
+    },
+    "hvdc": {
+      "label": "HVDC transmission lines",
+      "reason": "HVDC transmission lines reach 3,818 C-km in 2038, built in phases as four 2 GW-class Honam–Seoul metro routes. Current volume is not confirmed in the source, so the ↑↑ rating is on hold.",
+      "basis": [
+        {
+          "label": "HVDC transmission lines (2038)",
+          "method": "Source figure — plan body p.13 table and p.3"
+        },
+        {
+          "label": "Honam–Seoul metro HVDC routes",
+          "unit": "routes (2 GW class)",
+          "method": "Source figure — four 2 GW-class routes (press release p.1)"
+        }
+      ]
+    },
+    "transmission": {
+      "label": "Transmission line expansion",
+      "reason": "Total transmission lines reach 61,183 C-km in 2038, about 1.7× the 2023 level (under 2×).",
+      "basis": [
+        {
+          "label": "Total transmission line length (2038)",
+          "method": "Source figure — plan body p.13 table and p.3"
+        },
+        {
+          "label": "Multiple of 2023",
+          "unit": "×",
+          "method": "Source figure — plan body p.13: about 1.72× the 2023 level"
+        }
+      ]
+    },
+    "substation": {
+      "label": "Substation expansion",
+      "reason": "1,297 substations in 2038, up 43.2% (391) from end-2023.",
+      "basis": [
+        {
+          "label": "Substations (2038)",
+          "unit": "sites",
+          "method": "Source figure — plan body p.13 table and p.3"
+        },
+        {
+          "label": "Increase from end-2023",
+          "unit": "sites",
+          "method": "Source figure — plan body p.13 table and p.3"
+        }
+      ]
+    },
+    "conventional": {
+      "label": "Conventional generation capacity (nuclear, LNG, coal)",
+      "reason": "Nuclear 24.7→35.2 GW and LNG 43.2→69.2 GW increase, coal 39.2→22.2 GW decreases. The three combined are up about 18% from 2023.",
+      "basis": [
+        {
+          "label": "Nuclear + coal + LNG capacity (2023)",
+          "method": "Sum of source figures — nuclear 24.7 + coal 39.2 + LNG 43.2"
+        },
+        {
+          "label": "Nuclear + coal + LNG capacity (2038)",
+          "method": "Sum of source figures — nuclear 35.2 + coal 22.2 + LNG 69.2"
+        }
+      ]
+    },
+    "der": {
+      "label": "Distribution-connected distributed generation",
+      "reason": "Distribution-connected distributed generation is projected to grow from 25.5 GW at end-2024 to 36.6 GW at end-2028 (about +44%) (KEPCO 1st Long-term Distribution Plan). Indirectly linked to distribution equipment volumes.",
+      "basis": [
+        {
+          "label": "Distribution-connected distributed generation (end-2024)",
+          "method": "Source figure — end-2024"
+        },
+        {
+          "label": "Distribution-connected distributed generation (2028)",
+          "method": "Source figure — end-2028 outlook"
+        }
+      ]
+    },
+    "datacenter": {
+      "label": "Data center power demand",
+      "reason": "Additional data center demand (above trend) grows from 0.5 GW in 2025 to 4.4 GW in 2038. Indirectly linked to essential data center equipment, so rated ↑ at most.",
+      "basis": [
+        {
+          "label": "Additional data center demand (2025)",
+          "method": "Source figure — base demand outlook table (peak basis)"
+        },
+        {
+          "label": "Additional data center demand (2038)",
+          "method": "Source figure — base demand outlook table (peak basis)"
+        }
+      ]
+    },
+    "ev": {
+      "label": "EV electrification demand",
+      "reason": "EVs account for 3.5 GW of the 11.0 GW additional electrification demand in 2038. Indirectly linked to charger volumes.",
+      "basis": [
+        {
+          "label": "Additional EV demand (2038)",
+          "method": "Source figure — breakdown of additional electrification demand (peak basis)"
+        }
+      ]
+    }
+  }
+}

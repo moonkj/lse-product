@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   COLLECT_EVERY_MIN,
@@ -113,10 +114,10 @@ const ICONS: Record<string, string> = {
 function display(d: SupplyData, readFailed: boolean, now: Date): Display {
   const lv = reserveLevel(d.latest.reserve);
   const lastHm = hmKst(d.asof);
-  if (d.failedAt || readFailed) return { tone: 'stale', status: `갱신 실패 · 마지막 ${lastHm}`, icon: '↻' };
-  if (isStale(d.asof, now)) return { tone: 'stale', status: `지연 · 마지막 ${lastHm}`, icon: ICONS.stale };
-  if (!lv) return { tone: 'stale', status: '단계 확인 불가', icon: ICONS.stale };
-  return { tone: lv.level, status: lv.label, icon: ICONS[lv.level] };
+  if (d.failedAt || readFailed) return { tone: 'stale', status: t('갱신 실패 · 마지막 {time}', { time: lastHm }), icon: '↻' };
+  if (isStale(d.asof, now)) return { tone: 'stale', status: t('지연 · 마지막 {time}', { time: lastHm }), icon: ICONS.stale };
+  if (!lv) return { tone: 'stale', status: t('단계 확인 불가'), icon: ICONS.stale };
+  return { tone: lv.level, status: t(lv.label), icon: ICONS[lv.level] };
 }
 
 /**
@@ -138,7 +139,7 @@ export default function SupplyPill({ url, pollMs }: { url?: string | readonly st
   useEffect(() => {
     if (!disp) return;
     if (prevTone.current !== null && prevTone.current !== disp.tone) {
-      announce(`전력수급 ${disp.status} — 예비율 ${fmt(data?.latest.rate)}%`);
+      announce(t('전력수급 {status} — 예비율 {rate}%', { status: disp.status, rate: fmt(data?.latest.rate) }));
     }
     prevTone.current = disp.tone;
   }, [disp?.tone]); // 단계가 바뀔 때만
@@ -167,7 +168,7 @@ export default function SupplyPill({ url, pollMs }: { url?: string | readonly st
 
   const l = data.latest;
   const asofHm = hmKst(data.asof);
-  const sourceLine = `출처: ${SUPPLY_SOURCE} · ${asofHm} 기준`;
+  const sourceLine = t('출처: {src} · {time} 기준', { src: t(SUPPLY_SOURCE), time: asofHm });
   const spark = sparkPaths(data.rows);
   const failed = disp.tone === 'stale' && (readFailed || !!data.failedAt);
 
@@ -182,22 +183,22 @@ export default function SupplyPill({ url, pollMs }: { url?: string | readonly st
         aria-expanded={open}
         aria-controls={popId}
         aria-haspopup="dialog"
-        aria-label={`전력수급 예비율 ${fmt(l.rate)}%, ${disp.status}. ${sourceLine}`}
+        aria-label={t('전력수급 예비율 {rate}%, {status}. {source}', { rate: fmt(l.rate), status: disp.status, source: sourceLine })}
         title={sourceLine}
         onClick={() => setOpen((o) => !o)}
       >
         <span className="supply__icon" aria-hidden="true">{disp.icon}</span>
-        <span className="supply__label">예비율</span>
+        <span className="supply__label">{t('예비율')}</span>
         <b className="supply__rate">{fmt(l.rate)}%</b>
         <span className="supply__sep" aria-hidden="true">·</span>
         <span className="supply__status">{disp.status}</span>
-        {disp.tone !== 'stale' && <span className="supply__time">{asofHm} 기준</span>}
+        {disp.tone !== 'stale' && <span className="supply__time">{t('{time} 기준', { time: asofHm })}</span>}
       </button>
       {open && (
-        <div className="supply__pop" id={popId} role="dialog" aria-label="전력수급 현황" data-testid="supply-popover">
+        <div className="supply__pop" id={popId} role="dialog" aria-label={t('전력수급 현황')} data-testid="supply-popover">
           <div className="supply__head">
             <span className="supply__big">
-              예비율 <b>{fmt(l.rate)}%</b>
+              {t('예비율')} <b>{fmt(l.rate)}%</b>
             </span>
             <span className="supply__badge" data-tone={disp.tone}>
               <span aria-hidden="true">{disp.icon}</span> {disp.status}
@@ -205,37 +206,37 @@ export default function SupplyPill({ url, pollMs }: { url?: string | readonly st
           </div>
           <dl className="supply__kpis">
             <div>
-              <dt>현재 수요</dt>
+              <dt>{t('현재 수요')}</dt>
               <dd>{fmt(l.demand)}<small> GW</small></dd>
             </div>
             <div>
-              <dt>공급능력</dt>
+              <dt>{t('공급능력')}</dt>
               <dd>{fmt(l.supply)}<small> GW</small></dd>
             </div>
             <div>
-              <dt>공급예비력</dt>
+              <dt>{t('공급예비력')}</dt>
               <dd>{fmt(l.reserve, 2)}<small> GW</small></dd>
             </div>
           </dl>
           {spark.demand && (
             <figure className="supply__spark">
               <svg width="100%" height="40" viewBox="0 0 120 28" preserveAspectRatio="none" role="img"
-                aria-label="오늘 수요 추이 (실선)와 공급능력 (점선)">
+                aria-label={t('오늘 수요 추이 (실선)와 공급능력 (점선)')}>
                 {spark.supply && <path className="supply__spark-supply" d={spark.supply} />}
                 <path className="supply__spark-demand" d={spark.demand} />
               </svg>
               <figcaption>
-                <span><i className="supply__key supply__key--demand" aria-hidden="true" /> 오늘 수요</span>
-                <span><i className="supply__key supply__key--supply" aria-hidden="true" /> 공급능력</span>
+                <span><i className="supply__key supply__key--demand" aria-hidden="true" /> {t('오늘 수요')}</span>
+                <span><i className="supply__key supply__key--supply" aria-hidden="true" /> {t('공급능력')}</span>
               </figcaption>
             </figure>
           )}
           <p className="supply__src" data-testid="supply-source">
-            {sourceLine} · 다음 갱신 약 {nextUpdateHm(data, checkedAt || undefined)} (약 {COLLECT_EVERY_MIN}분마다)
+            {sourceLine} · {t('다음 갱신 약 {time} (약 {n}분마다)', { time: nextUpdateHm(data, checkedAt || undefined), n: COLLECT_EVERY_MIN })}
           </p>
           {failed && (
             <button type="button" className="supply__retry" onClick={() => void reload()}>
-              ↻ 다시 읽기
+              ↻ {t('다시 읽기')}
             </button>
           )}
         </div>

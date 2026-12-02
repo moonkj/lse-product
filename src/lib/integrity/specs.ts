@@ -16,7 +16,7 @@
  * - DI-99b 개인정보 의심 패턴 0건 (title·url·label·value·unit·note·variantAxis)
  */
 import type { z } from 'zod';
-import { SPEC_KEYS, SpecsFileSchema, type SpecItem, type SpecsFile } from '../schema';
+import { SPEC_KEYS_RAW as SPEC_KEYS, SpecsFileSchema, type SpecItem, type SpecsFile } from '../schema';
 import { todayIso } from '../labels';
 import { Collector, EMAIL_RE, PHONE_RE, ROUTE_ID_RE, duplicates, isRealDate, koIssue, pathText, type CheckResult } from './types';
 

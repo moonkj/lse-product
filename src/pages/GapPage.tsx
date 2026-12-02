@@ -11,6 +11,8 @@ import PageHeader from '../components/common/PageHeader';
 import { COVERAGE_LABELS, COVERAGE_SHORT_LABELS, abbrShown, isMainLayer, pageTitle, todayIso } from '../lib/labels';
 import { buildGapCsv, countCoverage, diagramHref, downloadText, gapMemo, nodeForEquipment, ownedRate } from '../lib/pages/catalog';
 import { GROWTH_LABELS, GROWTH_SYMBOLS, MarketGrowthSchema, growthByEquipment } from '../lib/market/annual';
+import { t } from '../lib/i18n';
+import { localized } from '../lib/i18n/overlay';
 import './pages.css';
 import './GapPage.css';
 import GapHeatmap from './GapHeatmap';
@@ -24,19 +26,13 @@ import GapHeatmap from './GapHeatmap';
  * 예전 "보유 현황표(계층×기능)"는 삭제(2026-11-23 사용자), "보완 매트릭스(성장×보유)"는 ③의 묶음·'시장 증가' 표시로 녹였다.
  */
 
-const GROWTH = MarketGrowthSchema.parse(growthJson);
 
 type Filter = 'all' | 'missing' | 'partial' | 'affiliate' | 'sourced' | 'developing';
 const LIST_COVERAGES: readonly Coverage[] = ['missing', 'partial', 'affiliate', 'sourced', 'developing'];
 const FILTERS: Filter[] = ['all', 'missing', 'partial', 'affiliate', 'sourced', 'developing'];
-const FILTER_LABELS: Record<Filter, string> = {
-  all: '전체',
-  missing: COVERAGE_SHORT_LABELS.missing,
-  partial: COVERAGE_LABELS.partial,
-  affiliate: COVERAGE_LABELS.affiliate,
-  sourced: COVERAGE_SHORT_LABELS.sourced,
-  developing: COVERAGE_LABELS.developing,
-};
+/** 거르기 칩 이름 — 표(tTable)를 읽는 시점의 언어로 나오게 함수로 */
+const filterLabel = (f: Filter): string =>
+  f === 'all' ? t('전체') : f === 'missing' || f === 'sourced' ? COVERAGE_SHORT_LABELS[f] : COVERAGE_LABELS[f];
 
 /** 막대 조각 순서·색 — 보유(초록) → 개발 중 → 다른 방식으로 공급 → 일부 → 미보유(빨강) */
 const SEGMENTS: { key: string; label: string; covs: Coverage[] }[] = [
@@ -57,7 +53,7 @@ interface Group {
 export default function GapPage() {
   const data = useData();
   const equipment = data.equipmentTypes;
-  const growth = useMemo(() => growthByEquipment(GROWTH), []);
+  const growth = useMemo(() => growthByEquipment(MarketGrowthSchema.parse(localized(growthJson, 'market-growth'))), []);
   const layerVoltage = useMemo(() => new Map(data.diagram.layers.map((l) => [l.id, l.voltage])), [data]);
   const totals = useMemo(() => countCoverage(equipment), [equipment]);
   const rate = ownedRate(totals);
@@ -66,7 +62,7 @@ export default function GapPage() {
   const listRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    document.title = pageTitle('라인업 현황');
+    document.title = pageTitle(t('라인업 현황'));
   }, []);
 
   const isUp = (e: EquipmentType) => {
@@ -93,26 +89,26 @@ export default function GapPage() {
   const groups: Group[] = [
     {
       id: 'priority',
-      title: '우선 검토',
-      desc: '정부 계획상 시장이 커지는데 자사 제품이 없거나 일부만 있는 기기',
+      title: t('우선 검토'),
+      desc: t('정부 계획상 시장이 커지는데 자사 제품이 없거나 일부만 있는 기기'),
       items: visible.filter((e) => (e.coverage === 'missing' || e.coverage === 'partial') && isUp(e)).sort(order),
     },
     {
       id: 'review',
-      title: '검토',
-      desc: '자사 제품이 없거나 일부만 있는 기기 (시장 성장 근거는 아직 없음)',
+      title: t('검토'),
+      desc: t('자사 제품이 없거나 일부만 있는 기기 (시장 성장 근거는 아직 없음)'),
       items: visible.filter((e) => (e.coverage === 'missing' || e.coverage === 'partial') && !isUp(e)).sort(order),
     },
     {
       id: 'other',
-      title: '다른 방식으로 공급',
-      desc: '계열사 제품이나 수배전반 구성품(타사 조달)으로 공급하는 기기',
+      title: t('다른 방식으로 공급'),
+      desc: t('계열사 제품이나 수배전반 구성품(타사 조달)으로 공급하는 기기'),
       items: visible.filter((e) => e.coverage === 'affiliate' || e.coverage === 'sourced').sort(order),
     },
     {
       id: 'developing',
-      title: '개발 중',
-      desc: '자사에서 개발하고 있는 기기',
+      title: t('개발 중'),
+      desc: t('자사에서 개발하고 있는 기기'),
       items: visible.filter((e) => e.coverage === 'developing').sort(order),
     },
   ];
@@ -123,9 +119,9 @@ export default function GapPage() {
   useEffect(() => {
     if (lastKey.current === key) return;
     lastKey.current = key;
-    const f = filter === 'all' ? '' : ` · ${FILTER_LABELS[filter]}`;
+    const f = filter === 'all' ? '' : ` · ${filterLabel(filter)}`;
     const l = layer ? ` · ${layer}` : '';
-    announce(`보완 필요 목록${f}${l} — ${visible.length}종`);
+    announce(t('보완 필요 목록{filters} — {n}종', { filters: `${f}${l}`, n: visible.length }));
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickLayer = (l: Layer) => {
@@ -149,66 +145,67 @@ export default function GapPage() {
   return (
     <div className="pg pg--wide" data-testid="gap-page">
       <PageHeader
-        crumbs={[{ label: '계통도', to: '/' }, { label: '라인업 현황' }]}
-        title="라인업 현황"
-        lead="LS ELECTRIC 제품으로 전력계통 기기를 얼마나 갖췄는지, 무엇을 보완해야 하는지 봅니다."
+        crumbs={[{ label: t('계통도'), to: '/' }, { label: t('라인업 현황') }]}
+        title={t('라인업 현황')}
+        lead={t('LS ELECTRIC 제품으로 전력계통 기기를 얼마나 갖췄는지, 무엇을 보완해야 하는지 봅니다.')}
       />
 
       {/* ① 한눈에 */}
-      <section className="gx-kpis" aria-label="한눈에 보기">
+      <section className="gx-kpis" aria-label={t('한눈에 보기')}>
         <div className="gx-kpi gx-kpi--owned">
-          <p className="gx-kpi__label">보유율</p>
+          <p className="gx-kpi__label">{t('보유율')}</p>
           <p className="gx-kpi__num">
             {rate.pct}
             <small>%</small>
           </p>
           <p className="gx-kpi__sub">
-            {rate.total}종 중 {rate.owned}종 보유
+            {t('{total}종 중 {owned}종 보유', { total: rate.total, owned: rate.owned })}
           </p>
           <p className="gx-kpi__basis" data-testid="gap-basis">
-            전체 기기 기준 (데이터센터 포함){totals.na > 0 && <span data-testid="gap-na-excluded"> · 해당 없음 {totals.na}종 제외</span>}
+            {t('전체 기기 기준 (데이터센터 포함)')}
+            {totals.na > 0 && <span data-testid="gap-na-excluded"> · {t('해당 없음 {n}종 제외', { n: totals.na })}</span>}
           </p>
         </div>
         <button type="button" className="gx-kpi gx-kpi--gap" onClick={() => pickFilter('all')} data-testid="gap-kpi-gaps">
-          <span className="gx-kpi__label">보완 필요</span>
+          <span className="gx-kpi__label">{t('보완 필요')}</span>
           <span className="gx-kpi__num">
             {gapCount}
-            <small>종</small>
+            <small>{t('종')}</small>
           </span>
           <span className="gx-kpi__sub">
-            미보유 {totals.missing} · 일부 보유 {totals.partial}
+            {t('미보유 {a} · 일부 보유 {b}', { a: totals.missing, b: totals.partial })}
           </span>
         </button>
         <div className="gx-kpi gx-kpi--other">
-          <p className="gx-kpi__label">다른 방식으로 공급</p>
+          <p className="gx-kpi__label">{t('다른 방식으로 공급')}</p>
           <p className="gx-kpi__num">
             {otherCount}
-            <small>종</small>
+            <small>{t('종')}</small>
           </p>
           <p className="gx-kpi__sub">
-            계열사 {totals.affiliate} · 패널 구성품 {totals.sourced}
+            {t('계열사 {a} · 패널 구성품 {b}', { a: totals.affiliate, b: totals.sourced })}
           </p>
         </div>
         <div className="gx-kpi gx-kpi--dev">
-          <p className="gx-kpi__label">개발 중</p>
+          <p className="gx-kpi__label">{t('개발 중')}</p>
           <p className="gx-kpi__num">
             {totals.developing}
-            <small>종</small>
+            <small>{t('종')}</small>
           </p>
-          <p className="gx-kpi__sub">자사 개발 진행</p>
+          <p className="gx-kpi__sub">{t('자사 개발 진행')}</p>
         </div>
       </section>
 
       {/* ② 계층별 */}
       <section className="pg-card gx-card" aria-labelledby="gx-layers-h" data-testid="gap-matrix">
         <div className="gx-card__head">
-          <h2 id="gx-layers-h">계층별 보유 현황</h2>
-          <p className="gx-card__hint">막대를 누르면 아래 목록이 그 계층만 보입니다.</p>
+          <h2 id="gx-layers-h">{t('계층별 보유 현황')}</h2>
+          <p className="gx-card__hint">{t('막대를 누르면 아래 목록이 그 계층만 보입니다.')}</p>
         </div>
-        <ul className="gx-legend" aria-label="막대 색 설명">
+        <ul className="gx-legend" aria-label={t('막대 색 설명')}>
           {SEGMENTS.map((s) => (
             <li key={s.key}>
-              <span className={`gx-sw gx-seg--${s.key}`} aria-hidden="true" /> {s.label}
+              <span className={`gx-sw gx-seg--${s.key}`} aria-hidden="true" /> {t(s.label)}
             </li>
           ))}
         </ul>
@@ -229,16 +226,16 @@ export default function GapPage() {
                 <span className="gx-bar" aria-hidden="true">
                   {SEGMENTS.map((s) => {
                     const n = s.covs.reduce((a, c) => a + r.counts[c], 0);
-                    return n > 0 ? <span key={s.key} className={`gx-seg gx-seg--${s.key}`} style={{ flexGrow: n }} title={`${s.label} ${n}`} /> : null;
+                    return n > 0 ? <span key={s.key} className={`gx-seg gx-seg--${s.key}`} style={{ flexGrow: n }} title={`${t(s.label)} ${n}`} /> : null;
                   })}
                 </span>
                 <span className="gx-layer__num">
-                  보유 <b>{r.owned}</b>/{r.total}
+                  {t('보유')} <b>{r.owned}</b>/{r.total}
                 </span>
-                <span className={`gx-layer__gap${r.gaps > 0 ? ' has-gap' : ''}`}>{r.gaps > 0 ? `보완 ${r.gaps}` : '보완 없음'}</span>
+                <span className={`gx-layer__gap${r.gaps > 0 ? ' has-gap' : ''}`}>{r.gaps > 0 ? t('보완 {n}', { n: r.gaps }) : t('보완 없음')}</span>
                 <span className="visually-hidden">
                   {' '}
-                  — {SEGMENTS.map((s) => `${s.label} ${s.covs.reduce((a, c) => a + r.counts[c], 0)}`).join(', ')}
+                  — {SEGMENTS.map((s) => `${t(s.label)} ${s.covs.reduce((a, c) => a + r.counts[c], 0)}`).join(', ')}
                 </span>
               </button>
             </li>
@@ -254,26 +251,26 @@ export default function GapPage() {
       <section className="pg-card gx-card" aria-labelledby="gx-list-h" ref={listRef}>
         <div className="gx-card__head">
           <h2 id="gx-list-h">
-            보완 대상 기기 <span className="gx-count">{visible.length}종</span>
+            {t('보완 대상 기기')} <span className="gx-count">{t('{n}종', { n: visible.length })}</span>
           </h2>
           <button type="button" className="gx-csv" onClick={exportCsv}>
-            CSV 내보내기
+            {t('CSV 내보내기')}
           </button>
         </div>
-        <div className="gx-filters" role="group" aria-label="상태로 거르기">
+        <div className="gx-filters" role="group" aria-label={t('상태로 거르기')}>
           {FILTERS.map((f) => {
             const n = f === 'all' ? scoped.length : scoped.filter((e) => e.coverage === f).length;
             if (f !== 'all' && n === 0) return null;
             return (
               <FilterChip key={f} pressed={filter === f} testId={`gap-filter-${f}`} onClick={() => pickFilter(f)}>
-                {FILTER_LABELS[f]} {n}
+                {filterLabel(f)} {n}
               </FilterChip>
             );
           })}
           {layer && (
             <button type="button" className="gx-layer-chip" onClick={() => setLayer(null)} data-testid="gap-layer-clear">
-              {layer} {LAYER_LABELS[layer]}만 <span aria-hidden="true">✕</span>
-              <span className="visually-hidden"> 계층 거르기 해제</span>
+              {t('{layer} {name}만', { layer, name: LAYER_LABELS[layer] })} <span aria-hidden="true">✕</span>
+              <span className="visually-hidden"> {t('계층 거르기 해제')}</span>
             </button>
           )}
         </div>
@@ -302,7 +299,7 @@ export default function GapPage() {
                             <span className="gx-item__layer">{isMainLayer(e.layer) ? e.layer : LAYER_LABELS[e.layer]}</span>
                             {gr && (gr.direction === 'up' || gr.direction === 'up2') && (
                               <span className="gx-item__growth" title={gr.reason}>
-                                시장 {GROWTH_SYMBOLS[gr.direction]} {GROWTH_LABELS[gr.direction]}
+                                {t('시장')} {GROWTH_SYMBOLS[gr.direction]} {GROWTH_LABELS[gr.direction]}
                               </span>
                             )}
                           </p>
@@ -310,7 +307,7 @@ export default function GapPage() {
                         </div>
                         {node && (
                           <ButtonLink variant="ghost" size="sm" to={diagramHref(node.id)}>
-                            계통도에서 보기
+                            {t('계통도에서 보기')}
                           </ButtonLink>
                         )}
                       </li>
@@ -319,7 +316,7 @@ export default function GapPage() {
                 </ul>
               </section>
             ))}
-          {visible.length === 0 && <p className="gx-empty">조건에 맞는 기기가 없습니다.</p>}
+          {visible.length === 0 && <p className="gx-empty">{t('조건에 맞는 기기가 없습니다.')}</p>}
         </div>
       </section>
 

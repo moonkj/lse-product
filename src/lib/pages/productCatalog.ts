@@ -8,14 +8,15 @@ import type { EquipmentType, Layer, Product, ProductSource } from '../schema';
 import { normalizeModel } from '../search';
 import { MONITORING_LABEL, MONITORING_LAYER, STAGE_DEFS, stageOf } from '../stages';
 import { csvCell } from './catalog';
+import { t, tTable } from '../i18n';
 
 export type VoltageClass = 'ehv' | 'mv' | 'lv' | 'system';
-export const VOLTAGE_LABELS: Record<VoltageClass, string> = {
+export const VOLTAGE_LABELS: Record<VoltageClass, string> = tTable({
   ehv: '초고압·송변전 (154kV 이상)',
   mv: '특고압·고압 (22.9·6.6kV)',
   lv: '저압 (1kV 이하)',
   system: '시스템·신재생·감시',
-};
+});
 export const VOLTAGE_ORDER: VoltageClass[] = ['ehv', 'mv', 'lv', 'system'];
 
 /** 기기 계층 → 전압 등급 (변압 L5 는 1차 특고압·2차 저압이라 둘 다) */
@@ -37,7 +38,7 @@ export function voltageOfLayer(layer: Layer): VoltageClass[] {
   }
 }
 
-export const BUSINESS_LABELS: Record<Product['business'], string> = { power: '전력', automation: '자동화' };
+export const BUSINESS_LABELS: Record<Product['business'], string> = tTable({ power: '전력', automation: '자동화' });
 export const SOURCE_ORDER: ProductSource[] = ['ko', 'en', 'ssq', 'us'];
 
 export interface ProductRow {
@@ -94,7 +95,7 @@ export function buildProductRows(data: AppData, specs?: SpecsMap): ProductRow[] 
 }
 
 export type SortKey = 'system' | 'name' | 'specs';
-export const SORT_LABELS: Record<SortKey, string> = { system: '계통 순서', name: '이름순', specs: '사양 있는 제품 먼저' };
+export const SORT_LABELS: Record<SortKey, string> = tTable({ system: '계통 순서', name: '이름순', specs: '사양 있는 제품 먼저' });
 
 export interface ProductFilters {
   q: string;
@@ -130,10 +131,9 @@ const listOf = <T extends string>(v: string | null, allowed: readonly T[]): T[] 
 // 필터 순서는 계통맵 층 순서 (L1~L7 → 신재생 → 감시·제어). 단계별 보기의 줄 배치와는 별개
 export const STAGE_FILTER_IDS = [...STAGE_DEFS.filter((d) => d.code).map((d) => d.id), ...STAGE_DEFS.filter((d) => !d.code).map((d) => d.id), MONITORING_LAYER];
 /** '단계' 필터 이름 = 단계별 보기 열 = 계통맵 층 이름 (예 'L1 초고압 발전·송전', 'L4~L7 수용가') */
-export const STAGE_FILTER_LABELS: Record<string, string> = Object.fromEntries([
-  ...STAGE_DEFS.map((d) => [d.id, d.code ? `${d.code} ${d.label}` : d.label]),
-  [MONITORING_LAYER, MONITORING_LABEL],
-]);
+export const STAGE_FILTER_LABELS: Record<string, string> = tTable(
+  Object.fromEntries([...STAGE_DEFS.map((d) => [d.id, d.code ? `${d.code} ${d.label}` : d.label]), [MONITORING_LAYER, MONITORING_LABEL]]),
+);
 
 /** 주소(?q&biz&stage&volt&src&ul=1&specs=1&disc=1&sort) → 필터. 모르는 값은 버린다 */
 export function parseProductFilters(params: URLSearchParams): ProductFilters {
@@ -202,7 +202,7 @@ export function facetCounts(rows: readonly ProductRow[], f: ProductFilters, face
 
 /** 지금 결과 → CSV (UTF-8 BOM, 수식 주입 방지 — 공백 표 CSV 와 같은 규칙) */
 export function buildProductCsv(rows: readonly ProductRow[]): string {
-  const header = ['제품 ID', '제품명', '분류', '사업', '연결 기기', 'UL', '정격 사양', '단종', '공식 페이지'];
+  const header = ['제품 ID', '제품명', '분류', '사업', '연결 기기', 'UL', '정격 사양', '단종', '공식 페이지'].map((h) => t(h));
   const body = rows.map((r) => [
     r.product.id,
     r.product.name,
@@ -210,8 +210,8 @@ export function buildProductCsv(rows: readonly ProductRow[]): string {
     BUSINESS_LABELS[r.product.business],
     r.equipment.map((e) => e.name).join(' / '),
     r.ul ? 'UL' : '',
-    r.hasSpecs ? '있음' : '',
-    r.product.discontinued ? '단종' : '',
+    r.hasSpecs ? t('있음') : '',
+    r.product.discontinued ? t('단종') : '',
     r.product.url,
   ]);
   return '﻿' + [header, ...body].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';

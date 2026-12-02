@@ -1,3 +1,4 @@
+import { t, tTable } from '../../lib/i18n';
 import type { EquipmentType } from '../../lib/schema';
 import {
   GAP_BASIS_LABELS,
@@ -9,7 +10,7 @@ import {
 } from '../../lib/labels';
 import ExternalLink from '../common/ExternalLink';
 
-const EVIDENCE_LABELS = { url: '링크', doc: '문서', meeting: '회의' } as const;
+const EVIDENCE_LABELS = tTable({ url: '링크', doc: '문서', meeting: '회의' });
 
 /**
  * 상세 패널 "공백 판정" 섹션 (개선 R3) — gapAssessment 가 있는 기기.
@@ -25,7 +26,7 @@ export default function GapAssessmentSection({ eq }: { eq: EquipmentType }) {
   return (
     <section className="dp-section dp-gapassess" aria-labelledby="dp-gapassess-title" data-testid="detail-gap-assessment">
       <h3 id="dp-gapassess-title" className="dp-label">
-        {conf ? assessmentTitle(eq.coverage) : '정격 확인'}
+        {conf ? t(assessmentTitle(eq.coverage)) : t('정격 확인')}
       </h3>
       <div className="dp-gapassess__badges">
         {conf ? (
@@ -34,43 +35,43 @@ export default function GapAssessmentSection({ eq }: { eq: EquipmentType }) {
           </span>
         ) : (
           <span className="dp-conf dp-conf--rating" data-testid="detail-rating-check">
-            정격 확인 필요
+            {t('정격 확인 필요')}
           </span>
         )}
         {overdue && (
           <span className="dp-conf dp-conf--overdue" data-testid="detail-gap-overdue">
-            재확인 필요
+            {t('재확인 필요')}
           </span>
         )}
       </div>
       {conf === 'candidate' && (
         <p className="dp-muted dp-gapassess__hint">
           {g.confidence === 'confirmed' && overdue
-            ? `확정 판정이지만 재확인 기한(${g.reviewDue})이 지나 후보로 표시합니다 — 사업부·연구소 재확인이 필요합니다.`
-            : `후보 — ${GAP_BASIS_LABELS[g.basis]} 기준 판정이며 사업부·연구소 확인 전입니다.`}
+            ? t('확정 판정이지만 재확인 기한({date})이 지나 후보로 표시합니다 — 사업부·연구소 재확인이 필요합니다.', { date: g.reviewDue ?? '' })
+            : t('후보 — {basis} 기준 판정이며 사업부·연구소 확인 전입니다.', { basis: GAP_BASIS_LABELS[g.basis] })}
         </p>
       )}
       <dl className="dp-gapassess__list">
-        <dt>판정 근거</dt>
+        <dt>{t('판정 근거')}</dt>
         <dd>{GAP_BASIS_LABELS[g.basis]}</dd>
-        <dt>공급 방식</dt>
+        <dt>{t('공급 방식')}</dt>
         <dd>{SUPPLY_MODE_LABELS[g.supplyMode]}</dd>
         {rating && (
           <>
-            <dt>정격 범위</dt>
+            <dt>{t('정격 범위')}</dt>
             <dd data-testid="detail-rating-scope">
-              필요 {g.ratingScope?.required ?? '—'} · 자사 {g.ratingScope?.offered ?? '—'}
+              {t('필요')} {g.ratingScope?.required ?? '—'} · {t('자사')} {g.ratingScope?.offered ?? '—'}
             </dd>
           </>
         )}
-        <dt>확인</dt>
-        <dd>{g.verifiedBy ? `${g.verifiedBy}${g.verifiedAt ? ` · ${g.verifiedAt}` : ''}` : '확인 전'}</dd>
+        <dt>{t('확인@@verified')}</dt>
+        <dd>{g.verifiedBy ? `${g.verifiedBy}${g.verifiedAt ? ` · ${g.verifiedAt}` : ''}` : t('확인 전')}</dd>
         {g.reviewDue && (
           <>
-            <dt>재확인 기한</dt>
+            <dt>{t('재확인 기한')}</dt>
             <dd className={overdue ? 'dp-gapassess__overdue' : undefined}>
               {g.reviewDue}
-              {overdue ? ' (지남)' : ''}
+              {overdue ? ` (${t('지남')})` : ''}
             </dd>
           </>
         )}

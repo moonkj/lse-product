@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useUiStore } from '../../store/useUiStore';
+import { t } from '../../lib/i18n';
 import './guide.css';
 
 /**
@@ -131,22 +132,22 @@ export default function FirstGuide() {
         style={place ? { top: place.top, left: place.left } : { visibility: 'hidden' }}
       >
         <p className="fguide__count">
-          사용법 {step + 1}/{GUIDE_STEPS.length}
+          {t('사용법')} {step + 1}/{GUIDE_STEPS.length}
         </p>
         <h2 id="fguide-title" className="fguide__title">
-          {s.title}
+          {t(s.title)}
         </h2>
         <p id="fguide-body" className="fguide__body">
-          {s.body}
+          {t(s.body)}
         </p>
         <div className="fguide__actions">
           <button type="button" className="fguide__skip" onClick={close} data-testid="first-guide-close">
-            {last ? '닫기' : '건너뛰기'}
+            {last ? t('닫기') : t('건너뛰기')}
           </button>
           <span className="fguide__spacer" />
           {step > 0 && (
             <button type="button" className="fguide__btn" onClick={() => setStep((v) => v - 1)} data-testid="first-guide-prev">
-              이전
+              {t('이전')}
             </button>
           )}
           <button
@@ -156,7 +157,7 @@ export default function FirstGuide() {
             onClick={() => (last ? close() : setStep((v) => v + 1))}
             data-testid="first-guide-next"
           >
-            {last ? '시작하기' : '다음'}
+            {last ? t('시작하기') : t('다음')}
           </button>
         </div>
       </div>

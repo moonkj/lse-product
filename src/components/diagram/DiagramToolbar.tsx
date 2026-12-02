@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { useState } from 'react';
 import { getDiagramController, useView } from '../../lib/diagram/view';
 import { layerTitle } from '../../lib/diagram/model';
@@ -33,7 +34,7 @@ function hasGapCandidate(): boolean {
 /** 계통 연결 정정 후 설계팀 검수 전까지 표시. 툴팁·스크린리더에 review.note */
 function ReviewBadge({ review }: { review?: Diagram['review'] }) {
   if (!review || review.status === 'approved') return null;
-  const detail = [review.note, review.changedAt ? `변경일 ${review.changedAt}` : ''].filter(Boolean).join(' · ');
+  const detail = [review.note, review.changedAt ? t('변경일 {date}', { date: review.changedAt }) : ''].filter(Boolean).join(' · ');
   return (
     <span
       className="dtool__review"
@@ -41,10 +42,10 @@ function ReviewBadge({ review }: { review?: Diagram['review'] }) {
       title={detail || undefined}
       tabIndex={0}
       role="note"
-      aria-label={`계통 초안 — 설계 검토 전${detail ? ` · ${detail}` : ''}`}
+      aria-label={`${t('계통 초안 — 설계 검토 전')}${detail ? ` · ${detail}` : ''}`}
     >
       {/* '검수 대기'는 고객에게 미완성처럼 읽혀 '초안'으로 (2026-11-23 UX 토론) — 자세한 사정은 title 툴팁 */}
-      <span aria-hidden="true">✎</span> 초안
+      <span aria-hidden="true">✎</span> {t('초안')}
     </span>
   );
 }
@@ -54,11 +55,11 @@ function ZoomControls({ total }: { total: number }) {
   const pct = Math.round(scale * 100);
   return (
     <>
-      <div className="dtool__zoom" role="group" aria-label="확대·축소">
+      <div className="dtool__zoom" role="group" aria-label={t('확대·축소')}>
         <button
           type="button"
           className="dtool__zbtn"
-          aria-label="축소"
+          aria-label={t('축소')}
           data-testid="zoom-out"
           onClick={() => getDiagramController()?.zoomBy(1 / 1.25)}
         >
@@ -71,7 +72,7 @@ function ZoomControls({ total }: { total: number }) {
         <button
           type="button"
           className="dtool__zbtn"
-          aria-label="확대"
+          aria-label={t('확대')}
           data-testid="zoom-in"
           onClick={() => getDiagramController()?.zoomBy(1.25)}
         >
@@ -79,16 +80,18 @@ function ZoomControls({ total }: { total: number }) {
         </button>
       </div>
       <button type="button" className="dtool__btn" data-testid="zoom-reset" onClick={() => getDiagramController()?.fitAll()}>
-        전체<span className="dtool__btn-sub"> 보기</span><span className="dtool__count"> ({total}종)</span>
+        {t('전체')}
+        <span className="dtool__btn-sub">{t(' 보기')}</span>
+        <span className="dtool__count"> ({t('{n}종', { n: total })})</span>
       </button>
       <button
         type="button"
         className="dtool__btn"
         data-testid="zoom-fit-width"
-        title="계통도 폭을 화면 폭에 맞춤 (위쪽부터)"
+        title={t('계통도 폭을 화면 폭에 맞춤 (위쪽부터)')}
         onClick={() => getDiagramController()?.fitWidth()}
       >
-        폭 맞춤
+        {t('폭 맞춤')}
       </button>
     </>
   );
@@ -104,15 +107,16 @@ function CurrentHint() {
         type="button"
         className="dtool__clear"
         data-testid="selection-clear"
-        title="선택 해제 (Esc · 같은 영역을 다시 눌러도 해제)"
+        title={t('선택 해제 (Esc · 같은 영역을 다시 눌러도 해제)')}
         onClick={() => getDiagramController()?.clearSelection()}
       >
-        <b>{layerTitle(focus)}</b> <span className="dtool__clear-label">선택됨</span> <span className="dtool__clear-x">해제 ✕</span>
+        <b>{layerTitle(focus)}</b> <span className="dtool__clear-label">{t('선택됨')}</span> <span className="dtool__clear-x">{t('해제 ✕')}</span>
       </button>
     );
   return (
     <span className="dtool__hint">
-      {layer ? `${layerTitle(layer)} · ` : ''}드래그로 이동, 휠로 확대·축소
+      {layer ? `${layerTitle(layer)} · ` : ''}
+      {t('드래그로 이동, 휠로 확대·축소')}
     </span>
   );
 }
@@ -123,16 +127,16 @@ function CopyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
-      announce('링크를 복사했습니다');
+      announce(t('링크를 복사했습니다'));
       setTimeout(() => setCopied(false), 1600);
     } catch {
       setCopied(false);
-      announce('링크를 복사하지 못했습니다');
+      announce(t('링크를 복사하지 못했습니다'));
     }
   };
   return (
     <button type="button" className="dtool__btn" onClick={copy}>
-      {copied ? '링크 복사됨 ✓' : '링크 복사'}
+      {copied ? t('링크 복사됨 ✓') : t('링크 복사')}
     </button>
   );
 }
@@ -143,7 +147,7 @@ function PrintButton() {
   const run = async () => {
     if (busy) return;
     setBusy(true);
-    announce('인쇄 준비 중입니다');
+    announce(t('인쇄 준비 중입니다'));
     try {
       await printDiagram();
     } finally {
@@ -155,11 +159,11 @@ function PrintButton() {
       type="button"
       className="dtool__btn"
       data-testid="diagram-print"
-      title="전체 계통도를 A4 한 장으로 인쇄"
+      title={t('전체 계통도를 A4 한 장으로 인쇄')}
       onClick={run}
       disabled={busy}
     >
-      {busy ? '인쇄 준비 중…' : '인쇄'}
+      {busy ? t('인쇄 준비 중…') : t('인쇄')}
     </button>
   );
 }
@@ -172,10 +176,10 @@ export default function DiagramToolbar({ mode, total, review }: Props) {
     <div className={`dtool dtool--${mode}`} data-tools-open={toolsOpen || undefined}>
       {mode === 'gap' && (
         <div className="dtool__row dtool__banner" role="status">
-          <span className="dtool__pill">보완 필요 · 미보유와 일부 보유만 강조 중</span>
+          <span className="dtool__pill">{t('보완 필요 · 미보유와 일부 보유만 강조 중')}</span>
           {hasGapCandidate() && (
             <span className="dtool__note" data-testid="gap-candidate-note">
-              보완 후보는 홈페이지 제품 목록 기준이며 실제 보유 여부 확인이 필요합니다
+              {t('보완 후보는 홈페이지 제품 목록 기준이며 실제 보유 여부 확인이 필요합니다')}
             </span>
           )}
           <CopyLink />
@@ -192,7 +196,7 @@ export default function DiagramToolbar({ mode, total, review }: Props) {
           data-testid="dtool-more"
           onClick={() => setToolsOpen((o) => !o)}
         >
-          도구 <span aria-hidden="true">{toolsOpen ? '▴' : '▾'}</span>
+          {t('도구')} <span aria-hidden="true">{toolsOpen ? '▴' : '▾'}</span>
         </button>
         <ZoomControls total={total} />
         <PrintButton />

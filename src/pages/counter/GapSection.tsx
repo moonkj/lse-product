@@ -6,8 +6,10 @@
 import { Link } from 'react-router-dom';
 import CoverageBadge from '../../components/common/CoverageBadge';
 import { GAP_LEVEL_LABEL, type GapDetail } from '../../lib/counter/gap';
+import { t } from '../../lib/i18n';
 
-export type GapItem = GapDetail & { origin: string };
+/** origin: 화면 표기(이미 번역됨) · fromProject: 프로젝트 구성 기기(접어 둠) */
+export type GapItem = GapDetail & { origin: string; fromProject?: boolean };
 
 const SECTION_ID = 'cnt-gap';
 
@@ -27,21 +29,21 @@ export default function GapSection({ gaps }: { gaps: GapItem[] }) {
     <section id={SECTION_ID} tabIndex={-1} className="cnt-group cnt-group--gap" aria-labelledby="cnt-gap-h" data-testid="counter-gap">
       <div className="cnt-group__head">
         <h2 id="cnt-gap-h" className="cnt-group__title">
-          자사 대응 불가·제한 제품 상세 <span className="cnt-group__n">{gaps.length}</span>
+          {t('자사 대응 불가·제한 제품 상세')} <span className="cnt-group__n">{gaps.length}</span>
         </h2>
       </div>
       <p className="cnt-group__desc">
-        기사와 프로젝트에 나온 제품 중 자사 제품으로 바로 대응하기 어려운 것입니다. 이유와 그래도 할 수 있는 대응 방안, 같은 계통에서 함께 제안할 자사 제품을 보여 줍니다.
-        {counts.none ? ` 대응 불가 ${counts.none}` : ''}
-        {counts.out ? ` · 범위 밖 ${counts.out}` : ''}
-        {counts.developing ? ` · 개발 중 ${counts.developing}` : ''}
-        {counts.alternative ? ` · 다른 경로 공급 ${counts.alternative}` : ''}
-        {counts.partial ? ` · 일부 대응 ${counts.partial}` : ''}
+        {t('기사와 프로젝트에 나온 제품 중 자사 제품으로 바로 대응하기 어려운 것입니다. 이유와 그래도 할 수 있는 대응 방안, 같은 계통에서 함께 제안할 자사 제품을 보여 줍니다.')}
+        {counts.none ? ` ${t('대응 불가 {n}', { n: counts.none })}` : ''}
+        {counts.out ? ` · ${t('범위 밖 {n}', { n: counts.out })}` : ''}
+        {counts.developing ? ` · ${t('개발 중 {n}', { n: counts.developing })}` : ''}
+        {counts.alternative ? ` · ${t('다른 경로 공급 {n}', { n: counts.alternative })}` : ''}
+        {counts.partial ? ` · ${t('일부 대응 {n}', { n: counts.partial })}` : ''}
       </p>
       <ul className="cnt-gaps">
         {gaps.map((g) => (
           <li key={g.eq}>
-            <details id={`${SECTION_ID}-${g.eq}`} className={`pg-card cnt-gap cnt-gap--${g.level}`} open={!g.origin.endsWith('프로젝트 구성')} data-testid={`counter-gap-${g.eq}`}>
+            <details id={`${SECTION_ID}-${g.eq}`} className={`pg-card cnt-gap cnt-gap--${g.level}`} open={!g.fromProject} data-testid={`counter-gap-${g.eq}`}>
               <summary className="cnt-gap__sum">
                 <span className="cnt-gap__name">{g.name}</span>
                 <CoverageBadge coverage={g.coverage} />
@@ -49,9 +51,9 @@ export default function GapSection({ gaps }: { gaps: GapItem[] }) {
                 <span className="cnt-gap__origin">{g.origin}</span>
               </summary>
               <dl className="cnt-gap__dl">
-                <dt>이유</dt>
+                <dt>{t('이유')}</dt>
                 <dd data-testid="counter-gap-reason">{g.reason}</dd>
-                <dt>대응 방안</dt>
+                <dt>{t('대응 방안')}</dt>
                 <dd>
                   <ul className="cnt-gap__opts">
                     {g.options.map((o) => (
@@ -61,15 +63,15 @@ export default function GapSection({ gaps }: { gaps: GapItem[] }) {
                 </dd>
                 {g.neighbors.length > 0 && (
                   <>
-                    <dt>함께 제안할 자사 제품</dt>
+                    <dt>{t('함께 제안할 자사 제품')}</dt>
                     <dd>
-                      <p className="cnt-muted">{g.neighborRole ? `${g.neighborRole} 자사 기기` : '계통도에서 이 기기와 바로 이어지는 자사 보유 기기'}</p>
+                      <p className="cnt-muted">{g.neighborRole ? t('{role} 자사 기기', { role: g.neighborRole }) : t('계통도에서 이 기기와 바로 이어지는 자사 보유 기기')}</p>
                       <ul className="cnt-products">
                         {g.neighbors.map((n) => (
                           <li key={n.eq}>
                             <Link to={`/equipment/${n.eq}`} className="cnt-product" data-testid="counter-gap-neighbor">
                               {n.name}
-                              {n.products ? ` · 제품 ${n.products}` : ''}
+                              {n.products ? ` · ${t('제품 {n}', { n: n.products })}` : ''}
                             </Link>
                           </li>
                         ))}
@@ -79,19 +81,19 @@ export default function GapSection({ gaps }: { gaps: GapItem[] }) {
                 )}
                 {g.checkSpec && (
                   <>
-                    <dt>개발·조달 시 확인할 사양</dt>
+                    <dt>{t('개발·조달 시 확인할 사양')}</dt>
                     <dd>{g.checkSpec}</dd>
                   </>
                 )}
                 {g.basis && (
                   <>
-                    <dt>판정 근거</dt>
+                    <dt>{t('판정 근거')}</dt>
                     <dd className="cnt-muted">{g.basis}</dd>
                   </>
                 )}
               </dl>
               <p className="cnt-hit__more">
-                <Link to={`/equipment/${g.eq}`}>{g.name} 기기 설명 보기 →</Link>
+                <Link to={`/equipment/${g.eq}`}>{t('{name} 기기 설명 보기 →', { name: g.name })}</Link>
               </p>
             </details>
           </li>

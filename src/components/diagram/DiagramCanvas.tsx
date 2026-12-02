@@ -1,3 +1,4 @@
+import { currentLang, t } from '../../lib/i18n';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useData } from '../../data/load';
@@ -185,7 +186,7 @@ export const Bands = memo(function Bands({
         const main = isMainLayer(l.id);
         const name = main ? `${l.id} ${l.label}` : l.label;
         // 이름표 "L4 수전설비 · 22.9kV · 10/13" (보유/전체). Gap 보기는 공백 수를 덧붙인다
-        const meta = [l.voltage, s && s.total > 0 ? `${s.owned}/${s.total}` : undefined, mode === 'gap' ? (gaps > 0 ? `보완 ${gaps}` : '보완 없음') : undefined]
+        const meta = [l.voltage, s && s.total > 0 ? `${s.owned}/${s.total}` : undefined, mode === 'gap' ? (gaps > 0 ? t('보완 {n}', { n: gaps }) : t('보완 없음')) : undefined]
           .filter(Boolean)
           .join(' · ');
         // 2톤 교차: 주 계층 L1~L7 은 홀수 a · 짝수 b, 감시·신재생(사이드)은 옅은 블루 1톤
@@ -421,7 +422,7 @@ export default function DiagramCanvas() {
         pinRef.current = null;
         viewStore.set({ focus: null });
         selectRef.current(null);
-        announce('선택 해제');
+        announce(t('선택 해제'));
       },
     });
     return () => {
@@ -584,10 +585,10 @@ export default function DiagramCanvas() {
         if (!n || n.ref) return;
         if (isBreaker(n.eq)) {
           simRef.current.simActions.toggleOpen(id);
-          announce(`${n.title} 열기/닫기`);
+          announce(t('{name} 열기/닫기', { name: n.title }));
         } else {
           simRef.current.simActions.toggleFault(id);
-          announce(`${n.title} 사고`);
+          announce(t('{name} 사고', { name: n.title }));
         }
         return;
       }
@@ -597,7 +598,7 @@ export default function DiagramCanvas() {
         if (via === 'pointer') {
           selectNode(null);
           viewStore.set({ focus: null });
-          announce('선택 해제');
+          announce(t('선택 해제'));
           return;
         }
         focusPanelTitle();
@@ -630,11 +631,14 @@ export default function DiagramCanvas() {
       data-view-mode={mode}
     >
       <h1 id="diagram-title" className="visually-hidden">
-        전력계통 단선결선도 {mode === 'gap' ? '(Gap 보기)' : ''}
+        {t('전력계통 단선결선도')} {mode === 'gap' ? t('(Gap 보기)') : ''}
       </h1>
       <div className="dprint-head" aria-hidden="true">
-        <strong>LS ELECTRIC 전력계통 제품맵{mode === 'gap' ? ' · Gap 보기' : ''}</strong>
-        <span>기기 {model.nodes.length}종 · {new Date().toLocaleDateString('ko-KR')} 인쇄</span>
+        <strong>
+          {t('LS ELECTRIC 전력계통 제품맵')}
+          {mode === 'gap' ? ` · ${t('Gap 보기')}` : ''}
+        </strong>
+        <span>{t('기기 {n}종 · {date} 인쇄', { n: model.nodes.length, date: new Date().toLocaleDateString(currentLang() === 'en' ? 'en-US' : 'ko-KR') })}</span>
         <span className="dprint-head__legend">
           {COVERAGES.map((c) => (
             <span key={c} className="dprint-head__item">
@@ -652,7 +656,7 @@ export default function DiagramCanvas() {
           className="diagram__viewport"
           tabIndex={-1}
           role="group"
-          aria-label="계통도 — 드래그로 이동, 휠로 확대·축소. Tab 으로 기기 이동, Enter 로 선택"
+          aria-label={t('계통도 — 드래그로 이동, 휠로 확대·축소. Tab 으로 기기 이동, Enter 로 선택')}
         >
           <div ref={sizerRef} className="diagram__sizer">
             {/* 도면 시트 틀 — 위치·크기는 PanZoom 이 배율에 맞춰 넣는다 (테두리·그림자는 배율과 무관하게 1px) */}

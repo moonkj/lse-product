@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { GRID_IDS, GRID_LABELS, GRID_TITLES, parseGrid, useGrid, useSetGrid } from '../../lib/diagram/grid';
 import { announce } from '../../lib/announce';
 
@@ -10,7 +11,7 @@ export default function GridSelect() {
   const setGrid = useSetGrid();
   return (
     <label className="dgrid" title={GRID_TITLES[grid]}>
-      <span className="dgrid__label">계통</span>
+      <span className="dgrid__label">{t('계통')}</span>
       <select
         className="dgrid__select"
         value={grid}
@@ -18,7 +19,7 @@ export default function GridSelect() {
         onChange={(e) => {
           const g = parseGrid(e.target.value);
           setGrid(g);
-          announce(`${GRID_LABELS[g]} 계통도`);
+          announce(t('{name} 계통도', { name: GRID_LABELS[g] }));
         }}
       >
         {GRID_IDS.map((g) => (

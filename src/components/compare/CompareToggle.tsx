@@ -3,6 +3,7 @@ import { buttonClass } from '../common/Button';
 import { COMPARE_MAX, compareIdInData, useCompareStore, type CompareKind } from '../../store/useCompareStore';
 import { useData } from '../../data/load';
 import { announce } from '../../lib/announce';
+import { t } from '../../lib/i18n';
 
 interface Props {
   kind: CompareKind;
@@ -35,10 +36,15 @@ export default function CompareToggle({ kind, id, name, variant = 'full', classN
   const validCount =
     list.length < COMPARE_MAX ? list.length : list.filter((x) => compareIdInData(kind, x, data)).length;
   const full = !pressed && validCount >= COMPARE_MAX;
-  const what = kind === 'equipment' ? '기기' : '제품';
   const count = list.filter((x) => compareIdInData(kind, x, data)).length;
   const showCount = variant === 'full' && pressed && label === DEFAULT_LABEL;
-  const title = full ? `${what} 비교 목록이 가득 찼습니다 (최대 ${COMPARE_MAX}${kind === 'equipment' ? '종' : '개'})` : pressed ? '누르면 비교 목록에서 빼기' : '비교 목록에 담기';
+  const title = full
+    ? kind === 'equipment'
+      ? t('기기 비교 목록이 가득 찼습니다 (최대 {n}종)', { n: COMPARE_MAX })
+      : t('제품 비교 목록이 가득 찼습니다 (최대 {n}개)', { n: COMPARE_MAX })
+    : pressed
+      ? t('누르면 비교 목록에서 빼기')
+      : t('비교 목록에 담기');
   return (
     <button
       type="button"
@@ -48,15 +54,15 @@ export default function CompareToggle({ kind, id, name, variant = 'full', classN
         className: `cmp-toggle cmp-toggle--${variant}${pressed ? ' is-on' : ''}${className ? ` ${className}` : ''}`,
       })}
       aria-pressed={pressed}
-      aria-label={ariaLabel ? ariaLabel : variant === 'icon' ? `${name} 비교에 담기` : label !== DEFAULT_LABEL ? `${name} ${label}` : undefined}
+      aria-label={ariaLabel ? ariaLabel : variant === 'icon' ? t('{name} 비교에 담기', { name }) : label !== DEFAULT_LABEL ? `${name} ${t(label)}` : undefined}
       disabled={full}
       title={title}
       data-testid={`compare-toggle-${id}`}
       onClick={() => {
         const r = toggle(kind, id);
         const n = useCompareStore.getState()[kind].length;
-        if (r === 'added') announce(`비교에 ${name} 담음 (${n}/${COMPARE_MAX})`);
-        else if (r === 'removed') announce(`비교에서 ${name} 뺌 (${n}/${COMPARE_MAX})`);
+        if (r === 'added') announce(t('비교에 {name} 담음 ({n}/{max})', { name, n, max: COMPARE_MAX }));
+        else if (r === 'removed') announce(t('비교에서 {name} 뺌 ({n}/{max})', { name, n, max: COMPARE_MAX }));
         else announce(title);
       }}
     >
@@ -66,10 +72,10 @@ export default function CompareToggle({ kind, id, name, variant = 'full', classN
       {variant === 'full' &&
         (showCount ? (
           <span>
-            담김 <span className="cmp-toggle__count">{count}/{COMPARE_MAX}</span>
+            {t('담김')} <span className="cmp-toggle__count">{count}/{COMPARE_MAX}</span>
           </span>
         ) : (
-          <span>{label}</span>
+          <span>{t(label)}</span>
         ))}
     </button>
   );

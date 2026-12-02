@@ -13,7 +13,7 @@
  *    질의가 기기 약어·이름과 정확히 같으면(VCB·ACB·MCCB) 토큰 일치는 보지 않는다 — 그 기기 1위를 흔들지 않기 위함.
  */
 import Fuse from 'fuse.js';
-import { getData } from '../data/load';
+import { getData, getSourceData } from '../data/load';
 import { getDiagramModel, type NodeItem } from './diagram/model';
 import { equipmentForProduct, productsForEquipment } from './pages/catalog';
 import { modelTokens, normalizeModel, productNameExact, searchOptions, OPTION_SCORE, type OptionDoc } from './search';
@@ -54,11 +54,16 @@ interface EqDoc {
   description: string;
   /** 연결 제품 이름 — 모델명(GIPAM·Susol·iS7)으로 기기를 찾기 위함 */
   productNames: string[];
+  /** 영어 화면일 때 한국어 원문 이름 — 한국어 질의도 맞도록 */
+  nameKo?: string;
 }
+
+/** 제품 색인 문서 — 영어 화면이면 한국어 원문 이름·분류도 함께 */
+type ProductDoc = ReturnType<typeof getData>['products'][number] & { nameKo?: string; categoryPathKo?: string[] };
 
 export interface SearchIndexes {
   eq: Fuse<EqDoc>;
-  products: Fuse<ReturnType<typeof getData>['products'][number]>;
+  products: Fuse<ProductDoc>;
   nodeByEq: Map<string, NodeItem>;
   /** 정규화한 기기 약어·이름 → 노드 (정확 일치 1위용) */
   eqExact: Map<string, NodeItem>;
@@ -68,17 +73,24 @@ export interface SearchIndexes {
 
 export function buildSearchIndexes(): SearchIndexes {
   const model = getDiagramModel();
+  // 영어 화면: 표시는 영어, 한국어 원문 이름도 색인에 넣어 한국어 질의가 계속 맞게 (2026-12-02 영문판)
+  const data = getData();
+  const src = getSourceData();
+  const ko = src !== data;
+  const nameKo = (eqId: string) => (ko ? src.equipmentTypeById.get(eqId)?.name : undefined);
   const docs: EqDoc[] = model.nodes.map((node) => ({
     node,
     abbr: node.eq.abbr,
     name: node.eq.name,
     description: node.eq.description,
     productNames: productsForEquipment(node.eq.id).map((p) => p.name),
+    nameKo: nameKo(node.eq.id),
   }));
   const eq = new Fuse(docs, {
     keys: [
       { name: 'abbr', weight: 3 },
       { name: 'name', weight: 3 },
+      { name: 'nameKo', weight: 3 },
       { name: 'productNames', weight: 1 },
       { name: 'description', weight: 0.5 },
     ],
@@ -87,10 +99,18 @@ export function buildSearchIndexes(): SearchIndexes {
     includeScore: true,
     minMatchCharLength: 2,
   });
-  const products = new Fuse(getData().products, {
+  const productDocs = ko
+    ? data.products.map((p) => {
+        const s = src.productById.get(p.id);
+        return { ...p, nameKo: s?.name, categoryPathKo: s?.categoryPath };
+      })
+    : data.products;
+  const products = new Fuse<ProductDoc>(productDocs, {
     keys: [
       { name: 'name', weight: 3 },
+      { name: 'nameKo', weight: 3 },
       { name: 'categoryPath', weight: 1 },
+      { name: 'categoryPathKo', weight: 1 },
     ],
     threshold: 0.3,
     ignoreLocation: true,
@@ -100,15 +120,15 @@ export function buildSearchIndexes(): SearchIndexes {
   const nodeByEq = new Map(model.nodes.map((n) => [n.eq.id, n] as const));
   const eqExact = new Map<string, NodeItem>();
   for (const n of model.nodes) {
-    for (const s of [n.eq.abbr, n.eq.name]) {
+    for (const s of [n.eq.abbr, n.eq.name, nameKo(n.eq.id)]) {
       const k = s ? normalizeModel(s) : '';
       if (k && !eqExact.has(k)) eqExact.set(k, n);
     }
   }
   const aliases: AliasDoc[] = model.nodes
-    .filter((n) => (n.eq.searchAliases?.length ?? 0) > 0)
+    .filter((n) => (n.eq.searchAliases?.length ?? 0) > 0 || (ko && (src.equipmentTypeById.get(n.eq.id)?.searchAliases?.length ?? 0) > 0))
     .map((node) => {
-      const list = node.eq.searchAliases ?? [];
+      const list = [...(node.eq.searchAliases ?? []), ...((ko && src.equipmentTypeById.get(node.eq.id)?.searchAliases) || [])];
       return {
         node,
         norms: new Set(list.map(normalizeModel).filter(Boolean)),

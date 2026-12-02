@@ -8,6 +8,8 @@
  */
 import { getData } from '../../data/load';
 import type { Coverage } from '../schema';
+import { tTable } from '../i18n';
+import { localized } from '../i18n/overlay';
 // 사전 원본 — 공개 파일 counter-index.json(scripts/build-counter-index.mjs)도 이 파일로 만든다
 import dict from '../../data/counter-dict.json';
 
@@ -114,6 +116,24 @@ export interface NotInLineup {
   unless?: string[];
 }
 export const NOT_IN_LINEUP: NotInLineup[] = (dict as { notInLineup?: NotInLineup[] }).notInLineup ?? [];
+/**
+ * 화면 표시용 사전 글자 (영어면 src/data/en/counter-dict.json 덮어쓰기) — 매칭은 원본 dict 로만.
+ * 프로젝트 이름·연관/함께 쓰는 역할 문구·라인업 밖 제품 이름·경쟁사 이름.
+ */
+type DictDisplay = {
+  competitors: { id: string; name: string }[];
+  projects: { id: string; label: string }[];
+  adjacentRole: Record<string, string>;
+  companionRole?: Record<string, string>;
+  notInLineup?: { id: string; label: string }[];
+};
+const shown = () => localized(dict as unknown as DictDisplay, 'counter-dict');
+export const projectLabel = (p: { id: string; label: string }) => shown().projects.find((x) => x.id === p.id)?.label ?? p.label;
+export const notInLineupLabel = (k: { id: string; label: string }) => shown().notInLineup?.find((x) => x.id === k.id)?.label ?? k.label;
+export const competitorName = (c: { id: string; name: string }) => shown().competitors.find((x) => x.id === c.id)?.name ?? c.name;
+export const adjacentRole = (eq: string): string | undefined => shown().adjacentRole[eq];
+export const companionRole = (eq: string): string | undefined => shown().companionRole?.[eq];
+
 export function findNotInLineup(input: string): NotInLineup[] {
   const t = norm(input);
   return NOT_IN_LINEUP.filter((k) => k.terms.some((term) => contains(t, term)) && !(k.unless ?? []).some((w) => contains(t, w)));
@@ -219,7 +239,7 @@ function matchParts(titleIn: string, bodyIn: string): MatchResult {
 }
 
 /** 보유 상태별 대응 문구 */
-export const RESPONSE_LABEL: Record<Coverage, string> = {
+export const RESPONSE_LABEL: Record<Coverage, string> = tTable({
   owned: '자사 제품으로 대응',
   partial: '일부 대응 (라인업 일부)',
   affiliate: '계열사 제품으로 대응',
@@ -227,4 +247,4 @@ export const RESPONSE_LABEL: Record<Coverage, string> = {
   developing: '자사 개발 중',
   missing: '자사 미보유 — 대응 어려움',
   na: '자사 사업 범위 밖',
-};
+});

@@ -1,0 +1,851 @@
+{
+  "generator": {
+    "name": "Generator",
+    "voltage": "Up to 25 kV",
+    "description": "The starting point of the grid, converting fuel, hydro, or nuclear energy into electricity. Outside LS ELECTRIC's business scope.",
+    "overview": {
+      "summary": "A rotating machine in a power plant that converts the rotational energy of steam, gas, or hydro turbines into AC power for the grid; it is the starting point of the power system.",
+      "points": [
+        { "label": "Role", "text": "Produces active and reactive power at the plant and sends it to the transmission grid through a step-up transformer." },
+        { "label": "How it works", "text": "Excitation current in the rotor field winding induces voltage in the stator winding. The automatic voltage regulator (AVR) controls terminal voltage, and the governor controls frequency and output." },
+        { "label": "Selection points", "text": "Check rated output, terminal voltage, and rating match with the step-up transformer. Also review stator differential, loss-of-field, and reverse-power protection, and whether a generator circuit breaker (GCB) is applied." }
+      ]
+    },
+    "learnPoints": [
+      "Generation voltage is usually a few tens of kV or less, so it must be stepped up immediately",
+      "Responsible for maintaining grid frequency (60 Hz)"
+    ]
+  },
+  "step-up-tr": {
+    "name": "Step-up transformer",
+    "voltage": "Gen. voltage→345 kV",
+    "description": "Raises generator voltage to transmission voltage (345/765 kV) to carry power over long distances with low losses.",
+    "overview": {
+      "summary": "A transformer at the power plant that raises generator terminal voltage to transmission voltages of 154 kV and above, reducing current and losses in long-distance transmission.",
+      "points": [
+        { "label": "Role", "text": "Raises voltage between the generator and the transmission grid so the same power can be sent with less current." },
+        { "label": "How it works", "text": "Oil-immersed designs with the core and HV/LV windings submerged in insulating oil are typical. The turns ratio changes the voltage, and the oil provides both insulation and cooling." },
+        { "label": "Selection points", "text": "Check capacity, cooling method (ONAN, ONAF, OFAF, etc.), tap-changing method (de-energized DETC or on-load OLTC), and percent impedance." },
+        { "label": "LS ELECTRIC lineup", "text": "Oil-immersed transformers are built up to 550 kV, 800 MVA three-phase and 500 MVA single-phase, and special transformers for HVDC converters and SVCs are also supplied." }
+      ],
+      "sources": [
+        { "title": "Oil-immersed transformer (HV + distribution) catalog" },
+        { "title": "Oil-immersed transformer (HV + distribution) catalog" },
+        { "title": "LS ELECTRIC product category page - Power Transformer" }
+      ]
+    },
+    "learnPoints": [
+      "Higher voltage means less current for the same power, reducing line losses (I²R)",
+      "Check the maximum voltage class in each product's specifications"
+    ],
+    "gapAssessment": {
+      "evidence": [{ "note": "Listed in the product menu, but the maximum voltage class needs review" }],
+      "ratingScope": { "offered": "Needs review" }
+    }
+  },
+  "ehv-gis": {
+    "name": "EHV gas-insulated switchgear",
+    "voltage": "345 kV class",
+    "description": "Switchgear that houses circuit breakers, disconnectors, earthing switches, and CT/PT in a metal enclosure filled with SF6 or another insulating gas.",
+    "overview": {
+      "summary": "Gas-insulated switchgear (GIS) in EHV substations and switching stations that switches bus, line, and transformer bays and interrupts fault current.",
+      "points": [
+        { "label": "Role", "text": "Connects and disconnects transmission line and main transformer bays to the bus, and isolates faulted circuits from the grid on protection relay signals." },
+        { "label": "How it works", "text": "Circuit breakers, disconnectors, earthing switches, CT/PT, and busbars are placed in earthed metal enclosures filled with SF6 or another insulating gas. Separate gas compartments keep internal faults from spreading." },
+        { "label": "Selection points", "text": "Check rated voltage, rated current, rated breaking current, and bus arrangement. It takes less space than an air-insulated substation and is less affected by pollution and weather." },
+        { "label": "LS ELECTRIC lineup", "text": "GIS is supplied from 25.8 kV to 420 kV: 362 kV class at 4000–6300 A and 50/63 kA, and 420 kV class at 4000 A and 50 kA. Versions using eco-friendly gas instead of SF6 are also available." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - GIS" }]
+    },
+    "learnPoints": [
+      "Requires much less installation space than air-insulated switchgear (AIS)",
+      "The circuit breaker (GCB) interrupts fault current, while the disconnector isolates the circuit under no-load conditions"
+    ],
+    "gapAssessment": {
+      "evidence": [{ "note": "Listed in the product menu, but the maximum voltage class needs review" }],
+      "ratingScope": { "offered": "Needs review" }
+    }
+  },
+  "la-ehv": {
+    "name": "Surge arrester (EHV)",
+    "voltage": "345 kV class",
+    "description": "Discharges incoming lightning and switching surges to earth to protect equipment insulation.",
+    "overview": {
+      "summary": "A protective device installed at EHV substation entrances and near transformer terminals that limits lightning and switching surge voltages and protects the insulation of major equipment.",
+      "points": [
+        { "label": "Role", "text": "Diverts surges arriving over the line to earth, preventing insulation breakdown in costly equipment such as transformers and GIS." },
+        { "label": "How it works", "text": "Gapless zinc oxide (ZnO) elements conduct almost no current in normal operation; under overvoltage their resistance drops sharply to discharge the surge, then they return to their original state." },
+        { "label": "Selection points", "text": "Review rated voltage, continuous operating voltage, nominal discharge current, the margin between residual voltage and the protected insulation level (BIL), and energy capability. Porcelain/polymer-housed and GIS-integrated types are available." }
+      ]
+    },
+    "learnPoints": [
+      "Installed at transformer and GIS entrances",
+      "Behaves like an insulator at normal voltage"
+    ],
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "ct-pt-ehv": {
+    "name": "Instrument transformer (EHV, free-standing)",
+    "voltage": "345 kV class",
+    "description": "Converts large currents and voltages into small values (5 A, 110 V, etc.) for metering and protection.",
+    "overview": {
+      "summary": "An outdoor free-standing instrument transformer that converts the high currents and voltages of EHV lines and buses into small values that relays and meters can accept.",
+      "points": [
+        { "label": "Role", "text": "Supplies input signals to distance and differential relays and to metering and measuring devices; installed as stand-alone equipment in outdoor substations." },
+        { "label": "How it works", "text": "Current transformers (CTs) convert to 1 A or 5 A secondary, and voltage transformers to about 110 V secondary. At EHV levels, capacitor voltage transformers (CVTs) using capacitive dividers are widely used." },
+        { "label": "Selection points", "text": "Check current and voltage ratios, metering and protection accuracy classes, burden (VA), and overcurrent withstand. Protection CTs must not saturate at fault current." }
+      ]
+    },
+    "learnPoints": [
+      "Never open-circuit a CT secondary (dangerous high voltage develops)",
+      "GIS-integrated types are included in the GIS product"
+    ],
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "transmission-line": {
+    "name": "Transmission lines & power cables",
+    "description": "Overhead lines or underground cables connecting power plants and substations.",
+    "overview": {
+      "summary": "High-voltage power paths at 154 kV, 345 kV, and 765 kV connecting power plants to substations and substations to each other, divided into overhead lines and underground cables.",
+      "points": [
+        { "label": "Role", "text": "Carries bulk power over long distances and connects multiple substations in a network to provide redundant supply paths." },
+        { "label": "How it works", "text": "Overhead lines hang conductors such as aluminum conductor steel-reinforced (ACSR) on towers and insulators, while urban and subsea sections use XLPE-insulated underground cables." },
+        { "label": "Selection points", "text": "Review ampacity, voltage drop and losses, corona, insulation coordination, and, for underground cables, charging current and cooling conditions." }
+      ]
+    },
+    "learnPoints": [
+      "765 kV is the highest transmission voltage in Korea",
+      "Cables are the domain of LS Group affiliate LS Cable & System"
+    ],
+    "affiliateName": "LS Cable & System",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "hvdc": {
+    "name": "High-voltage direct current transmission",
+    "description": "A system that converts AC to DC for long-distance or subsea transmission, then converts it back to AC.",
+    "overview": {
+      "summary": "A high-voltage DC transmission system that converts AC power to DC at a converter station and converts it back to AC at the receiving converter station.",
+      "points": [
+        { "label": "Role", "text": "Used for long-distance and subsea transmission and for asynchronous interconnection of grids with different frequencies or phases, delivering bulk power directly to load centers." },
+        { "label": "How it works", "text": "Consists of converter transformers, thyristor (line-commutated) or IGBT (voltage-source) converters, DC reactors and filters, and control and protection equipment." },
+        { "label": "Selection points", "text": "Transmission distance and capacity are the key criteria. DC becomes more economical than AC beyond about 300km for overhead lines and 40km for subsea or underground cables." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies HVDC systems and also builds HVDC converter transformers within the oil-immersed transformer lineup." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product category page - HVDC" },
+        { "title": "Oil-immersed transformer (HV + distribution) catalog" }
+      ]
+    },
+    "learnPoints": [
+      "Lower losses than AC for long-distance and subsea transmission",
+      "Can connect grids with different frequencies"
+    ]
+  },
+  "facts": {
+    "name": "Flexible AC transmission system",
+    "voltage": "Transmission class",
+    "description": "Uses power electronics to rapidly control transmission line voltage and power flow, increasing transfer capacity and stability.",
+    "overview": {
+      "summary": "A family of equipment that uses power electronic devices such as thyristors and IGBTs to rapidly control voltage and reactive power in the transmission grid, increasing transfer capacity and stability.",
+      "points": [
+        { "label": "Role", "text": "Used for voltage support in the transmission grid, flicker reduction from loads such as arc furnaces, and voltage maintenance at renewable interconnection points." },
+        { "label": "How it works", "text": "An SVC uses thyristors to control capacitors (TSC) and reactors (TCR), while a STATCOM generates reactive power directly with an IGBT voltage-source converter for faster response." },
+        { "label": "Selection points", "text": "Compare required reactive power capacity, response speed, harmonic limits, and installation type (building, container, or panel)." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies SVCs and MMC-based STATCOMs. Building Type handles up to 150 Mvar per bank, Container Type 50 Mvar, and Panel Type 90 kVar–2 Mvar." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - FACTS" }]
+    },
+    "learnPoints": ["STATCOM and SVC are typical examples"]
+  },
+  "relay-tx": {
+    "name": "Transmission protection relay system",
+    "voltage": "Transmission class",
+    "description": "Detects faults on transmission lines and transformers and sends trip signals to circuit breakers.",
+    "overview": {
+      "summary": "A transmission grid protection scheme that detects faults on lines, transformers, and buses within tens of milliseconds and trips only the circuit breakers of the affected section.",
+      "points": [
+        { "label": "Role", "text": "Isolates the faulted section with minimum scope to keep the healthy grid supplied and reduce equipment damage." },
+        { "label": "How it works", "text": "Main protection is distance (21) and current differential (87L) for lines, percentage differential (87T) for transformers, and bus protection (87B) for buses, backed up by overcurrent and auto-reclosing (79)." },
+        { "label": "Selection points", "text": "Check the protected object and system voltage, CT/PT ratings, end-to-end communication, and compatibility with substation communication standards such as IEC 61850." },
+        { "label": "LS ELECTRIC lineup", "text": "XGIPAM and GIPAM3000 are substation- and distribution-class digital protection relays with feeder, transformer differential (87T), and distributed generation interconnection protection plus IEC 61850 communication." }
+      ],
+      "sources": [
+        { "title": "[XGIPAM] catalog" },
+        { "title": "[GIPAM3000] catalog" }
+      ]
+    },
+    "learnPoints": ["Distance and differential relaying are the main methods"],
+    "gapNote": "LS ELECTRIC digital protection relays (GIPAM, etc.) focus on the distribution and incoming-substation level — transmission-class lineup needs review",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "substation": {
+    "name": "Substation (turnkey)",
+    "description": "The complete facility (EPC) that steps transmission voltage down to distribution voltage and sectionalizes the grid.",
+    "overview": {
+      "summary": "The scope of a turnkey project that delivers a substation stepping transmission voltage down to distribution voltage, covering design, equipment supply, construction, and power system analysis.",
+      "points": [
+        { "label": "Role", "text": "Bundles GIS, main transformers, protection relays, substation automation (SAS), earthing grid, and civil works into one project with single-point responsibility for design and construction." },
+        { "label": "How it works", "text": "Power system analysis calculates short-circuit current and power flow to set equipment ratings, followed by layout, foundation, and earthing grid design and then construction." },
+        { "label": "Selection points", "text": "Review incoming and distribution voltages, transformer capacity, indoor or outdoor type, line entry method (overhead or underground), and future expansion plans." },
+        { "label": "LS ELECTRIC lineup", "text": "Builds 22.9 kV, 154 kV, and 345 kV substations and underground (200–2000SQ) and overhead transmission lines, and provides short-circuit, relay setting, harmonic, and stability studies." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - Substation" }]
+    },
+    "learnPoints": ["Supplies GIS, main transformers, protection, and monitoring as a package"]
+  },
+  "gis-154": {
+    "name": "154 kV gas-insulated switchgear",
+    "description": "Switches and protects the 154 kV bus and lines in a substation.",
+    "overview": {
+      "summary": "Gas-insulated switchgear in 154 kV substations that switches incoming transmission lines, buses, and main transformer primary bays and interrupts fault current.",
+      "points": [
+        { "label": "Role", "text": "Connects and disconnects 154 kV bays in distribution substations and isolates main transformers and lines from the grid during faults." },
+        { "label": "How it works", "text": "Uses 170 kV-rated GIS with circuit breakers, disconnectors, earthing switches, and CT/PT modularized by gas compartment, making expansion and maintenance easy." },
+        { "label": "Selection points", "text": "Review rated current, rated breaking current, bus arrangement (single or double), and indoor or outdoor installation." },
+        { "label": "LS ELECTRIC lineup", "text": "170 kV-class GIS is rated 1250–4000 A with 50 kA breaking current and 750 kV lightning impulse withstand voltage; the metal enclosure is fully earthed so no live parts are exposed." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - GIS" }]
+    },
+    "learnPoints": ["A bus is a common conductor that collects multiple circuits"]
+  },
+  "main-tr": {
+    "name": "Power transformer (main)",
+    "description": "The core substation equipment that steps 154 kV down to the 22.9 kV distribution voltage.",
+    "overview": {
+      "summary": "A large oil-immersed transformer in a distribution substation that steps 154 kV down to the 22.9 kV distribution voltage and feeds multiple distribution feeders.",
+      "points": [
+        { "label": "Role", "text": "Carries the load of many distribution feeders at once through the substation secondary bus, so a failure affects a wide area." },
+        { "label": "How it works", "text": "Oil-immersed units of several tens of MVA are typical, and an on-load tap changer (OLTC) keeps the secondary voltage constant as load changes." },
+        { "label": "Selection points", "text": "Check capacity, cooling method (ONAN/ONAF), percent impedance (which determines secondary short-circuit current), vector group, and loss and noise criteria. Apply a Buchholz relay together with percentage differential protection." },
+        { "label": "LS ELECTRIC lineup", "text": "Oil-immersed transformers are built up to 550 kV and 800 MVA with OLTC or DETC and ONAN, ONAF, or OFAF cooling." }
+      ],
+      "sources": [
+        { "title": "Oil-immersed transformer (HV + distribution) catalog" },
+        { "title": "Oil-immersed transformer (HV + distribution) catalog" }
+      ]
+    },
+    "learnPoints": [
+      "Capacity is expressed in MVA",
+      "Tap changing adjusts the secondary voltage"
+    ]
+  },
+  "sas": {
+    "name": "Substation automation system",
+    "description": "Integrates protection, control, and measurement devices in a substation over digital communication (IEC 61850).",
+    "overview": {
+      "summary": "A system that collects information from protection relays, circuit breakers, and transformers in a substation over digital communication for monitoring and control, enabling unmanned operation.",
+      "points": [
+        { "label": "Role", "text": "Monitors substation equipment status in real time, exchanges data with the upstream control center, and executes remote control commands." },
+        { "label": "How it works", "text": "IEDs and RTUs with built-in communication collect field data, and the station server handles fault detection, automatic transfer, and power factor control." },
+        { "label": "Selection points", "text": "Check communication standards such as IEC 61850, protocol compatibility with existing relays, and the interface to the upstream dispatch system." },
+        { "label": "LS ELECTRIC lineup", "text": "Consists of the SAS Station, CSD (upstream system interface), RTU, and protection relay panels with digital multifunction relays, with fault analysis, live/dead bus display, and remote setting functions." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - SAS" }]
+    },
+    "learnPoints": ["IEC 61850 is the international standard for substation communication"]
+  },
+  "fcl": {
+    "name": "Fault current limiter",
+    "description": "Instantly increases impedance during a fault to limit the magnitude of fault current.",
+    "overview": {
+      "summary": "A device that limits short-circuit and earth fault current to a low value within a short time, reducing the duty on circuit breakers and equipment.",
+      "points": [
+        { "label": "Role", "text": "Installed on the substation secondary side or at distributed generation interconnection points, it is used instead of replacing circuit breakers when fault current exceeds their breaking capacity." },
+        { "label": "How it works", "text": "It has almost no impedance in normal operation; when a fault occurs, the current-limiting element operates to raise circuit impedance, and it recovers automatically afterward." },
+        { "label": "Selection points", "text": "Review prospective fault current and target limited current, rated voltage and current, recovery time, and coordination with protection relays." },
+        { "label": "LS ELECTRIC lineup", "text": "Combines superconducting current-limiting elements, a fast switch (FS), and a current-limiting resistor (CLR) to limit current within a few ms and recover within minutes, rated 22.9 kV, 2000 A, 25 kA/0.4s." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - FCL" }]
+    },
+    "learnPoints": ["Solves the problem of fault current exceeding circuit breaker breaking capacity"]
+  },
+  "dist-line": {
+    "name": "Distribution lines & cables",
+    "description": "22.9 kV lines that carry electricity from the substation to customers.",
+    "overview": {
+      "summary": "Overhead and underground lines that leave the 22.9 kV bus of a distribution substation and carry power to pole-mounted and pad-mounted transformers and MV customers.",
+      "points": [
+        { "label": "Role", "text": "Distributes power by area and is sectionalized by switches so supply can be transferred to another path during a fault." },
+        { "label": "How it works", "text": "The Korean standard is a 22.9 kV-Y three-phase four-wire multi-earthed system. Overhead sections use poles and insulated conductors, while urban sections use concentric neutral power cables (CNCV type)." },
+        { "label": "Selection points", "text": "Review voltage drop and ampacity, loop or radial configuration, placement of reclosers and automated switches, and transfer paths during faults." }
+      ]
+    },
+    "learnPoints": ["Korean distribution uses a 22.9 kV-Y multi-earthed system"],
+    "affiliateName": "LS Cable & System",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "recloser": {
+    "name": "Recloser",
+    "description": "Trips on a line fault and then recloses automatically, clearing temporary faults on its own.",
+    "overview": {
+      "summary": "An automatic interrupting device for distribution mains and branch points that trips by itself when it detects fault current and automatically recloses after a set time.",
+      "points": [
+        { "label": "Role", "text": "Restores service immediately by reclosing after temporary faults such as tree contact or lightning; for permanent faults it locks out in the open position to isolate the faulted section." },
+        { "label": "How it works", "text": "Interrupts with a vacuum interrupter (VI), while an electronic control box manages the instantaneous and delayed operating curves and the number of reclosing shots." },
+        { "label": "Selection points", "text": "Check rated voltage, rated current, and breaking current, protection coordination with downstream fuses and sectionalizers, and communication for distribution automation." }
+      ]
+    },
+    "learnPoints": ["Most distribution faults are temporary (tree branches, lightning, etc.)"],
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "auto-switch": {
+    "name": "Gas-insulated load break switch for distribution",
+    "description": "Sectionalizes distribution lines and switches load current. Linked to distribution automation terminals.",
+    "overview": {
+      "summary": "A gas-insulated load break switch that sectionalizes 22.9 kV-class distribution lines and switches load current, used for loop configuration and automation in underground distribution.",
+      "points": [
+        { "label": "Role", "text": "In underground distribution, forms loop circuits as an RMU (Ring Main Unit) combining multiple circuits in one enclosure, and handles faulted-section isolation and transfer." },
+        { "label": "How it works", "text": "The switching parts are placed in a sealed tank filled with SF6 gas, so they are unaffected by dust and moisture. Adding a motor operator and RTU enables remote control." },
+        { "label": "Selection points", "text": "Check rated voltage, bus rated current, short-time current, circuit configuration (combination of switches, fuses, and VI breakers), and whether distribution automation is linked." },
+        { "label": "LS ELECTRIC lineup", "text": "The gas-insulated load break switch (RMU) is for 12, 17.5, 24, and 36 kV systems, with 630 A bus rated current and 21 kA (3s) short-time current at 24 kV." }
+      ],
+      "sources": [
+        { "title": "[RMU] catalog" },
+        { "title": "[RMU] catalog" }
+      ]
+    },
+    "learnPoints": ["A load break switch can interrupt load current but not fault current"]
+  },
+  "pole-tr": {
+    "name": "Pole-mounted transformer",
+    "description": "Installed on a utility pole to supply LV power to small customers (homes and shops).",
+    "overview": {
+      "summary": "A small oil-immersed transformer mounted on overhead distribution poles that steps the 22.9 kV line voltage down to the LV used by homes and shops.",
+      "points": [
+        { "label": "Role", "text": "The final transformation stage of overhead distribution, supplying several nearby customers through LV service drops." },
+        { "label": "How it works", "text": "Multi-earthed systems mainly use single-phase units fed at phase voltage, with several single-phase units combined for three-phase loads. A cutout switch and surge arrester are installed on the primary side." },
+        { "label": "Selection points", "text": "Review capacity, efficiency criteria such as no-load and load losses, overload operation history, and whether the site is exposed to salt damage." }
+      ]
+    },
+    "learnPoints": ["Large customers have their own incoming substation (L4)"],
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "mv-swgr": {
+    "name": "MV switchgear",
+    "description": "The enclosure (panel) that houses incoming substation equipment. Types include MCSG, C-GIS, C-AIS, and DAIS.",
+    "overview": {
+      "summary": "Switchgear in the electrical rooms of MV customers that combines circuit breakers, switches, instrument transformers, and protection relays in one panel to handle incoming supply and distribution.",
+      "points": [
+        { "label": "Role", "text": "Receives power after the service point, distributes it to transformers and MV loads, and isolates faulted circuits with protection relays and circuit breakers." },
+        { "label": "How it works", "text": "By insulation method, it is divided into air-insulated (MCSG, C-AIS), gas-insulated (C-GIS), and dry-air-insulated (DAIS) types." },
+        { "label": "Selection points", "text": "Compare rated voltage, short-circuit withstand, internal arc classification, footprint, and whether SF6 is used." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies MCSG, C-GIS (25.8 and 36 kV class, up to 40 kA), C-AIS (24 kV class and below, internal arc 21 kA/1s), and SF6-free 25.8 kV-class DAIS." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product page - MCSG" },
+        { "title": "LS ELECTRIC product page - C-GIS" },
+        { "title": "LS ELECTRIC product page - C-AIS" },
+        { "title": "LS ELECTRIC product page - DAIS" }
+      ]
+    },
+    "learnPoints": ["C-GIS is gas-insulated; C-AIS is air-insulated"]
+  },
+  "lbs": {
+    "name": "Load break switch / automatic section switch",
+    "description": "Switches the circuit at the service entrance (LBS) and automatically isolates customer faults from the grid (ASS).",
+    "overview": {
+      "summary": "The load break switch (LBS) that switches the circuit at the 22.9 kV service entrance, and the automatic section switch (ASS) that automatically isolates customer faults.",
+      "points": [
+        { "label": "Role", "text": "The LBS switches the incoming circuit of the substation, and the ASS prevents faults inside the customer's facility from spreading to the distribution line." },
+        { "label": "How it works", "text": "The LBS cannot interrupt short-circuit current, so it is combined with power fuses. The ASS locks against operation under large fault current, then opens once the substation-side protection clears the fault and the line is de-energized." },
+        { "label": "Selection points", "text": "Check rated voltage and current, short-time current, whether fuses are combined, and the ASS overcurrent lock setting." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies the Load Break Switch / Auto Section Switch (LBS 24 kV, 630 A; ASS 25.8 kV, 200 A) and the UL Load Interrupter Switch for North America." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product page - Load Break Switch / Auto Section Switch" },
+        { "title": "[Susol LIS] Load Interrupter Switch catalog" }
+      ]
+    },
+    "learnPoints": ["The ASS keeps faults inside the customer's facility from spreading to the distribution line"]
+  },
+  "la": {
+    "name": "Surge arrester",
+    "description": "Discharges surges entering over the service line to earth to protect the incoming substation.",
+    "overview": {
+      "summary": "A device installed at the service entrance of the incoming substation that diverts lightning and switching surges arriving over the distribution line to earth, protecting the insulation of substation equipment.",
+      "points": [
+        { "label": "Role", "text": "Usually installed just ahead of the LBS or ASS to prevent insulation breakdown in the downstream transformers, circuit breakers, and switchgear equipment." },
+        { "label": "How it works", "text": "Gapless zinc oxide (ZnO) types are mainstream; they conduct only under overvoltage to discharge the surge and return to the insulating state as soon as the overvoltage disappears." },
+        { "label": "Selection points", "text": "Check rated voltage suited to the system, nominal discharge current, residual voltage, indoor or outdoor installation, and whether a disconnector is included. Earth resistance and earth lead length also affect protection performance." },
+        { "label": "Panel configuration", "text": "When LS ELECTRIC builds MV switchgear, it is installed ahead of the incoming LBS/ASS as a third-party sourced component." }
+      ]
+    },
+    "learnPoints": ["Usually installed right after the incoming switch"],
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "alts": {
+    "name": "Automatic load transfer switch",
+    "description": "Automatically transfers to the backup supply line when the main (utility) supply fails.",
+    "overview": {
+      "summary": "An MV switch that automatically transfers to the backup line when the normal line fails or its voltage drops, reducing outage time for customers with dual incoming feeders.",
+      "points": [
+        { "label": "Role", "text": "Ensures supply continuity at the service entrance of customers with dual incoming feeders, such as hospitals, data centers, and factories." },
+        { "label": "How it works", "text": "The control box monitors the voltage of both sources and transfers the main circuit when transfer conditions are met, then returns automatically or manually when the main source is restored." },
+        { "label": "Selection points", "text": "Review rated voltage and current, short-time current, transfer time, whether the two sources are synchronized, and the effect on loads during transfer." },
+        { "label": "LS ELECTRIC lineup", "text": "The automatic load transfer switch is rated 25.8 kV, 630 A, 16 kA/1s with a transfer time of 200ms or less, and has a digital control box and a 24 V DC backup battery." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - Automatic load transfer switch (ALTS)" }]
+    },
+    "learnPoints": ["Used where dual incoming feeders are installed, such as hospitals and data centers"]
+  },
+  "mof": {
+    "name": "Combined CT/VT metering unit (MOF)",
+    "description": "An instrument transformer (combined CT and PT) that scales voltage and current for the utility revenue meter.",
+    "overview": {
+      "summary": "A combined CT/VT metering unit (MOF) installed at the service point that produces current and voltage signals suited to the utility (KEPCO) revenue meter.",
+      "points": [
+        { "label": "Role", "text": "Revenue equipment that supplies the metering signals used as the basis for billing; installation, replacement, and sealing follow utility standards." },
+        { "label": "How it works", "text": "A current transformer (CT) and voltage transformer (PT) are housed together in one enclosure, reducing the secondary to about 5 A and 110 V." },
+        { "label": "Selection points", "text": "Match the CT ratio to contract demand and load current. Too large a ratio increases metering error at light load; too small a ratio makes it vulnerable to overload and short circuits." },
+        { "label": "Panel configuration", "text": "When LS ELECTRIC builds MV switchgear, it is installed in the incoming section (MOF panel) as a third-party sourced component." }
+      ]
+    },
+    "learnPoints": ["The reference point for billing settlement with KEPCO"],
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "meter": {
+    "name": "Energy meter (kWh)",
+    "description": "Measures energy consumed (kWh).",
+    "overview": {
+      "summary": "An electronic metering device that measures the energy (kWh) used by a customer, producing the basic data for billing and energy management.",
+      "points": [
+        { "label": "Role", "text": "Accumulates consumption at the service point or per unit and passes the data to meter reading and energy management systems." },
+        { "label": "How it works", "text": "An electronic energy meter samples voltage and current to accumulate active and reactive energy, and transmits data via pulse output or communication." },
+        { "label": "Selection points", "text": "Check phase and wire configuration, rated voltage and current, accuracy class, whether it connects through instrument transformers, and communication method." },
+        { "label": "LS ELECTRIC lineup", "text": "The Digital Electricity Meter has a rotating display and measures bidirectional active energy at class 1.0 (AMR, standard, and pulse types). The DC Meter measures voltage, current, and bidirectional energy in DC systems such as EV DC chargers and PV. A maximum demand controller, SDC-500, is also available." }
+      ],
+      "sources": [
+        { "title": "[AMR] Electricity meter & automatic meter reading system catalog" },
+        { "title": "[AMR] Electricity meter & automatic meter reading system catalog" }
+      ]
+    },
+    "learnPoints": ["Connected to the MOF secondary"]
+  },
+  "pf": {
+    "name": "Current-limiting power fuse",
+    "description": "Melts on a short circuit to rapidly limit and interrupt fault current.",
+    "overview": {
+      "summary": "A current-limiting protective device for MV circuits whose fuse element melts before short-circuit current reaches its peak, limiting and interrupting the current.",
+      "points": [
+        { "label": "Role", "text": "Combined with an LBS to protect transformer, capacitor, and motor circuits and PTs against short circuits; cheaper and smaller than a circuit breaker." },
+        { "label": "How it works", "text": "A silver element and arc-quenching sand are sealed in a tube; on a short circuit the element melts to interrupt the current. It is replaced after operation." },
+        { "label": "Selection points", "text": "Check rated voltage, rated current, breaking current, and application (general load, motor, or PT). It does not protect against overload, so combine it with separate protection." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies DIN-standard 3.6/7.2 kV and 24 kV class fuses (5–200 A, 40 kA breaking current, etc.) and KS-standard G, M, and P/J types, with a striker to indicate operation." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - Current-limiting power fuse (PF)" }]
+    },
+    "learnPoints": ["An economical alternative to a circuit breaker for protecting small transformers"]
+  },
+  "vcb": {
+    "name": "Vacuum circuit breaker",
+    "voltage": "22.9 kV (LS ELECTRIC ratings 4.76–38 kV)",
+    "description": "Quenches the arc in a vacuum to interrupt both load current and fault current.",
+    "overview": {
+      "summary": "The main circuit breaker of MV switchgear, switching load current and interrupting short-circuit and earth fault current with a vacuum interrupter.",
+      "points": [
+        { "label": "Role", "text": "Switches incoming and feeder circuits in switchgear and isolates faulted circuits from the grid on trip signals from protection relays." },
+        { "label": "How it works", "text": "The arc formed when contacts open inside the vacuum interrupter (VI) is extinguished by vacuum quenching. It does not detect faults itself and operates on external relay signals." },
+        { "label": "Selection points", "text": "Check rated voltage, rated current, rated breaking current, operating mechanism, and fixed or draw-out type." },
+        { "label": "LS ELECTRIC lineup", "text": "Centered on Susol VCB (7.2–36 kV, up to 50 kA and 5000 A), with Susol UL VCB for North America and VCBs for power plants and nuclear plants." }
+      ],
+      "sources": [
+        { "title": "[Susol VCB] catalog" },
+        { "title": "[Susol VCB] catalog" }
+      ]
+    },
+    "learnPoints": [
+      "Operates on trip signals from protection relays",
+      "The key component is the vacuum interrupter (VI)"
+    ]
+  },
+  "ct-pt": {
+    "name": "Current & voltage transformers",
+    "description": "Produce current and voltage signals for input to protection relays and meters.",
+    "overview": {
+      "summary": "Current and voltage transformers inside switchgear that convert large currents and voltages into small signals that protection relays and meters can accept.",
+      "points": [
+        { "label": "Role", "text": "Supply inputs to protection relays and digital power meters, while zero-phase current transformers (ZCTs) produce signals for earth fault detection." },
+        { "label": "How it works", "text": "Current transformers (CTs) convert to 5 A or 1 A secondary, and voltage transformers (PTs) to 110 V secondary. A CT secondary circuit must never be opened during operation." },
+        { "label": "Selection points", "text": "Check current and voltage ratios, metering and protection accuracy classes, rated burden (VA), and overcurrent withstand. Protection CTs must not saturate at maximum fault current." },
+        { "label": "Panel configuration", "text": "When LS ELECTRIC builds MV switchgear and LV switchgear, they are installed as third-party sourced components." }
+      ]
+    },
+    "learnPoints": ["CT secondary ratings are usually 5 A or 1 A"],
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "protection-relay": {
+    "name": "Digital protection relay",
+    "description": "Detects faults such as overcurrent and earth faults from CT/PT signals and trips the circuit breaker.",
+    "overview": {
+      "summary": "The brain of switchgear protection: a device that detects overcurrent, earth fault, abnormal voltage, and differential faults from CT/PT signals and sends trip signals to circuit breakers.",
+      "points": [
+        { "label": "Role", "text": "Monitors feeder, motor, transformer, and distributed generation interconnection circuits, and operates only the relevant circuit breaker during a fault to limit the affected area." },
+        { "label": "How it works", "text": "Digital processing combines multiple protection elements in one unit, along with metering, fault recording, and communication functions." },
+        { "label": "Selection points", "text": "Check the protected object and required protection elements, CT 5 A and PT 110 V inputs, control power, and communication (Modbus, DNP3.0, IEC 61850)." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies XGIPAM (IEC 61850), GIPAM3000 (34/13 protection elements), GIPAM1000, GIPAM115FI, and others by application." }
+      ],
+      "sources": [
+        { "title": "[XGIPAM] catalog" },
+        { "title": "[XGIPAM] catalog" },
+        { "title": "[GIPAM3000] catalog" },
+        { "title": "[GIPAM1000] catalog (Korean)" },
+        { "title": "[GIPAM115] catalog" }
+      ]
+    },
+    "learnPoints": [
+      "The GIPAM series is the flagship product",
+      "OCR = overcurrent relay, OCGR = ground overcurrent relay"
+    ]
+  },
+  "vc-vi": {
+    "name": "MV vacuum contactor & vacuum interrupter",
+    "description": "Switches loads that are turned on and off frequently, such as MV motors (VC). The VI is the core component of circuit breakers and contactors.",
+    "overview": {
+      "summary": "The MV vacuum contactor (VC) for frequently switched MV loads, and the vacuum interrupter (VI), the core interrupting component of circuit breakers and contactors.",
+      "points": [
+        { "label": "Role", "text": "The VC repeatedly switches MV motors and capacitors, with short-circuit protection handled by combined power fuses. The VI performs interruption inside vacuum circuit breakers (VCBs) and VCs." },
+        { "label": "How it works", "text": "The VI contains fixed and moving electrodes, an arc shield, and bellows in a ceramic envelope kept at high vacuum, extinguishing the arc formed when the contacts open." },
+        { "label": "Selection points", "text": "For the VC, check rated voltage and current, switching endurance, and fixed, draw-out, or fused type; for the VI, check rated voltage and breaking current." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies VCs at 3.6/7.2 kV, 200/400 A and 12 kV, 400 A, and VIs at 7.2–36 kV with 8–50 kA breaking current." }
+      ],
+      "sources": [
+        { "title": "LS ELECTRIC product category page - MV vacuum contactor (VC)" },
+        { "title": "LS ELECTRIC product category page - Vacuum interrupter (VI)" }
+      ]
+    },
+    "learnPoints": ["The VC has a long switching life, and interruption is handled in combination with a PF"]
+  },
+  "mv-drive": {
+    "name": "MV drive",
+    "description": "Controls the speed of MV motors to greatly reduce the energy used by fans and pumps.",
+    "overview": {
+      "summary": "An MV variable-speed drive that changes the speed of motors rated at several kV to control the flow and pressure of fans, pumps, and compressors.",
+      "points": [
+        { "label": "Role", "text": "Replaces flow reduction by valves and dampers with speed control, saving energy in large rotating equipment." },
+        { "label": "How it works", "text": "A multilevel design in which multiple series-connected power cells share the supply from the input transformer, giving a near-sinusoidal output and low input harmonics." },
+        { "label": "Selection points", "text": "Check motor voltage and capacity, load characteristics, redundancy features such as cell bypass, and installation environment (air cooling, ambient temperature)." },
+        { "label": "LS ELECTRIC lineup", "text": "MV drives are supplied for 3–11 kV with outputs of 200–12,500 kVA, with up to 37 output levels and cell bypass as standard." }
+      ],
+      "sources": [{ "title": "LS ELECTRIC product category page - M1000" }]
+    },
+    "learnPoints": ["Controlling flow by motor speed instead of valves greatly reduces energy use"]
+  },
+  "cast-tr": {
+    "name": "Cast resin transformer",
+    "description": "A dry-type transformer with windings molded in epoxy resin. Its low fire risk makes it common inside buildings.",
+    "overview": {
+      "summary": "A dry-type transformer with windings cast in epoxy resin, used in indoor substations to step MV down to LV or 6.6 kV.",
+      "points": [
+        { "label": "Role", "text": "Used as the transformer in indoor substations where fire risk must be minimized, such as buildings, data centers, and underground electrical rooms." },
+        { "label": "How it works", "text": "Windings are vacuum-cast and contain no insulating oil, so the risk of leaks and fire is low; it is flame-retardant, self-extinguishing, and moisture-resistant." },
+        { "label": "Selection points", "text": "Check primary and secondary voltages, capacity (kVA), percent impedance, efficiency class, insulation class (e.g., class F), and K-factor for harmonic loads." },
+        { "label": "LS ELECTRIC lineup", "text": "Cast resin transformers are custom-built up to 36 kV and 30 MVA, including the Susol premium type, high-efficiency Metasol type, and special-purpose products such as railway traction supply units." }
+      ],
+      "sources": [
+        { "title": "Cast resin transformer catalog" },
+        { "title": "Cast resin transformer catalog" },
+        { "title": "Cast resin transformer catalog" },
+        { "title": "Cast resin transformer catalog" }
+      ]
+    },
+    "learnPoints": [
+      "Better flame retardancy than oil-immersed types",
+      "Capacity is expressed in kVA"
+    ]
+  },
+  "oil-tr": {
+    "name": "Oil-immersed transformer",
+    "description": "A transformer cooled and insulated by insulating oil. Well suited to outdoor and high-capacity applications.",
+    "overview": {
+      "summary": "A transformer whose windings are insulated and cooled by insulating oil, widely used from large power transformers in power plants and substations to outdoor distribution units.",
+      "points": [
+        { "label": "Role", "text": "Used as power transformers in power plants and substations and as distribution transformers in outdoor substations; better suited than cast resin transformers to high capacity and high voltage." },
+        { "label": "How it works", "text": "Insulating oil provides both winding insulation and heat dissipation. Natural cooling (ONAN) is the baseline, with forced ONAF, OFAF, or ODAF cooling applied depending on capacity." },
+        { "label": "Selection points", "text": "Check cooling method, oil preservation system (conservator, nitrogen sealing, etc.), and loss and noise criteria. Oil management and oil containment facilities are required." },
+        { "label": "LS ELECTRIC lineup", "text": "Oil-immersed transformers are produced up to 550 kV and 800 MVA three-phase, including standard 22.9 kV distribution products and options for partial discharge monitoring (PDPS) and eco-friendly insulating oil." }
+      ],
+      "sources": [
+        { "title": "Oil-immersed transformer (HV + distribution) catalog" },
+        { "title": "Oil-immersed transformer (HV + distribution) catalog" },
+        { "title": "Oil-immersed transformer (HV + distribution) catalog" }
+      ]
+    },
+    "learnPoints": ["Managing insulating oil condition (temperature, dissolved gas analysis) is important"]
+  },
+  "lv-swgr": {
+    "name": "LV switchgear",
+    "description": "The enclosure (panel) that divides LV power from the transformer secondary into each load circuit.",
+    "overview": {
+      "summary": "The central switchgear of a building or plant LV system, which receives LV power from the transformer secondary and distributes it through main and feeder breakers to risers and individual loads.",
+      "points": [
+        { "label": "Role", "text": "Made up of main, feeder, and MCC sections, it distributes LV power in buildings and plants and isolates faulted circuits." },
+        { "label": "How it works", "text": "Air circuit breakers (ACBs) protect the main circuit and molded case circuit breakers (MCCBs) protect feeder circuits, while the busbar and compartment structure follows IEC 61439-1/2." },
+        { "label": "Selection points", "text": "Check rated operating voltage, busbar rated current, short-time withstand current (kA/1s), form of internal separation, degree of protection (IP), and internal arc withstand." },
+        { "label": "LS ELECTRIC lineup", "text": "Susol LV SWGR handles up to 690 V, 6300 A, 100 kA/1s, Form 4b, and IP54; MDB (modular main distribution board), Power Center (600 V and below, ACB up to 6300 A), and LS EK60 are also supplied." }
+      ],
+      "sources": [
+        { "title": "[Susol LV SWGR] catalog" },
+        { "title": "[Susol LV SWGR] catalog" },
+        { "title": "[Smart LV Solution] catalog" }
+      ]
+    },
+    "learnPoints": ["Susol LV SWGR, Power Center, etc."]
+  },
+  "acb": {
+    "name": "Air circuit breaker",
+    "description": "The main breaker that protects and switches high-current (thousands of amps) LV circuits such as the transformer secondary main.",
+    "overview": {
+      "summary": "An air circuit breaker (ACB) used as the main breaker of LV switchgear and for large feeders, switching circuits of hundreds to thousands of amps and tripping on faults.",
+      "points": [
+        { "label": "Role", "text": "Protects the transformer secondary main circuit and large feeders against overload, short circuit, and earth fault, and provides selective coordination with downstream MCCBs." },
+        { "label": "How it works", "text": "Quenches the arc in air, with an electronic trip relay (OCR) setting long-time, short-time, instantaneous, and earth fault (LSIG) characteristics." },
+        { "label": "Selection points", "text": "Check frame size (AF) and rated current, rated breaking capacity (Icu, Ics), short-time withstand current (Icw), and fixed or draw-out type." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies Susol ACB (690 V, 630–6300 AF, up to 150 kA), Metasol ACB, Susol Compact ACB, and Susol UL ACB for North America, plus 1150Vac products for PV and ESS." }
+      ],
+      "sources": [
+        { "title": "[Susol ACB] catalog" },
+        { "title": "[Susol ACB] catalog" },
+        { "title": "[Metasol ACB] catalog" },
+        { "title": "[Metasol ACB] catalog" },
+        { "title": "[Susol Compact ACB] catalog" },
+        { "title": "[Susol ACB] up to 1150Vac catalog" }
+      ]
+    },
+    "learnPoints": [
+      "Covers a higher rated current range than MCCBs",
+      "Built-in electronic trip unit (OCR)"
+    ]
+  },
+  "mccb": {
+    "name": "Molded case circuit breaker",
+    "description": "Protects LV feeder and branch circuits against overload and short circuit.",
+    "overview": {
+      "summary": "A molded case circuit breaker (MCCB) that protects feeder and branch circuits in LV switchgear and panelboards against overload and short circuit.",
+      "points": [
+        { "label": "Role", "text": "Switches and protects feeder and branch circuits downstream of the air circuit breaker (ACB), coordinating with upstream breakers so only the faulted circuit is isolated." },
+        { "label": "How it works", "text": "A thermal-magnetic or electronic trip unit operates with inverse time on overload and instantaneously on short circuit. Electronic types support LSIG settings, metering, and communication." },
+        { "label": "Selection points", "text": "Check frame size (AF) and rated current, rated breaking capacity (Icu) at or above the short-circuit current at the installation point, number of poles, and protection coordination with the upstream ACB." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies Metasol MCCB (30–1200 AF), Susol MCCB (160–1600 AF, up to 150 kA at 415 V), Smart MCCB with metering and communication, and Susol UL MCCB for North America." }
+      ],
+      "sources": [
+        { "title": "[Metasol MCCB] catalog" },
+        { "title": "[Susol MCCB] catalog" },
+        { "title": "[Susol MCCB] catalog" },
+        { "title": "[Smart LV Solution] catalog" }
+      ]
+    },
+    "learnPoints": [
+      "The most widely used LV circuit breaker",
+      "Distinguish AF (frame) from AT (trip rating)"
+    ]
+  },
+  "busway": {
+    "name": "Busway",
+    "description": "A feeder system that carries high current through metal conductors (busbars) in a duct instead of cables.",
+    "overview": {
+      "summary": "LV feeder equipment that carries high current through insulated busbars in a metal enclosure instead of cables, used for feeders in buildings, plants, and data centers.",
+      "points": [
+        { "label": "Role", "text": "Delivers power from transformers and LV switchgear to floor panelboards or large loads, widely used for vertical risers in buildings and for feeders in plants and data centers." },
+        { "label": "How it works", "text": "Plug-in units allow tap-offs along the run, making it easy to accommodate load additions and layout changes." },
+        { "label": "Selection points", "text": "Check rated current and conductor material (aluminum or copper), short-time withstand current, voltage drop, degree of protection, and fire resistance." },
+        { "label": "LS ELECTRIC lineup", "text": "Susol Busway supports aluminum 630–6300 A and copper 630–7500 A, up to 220 kA/1s, and IP54/IP65. GH-P Type Busway and Susol Mini Busway are also available." }
+      ],
+      "sources": [
+        { "title": "[Susol Busway] catalog" },
+        { "title": "[Susol Busway] catalog" }
+      ]
+    },
+    "learnPoints": ["Saves space and installation effort compared with cables in high-current and high-rise applications"]
+  },
+  "spd": {
+    "name": "Surge protective device",
+    "description": "Protects LV equipment from lightning and switching surges.",
+    "overview": {
+      "summary": "A surge protective device (SPD) that diverts transient overvoltages from lightning or switching to earth, protecting LV distribution equipment and electronics.",
+      "points": [
+        { "label": "Role", "text": "Installed in stages at the service entrance, main LV switchgear, panelboards, and in front of equipment to share the surge energy." },
+        { "label": "How it works", "text": "It maintains high impedance in normal operation; when a surge arrives, elements such as metal oxide varistors (MOVs) conduct to limit the voltage." },
+        { "label": "Selection points", "text": "Check maximum continuous operating voltage (Uc), voltage protection level (Up), discharge current (In, Imax), test class (Class I, II, III or UL Type), and combination with an external disconnector." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies the BK Series (DIN/Box Type) and UL 1449-certified USP Series (DIN Type) and USPE Series (Panel Type); the BK DC type is rated up to 1500 V DC." }
+      ],
+      "sources": [
+        { "title": "[SPD] Surge protective device catalog" },
+        { "title": "[SPD] Surge protective device catalog" },
+        { "title": "[SPD] Surge protective device catalog" },
+        { "title": "[SPD] Surge protective device catalog" }
+      ]
+    },
+    "learnPoints": ["Installation location differs by Type 1/2/3 rating"]
+  },
+  "power-meter": {
+    "name": "Digital power meter",
+    "description": "Measures power quality such as voltage, current, power, power factor, and harmonics, and transmits it via communication.",
+    "overview": {
+      "summary": "A digital power meter in switchgear and panelboards that measures voltage, current, power, energy, and power factor and sends the data to upstream monitoring systems via communication.",
+      "points": [
+        { "label": "Role", "text": "Tracks power use and power quality per circuit, providing data for operational monitoring, energy management, and fault diagnosis." },
+        { "label": "How it works", "text": "Digitally processes PT and CT secondary signals; depending on the model, it also records harmonics (THD), demand, and sag/swell events." },
+        { "label": "Selection points", "text": "Check wiring system (1P2W to 3P4W), PT and CT input ranges, measurement accuracy, communication protocols (Modbus, DNP3.0, etc.), and control power." },
+        { "label": "LS ELECTRIC lineup", "text": "Centered on the basic GIMAC1000 (±0.3% voltage and current, harmonics up to the 31st order) and the integrated display and control units GIMAC-II Plus and GIMAC-IV (breaker control, fault monitoring, and automatic power factor and maximum demand control). Application-specific models include GIMAC-PQ and GIMAC-V for power quality (sag, swell, interruption), GIMAC-DC for rectifier-based DC measurement, GIMAC-B for panelboard branch circuit monitoring, and IMD for insulation monitoring in ungrounded (IT) systems." }
+      ],
+      "sources": [
+        { "title": "[GIMAC1000] catalog" },
+        { "title": "[GIMAC1000] catalog" },
+        { "title": "[GIMAC-V] catalog" },
+        { "title": "[GIMAC-V] catalog" },
+        { "title": "[GIMAC-IV] catalog" }
+      ]
+    },
+    "learnPoints": ["The GIMAC series is the flagship product"]
+  },
+  "capacitor": {
+    "name": "Power factor correction capacitor & controller",
+    "description": "Compensates the lagging reactive power of inductive loads such as motors to improve power factor.",
+    "overview": {
+      "summary": "Power factor correction capacitors that supply, from capacitors, the lagging reactive power drawn by inductive loads such as motors and transformers to raise the customer's power factor, together with their controller.",
+      "points": [
+        { "label": "Role", "text": "Installed on the substation bus or at large motor terminals to reduce line current, losses, and voltage drop, and to gain a favorable power factor adjustment on the electricity bill." },
+        { "label": "How it works", "text": "An automatic power factor controller (APFC) switches capacitor banks in and out in steps to meet the target power factor, using capacitor-duty contactors for switching." },
+        { "label": "Selection points", "text": "Check required reactive power (kvar), rated voltage, number of bank steps, and harmonic content. If harmonics are high, add series reactors to prevent resonance and overheating." }
+      ]
+    },
+    "learnPoints": ["Low power factor leads to electricity bill surcharges and higher line losses"],
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Based on the official website product menu (collected 2026-11-18)" },
+        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
+      ],
+      "verifiedBy": "Product map operations team"
+    }
+  },
+  "sag-protector": {
+    "name": "Voltage sag compensator",
+    "description": "Compensates the supply during momentary voltage dips (sags) to prevent equipment shutdowns.",
+    "overview": {
+      "summary": "A device that, when a momentary voltage dip (sag) occurs, makes up the missing voltage with internally stored energy to maintain the load voltage of sensitive equipment.",
+      "points": [
+        { "label": "Role", "text": "Placed on the control power supply or in front of equipment in processes that stop even on brief voltage dips, such as semiconductor, display, and precision machining." },
+        { "label": "How it works", "text": "Sags caused by grid faults or large motor starts are mostly short, so many designs use a shorter compensation time than an uninterruptible power supply (UPS) and keep standby losses low." },
+        { "label": "Selection points", "text": "Check the depth and duration of voltage dips it can compensate, load capacity (kVA), and single-phase or three-phase configuration." },
+        { "label": "LS ELECTRIC lineup", "text": "A voltage sag compensator is included in the LV equipment lineup; check applicable capacity and compensation method in each model's specifications." }
+      ]
+    },
+    "learnPoints": ["Important in semiconductor and precision processes"]
+  },
+  "ups": {
+    "name": "Uninterruptible power supply",
+    "description": "Supplies critical loads without interruption from battery power during outages and momentary interruptions.",
+    "overview": {
+      "summary": "A device that, when the utility supply is lost or unstable, converts energy stored in batteries to AC through an inverter to supply critical loads such as IT, communications, and control without interruption.",
+      "points": [
+        { "label": "Role", "text": "Fed from an LV switchgear branch, it is placed in front of loads that cannot tolerate even a brief outage, such as data center servers, monitoring and control equipment (SCADA, HMI, PLC), communication equipment, and emergency lighting." },
+        { "label": "How it works", "text": "Consists of a rectifier, battery, inverter, and bypass switch. The always-on inverter (online, double-conversion) type has no transfer time during an outage and also filters voltage and frequency fluctuations. During long outages, the UPS bridges the gap until the emergency generator starts and takes over via the ATS. A voltage sag compensator only covers short voltage dips (sags), whereas a UPS rides through the outage itself for as long as its battery lasts." },
+        { "label": "Selection points", "text": "Check load capacity (kVA, kW) and power factor, battery capacity for the required backup time, single-phase or three-phase configuration, parallel redundancy (N+1), efficiency, and installation space." }
+      ]
+    },
+    "gapNote": "No LS ELECTRIC UPS product was found on the official website, download library, or Solution Square (mentioned only as part of E-House equipment) — whether it is actually not in the lineup needs review",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "No UPS line among the 137 Korean product menus and categories or in the Korean and English product list APIs (collected 2026-11-18)" },
+        { "note": "Library search: 0 results for \"UPS\" and 1 for \"uninterruptible\" (MV CTTS closed-transition transfer switch — not a UPS); product search: 0 results for \"UPS\" and \"uninterruptible\" (2026-11-18)" },
+        { "note": "Solution Square document search: 0 results for \"UPS\" and \"uninterruptible\"; integrated search for \"UPS\" returned only 10 PLC and inverter Q&As; no UPS among 254 product categories (2026-11-18)" },
+        { "note": "The E-House introduction mentions \"UPS and batteries\" as integrated equipment — not a stand-alone UPS lineup" }
+      ]
+    }
+  },
+  "aps": {
+    "name": "Arc protection system",
+    "description": "Detects internal arc faults in switchgear and extinguishes the arc within a few ms.",
+    "overview": {
+      "summary": "A protection system that detects arc faults inside MV switchgear and eliminates the arc within a few ms.",
+      "points": [
+        { "label": "Role", "text": "Protects workers from internal arcs and reduces secondary damage such as switchgear equipment destruction and fire." },
+        { "label": "How it works", "text": "When the arc protection relay (APR) detects a fault, the Arc Eliminator diverts the fault current and extinguishes the arc within 4 ms." },
+        { "label": "Selection points", "text": "Check rated voltage and short-time performance, the number of switchgear panels to protect, and, for multi-source systems, whether APRs are linked by optical communication." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies APS (7.2/12 kV and 24 kV, 40 kA/1 s); one set protects up to 25 switchgear panels." }
+      ],
+      "sources": [{ "title": "APS (Arc Protection System) product page" }]
+    }
+  },
+  "lv-ats": {
+    "name": "LV automatic transfer switch",
+    "description": "Automatically transfers load supply between the utility source and the emergency generator when utility power fails or is restored.",
+    "overview": {
+      "summary": "An LV transfer device that automatically moves the load supply between the utility source and the emergency generator when utility power fails or is restored.",
+      "points": [
+        { "label": "Role", "text": "Automatically transfers the source ahead of the emergency load bus in LV switchgear to maintain supply to critical loads." },
+        { "label": "How it works", "text": "When the two sources are synchronized, it briefly runs them in parallel and performs a closed-transition transfer (CTTS) without momentary interruption; interlocks prevent both breakers from closing at the same time." },
+        { "label": "Selection points", "text": "Check rated current and short-time current, transfer method (CTTS, OTTS, DTTS), communication method, and coordination with emergency generator capacity." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies LV CTTS (690 V, 630–3200 A, built with two draw-out Susol ACBs) and ATS based on Susol and Metasol ACBs." }
+      ],
+      "sources": [
+        { "title": "LV CTTS catalog" },
+        { "title": "LV CTTS catalog" },
+        { "title": "LV CTTS catalog" },
+        { "title": "LV CTTS catalog" },
+        { "title": "Susol ACB library — [Susol_Metasol ACB] ATS with ACB (CAD)" }
+      ]
+    },
+    "learnPoints": ["Emergency loads (fire protection, elevators) are legally required to have backup power"]
+  }
+}

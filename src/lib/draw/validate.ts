@@ -18,6 +18,7 @@
  *  23 아래 반·부하로 가는 선에 보내는 회로를 정할 수 없음 (부하 중복 합산 가능) — 참고
  */
 import { getData, type SpecsMap } from '../../data/load';
+import { t } from '../i18n';
 import type { Coverage } from '../schema';
 import { maxOf, productRatings, trSecondaryA, trShortCircuitKA } from '../builder/specParse';
 import { candidateProducts, isInstrumentProduct, smallestVariant } from '../builder/validate';
@@ -128,10 +129,10 @@ function ratingIssues(out: DIssue[], key: string, label: string, eq: string, pro
       key: `${key}:03`,
       rule: 'DRW-03',
       severity: 'error',
-      message: `${label}: ${p.name} 정격전압은 최대 ${fmt(kV, 1)}kV라 ${vo.label}에 맞지 않습니다.`,
+      message: t('{label}: {p} 정격전압은 최대 {kv}kV라 {v}에 맞지 않습니다.', { label, p: p.name, kv: fmt(kV, 1), v: vo.label }),
       node,
       item,
-      fix: best ? { label: `${best.x.name}${best.vv ? ` ${best.vv.label}` : ''}(으)로 바꾸기`, fix: { type: 'setProduct', node, item, product: best.x.id } } : undefined,
+      fix: best ? { label: t('{name}(으)로 바꾸기', { name: `${best.x.name}${best.vv ? ` ${best.vv.label}` : ''}` }), fix: { type: 'setProduct', node, item, product: best.x.id } } : undefined,
     });
   }
 }
@@ -139,7 +140,7 @@ function ratingIssues(out: DIssue[], key: string, label: string, eq: string, pro
 function coverageIssue(out: DIssue[], key: string, label: string, eq: string, node: string, item?: string) {
   const e = getData().equipmentTypeById.get(eq);
   const note = e ? COVERAGE_NOTE[e.coverage] : undefined;
-  if (note) out.push({ key: `${key}:04`, rule: 'DRW-04', severity: 'info', message: `${label}: ${note}`, node, item });
+  if (note) out.push({ key: `${key}:04`, rule: 'DRW-04', severity: 'info', message: `${label}: ${t(note)}`, node, item });
 }
 
 /** 변압기 아래쪽으로 이어진 상자 찾기 — node 에서 위(전원 쪽)로 올라가며 처음 만나는 변압기 */
@@ -189,17 +190,17 @@ function mainBreakerCheck(out: DIssue[], d: Diagram, n: DNode, label: string, eq
       .filter(({ r: xr }) => (maxOf(xr.A) ?? 0) >= need && (maxOf(xr.kA) ?? Infinity) >= isc)
       .map(({ x, r: xr }) => ({ x, v: smallestVariant(xr.variants, 'A', need), m: Math.min(...xr.A.filter((n2) => n2 >= need)) }))
       .sort((m, n2) => m.m - n2.m)[0];
-    return alt ? { label: `${alt.x.name}${alt.v ? ` ${alt.v.label}` : ''}(으)로 바꾸기`, fix: { type: 'setProduct' as const, node: n.id, item, product: alt.x.id } } : undefined;
+    return alt ? { label: t('{name}(으)로 바꾸기', { name: `${alt.x.name}${alt.v ? ` ${alt.v.label}` : ''}` }), fix: { type: 'setProduct' as const, node: n.id, item, product: alt.x.id } } : undefined;
   };
   const trName = nodeTitle(tr);
   if (a !== undefined && a < need)
-    out.push({ key: `${key}:09a`, rule: 'DRW-09', severity: 'warn', message: `${trName} ${fmt(tr.kVA)}kVA의 2차 정격전류는 약 ${fmt(need)}A입니다. ${label} ${p.name}은(는) 최대 ${fmt(a)}A라 부족합니다.`, node: n.id, item, fix: better() });
+    out.push({ key: `${key}:09a`, rule: 'DRW-09', severity: 'warn', message: t('{tr} {kva}kVA의 2차 정격전류는 약 {need}A입니다. {label} {p}은(는) 최대 {a}A라 부족합니다.', { tr: trName, kva: fmt(tr.kVA), need: fmt(need), label, p: p.name, a: fmt(a) }), node: n.id, item, fix: better() });
   else if (a !== undefined) {
     const v = smallestVariant(r.variants, 'A', need);
-    out.push({ key: `${key}:09i`, rule: 'DRW-09', severity: 'info', message: `참고: ${trName} ${fmt(tr.kVA)}kVA 2차 정격전류 약 ${fmt(need)}A.${v ? ` ${p.name}에서는 ${v.label} 이상을 고르세요.` : ''}`, node: n.id, item });
+    out.push({ key: `${key}:09i`, rule: 'DRW-09', severity: 'info', message: t('참고: {tr} {kva}kVA 2차 정격전류 약 {need}A.{more}', { tr: trName, kva: fmt(tr.kVA), need: fmt(need), more: v ? t(' {p}에서는 {v} 이상을 고르세요.', { p: p.name, v: v.label }) : '' }), node: n.id, item });
   }
   if (ka !== undefined && ka < isc)
-    out.push({ key: `${key}:09k`, rule: 'DRW-09', severity: 'warn', message: `예상 단락전류 약 ${fmt(isc, 1)}kA(%Z ${tr.pctZ ?? 6}% 가정)보다 ${p.name} 차단용량(최대 ${fmt(ka)}kA)이 작습니다.`, node: n.id, item, fix: better() });
+    out.push({ key: `${key}:09k`, rule: 'DRW-09', severity: 'warn', message: t('예상 단락전류 약 {isc}kA(%Z {z}% 가정)보다 {p} 차단용량(최대 {ka}kA)이 작습니다.', { isc: fmt(isc, 1), z: tr.pctZ ?? 6, p: p.name, ka: fmt(ka) }), node: n.id, item, fix: better() });
 }
 
 export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
@@ -215,7 +216,7 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
     const title = nodeTitle(n);
     // 01 연결
     if (d.nodes.length > 1 && !degree.get(n.id) && !(n.kind === 'equipment' && isOffLine(n.eq)))
-      out.push({ key: `${n.id}:01`, rule: 'DRW-01', severity: 'warn', message: `'${title}'이(가) 어느 선에도 연결되지 않았습니다. 아래 연결점을 끌어 다른 상자에 놓거나 '연결하기'를 누르세요.`, node: n.id });
+      out.push({ key: `${n.id}:01`, rule: 'DRW-01', severity: 'warn', message: t("'{title}'이(가) 어느 선에도 연결되지 않았습니다. 아래 연결점을 끌어 다른 상자에 놓거나 '연결하기'를 누르세요.", { title }), node: n.id });
 
     if (n.kind === 'equipment' && n.eq) {
       coverageIssue(out, n.id, title, n.eq, n.id);
@@ -232,15 +233,15 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
             key: `${n.id}:21`,
             rule: 'DRW-21',
             severity: 'warn',
-            message: `'${title}' 아래 합산 부하 약 ${fmt(need)}kVA(역률 0.9 가정)가 용량 ${fmt(n.kVA)}kVA의 ${fmt(pct)}%입니다.`,
+            message: t("'{title}' 아래 합산 부하 약 {need}kVA(역률 0.9 가정)가 용량 {kva}kVA의 {pct}%입니다.", { title, need: fmt(need), kva: fmt(n.kVA), pct: fmt(pct) }),
             node: n.id,
-            fix: { label: `${fmt(up)}kVA로 올리기`, fix: { type: 'setNode', node: n.id, patch: { kVA: up } } },
+            fix: { label: t('{kva}kVA로 올리기', { kva: fmt(up) }), fix: { type: 'setNode', node: n.id, patch: { kVA: up } } },
           });
         } else if (pct !== undefined && pct > 80)
-          out.push({ key: `${n.id}:21i`, rule: 'DRW-21', severity: 'info', message: `참고: '${title}' 부하율 약 ${fmt(pct)}%입니다. 증설 여유를 생각하면 80% 안쪽이 좋습니다.`, node: n.id });
+          out.push({ key: `${n.id}:21i`, rule: 'DRW-21', severity: 'info', message: t("참고: '{title}' 부하율 약 {pct}%입니다. 증설 여유를 생각하면 80% 안쪽이 좋습니다.", { title, pct: fmt(pct) }), node: n.id });
       }
       if (n.eq === 'vcb')
-        out.push({ key: `${n.id}:08s`, rule: 'DRW-08', severity: 'info', message: `'${title}': VCB는 보통 보호계전기와 함께 특고압 수배전반 안에 넣습니다. 반 상자로 그리면 안의 구성까지 확인할 수 있습니다.`, node: n.id });
+        out.push({ key: `${n.id}:08s`, rule: 'DRW-08', severity: 'info', message: t("'{title}': VCB는 보통 보호계전기와 함께 특고압 수배전반 안에 넣습니다. 반 상자로 그리면 안의 구성까지 확인할 수 있습니다.", { title }), node: n.id });
       // 05 발전기 → ATS
       if (GENERATORS.has(n.eq))
         for (const e of d.edges.filter((x) => x.from === n.id || x.to === n.id)) {
@@ -252,10 +253,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
               key: `${e.id}:05`,
               rule: 'DRW-05',
               severity: 'warn',
-              message: `'${title}'이(가) 자동절환개폐기(ATS) 없이 '${nodeTitle(other)}'에 바로 연결됐습니다. 상용 전원과 겹쳐 들어갈 수 있습니다.`,
+              message: t("'{title}'이(가) 자동절환개폐기(ATS) 없이 '{other}'에 바로 연결됐습니다. 상용 전원과 겹쳐 들어갈 수 있습니다.", { title, other: nodeTitle(other) }),
               node: n.id,
               edge: e.id,
-              fix: { label: `사이에 ${n.v === '0.38' || n.v === '0.22' ? '저압 ATS' : 'ALTS'} 넣기`, fix: { type: 'insertBetween', edge: e.id, eq: n.v === '0.38' || n.v === '0.22' ? 'lv-ats' : 'alts' } },
+              fix: { label: t('사이에 {eq} 넣기', { eq: n.v === '0.38' || n.v === '0.22' ? t('저압 ATS') : 'ALTS' }), fix: { type: 'insertBetween', edge: e.id, eq: n.v === '0.38' || n.v === '0.22' ? 'lv-ats' : 'alts' } },
             });
         }
     }
@@ -270,9 +271,9 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
       const items = n.items ?? [];
       const mainItem = items.find((i) => pt.main.includes(i.eq));
       if (!mainItem)
-        out.push({ key: `${n.id}:07`, rule: 'DRW-07', severity: 'warn', message: `'${title}'에 주차단기가 없습니다. ${pt.main.map(eqName).join(' 또는 ')}를 넣으세요.`, node: n.id, fix: { label: `${eqName(pt.main[0])} 넣기`, fix: { type: 'addItem', node: n.id, eq: pt.main[0] } } });
+        out.push({ key: `${n.id}:07`, rule: 'DRW-07', severity: 'warn', message: t("'{title}'에 주차단기가 없습니다. {list}를 넣으세요.", { title, list: pt.main.map(eqName).join(t(' 또는 ')) }), node: n.id, fix: { label: t('{eq} 넣기', { eq: eqName(pt.main[0]) }), fix: { type: 'addItem', node: n.id, eq: pt.main[0] } } });
       if (pt.id === 'mv-swgr' && items.some((i) => i.eq === 'vcb') && !items.some((i) => i.eq === 'protection-relay'))
-        out.push({ key: `${n.id}:08`, rule: 'DRW-08', severity: 'warn', message: `'${title}'의 VCB에 보호계전기가 없습니다. 고장이 나도 차단 신호를 받을 수 없습니다.`, node: n.id, fix: { label: '보호계전기 넣기', fix: { type: 'addItem', node: n.id, eq: 'protection-relay' } } });
+        out.push({ key: `${n.id}:08`, rule: 'DRW-08', severity: 'warn', message: t("'{title}'의 VCB에 보호계전기가 없습니다. 고장이 나도 차단 신호를 받을 수 없습니다.", { title }), node: n.id, fix: { label: t('보호계전기 넣기'), fix: { type: 'addItem', node: n.id, eq: 'protection-relay' } } });
       for (const it of items) {
         const label = `${title} › ${eqName(it.eq)}`;
         if (!pt.accepts.includes(it.eq)) {
@@ -282,10 +283,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
             key: `${n.id}:${it.id}:06`,
             rule: 'DRW-06',
             severity: 'error',
-            message: `${eqName(it.eq)}은(는) ${pt.label}(${voltageLabel(n.v)})에 넣는 기기가 아닙니다. 이 반에는 ${pt.accepts.slice(0, 6).map(eqName).join(', ')} 등을 넣습니다.`,
+            message: t('{eq}은(는) {pt}({v})에 넣는 기기가 아닙니다. 이 반에는 {list} 등을 넣습니다.', { eq: eqName(it.eq), pt: pt.label, v: voltageLabel(n.v), list: pt.accepts.slice(0, 6).map(eqName).join(', ') }),
             node: n.id,
             item: it.id,
-            fix: ok ? { label: `${eqName(swap)}(으)로 바꾸기`, fix: { type: 'setItemEq', node: n.id, item: it.id, eq: swap } } : { label: '빼기', fix: { type: 'removeItem', node: n.id, item: it.id } },
+            fix: ok ? { label: t('{name}(으)로 바꾸기', { name: eqName(swap) }), fix: { type: 'setItemEq', node: n.id, item: it.id, eq: swap } } : { label: t('빼기'), fix: { type: 'removeItem', node: n.id, item: it.id } },
           });
           continue;
         }
@@ -300,10 +301,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
             key: `${n.id}:${it.id}:11`,
             rule: 'DRW-11',
             severity: 'warn',
-            message: `${label}: ${it.amps}A는 고른 제품·프레임 범위(${Math.min(...opts)}~${Math.max(...opts)}A) 밖입니다.`,
+            message: t('{label}: {a}A는 고른 제품·프레임 범위({min}~{max}A) 밖입니다.', { label, a: String(it.amps), min: Math.min(...opts), max: Math.max(...opts) }),
             node: n.id,
             item: it.id,
-            fix: v ? { label: `${v.label}(으)로 바꾸기`, fix: { type: 'setItem', node: n.id, item: it.id, patch: { variant: v.id } } } : undefined,
+            fix: v ? { label: t('{name}(으)로 바꾸기', { name: v.label }), fix: { type: 'setItem', node: n.id, item: it.id, patch: { variant: v.id } } } : undefined,
           });
         }
       }
@@ -316,10 +317,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
             key: `${n.id}:${it.id}:10`,
             rule: 'DRW-10',
             severity: 'warn',
-            message: `${title} › ${it.name || eqName(it.eq)} ${it.amps}A가 주차단기 ${mainItem.amps}A보다 큽니다. 분기 회로는 주차단기보다 작아야 보호협조가 됩니다.`,
+            message: t('{title} › {name} {a}A가 주차단기 {m}A보다 큽니다. 분기 회로는 주차단기보다 작아야 보호협조가 됩니다.', { title, name: it.name || eqName(it.eq), a: String(it.amps), m: String(mainItem.amps) }),
             node: n.id,
             item: it.id,
-            fix: { label: `주차단기를 ${up}A로`, fix: { type: 'setItem', node: n.id, item: mainItem.id, patch: { amps: up, variant: variantFor(mainItem.product, up, specs)?.id ?? mainItem.variant } } },
+            fix: { label: t('주차단기를 {a}A로', { a: up }), fix: { type: 'setItem', node: n.id, item: mainItem.id, patch: { amps: up, variant: variantFor(mainItem.product, up, specs)?.id ?? mainItem.variant } } },
           });
         }
       // 22 아래쪽 반·부하까지 합산한 전류 vs 주차단기 (아래로 이어진 부하가 있을 때만)
@@ -333,10 +334,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
               key: `${n.id}:22`,
               rule: 'DRW-22',
               severity: 'warn',
-              message: `${title} 아래쪽까지 합산한 부하 ${fmt(total, 1)}kW의 전류 약 ${fmt(ia)}A가 주차단기 ${mainItem.amps}A보다 큽니다.`,
+              message: t('{title} 아래쪽까지 합산한 부하 {kw}kW의 전류 약 {a}A가 주차단기 {m}A보다 큽니다.', { title, kw: fmt(total, 1), a: fmt(ia), m: String(mainItem.amps) }),
               node: n.id,
               item: mainItem.id,
-              fix: { label: `주차단기를 ${up}A로`, fix: { type: 'setItem', node: n.id, item: mainItem.id, patch: { amps: up, variant: variantFor(mainItem.product, up, specs)?.id ?? mainItem.variant } } },
+              fix: { label: t('주차단기를 {a}A로', { a: up }), fix: { type: 'setItem', node: n.id, item: mainItem.id, patch: { amps: up, variant: variantFor(mainItem.product, up, specs)?.id ?? mainItem.variant } } },
             });
           }
         }
@@ -352,10 +353,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
               key: `${n.id}:${it.id}:13`,
               rule: 'DRW-13',
               severity: 'warn',
-              message: `${title} › ${it.name || eqName(it.eq)}: 부하 ${it.loadKW}kW의 전류 약 ${fmt(ia, 1)}A가 차단기 ${it.amps}A보다 큽니다 (역률 0.9 가정).`,
+              message: t('{title} › {name}: 부하 {kw}kW의 전류 약 {a}A가 차단기 {b}A보다 큽니다 (역률 0.9 가정).', { title, name: it.name || eqName(it.eq), kw: String(it.loadKW), a: fmt(ia, 1), b: String(it.amps) }),
               node: n.id,
               item: it.id,
-              fix: { label: `차단기를 ${up}A로`, fix: { type: 'setItem', node: n.id, item: it.id, patch: { amps: up, variant: variantFor(it.product, up, specs)?.id ?? it.variant } } },
+              fix: { label: t('차단기를 {a}A로', { a: up }), fix: { type: 'setItem', node: n.id, item: it.id, patch: { amps: up, variant: variantFor(it.product, up, specs)?.id ?? it.variant } } },
             });
           }
         }
@@ -366,9 +367,9 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
             key: `${n.id}:14`,
             rule: 'DRW-14',
             severity: 'warn',
-            message: `${title} 설비불평형률이 ${fmt(ps.unbalance, 0)}%입니다 (R ${fmt(ps.single.R, 1)} · S ${fmt(ps.single.S, 1)} · T ${fmt(ps.single.T, 1)}kW). 30%를 넘지 않게 단상 회로를 상에 고르게 나누세요.`,
+            message: t('{title} 설비불평형률이 {u}%입니다 (R {r} · S {s} · T {t}kW). 30%를 넘지 않게 단상 회로를 상에 고르게 나누세요.', { title, u: fmt(ps.unbalance, 0), r: fmt(ps.single.R, 1), s: fmt(ps.single.S, 1), t: fmt(ps.single.T, 1) }),
             node: n.id,
-            fix: { label: '상 자동 배분', fix: { type: 'balancePhases', node: n.id } },
+            fix: { label: t('상 자동 배분'), fix: { type: 'balancePhases', node: n.id } },
           });
         if (mainItem?.amps && ps.maxPhaseA * demand > mainItem.amps) {
           const up = stdAtLeast(ps.maxPhaseA * demand);
@@ -376,10 +377,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
             key: `${n.id}:15`,
             rule: 'DRW-15',
             severity: 'warn',
-            message: `${title} 부하가 가장 큰 상 전류 약 ${fmt(ps.maxPhaseA * demand, 0)}A${demand < 1 ? `(수용률 ${demand} 적용)` : ''}가 주차단기 ${mainItem.amps}A보다 큽니다.`,
+            message: t('{title} 부하가 가장 큰 상 전류 약 {a}A{demand}가 주차단기 {m}A보다 큽니다.', { title, a: fmt(ps.maxPhaseA * demand, 0), demand: demand < 1 ? t('(수용률 {d} 적용)', { d: demand }) : '', m: String(mainItem.amps) }),
             node: n.id,
             item: mainItem.id,
-            fix: { label: `주차단기를 ${up}A로`, fix: { type: 'setItem', node: n.id, item: mainItem.id, patch: { amps: up, variant: variantFor(mainItem.product, up, specs)?.id ?? mainItem.variant } } },
+            fix: { label: t('주차단기를 {a}A로', { a: up }), fix: { type: 'setItem', node: n.id, item: mainItem.id, patch: { amps: up, variant: variantFor(mainItem.product, up, specs)?.id ?? mainItem.variant } } },
           });
         }
       }
@@ -398,14 +399,14 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
             key: `${n.id}:18f`,
             rule: 'DRW-18',
             severity: 'warn',
-            message: `${title}까지 간선 전압강하만 약 ${fmt(feederVd18, 1)}%로 기준 ${limit18}%를 넘습니다. 이 반으로 오는 피더 전선을 굵게 하세요.`,
+            message: t('{title}까지 간선 전압강하만 약 {vd}%로 기준 {limit}%를 넘습니다. 이 반으로 오는 피더 전선을 굵게 하세요.', { title, vd: fmt(feederVd18, 1), limit: limit18 }),
             node: n.id,
             edge: worst?.id,
-            fix: worst && thick ? { label: `피더 전선 ${thick}SQ로`, fix: { type: 'setEdge', edge: worst.id, patch: { cable: thick } } } : undefined,
+            fix: worst && thick ? { label: t('피더 전선 {c}SQ로', { c: thick }), fix: { type: 'setEdge', edge: worst.id, patch: { cable: thick } } } : undefined,
           });
         }
         for (const it of items) {
-          const lbl = `${title} › ${it === mainItem ? '주차단기' : it.name || eqName(it.eq)}`;
+          const lbl = `${title} › ${it === mainItem ? t('주차단기') : it.name || eqName(it.eq)}`;
           if (isc && RATED_EQ.has(it.eq) && it.product && it.eq !== 'busway') {
             const ka = itemKA(it, specs);
             if (ka !== undefined && ka < isc) {
@@ -414,10 +415,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
                 key: `${n.id}:${it.id}:16`,
                 rule: 'DRW-16',
                 severity: 'warn',
-                message: `${lbl}: 차단용량 ${fmt(ka, 1)}kA가 이 반의 예상 단락전류 약 ${fmt(isc, 1)}kA보다 작습니다 (변압기 %Z와 입력한 피더 전선 기준).`,
+                message: t('{label}: 차단용량 {ka}kA가 이 반의 예상 단락전류 약 {isc}kA보다 작습니다 (변압기 %Z와 입력한 피더 전선 기준).', { label: lbl, ka: fmt(ka, 1), isc: fmt(isc, 1) }),
                 node: n.id,
                 item: it.id,
-                fix: v ? { label: `${v.label}(으)로 바꾸기`, fix: { type: 'setItem', node: n.id, item: it.id, patch: { variant: v.id } } } : undefined,
+                fix: v ? { label: t('{name}(으)로 바꾸기', { name: v.label }), fix: { type: 'setItem', node: n.id, item: it.id, patch: { variant: v.id } } } : undefined,
               });
             }
           }
@@ -428,10 +429,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
               key: `${n.id}:${it.id}:17`,
               rule: 'DRW-17',
               severity: 'warn',
-              message: `${lbl}: 전선 ${it.cable}SQ(허용 약 ${cableAmps(it.cable)}A)가 차단기 ${it.amps}A보다 가늘어 과전류 때 전선을 보호하지 못합니다.`,
+              message: t('{label}: 전선 {c}SQ(허용 약 {ca}A)가 차단기 {a}A보다 가늘어 과전류 때 전선을 보호하지 못합니다.', { label: lbl, c: String(it.cable), ca: String(cableAmps(it.cable)), a: String(it.amps) }),
               node: n.id,
               item: it.id,
-              fix: { label: `${rec}SQ로`, fix: { type: 'setItem', node: n.id, item: it.id, patch: { cable: rec } } },
+              fix: { label: t('{c}SQ로', { c: rec }), fix: { type: 'setItem', node: n.id, item: it.id, patch: { cable: rec } } },
             });
           const vd = voltageDrop(it);
           const limit = d.vdLimit ?? VDROP_WARN;
@@ -444,10 +445,16 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
               rule: 'DRW-18',
               // 부하를 안 적었으면 차단기 정격으로 계산한 값이라 참고로만
               severity: byRating ? 'info' : 'warn',
-              message: `${lbl}: 전압강하 약 ${fmt(vd + feederVd, 1)}%${feederVd ? ` (간선 ${fmt(feederVd, 1)}% + 분기 ${fmt(vd, 1)}%)` : ''}로 기준 ${limit}%를 넘습니다.${byRating ? ' 부하를 안 적어 차단기 정격 전류로 계산했습니다.' : ''}`,
+              message: t('{label}: 전압강하 약 {vd}%{detail}로 기준 {limit}%를 넘습니다.{note}', {
+                label: lbl,
+                vd: fmt(vd + feederVd, 1),
+                detail: feederVd ? t(' (간선 {f}% + 분기 {b}%)', { f: fmt(feederVd, 1), b: fmt(vd, 1) }) : '',
+                limit,
+                note: byRating ? t(' 부하를 안 적어 차단기 정격 전류로 계산했습니다.') : '',
+              }),
               node: n.id,
               item: it.id,
-              fix: thick ? { label: `${thick}SQ로`, fix: { type: 'setItem', node: n.id, item: it.id, patch: { cable: thick } } } : undefined,
+              fix: thick ? { label: t('{c}SQ로', { c: thick }), fix: { type: 'setItem', node: n.id, item: it.id, patch: { cable: thick } } } : undefined,
             });
           }
         }
@@ -464,10 +471,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
               key: `${n.id}:${mainItem.id}:12`,
               rule: 'DRW-12',
               severity: 'warn',
-              message: `${title} 주차단기 ${mainItem.amps}A가 ${nodeTitle(tr)} ${fmt(tr.kVA)}kVA 2차 정격전류 약 ${fmt(need)}A보다 작습니다.`,
+              message: t('{title} 주차단기 {m}A가 {tr} {kva}kVA 2차 정격전류 약 {need}A보다 작습니다.', { title, m: String(mainItem.amps), tr: nodeTitle(tr), kva: fmt(tr.kVA), need: fmt(need) }),
               node: n.id,
               item: mainItem.id,
-              fix: { label: `${up}A로 올리기`, fix: { type: 'setItem', node: n.id, item: mainItem.id, patch: { amps: up, variant: variantFor(mainItem.product, up, specs)?.id ?? mainItem.variant } } },
+              fix: { label: t('{a}A로 올리기', { a: up }), fix: { type: 'setItem', node: n.id, item: mainItem.id, patch: { amps: up, variant: variantFor(mainItem.product, up, specs)?.id ?? mainItem.variant } } },
             });
           }
         }
@@ -497,24 +504,24 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
       const up = upFeeder ?? a.items?.find((i) => pa.main.includes(i.eq));
       const down = b.items?.find((i) => pb.main.includes(i.eq));
       if (!up?.amps || !down?.amps) continue;
-      const upName = `${nodeTitle(a)} ${up === a.items?.find((i) => pa.main.includes(i.eq)) ? '주차단기' : up.name || eqName(up.eq)}`;
+      const upName = `${nodeTitle(a)} ${up === a.items?.find((i) => pa.main.includes(i.eq)) ? t('주차단기') : up.name || eqName(up.eq)}`;
       if (down.amps > up.amps) {
         out.push({
           key: `${via.id}:19a`,
           rule: 'DRW-19',
           severity: 'warn',
-          message: `보호협조: '${nodeTitle(b)}' 주차단기 ${down.amps}A가 위쪽 ${upName} ${up.amps}A보다 큽니다. 고장 때 위쪽이 먼저 떨어질 수 있습니다.`,
+          message: t("보호협조: '{b}' 주차단기 {d}A가 위쪽 {up} {u}A보다 큽니다. 고장 때 위쪽이 먼저 떨어질 수 있습니다.", { b: nodeTitle(b), d: String(down.amps), up: upName, u: String(up.amps) }),
           node: b.id,
           edge: via.id,
           // 하위를 낮추면 하위 과부하 경고와 부딪치므로, 위쪽 보내는 회로를 올리는 쪽을 제안
           fix: {
             label: upFeeder
-              ? `위쪽 ${upFeeder.name || eqName(upFeeder.eq)}를 ${stdAtLeast(down.amps * SELECTIVITY_RATIO)}A로 (이 선에 고정)`
-              : `'${nodeTitle(a)}'에 ${stdAtLeast(down.amps * SELECTIVITY_RATIO)}A 피더 회로 넣기`,
+              ? t('위쪽 {name}를 {a}A로 (이 선에 고정)', { name: upFeeder.name || eqName(upFeeder.eq), a: stdAtLeast(down.amps * SELECTIVITY_RATIO) })
+              : t("'{a}'에 {n}A 피더 회로 넣기", { a: nodeTitle(a), n: stdAtLeast(down.amps * SELECTIVITY_RATIO) }),
             fix: {
               type: 'multi',
               fixes: pinFeederFixes(d, via, a, upFeeder, stdAtLeast(down.amps * SELECTIVITY_RATIO), {
-                name: `${nodeTitle(b)} 피더`,
+                name: t('{b} 피더', { b: nodeTitle(b) }),
                 variantOf: (p, amps) => variantFor(p, amps, specs)?.id,
               }),
             },
@@ -525,7 +532,7 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
           key: `${via.id}:19b`,
           rule: 'DRW-19',
           severity: 'info',
-          message: `보호협조 참고: 위쪽 ${upName} ${up.amps}A와 '${nodeTitle(b)}' 주차단기 ${down.amps}A의 정격 비가 ${(up.amps / down.amps).toFixed(2)}배입니다. 1.6배 이상이면 선택 차단이 쉬워집니다 (제조사 선택차단표로 확인).`,
+          message: t("보호협조 참고: 위쪽 {up} {u}A와 '{b}' 주차단기 {d}A의 정격 비가 {r}배입니다. 1.6배 이상이면 선택 차단이 쉬워집니다 (제조사 선택차단표로 확인).", { up: upName, u: String(up.amps), b: nodeTitle(b), d: String(down.amps), r: (up.amps / down.amps).toFixed(2) }),
           node: b.id,
           edge: via.id,
         });
@@ -538,10 +545,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
           key: `${via.id}:20`,
           rule: 'DRW-20',
           severity: 'warn',
-          message: `'${nodeTitle(a)}' → '${nodeTitle(b)}' 피더 전선 ${feederCable}SQ가 ${upFeeder ? '보내는 차단기' : '아래 반 주차단기'} ${guard}A보다 가늡니다.`,
+          message: t("'{a}' → '{b}' 피더 전선 {c}SQ가 {who} {g}A보다 가늡니다.", { a: nodeTitle(a), b: nodeTitle(b), c: String(feederCable), who: upFeeder ? t('보내는 차단기') : t('아래 반 주차단기'), g: String(guard) }),
           node: b.id,
           edge: via.id,
-          fix: { label: `피더 전선 ${rec}SQ로`, fix: { type: 'setEdge', edge: via.id, patch: { cable: rec } } },
+          fix: { label: t('피더 전선 {c}SQ로', { c: rec }), fix: { type: 'setEdge', edge: via.id, patch: { cable: rec } } },
         });
     }
   }
@@ -557,7 +564,7 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
         key: `${e.id}:23`,
         rule: 'DRW-23',
         severity: 'info',
-        message: `'${nodeTitle(src)}' → '${nodeTitle(to!)}' 선에 보내는 회로를 정할 수 없습니다. 선을 눌러 '보내는 회로'를 고르면 부하가 두 번 더해지지 않습니다.`,
+        message: t("'{a}' → '{b}' 선에 보내는 회로를 정할 수 없습니다. 선을 눌러 '보내는 회로'를 고르면 부하가 두 번 더해지지 않습니다.", { a: nodeTitle(src), b: nodeTitle(to!) }),
         node: to!.id,
         edge: e.id,
       });
@@ -583,8 +590,12 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
         rule: 'DRW-24',
         severity: ok ? 'info' : 'error',
         message: ok
-          ? `'${nodeTitle(n)}'에 전원 쪽 선이 ${froms.length}개입니다 (상용·비상 두 전원을 절체기로 받는 구성).`
-          : `'${nodeTitle(n)}'에 전원 쪽 선이 ${froms.length}개 들어옵니다(${froms.map((f) => `'${byId.get(f) ? nodeTitle(byId.get(f)!) : f}'`).join('·')}). 이중 연결 — 한 군데만 남기고 나머지 선을 지우세요.`,
+          ? t("'{n}'에 전원 쪽 선이 {k}개입니다 (상용·비상 두 전원을 절체기로 받는 구성).", { n: nodeTitle(n), k: froms.length })
+          : t("'{n}'에 전원 쪽 선이 {k}개 들어옵니다({list}). 이중 연결 — 한 군데만 남기고 나머지 선을 지우세요.", {
+              n: nodeTitle(n),
+              k: froms.length,
+              list: froms.map((f) => `'${byId.get(f) ? nodeTitle(byId.get(f)!) : f}'`).join('·'),
+            }),
         node: id,
       });
     }
@@ -600,7 +611,7 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
         key: `${e.id}:25`,
         rule: 'DRW-25',
         severity: 'error',
-        message: `'${nodeTitle(a)}'은(는) 끝단 기기(부하이거나 모선에 곁가지로 붙는 보호·보상 기기)라 아래에 '${nodeTitle(b)}'을(를) 이을 수 없습니다. 위쪽 모선·반에서 따로 이으세요.`,
+        message: t("'{a}'은(는) 끝단 기기(부하이거나 모선에 곁가지로 붙는 보호·보상 기기)라 아래에 '{b}'을(를) 이을 수 없습니다. 위쪽 모선·반에서 따로 이으세요.", { a: nodeTitle(a), b: nodeTitle(b) }),
         edge: e.id,
         node: b.id,
       });
@@ -609,7 +620,7 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
         key: `${e.id}:26`,
         rule: 'DRW-26',
         severity: 'error',
-        message: `'${nodeTitle(b)}'은(는) 전원이라 위에서 선을 받지 않습니다. '${nodeTitle(b)}'에서 '${nodeTitle(a)}' 쪽으로 이으세요.`,
+        message: t("'{b}'은(는) 전원이라 위에서 선을 받지 않습니다. '{b}'에서 '{a}' 쪽으로 이으세요.", { a: nodeTitle(a), b: nodeTitle(b) }),
         edge: e.id,
         node: b.id,
       });
@@ -628,10 +639,10 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
       key: `${e.id}:02`,
       rule: 'DRW-02',
       severity: 'error',
-      message: `'${nodeTitle(a)}'(${voltageLabel(va)})와 '${nodeTitle(b)}'(${voltageLabel(vb)})가 변압기 없이 연결됐습니다. 전압이 다른 구간 사이에는 변압기가 필요합니다.`,
+      message: t("'{a}'({va})와 '{b}'({vb})가 변압기 없이 연결됐습니다. 전압이 다른 구간 사이에는 변압기가 필요합니다.", { a: nodeTitle(a), va: voltageLabel(va), b: nodeTitle(b), vb: voltageLabel(vb) }),
       edge: e.id,
       node: b.id,
-      fix: { label: `사이에 ${eqName(tr)} 넣기`, fix: { type: 'insertBetween', edge: e.id, eq: tr, hv: va, lv: vb } },
+      fix: { label: t('사이에 {eq} 넣기', { eq: eqName(tr) }), fix: { type: 'insertBetween', edge: e.id, eq: tr, hv: va, lv: vb } },
     });
   }
   return out;

@@ -5,6 +5,7 @@
 import type { SpecsMap } from '../../data/load';
 import { productRatings } from '../builder/specParse';
 import type { PanelItem } from './model';
+import { t } from '../i18n';
 
 /** 표준 정격전류 (A) */
 export const STD_A = [1, 2, 3, 4, 5, 6, 10, 13, 15, 16, 20, 25, 30, 32, 40, 50, 60, 63, 75, 80, 100, 125, 150, 160, 175, 200, 225, 250, 300, 350, 400, 500, 600, 630, 700, 800, 1000, 1200, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6300];
@@ -70,7 +71,7 @@ export function itemKA(it: PanelItem, specs?: SpecsMap): number | undefined {
 export function kaText(it: PanelItem, specs?: SpecsMap): string {
   const ka = itemKA(it, specs);
   if (ka === undefined) return '';
-  return it.variant ? `${ka}kA` : `최대 ${ka}kA`;
+  return it.variant ? `${ka}kA` : t('최대 {ka}kA', { ka });
 }
 
 /** 차단용량 need kA 이상인 가장 작은 옵션 */

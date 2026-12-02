@@ -1,0 +1,227 @@
+{
+  "templates": {
+    "substation": {
+      "label": "Incoming substation",
+      "desc": "From the 22.9 kV KEPCO service entrance through the transformer to the 380 V LV main breaker",
+      "rows": {
+        "hv": {
+          "label": "Incoming",
+          "slots": {
+            "incoming": { "label": "Incoming switch", "hint": "Load break switch (LBS) for a single feeder, automatic load transfer switch (ALTS) for dual feeders" },
+            "la": { "label": "Surge arrester", "hint": "Protects equipment from lightning and switching surges" },
+            "mof": { "label": "Combined CT/VT metering unit (MOF)", "hint": "Revenue metering for KEPCO" },
+            "vcb": { "label": "Main breaker", "hint": "MV main breakers are usually vacuum circuit breakers (VCB)" },
+            "relay": { "label": "Protection relay", "hint": "Detects faults and sends a trip signal to the VCB" },
+            "ctpt": { "label": "Current / voltage transformers", "hint": "Supplies signals to protection relays and meters" }
+          }
+        },
+        "tr": {
+          "label": "Transformation",
+          "slots": {
+            "tr": { "label": "Transformer", "hint": "Cast resin transformer indoors, oil-immersed transformer outdoors or for large capacity" }
+          }
+        },
+        "lv": {
+          "label": "LV main distribution",
+          "addable": { "label": "Add branch breaker" },
+          "slots": {
+            "lv-main": { "label": "LV main breaker", "hint": "The transformer secondary main breaker is usually an air circuit breaker (ACB)" },
+            "lv-swgr": { "label": "LV switchgear", "hint": "Enclosure (panel) that houses the LV equipment" }
+          }
+        }
+      },
+      "rules": [
+        { "message": "22.9 kV incoming is connected directly to 380 V LV without a transformer. Add a transformer in between." },
+        { "message": "The main breaker (VCB) has no protection relay. It cannot receive a trip signal when a fault occurs." }
+      ]
+    },
+    "lv-panel": {
+      "label": "LV switchgear",
+      "desc": "From the 380 V transformer secondary main breaker to feeders, emergency power and panelboards",
+      "rows": {
+        "main": {
+          "label": "Main distribution",
+          "slots": {
+            "lv-main": { "label": "Main breaker", "hint": "The transformer secondary main breaker is usually an air circuit breaker (ACB)" },
+            "lv-swgr": { "label": "Switchgear enclosure", "hint": "Enclosure (panel) that houses the LV equipment" },
+            "spd": { "label": "Surge protective device", "hint": "Protection against lightning and switching surges" },
+            "meter": { "label": "Digital power meter", "hint": "Monitors voltage, current and power" }
+          }
+        },
+        "feeder": {
+          "label": "Feeders",
+          "addable": { "label": "Add feeder" },
+          "slots": {
+            "feeder-1": { "label": "Feeder 1", "hint": "Feeder with a molded case circuit breaker (MCCB)" },
+            "feeder-2": { "label": "Feeder 2", "hint": "Feeder with a molded case circuit breaker (MCCB)" },
+            "mcc": { "label": "Motor control center", "hint": "If there are motor loads" }
+          }
+        },
+        "emergency": {
+          "label": "Emergency power",
+          "slots": {
+            "gen": { "label": "Emergency generator", "hint": "Backup for outages (outside LS ELECTRIC's business scope)" },
+            "ats": { "label": "Automatic transfer switch", "hint": "Automatically transfers between normal and emergency power" }
+          }
+        },
+        "branch": {
+          "label": "Panelboard",
+          "slots": {
+            "panel": { "label": "Panelboard enclosure", "hint": "Distribution by floor or zone" },
+            "branch-cb": { "label": "Panelboard main breaker", "hint": "Breaker for the panelboard" },
+            "elcb": { "label": "Earth leakage circuit breaker", "hint": "Protection against electric shock and earth leakage" }
+          }
+        }
+      },
+      "rules": [
+        { "message": "Connecting the emergency generator directly to the bus can parallel it with normal power. Route it through an automatic transfer switch (ATS)." },
+        { "message": "There is no panelboard enclosure for the earth leakage circuit breaker." }
+      ]
+    },
+    "grid": {
+      "label": "Full grid (L1–L7)",
+      "desc": "From power plant step-up through transmission, substations and distribution to customer incoming, transformation, LV distribution and end loads",
+      "rows": {
+        "l1": {
+          "label": "L1 Generation & step-up",
+          "voltage": "Generation → 345 kV",
+          "slots": {
+            "gen": { "label": "Generator", "hint": "Power source (outside LS ELECTRIC's business scope)" },
+            "step-up": { "label": "Step-up transformer", "hint": "Raises generation voltage to transmission voltage (345 kV)" },
+            "ehv-gis": { "label": "EHV switchgear", "hint": "EHV gas-insulated switchgear (GIS)" },
+            "la-ehv": { "label": "Surge arrester", "hint": "EHV surge arrester" },
+            "relay-tx": { "label": "Transmission protection", "hint": "Detects transmission line faults and issues trip commands" }
+          }
+        },
+        "l1-tx": {
+          "label": "L1 Transmission",
+          "slots": {
+            "tx-line": { "label": "Transmission line", "hint": "Transmission lines and power cables (LS Group affiliate)" },
+            "tx-ctrl": { "label": "Transmission control", "hint": "HVDC for long-distance links and interconnections, FACTS for grid stability" }
+          }
+        },
+        "l2": {
+          "label": "L2 Substation",
+          "slots": {
+            "gis-154": { "label": "154 kV switchgear", "hint": "154 kV gas-insulated switchgear (GIS)" },
+            "main-tr": { "label": "Power transformer (main)", "hint": "Steps 154 kV down to the 22.9 kV distribution voltage" },
+            "sas": { "label": "Substation automation", "hint": "Substation monitoring and control (SAS)" }
+          }
+        },
+        "l3": {
+          "label": "L3 Distribution",
+          "slots": {
+            "dist-line": { "label": "Distribution line", "hint": "Distribution lines and cables (LS Group affiliate)" },
+            "dist-sw": { "label": "Distribution switch", "hint": "Section switching and fault isolation" },
+            "fcl": { "label": "Fault current limiter", "hint": "Limits fault current" }
+          }
+        },
+        "l4": {
+          "label": "L4 Incoming",
+          "slots": {
+            "incoming": { "label": "Incoming switch", "hint": "LBS for a single feeder, ALTS for dual feeders" },
+            "mof": { "label": "Combined CT/VT metering unit (MOF)", "hint": "Revenue metering for KEPCO" },
+            "vcb": { "label": "Main breaker", "hint": "Vacuum circuit breaker (VCB)" },
+            "relay": { "label": "Protection relay", "hint": "Trip command to the VCB" },
+            "mv-swgr": { "label": "MV switchgear", "hint": "Enclosure (panel) that houses the incoming equipment" }
+          }
+        },
+        "l5": {
+          "label": "L5 Transformation",
+          "slots": {
+            "tr": { "label": "Transformer", "hint": "Cast resin transformer indoors, oil-immersed transformer outdoors or for large capacity" }
+          }
+        },
+        "l6": {
+          "label": "L6 LV distribution",
+          "addable": { "label": "Add feeder" },
+          "slots": {
+            "lv-main": { "label": "LV main breaker", "hint": "Air circuit breaker (ACB) on the transformer secondary" },
+            "lv-swgr": { "label": "LV switchgear", "hint": "Enclosure (panel) that houses the LV equipment" },
+            "feeder": { "label": "Feeder breaker", "hint": "Molded case circuit breaker (MCCB) or busway" },
+            "meter": { "label": "Digital power meter", "hint": "Monitors voltage, current and power" }
+          }
+        },
+        "l7": {
+          "label": "L7 End loads",
+          "slots": {
+            "panel": { "label": "Panelboard", "hint": "Distribution by floor or zone" },
+            "elcb": { "label": "Earth leakage circuit breaker", "hint": "Protection against electric shock and earth leakage" },
+            "starter": { "label": "Motor starting & control", "hint": "Magnetic contactor for direct-on-line starting, LV drive for speed control" },
+            "load": { "label": "Load", "hint": "End load (outside LS ELECTRIC's business scope)" }
+          }
+        }
+      },
+      "rules": [
+        { "message": "There is no 154 kV switchgear on the main transformer primary. The transformer cannot be isolated from the grid during a fault." },
+        { "message": "The main breaker (VCB) has no protection relay. It cannot receive a trip signal when a fault occurs." },
+        { "message": "22.9 kV incoming is connected directly to 380 V LV without a transformer. Add a transformer in between." },
+        { "message": "The motor load has no starting or protection device. Add a magnetic contactor or an LV drive." }
+      ]
+    },
+    "datacenter": {
+      "label": "Data center (Korea)",
+      "desc": "22.9 kV incoming → conventional AC path (transformer, UPS) and next-generation DC path (SST N+1, 800 V DC) → IT racks",
+      "rows": {
+        "hv": {
+          "label": "Incoming",
+          "voltage": "22.9 kV dual feeder",
+          "slots": {
+            "incoming": { "label": "Dual-feeder auto transfer", "hint": "Data centers use dual-feeder incoming with an automatic load transfer switch (ALTS)" },
+            "mof": { "label": "Combined CT/VT metering unit (MOF)", "hint": "Revenue metering for KEPCO" },
+            "vcb": { "label": "Main breaker", "hint": "Vacuum circuit breaker (VCB)" },
+            "relay": { "label": "Protection relay", "hint": "Trip command to the VCB" },
+            "mv-swgr": { "label": "MV switchgear", "hint": "Enclosure (panel) that houses the incoming equipment" }
+          }
+        },
+        "ac": {
+          "label": "AC path (conventional)",
+          "addable": { "label": "Add feeder" },
+          "slots": {
+            "tr": { "label": "Transformer", "hint": "Cast resin transformer" },
+            "lv-main": { "label": "LV main breaker", "hint": "ACB on the transformer secondary" },
+            "lv-swgr": { "label": "LV switchgear", "hint": "Enclosure (panel) that houses the LV equipment" },
+            "ats": { "label": "Automatic transfer switch", "hint": "Transfers between normal and emergency power" },
+            "gen": { "label": "Emergency generator", "hint": "Required from Tier I (outside LS ELECTRIC's business scope)" },
+            "ups": { "label": "UPS", "hint": "Uninterruptible power supply — essential for data centers" },
+            "rpp": { "label": "Rack panelboard", "hint": "Rack power distribution (RPP)" },
+            "meter": { "label": "Digital power meter", "hint": "Monitors power usage (PUE calculation)" },
+            "spd": { "label": "Surge protective device", "hint": "Protects IT equipment from surges" }
+          }
+        },
+        "dc": {
+          "label": "DC path (next generation)",
+          "slots": {
+            "sst-1": { "label": "SST 1", "hint": "Solid-state transformer — converts 22.9 kV AC to 800 V DC" },
+            "sst-2": { "label": "SST 2", "hint": "Shares the load" },
+            "sst-spare": { "label": "Spare SST (N+1)", "hint": "Keeps running if one unit fails" },
+            "sscb": { "label": "Solid-state circuit breaker", "hint": "Quickly interrupts DC fault current" },
+            "dcdc": { "label": "DC-DC converter", "hint": "Connects the ESS to the DC bus" },
+            "ess": { "label": "Energy storage system", "hint": "Maintains DC power during outages" }
+          }
+        },
+        "mon": {
+          "label": "Monitoring & operation",
+          "voltage": "All",
+          "slots": {
+            "scada": { "label": "Power monitoring", "hint": "Monitoring and control of power equipment (SCADA, EMS)" },
+            "care": { "label": "Asset diagnostics", "hint": "Condition diagnostics and asset management for breakers and transformers" }
+          }
+        },
+        "load": {
+          "label": "Loads",
+          "addable": { "label": "Add rack" },
+          "slots": {
+            "rack": { "label": "IT server rack", "hint": "Data center end load (outside LS ELECTRIC's business scope)" }
+          }
+        }
+      },
+      "rules": [
+        { "message": "Connecting the emergency generator directly to the bus can parallel it with normal power. Route it through an automatic transfer switch (ATS)." },
+        { "message": "Connect the ESS to the 800 V DC bus through a DC-DC converter." },
+        { "message": "The SSTs run without a spare (N+1). If one unit fails, the DC path will lack capacity. Add a spare SST." },
+        { "message": "There is no LV main breaker upstream of the UPS." }
+      ]
+    }
+  }
+}

@@ -295,8 +295,7 @@
 @keyframes dflow-fade-in {
   from { opacity: 0; }
 }
-/* 대시 펄스는 멈춘 옅은 점선으로 — 움직임은 물방울이 맡음 (움직이는 요소를 줄여 버벅임 감소, 2026-11-27) */
-.dflow .dflow__path { opacity: 0.45; animation: dflow-fade-in 0.3s ease-out calc(var(--ig, 0s) + 0.25s) both; }
+/* 2026-12-02 사용자: "원이 이동하는 형태 말고 예전처럼 검은 선에 파란색이 이동하는 형태로" — 물방울(원)을 없애고 선 위 파란 대시가 다시 흐름 */
 /* 물방울 (2차): 필터 없이 반투명 큰 모양으로 빛 번짐 — 확대해도 버벅이지 않게 */
 .dflow__drop-halo { fill: #ffffff; opacity: 0.55; }
 .dflow__drop { stroke: none; }

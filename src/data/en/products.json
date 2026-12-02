@@ -1,0 +1,1550 @@
+{
+  "P01097": {
+    "name": "MCSG (Metal-clad MV switchgear)"
+  },
+  "P01098": {
+    "name": "MV general switchgear"
+  },
+  "P01100": {
+    "name": "MV general switchgear (up to 7.2 kV)"
+  },
+  "P02201": {
+    "name": "C-GIS (Cubicle-type gas-insulated switchgear)"
+  },
+  "P02202": {
+    "name": "DAIS (Dry-air-insulated switchgear)"
+  },
+  "P03080": {
+    "name": "Gas-insulated load break switch (RMU)"
+  },
+  "P02203": {
+    "name": "C-AIS (Cubicle-type air-insulated switchgear)"
+  },
+  "P01103": {
+    "name": "Solution 2000 (Motor control center)"
+  },
+  "P01104": {
+    "name": "GCC H/V/N (Motor control center)"
+  },
+  "P02204": {
+    "name": "MDB (Main distribution board)"
+  },
+  "P01102": {
+    "name": "Power Center (LV switchgear)"
+  },
+  "P01911": {
+    "name": "NSPB (Non-segregated phase bus)"
+  },
+  "P01110": {
+    "name": "Cast resin transformer"
+  },
+  "P01109": {
+    "name": "Oil-immersed transformer"
+  },
+  "P00206": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Air circuit breakers (ACB)"
+    ]
+  },
+  "P02206": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Air circuit breakers (ACB)"
+    ]
+  },
+  "P02207": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Air circuit breakers (ACB)"
+    ]
+  },
+  "P01030": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Air circuit breakers (ACB)"
+    ]
+  },
+  "P01900": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Molded case circuit breakers (MCCB)"
+    ]
+  },
+  "P01021": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Molded case circuit breakers (MCCB)"
+    ]
+  },
+  "P01022": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Molded case circuit breakers (MCCB)"
+    ]
+  },
+  "P01023": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Molded case circuit breakers (MCCB)"
+    ]
+  },
+  "P01024": {
+    "name": "Circuit breakers for panelboards",
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Molded case circuit breakers (MCCB)"
+    ]
+  },
+  "P01027": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Earth leakage circuit breakers (ELCB)"
+    ]
+  },
+  "P01028": {
+    "name": "ELCB for panelboards",
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Earth leakage circuit breakers (ELCB)"
+    ]
+  },
+  "P03087": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Miniature circuit breakers & circuit protectors"
+    ]
+  },
+  "P03088": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Miniature circuit breakers & circuit protectors"
+    ]
+  },
+  "P02208": {
+    "name": "BK63H (Miniature circuit breaker)",
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Miniature circuit breakers & circuit protectors"
+    ]
+  },
+  "P02209": {
+    "name": "BK63HU (Miniature circuit breaker)",
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Miniature circuit breakers & circuit protectors"
+    ]
+  },
+  "P01059": {
+    "name": "CP (Circuit protector)",
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Miniature circuit breakers & circuit protectors"
+    ]
+  },
+  "P01260": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Magnetic contactors & overload relays"
+    ]
+  },
+  "P01261": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Magnetic contactors & overload relays"
+    ]
+  },
+  "P01043": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Magnetic contactors & overload relays"
+    ]
+  },
+  "P01053": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Electronic motor protection relays (EMPR)"
+    ]
+  },
+  "P01054": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Electronic motor protection relays (EMPR)"
+    ]
+  },
+  "P01055": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Electronic motor protection relays (EMPR)"
+    ]
+  },
+  "P01056": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Electronic motor protection relays (EMPR)"
+    ]
+  },
+  "P01078": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Electronic motor protection relays (EMPR)"
+    ]
+  },
+  "P01227": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "P01060": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "P03082": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "P03083": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "P03084": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "P03085": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "P03086": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "P01252": {
+    "name": "SPD external disconnector",
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "P02210": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Soft starters"
+    ]
+  },
+  "P01045": {
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Soft starters"
+    ]
+  },
+  "P01062": {
+    "categoryPath": [
+      "Medium voltage (MV) devices",
+      "Vacuum circuit breakers (VCB)"
+    ]
+  },
+  "P02216": {
+    "categoryPath": [
+      "Medium voltage (MV) devices",
+      "Vacuum circuit breakers (VCB)"
+    ]
+  },
+  "P01065": {
+    "name": "VCB for power plants",
+    "categoryPath": [
+      "Medium voltage (MV) devices",
+      "Vacuum circuit breakers (VCB)"
+    ]
+  },
+  "P01064": {
+    "name": "VCB for nuclear power plants",
+    "categoryPath": [
+      "Medium voltage (MV) devices",
+      "Vacuum circuit breakers (VCB)"
+    ]
+  },
+  "P03077": {
+    "name": "LBS/ASS (Load break switch / automatic section switch)",
+    "categoryPath": [
+      "Medium voltage (MV) devices",
+      "Load break switches"
+    ]
+  },
+  "P03078": {
+    "categoryPath": [
+      "Medium voltage (MV) devices",
+      "Load break switches"
+    ]
+  },
+  "P01072": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital protection relays"
+    ]
+  },
+  "P01249": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital protection relays"
+    ]
+  },
+  "P01074": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital protection relays"
+    ]
+  },
+  "P02212": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital protection relays"
+    ]
+  },
+  "P01075": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital protection relays"
+    ]
+  },
+  "P01076": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital protection relays"
+    ]
+  },
+  "P01077": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital protection relays"
+    ]
+  },
+  "P01084": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P01079": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P01080": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P01081": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P01255": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P01083": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P01214": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P21020": {
+    "name": "IMD (Insulation monitoring device)",
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P01086": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P01087": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "P02213": {
+    "name": "Digital energy meter",
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Energy meters"
+    ]
+  },
+  "P02214": {
+    "name": "DC Meter (DC energy meter)",
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Energy meters"
+    ]
+  },
+  "P01093": {
+    "categoryPath": [
+      "Protection / measurement / metering devices",
+      "Energy meters"
+    ]
+  },
+  "P01263": {
+    "categoryPath": [
+      "LV drives",
+      "General"
+    ]
+  },
+  "P01247": {
+    "categoryPath": [
+      "LV drives",
+      "General"
+    ]
+  },
+  "P01184": {
+    "categoryPath": [
+      "LV drives",
+      "General"
+    ]
+  },
+  "P01183": {
+    "categoryPath": [
+      "LV drives",
+      "General"
+    ]
+  },
+  "P01215": {
+    "categoryPath": [
+      "LV drives",
+      "General"
+    ]
+  },
+  "P01188": {
+    "categoryPath": [
+      "LV drives",
+      "General"
+    ]
+  },
+  "P01262": {
+    "categoryPath": [
+      "LV drives",
+      "General"
+    ]
+  },
+  "P01202": {
+    "categoryPath": [
+      "LV drives",
+      "System"
+    ]
+  },
+  "P01248": {
+    "categoryPath": [
+      "LV drives",
+      "Drive Tool"
+    ]
+  },
+  "P02036": {
+    "name": "XGT digital input",
+    "categoryPath": [
+      "PLC",
+      "XGT I/O modules"
+    ]
+  },
+  "P02037": {
+    "name": "XGT digital output",
+    "categoryPath": [
+      "PLC",
+      "XGT I/O modules"
+    ]
+  },
+  "P02038": {
+    "name": "XGT digital mixed I/O",
+    "categoryPath": [
+      "PLC",
+      "XGT I/O modules"
+    ]
+  },
+  "P01122": {
+    "name": "XGT analog input",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P01123": {
+    "name": "XGT analog output",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P01129": {
+    "name": "XGT analog mixed I/O",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P01126": {
+    "name": "XGT temperature input",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P01132": {
+    "name": "XGT temperature control",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P01128": {
+    "name": "XGT motion control",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P01124": {
+    "name": "XGT high-speed counter",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P01130": {
+    "name": "XGT positioning",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P02020": {
+    "name": "XGT event input",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P02021": {
+    "name": "XGT data log",
+    "categoryPath": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "P01133": {
+    "categoryPath": [
+      "PLC",
+      "XGT communication modules"
+    ]
+  },
+  "P01134": {
+    "categoryPath": [
+      "PLC",
+      "XGT communication modules"
+    ]
+  },
+  "P01135": {
+    "categoryPath": [
+      "PLC",
+      "XGT communication modules"
+    ]
+  },
+  "P01136": {
+    "categoryPath": [
+      "PLC",
+      "XGT communication modules"
+    ]
+  },
+  "P01137": {
+    "categoryPath": [
+      "PLC",
+      "XGT communication modules"
+    ]
+  },
+  "P01139": {
+    "categoryPath": [
+      "PLC",
+      "XGT communication modules"
+    ]
+  },
+  "P03076": {
+    "name": "XGT IT communication & data management",
+    "categoryPath": [
+      "PLC",
+      "XGT communication modules"
+    ]
+  },
+  "P02022": {
+    "categoryPath": [
+      "PLC",
+      "XGR (redundant PLC)"
+    ]
+  },
+  "P02023": {
+    "name": "XGR extension driver",
+    "categoryPath": [
+      "PLC",
+      "XGR (redundant PLC)"
+    ]
+  },
+  "P01117": {
+    "name": "XGB U type",
+    "categoryPath": [
+      "PLC",
+      "XGB basic units"
+    ]
+  },
+  "P01118": {
+    "name": "XGB H type",
+    "categoryPath": [
+      "PLC",
+      "XGB basic units"
+    ]
+  },
+  "P01119": {
+    "name": "XGB SU type",
+    "categoryPath": [
+      "PLC",
+      "XGB basic units"
+    ]
+  },
+  "P01120": {
+    "name": "XGB E type",
+    "categoryPath": [
+      "PLC",
+      "XGB basic units"
+    ]
+  },
+  "P02025": {
+    "name": "XGB slim type",
+    "categoryPath": [
+      "PLC",
+      "XGB basic units"
+    ]
+  },
+  "P02026": {
+    "name": "XGB digital input",
+    "categoryPath": [
+      "PLC",
+      "XGB I/O modules"
+    ]
+  },
+  "P02027": {
+    "name": "XGB digital output",
+    "categoryPath": [
+      "PLC",
+      "XGB I/O modules"
+    ]
+  },
+  "P02028": {
+    "name": "XGB digital mixed I/O",
+    "categoryPath": [
+      "PLC",
+      "XGB I/O modules"
+    ]
+  },
+  "P02029": {
+    "name": "XGB analog input",
+    "categoryPath": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "P02030": {
+    "name": "XGB analog output",
+    "categoryPath": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "P02031": {
+    "name": "XGB analog mixed I/O",
+    "categoryPath": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "P02032": {
+    "name": "XGB temperature input",
+    "categoryPath": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "P02033": {
+    "name": "XGB temperature control",
+    "categoryPath": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "P02041": {
+    "name": "XGB load cell",
+    "categoryPath": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "P02042": {
+    "name": "XGB positioning",
+    "categoryPath": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "P02043": {
+    "name": "XGB high-speed counter",
+    "categoryPath": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "P02046": {
+    "categoryPath": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "P02047": {
+    "categoryPath": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "P02048": {
+    "categoryPath": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "P02049": {
+    "categoryPath": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "P02044": {
+    "categoryPath": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "P02045": {
+    "categoryPath": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "P02050": {
+    "categoryPath": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "P02051": {
+    "categoryPath": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "P02055": {
+    "name": "XGB option analog input",
+    "categoryPath": [
+      "PLC",
+      "XGB option modules"
+    ]
+  },
+  "P02056": {
+    "name": "XGB option analog output",
+    "categoryPath": [
+      "PLC",
+      "XGB option modules"
+    ]
+  },
+  "P02057": {
+    "name": "XGB option analog mixed I/O",
+    "categoryPath": [
+      "PLC",
+      "XGB option modules"
+    ]
+  },
+  "P02058": {
+    "name": "XGB option temperature input",
+    "categoryPath": [
+      "PLC",
+      "XGB option modules"
+    ]
+  },
+  "P02052": {
+    "name": "XGB option digital input",
+    "categoryPath": [
+      "PLC",
+      "XGB option modules"
+    ]
+  },
+  "P02053": {
+    "name": "XGB option digital output",
+    "categoryPath": [
+      "PLC",
+      "XGB option modules"
+    ]
+  },
+  "P02054": {
+    "name": "XGB option RTC",
+    "categoryPath": [
+      "PLC",
+      "XGB option modules"
+    ]
+  },
+  "P01161": {
+    "name": "XGS safety PLC basic unit"
+  },
+  "P02040": {
+    "name": "XGS digital input",
+    "categoryPath": [
+      "PLC",
+      "XGS (Safety PLC) I/O modules"
+    ]
+  },
+  "P02035": {
+    "name": "XGS digital output",
+    "categoryPath": [
+      "PLC",
+      "XGS (Safety PLC) I/O modules"
+    ]
+  },
+  "P01165": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Controllers"
+    ]
+  },
+  "P01310": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Controllers"
+    ]
+  },
+  "P01302": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Servo drives"
+    ]
+  },
+  "P01300": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Servo drives"
+    ]
+  },
+  "P01301": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Servo drives"
+    ]
+  },
+  "P01303": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Servo drives"
+    ]
+  },
+  "P01304": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Servo drives"
+    ]
+  },
+  "P01306": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Servo drives"
+    ]
+  },
+  "P01307": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Servo drives"
+    ]
+  },
+  "P01350": {
+    "categoryPath": [
+      "Servo/Motion",
+      "Rotary motors"
+    ]
+  },
+  "P01351": {
+    "name": "Standard DD motor",
+    "categoryPath": [
+      "Servo/Motion",
+      "DD motors"
+    ]
+  },
+  "P01400": {
+    "name": "Linear motor (core type)",
+    "categoryPath": [
+      "Servo/Motion",
+      "Linear motors"
+    ]
+  },
+  "P01401": {
+    "name": "Linear motor (coreless)",
+    "categoryPath": [
+      "Servo/Motion",
+      "Linear motors"
+    ]
+  },
+  "P45745": {
+    "name": "iXP3 series"
+  },
+  "P01225": {
+    "name": "iXP2 series"
+  },
+  "P01506": {
+    "name": "LXP series"
+  },
+  "P02010": {
+    "name": "eXP2 series"
+  },
+  "P01246": {
+    "name": "iXP2H handheld HMI"
+  },
+  "P01224": {
+    "categoryPath": [
+      "HMI",
+      "Software"
+    ]
+  },
+  "P01217": {
+    "categoryPath": [
+      "HMI",
+      "Software"
+    ]
+  },
+  "P01220": {
+    "name": "XPC BF series",
+    "categoryPath": [
+      "HMI",
+      "XPC series"
+    ]
+  },
+  "P01221": {
+    "name": "XPC KF series",
+    "categoryPath": [
+      "HMI",
+      "XPC series"
+    ]
+  },
+  "P01222": {
+    "name": "IPC (Industrial PC)",
+    "categoryPath": [
+      "HMI",
+      "XPC series"
+    ]
+  },
+  "P01800": {
+    "name": "MSS (General-purpose planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "General-purpose planetary gearboxes"
+    ]
+  },
+  "P01804": {
+    "name": "MSR (General-purpose planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "General-purpose planetary gearboxes"
+    ]
+  },
+  "P01807": {
+    "name": "MSO (General-purpose planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "General-purpose planetary gearboxes"
+    ]
+  },
+  "P01802": {
+    "name": "MAS (General-purpose planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "General-purpose planetary gearboxes"
+    ]
+  },
+  "P01805": {
+    "name": "MAR (General-purpose planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "General-purpose planetary gearboxes"
+    ]
+  },
+  "P01809": {
+    "name": "MAO (General-purpose planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "General-purpose planetary gearboxes"
+    ]
+  },
+  "P01231": {
+    "name": "HSS (High-precision planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "P01233": {
+    "name": "HSR (High-precision planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "P01235": {
+    "name": "HSW (High-precision planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "P01237": {
+    "name": "HSD (High-precision planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "P01232": {
+    "name": "HAS (High-precision planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "P01234": {
+    "name": "HAR (High-precision planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "P01236": {
+    "name": "HAW (High-precision planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "P01238": {
+    "name": "HAD (High-precision planetary gearbox)",
+    "categoryPath": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "P01504": {
+    "name": "DEXA (Data backup software)",
+    "categoryPath": [
+      "SOFTWARE",
+      "Backup software"
+    ]
+  },
+  "D421413": {
+    "categoryPath": [
+      "Power Distribution",
+      "LV SWGR & MCC",
+      "LV CTTS (library catalog)"
+    ]
+  },
+  "D420271": {
+    "categoryPath": [
+      "Power Distribution",
+      "MV CTTS (library catalog)"
+    ]
+  },
+  "EN-P00003": {
+    "name": "SIS (Solid-insulated switchgear, SF6-free)",
+    "categoryPath": [
+      "English site",
+      "Power Distribution",
+      "MV SWGR"
+    ]
+  },
+  "EN-P00009": {
+    "categoryPath": [
+      "English site",
+      "Power Distribution",
+      "LV SWGR"
+    ]
+  },
+  "EN-P01811": {
+    "name": "LS EK60 (LV switchgear)",
+    "categoryPath": [
+      "English site",
+      "Power Distribution",
+      "LV SWGR"
+    ]
+  },
+  "EN-P00037": {
+    "categoryPath": [
+      "English site",
+      "Medium Voltage",
+      "VCB"
+    ]
+  },
+  "EN-P00039": {
+    "categoryPath": [
+      "English site",
+      "Medium Voltage",
+      "VCB"
+    ]
+  },
+  "EN-P00041": {
+    "categoryPath": [
+      "English site",
+      "Medium Voltage",
+      "VCB"
+    ]
+  },
+  "EN-P00051": {
+    "categoryPath": [
+      "English site",
+      "Protection/Measurement/Meter",
+      "Protection"
+    ]
+  },
+  "EN-P00024": {
+    "categoryPath": [
+      "English site",
+      "Low Voltage",
+      "MCB & CP"
+    ]
+  },
+  "EN-P00025": {
+    "categoryPath": [
+      "English site",
+      "Low Voltage",
+      "MCB & CP"
+    ]
+  },
+  "EN-P01260": {
+    "categoryPath": [
+      "English site",
+      "DC Component",
+      "DC Compact Switch-Disconnector"
+    ]
+  },
+  "EN-P01265": {
+    "categoryPath": [
+      "English site",
+      "DC Component",
+      "DC Compact Switch-Disconnector"
+    ]
+  },
+  "EN-P00217": {
+    "categoryPath": [
+      "English site",
+      "Servo/Motion",
+      "DD Motor"
+    ]
+  },
+  "EN-AAA016008": {
+    "categoryPath": [
+      "English site",
+      "DC Component",
+      "DC UL Switch-Disconnector"
+    ]
+  },
+  "EN-AAA005": {
+    "name": "DCS (Distributed control system)",
+    "categoryPath": [
+      "English site",
+      "DCS"
+    ]
+  },
+  "EN-AAA010002": {
+    "categoryPath": [
+      "English site",
+      "Modular Substation",
+      "Mobile Substation"
+    ]
+  },
+  "EN-AAA012001": {
+    "categoryPath": [
+      "English site",
+      "ESS",
+      "EnGather PCS"
+    ]
+  },
+  "EN-AAA012002": {
+    "categoryPath": [
+      "English site",
+      "ESS",
+      "Modular Scalable Platform"
+    ]
+  },
+  "SSQ-685": {
+    "categoryPath": [
+      "Solution Square",
+      "Motion & servo",
+      "Servo drives",
+      "iX7M"
+    ]
+  },
+  "SSQ-878": {
+    "categoryPath": [
+      "Solution Square",
+      "Motion & servo",
+      "Servo drives",
+      "iX700M"
+    ]
+  },
+  "SSQ-877": {
+    "categoryPath": [
+      "Solution Square",
+      "Motion & servo",
+      "Servo drives",
+      "PEGA2"
+    ]
+  },
+  "SSQ-216": {
+    "categoryPath": [
+      "Solution Square",
+      "Motion & servo",
+      "Servo drives",
+      "L7S"
+    ]
+  },
+  "SSQ-324": {
+    "name": "L7MMT drive",
+    "categoryPath": [
+      "Solution Square",
+      "Linear logistics systems",
+      "L7MMT drive"
+    ]
+  },
+  "SSQ-323": {
+    "name": "LSMMT controller",
+    "categoryPath": [
+      "Solution Square",
+      "Linear logistics systems",
+      "LSMMT controller"
+    ]
+  },
+  "SSQ-325": {
+    "name": "LSMMT module",
+    "categoryPath": [
+      "Solution Square",
+      "Linear logistics systems",
+      "LSMMT module"
+    ]
+  },
+  "SSQ-167-SSR": {
+    "name": "SSR (Planetary gearbox)",
+    "categoryPath": [
+      "Solution Square",
+      "Gearboxes",
+      "Planetary gearboxes"
+    ]
+  },
+  "SSQ-167-SAR": {
+    "name": "SAR (Planetary gearbox)",
+    "categoryPath": [
+      "Solution Square",
+      "Gearboxes",
+      "Planetary gearboxes"
+    ]
+  },
+  "SSQ-858": {
+    "categoryPath": [
+      "Solution Square",
+      "LV motors",
+      "LS PMA SynRM"
+    ]
+  },
+  "SSQ-849": {
+    "name": "SS (Vibration sensor)",
+    "categoryPath": [
+      "Solution Square",
+      "Vibration sensors",
+      "SS"
+    ]
+  },
+  "SSQ-420": {
+    "categoryPath": [
+      "Solution Square",
+      "Smart systems",
+      "EdgeHub"
+    ]
+  },
+  "SSQ-679": {
+    "name": "Machine vision",
+    "categoryPath": [
+      "Solution Square",
+      "Smart systems",
+      "Machine vision"
+    ]
+  },
+  "SSQ-423": {
+    "name": "Smart workbench",
+    "categoryPath": [
+      "Solution Square",
+      "Smart systems",
+      "Smart workbench"
+    ]
+  },
+  "SSQ-863": {
+    "name": "NPS (Network solution)",
+    "categoryPath": [
+      "Solution Square",
+      "Network solutions",
+      "NPS"
+    ]
+  },
+  "SSQ-864": {
+    "name": "NTS (Network solution)",
+    "categoryPath": [
+      "Solution Square",
+      "Network solutions",
+      "NTS"
+    ]
+  },
+  "AAA001001": {
+    "name": "Smart MV solution (Smart MV switchgear)"
+  },
+  "AAA001002": {
+    "name": "Smart LV solution (Smart LV switchgear)"
+  },
+  "AAA001003": {
+    "name": "Smart Diagnosis (Wide-area T&D monitoring and diagnosis)"
+  },
+  "AAA001004": {
+    "name": "AMS (Asset management solution)"
+  },
+  "AAA002": {
+    "name": "EMS (Energy management system)"
+  },
+  "AAA003001": {
+    "name": "ECMS (Power plant electrical control and monitoring)"
+  },
+  "AAA003002": {
+    "name": "PQMS (Power quality monitoring system)"
+  },
+  "AAA003003": {
+    "name": "SAS (Substation protection and automation)"
+  },
+  "AAA004": {
+    "name": "DMS (Distribution management system)"
+  },
+  "AAA005001": {
+    "name": "BEMS (Building energy management)"
+  },
+  "AAA005002": {
+    "name": "FEMS (Factory energy management)"
+  },
+  "AAA006": {
+    "name": "Microgrid system"
+  },
+  "AAA007001": {
+    "name": "EV charging solution"
+  },
+  "AAA007002": {
+    "name": "Fast charger (50–100 kW, DC)"
+  },
+  "AAA007003": {
+    "name": "Slow charger (7/14 kW, AC)"
+  },
+  "AAA008": {
+    "name": "AMRS (Automatic meter reading system)"
+  },
+  "AAA019001": {
+    "name": "Railway AC power system"
+  },
+  "AAA019002": {
+    "name": "Railway DC power system (DC switchgear, rectifiers)"
+  },
+  "AAA009001": {
+    "name": "Substation EPC (Construction and engineering)"
+  },
+  "AAA009002": {
+    "name": "FACTS (Flexible AC transmission system)"
+  },
+  "AAA009003": {
+    "name": "HVDC (High-voltage direct current transmission)"
+  },
+  "AAA009004": {
+    "name": "GIS (Gas-insulated switchgear, 25.8–420 kV)"
+  },
+  "AAA009005": {
+    "name": "Power transformer"
+  },
+  "AAA010005": {
+    "name": "FCL (Fault current limiter)"
+  },
+  "AAA010006": {
+    "name": "APS (Arc protection system)"
+  },
+  "AAA011001": {
+    "name": "E-House (Modular electrical room)"
+  },
+  "AAA011002": {
+    "name": "MGS (Modular green substation)"
+  },
+  "AAA011003": {
+    "name": "CSS (Compact secondary substation)"
+  },
+  "AAA012": {
+    "name": "Photovoltaic system (PV)"
+  },
+  "AAA014006": {
+    "name": "Metasol MMS (Manual motor starter)",
+    "categoryPath": [
+      "Low voltage (LV) devices"
+    ]
+  },
+  "AAA014009": {
+    "name": "Sag Protector (Voltage sag compensator)",
+    "categoryPath": [
+      "Low voltage (LV) devices"
+    ]
+  },
+  "AAA014011": {
+    "name": "DMC (Digital metering controller)",
+    "categoryPath": [
+      "Low voltage (LV) devices"
+    ]
+  },
+  "AAA015002": {
+    "name": "VC (Vacuum contactor)",
+    "categoryPath": [
+      "Medium voltage (MV) devices"
+    ]
+  },
+  "AAA015003": {
+    "name": "VI (Vacuum interrupter)",
+    "categoryPath": [
+      "Medium voltage (MV) devices"
+    ]
+  },
+  "AAA015004": {
+    "name": "PF (Current-limiting power fuse)",
+    "categoryPath": [
+      "Medium voltage (MV) devices"
+    ]
+  },
+  "AAA015006": {
+    "name": "ALTS (Automatic load transfer switch)",
+    "categoryPath": [
+      "Medium voltage (MV) devices"
+    ]
+  },
+  "AAA017001": {
+    "name": "Susol DC ACB & switches (DC air circuit breaker)",
+    "categoryPath": [
+      "DC power devices"
+    ]
+  },
+  "AAA017003": {
+    "name": "DC MC (DC contactor)",
+    "categoryPath": [
+      "DC power devices"
+    ]
+  },
+  "AAA017004": {
+    "name": "DC MCB (DC miniature circuit breaker)",
+    "categoryPath": [
+      "DC power devices"
+    ]
+  },
+  "AAA017005": {
+    "name": "DC SPD (DC surge protective device)",
+    "categoryPath": [
+      "DC power devices"
+    ]
+  },
+  "AAA017006": {
+    "name": "DC relay (High-voltage DC relay)",
+    "categoryPath": [
+      "DC power devices"
+    ]
+  },
+  "AAA018001": {
+    "name": "DAU (Data acquisition unit)",
+    "categoryPath": [
+      "Smart devices"
+    ]
+  },
+  "AAA018002": {
+    "name": "Digital I/O devices (Smart I/O)",
+    "categoryPath": [
+      "Smart devices"
+    ]
+  },
+  "AAA018003": {
+    "name": "Feeder meters (GIMAC-B Branch, E TAG)",
+    "categoryPath": [
+      "Smart devices"
+    ]
+  },
+  "AAA018005": {
+    "name": "Displays (panel and monitoring board displays)",
+    "categoryPath": [
+      "Smart devices"
+    ]
+  },
+  "AAA018007": {
+    "name": "Smart device accessories (testers, portable trip modules, etc.)",
+    "categoryPath": [
+      "Smart devices"
+    ]
+  },
+  "BBB006001": {
+    "name": "M1000 (MV drive)",
+    "categoryPath": [
+      "MV drives"
+    ]
+  },
+  "BBB008001": {
+    "name": "LV soft starter",
+    "categoryPath": [
+      "Soft starters"
+    ]
+  },
+  "BBB008002": {
+    "name": "MV soft starter",
+    "categoryPath": [
+      "Soft starters"
+    ]
+  },
+  "BBB001021": {
+    "name": "Integrated safety PLC"
+  },
+  "BBB001022": {
+    "name": "XSC/XSR (Safety PLC / relay)"
+  }
+}

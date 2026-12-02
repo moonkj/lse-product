@@ -46,6 +46,7 @@ import {
 } from '../lib/pages/compare';
 import { COMPARE_MAX, compareHref, compareIdInData, useCompareStore, type CompareKind } from '../store/useCompareStore';
 import { announce } from '../lib/announce';
+import { t, tTable } from '../lib/i18n';
 import './pages.css';
 import './ComparePage.css';
 
@@ -102,7 +103,7 @@ function FoldList({ items }: { items: { key: string; node: ReactNode }[] }) {
       </ul>
       {items.length > FOLD_LIMIT && (
         <button type="button" className="cmp-more" aria-expanded={open} data-testid="compare-spec-more" onClick={() => setOpen((v) => !v)}>
-          {open ? '접기' : `더 보기 (${items.length - FOLD_LIMIT}개)`}
+          {open ? t('접기') : t('더 보기 ({n}개)', { n: items.length - FOLD_LIMIT })}
         </button>
       )}
     </>
@@ -141,14 +142,14 @@ function OverviewClamp({ eq }: { eq: EquipmentType }) {
           data-testid="compare-desc-more"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? '접기' : '더 보기'}
+          {open ? t('접기') : t('더 보기')}
         </button>
       )}
     </>
   );
 }
 
-const KIND_LABEL: Record<CompareKind, string> = { equipment: '기기', product: '제품' };
+const KIND_LABEL: Record<CompareKind, string> = tTable({ equipment: '기기', product: '제품' });
 
 /** 사양을 아직 못 그리는 상태(불러오는 중·실패)의 구역 행 */
 function specsPendingRow(state: SpecsState, label: string, n: number): Row | undefined {
@@ -161,9 +162,9 @@ function specsPendingRow(state: SpecsState, label: string, n: number): Row | und
     cells: Array.from({ length: n }, () => ({
       text: '',
       node: loading ? (
-        <span className="cmp-muted">사양 불러오는 중…</span>
+        <span className="cmp-muted">{t('사양 불러오는 중…')}</span>
       ) : (
-        <span className="cmp-muted">{SPECS_ERROR_TEXT}</span>
+        <span className="cmp-muted">{t(SPECS_ERROR_TEXT)}</span>
       ),
     })),
   };
@@ -171,7 +172,8 @@ function specsPendingRow(state: SpecsState, label: string, n: number): Row | und
 
 /** 값 없음 칸 */
 const NONE_TEXT = '—';
-function None({ why = '카탈로그에 없음' }: { why?: string }) {
+function None({ why: whyKo = '카탈로그에 없음' }: { why?: string }) {
+  const why = t(whyKo);
   return (
     <span className="cmp-none" title={why}>
       <span aria-hidden="true">{NONE_TEXT}</span>
@@ -181,7 +183,7 @@ function None({ why = '카탈로그에 없음' }: { why?: string }) {
 }
 
 function docCountText(c: DocCounts): string {
-  return MAIN_DOC_TYPES.map((t) => `${DOC_TYPE_LABELS[t]} ${c[t]}`).join(' · ');
+  return MAIN_DOC_TYPES.map((k) => `${DOC_TYPE_LABELS[k]} ${c[k]}`).join(' · ');
 }
 
 function DocCountList({ c }: { c: DocCounts }) {
@@ -209,7 +211,7 @@ function LinkedList({ items }: { items: LinkedItem[] }) {
           ) : (
             <span className="cmp-muted">{l.label}</span>
           )}
-          {l.kind !== 'power' && <span className="cmp-muted"> ({l.kind === 'signal' ? '신호' : '택1'})</span>}
+          {l.kind !== 'power' && <span className="cmp-muted"> ({l.kind === 'signal' ? t('신호') : t('택1')})</span>}
         </li>
       ))}
     </ul>
@@ -224,7 +226,7 @@ const SHOW_SOURCES = false;
 function UnreviewedBadge() {
   return (
     <Tag tone="warn" className="cmp-badge" testId="compare-unreviewed">
-      카탈로그 추출값 · 검수 전
+      {t('카탈로그 추출값 · 검수 전')}
     </Tag>
   );
 }
@@ -236,20 +238,20 @@ function equipmentSections(list: EquipmentType[], specsState: SpecsState): { sec
   const base: Row[] = [
     {
       key: 'layer',
-      label: '계층·전압',
+      label: t('계층·전압'),
       cells: list.map((eq) => {
-        const t = `${layerTitle(eq.layer)}${eq.voltage ? ` · ${eq.voltage}` : ''}`;
-        return { text: t, node: t };
+        const s = `${layerTitle(eq.layer)}${eq.voltage ? ` · ${eq.voltage}` : ''}`;
+        return { text: s, node: s };
       }),
     },
     {
       key: 'category',
-      label: '기능 분류',
+      label: t('기능 분류'),
       cells: list.map((eq) => ({ text: eq.category, node: CATEGORY_LABELS[eq.category] })),
     },
     {
       key: 'coverage',
-      label: '보유 상태',
+      label: t('보유 상태'),
       // 판정 확정/후보 표시는 화면에서 뺌 (2026-11-19 사용자: 판정 기록 전수 삭제)
       cells: list.map((eq) => ({
         text: eq.coverage,
@@ -258,18 +260,18 @@ function equipmentSections(list: EquipmentType[], specsState: SpecsState): { sec
     },
     {
       key: 'products',
-      label: '자사 제품 수',
+      label: t('자사 제품 수'),
       cells: list.map((eq) => {
         const n = productsForEquipment(eq.id).length;
         return {
           text: String(n),
-          node: n > 0 ? <Link to={`/equipment/${eq.id}`}>{n}개 — 목록 보기</Link> : <span className="cmp-muted">0개</span>,
+          node: n > 0 ? <Link to={`/equipment/${eq.id}`}>{t('{n}개 — 목록 보기', { n })}</Link> : <span className="cmp-muted">{t('{n}개', { n: 0 })}</span>,
         };
       }),
     },
     {
       key: 'docs',
-      label: '자료 수',
+      label: t('자료 수'),
       cells: list.map((eq) => {
         const c = equipmentDocCounts(eq.id);
         return { text: docCountText(c), node: <DocCountList c={c} /> };
@@ -277,13 +279,13 @@ function equipmentSections(list: EquipmentType[], specsState: SpecsState): { sec
     },
     {
       key: 'description',
-      label: '설명',
+      label: t('설명'),
       // 상세 설명(overview) — 요약 기본 + 더 보기로 항목 펼침. 차이 비교 키는 요약 + 항목 전체
       cells: list.map((eq) => ({ text: overviewText(eq), node: <OverviewClamp eq={eq} /> })),
     },
     {
       key: 'upstream',
-      label: '상류 연결 기기',
+      label: t('상류 연결 기기'),
       cells: list.map((eq) => {
         const items = linkedEquipment(eq.id, 'in');
         return { text: linkedText(items), node: <LinkedList items={items} /> };
@@ -291,7 +293,7 @@ function equipmentSections(list: EquipmentType[], specsState: SpecsState): { sec
     },
     {
       key: 'downstream',
-      label: '하류 연결 기기',
+      label: t('하류 연결 기기'),
       cells: list.map((eq) => {
         const items = linkedEquipment(eq.id, 'out');
         return { text: linkedText(items), node: <LinkedList items={items} /> };
@@ -303,22 +305,22 @@ function equipmentSections(list: EquipmentType[], specsState: SpecsState): { sec
   const keys = orderSpecKeys(maps.flatMap((m) => [...m.keys()]));
   let anyUnreviewed = false;
   const specRows: Row[] = [];
-  const pending = specsPendingRow(specsState, '대표 사양', list.length);
+  const pending = specsPendingRow(specsState, t('대표 사양'), list.length);
   if (pending) {
     specRows.push(pending);
   } else if (keys.length === 0) {
     specRows.push({
       key: 'spec-none',
-      label: '대표 사양',
-      cells: list.map(() => ({ text: '', node: <span className="cmp-muted">카탈로그 사양 미수집</span> })),
+      label: t('대표 사양'),
+      cells: list.map(() => ({ text: '', node: <span className="cmp-muted">{t('카탈로그 사양 미수집')}</span> })),
     });
   } else {
     specRows.push({
       key: 'spec-coverage',
-      label: '사양 수집 제품',
+      label: t('사양 수집 제품'),
       cells: list.map((eq) => {
-        const t = `${specProductCount(eq.id, specsByProductId)} / ${productsForEquipment(eq.id).length}개`;
-        return { text: t, node: t };
+        const s = t('{a} / {b}개', { a: specProductCount(eq.id, specsByProductId), b: productsForEquipment(eq.id).length });
+        return { text: s, node: s };
       }),
     });
     for (const key of keys) {
@@ -350,7 +352,7 @@ function equipmentSections(list: EquipmentType[], specsState: SpecsState): { sec
                         : <span className="cmp-specs__value">{specValueText(item)}</span>
                         {SHOW_SOURCES && src && (
                           <ExternalLink href={pageHref(src.source.url, page)} className="cmp-page" title={src.source.title}>
-                            {page ? `p.${page}` : '출처'}
+                            {page ? `p.${page}` : t('출처')}
                           </ExternalLink>
                         )}
                       </>
@@ -368,10 +370,10 @@ function equipmentSections(list: EquipmentType[], specsState: SpecsState): { sec
   return {
     anyUnreviewed,
     sections: [
-      { key: 'basic', title: '기본 정보', rows: base },
+      { key: 'basic', title: t('기본 정보'), rows: base },
       {
         key: 'specs',
-        title: '대표 사양 범위 — 소속 제품 카탈로그 표기 그대로',
+        title: t('대표 사양 범위 — 소속 제품 카탈로그 표기 그대로'),
         rows: specRows,
       },
     ],
@@ -429,7 +431,7 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
   const base: Row[] = [
     {
       key: 'equipment',
-      label: '소속 기기',
+      label: t('소속 기기'),
       cells: eqs.map((e) => {
         const main = mainEquipment(e, common);
         if (!main) return { text: '', node: <None why="연결된 기기 없음" /> };
@@ -438,7 +440,7 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
           node: (
             <span>
               <Link to={`/equipment/${main.id}`}>{eqLabel(main, 'suffix')}</Link>
-              {e.length > 1 && <span className="cmp-muted"> 외 기기 {e.length - 1}종</span>}
+              {e.length > 1 && <span className="cmp-muted"> {t('외 기기 {n}종', { n: e.length - 1 })}</span>}
             </span>
           ),
         };
@@ -446,32 +448,32 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
     },
     {
       key: 'category-path',
-      label: '카테고리 경로',
+      label: t('카테고리 경로'),
       cells: list.map((p) => {
-        const t = p.categoryPath.join(' › ');
-        return { text: t, node: t };
+        const s = p.categoryPath.join(' › ');
+        return { text: s, node: s };
       }),
     },
     {
       key: 'business',
-      label: '사업',
-      cells: list.map((p) => ({ text: p.business, node: p.business === 'power' ? '전력' : '자동화' })),
+      label: t('사업'),
+      cells: list.map((p) => ({ text: p.business, node: p.business === 'power' ? t('전력') : t('자동화') })),
     },
     {
       key: 'status',
-      label: '판매 상태',
+      label: t('판매 상태'),
       cells: list.map((p) => ({
         text: String(p.discontinued),
         node: (
           <Tag dot className="cmp-badge">
-            {p.discontinued ? '단종' : '판매 중'}
+            {p.discontinued ? t('단종') : t('판매 중')}
           </Tag>
         ),
       })),
     },
     {
       key: 'docs',
-      label: '자료',
+      label: t('자료'),
       cells: list.map((p) => {
         const docs = productDocs(p.id);
         const c = countDocs(docs);
@@ -488,10 +490,10 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
                 </ExternalLink>
               ) : entry ? (
                 <ExternalLink href={entry.deepLink} className="cmp-doclink">
-                  자료실에서 보기 ↗
+                  {t('자료실에서 보기')} ↗
                 </ExternalLink>
               ) : (
-                <span className="cmp-muted">수집된 자료 없음</span>
+                <span className="cmp-muted">{t('수집된 자료 없음')}</span>
               )}
             </div>
           ),
@@ -505,22 +507,22 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
   const entryMaps = cols.map((c) => (c.specs ? columnSpecEntries(c.specs, c.variant?.id) : undefined));
   const keys = orderSpecKeys(entryMaps.flatMap((m) => (m ? [...m.keys()] : [])));
   const specRows: Row[] = [];
-  const pending = specsPendingRow(specsState, '정격 사양', list.length);
+  const pending = specsPendingRow(specsState, t('정격 사양'), list.length);
   if (pending) {
     return {
       anyUnreviewed: false,
       mixed,
       sections: [
-        { key: 'basic', title: '기본 정보', rows: base },
-        { key: 'specs', title: '정격 사양 — 카탈로그 표기 그대로', rows: [pending] },
+        { key: 'basic', title: t('기본 정보'), rows: base },
+        { key: 'specs', title: t('정격 사양 — 카탈로그 표기 그대로'), rows: [pending] },
       ],
     };
   }
   if (keys.length === 0) {
     specRows.push({
       key: 'spec-none',
-      label: '정격 사양',
-      cells: list.map(() => ({ text: '', node: <span className="cmp-muted">카탈로그 사양 미수집</span> })),
+      label: t('정격 사양'),
+      cells: list.map(() => ({ text: '', node: <span className="cmp-muted">{t('카탈로그 사양 미수집')}</span> })),
     });
   }
   for (const key of keys) {
@@ -541,7 +543,7 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
   const anyUnreviewed = specs.some((s) => s && !s.reviewed);
   if (SHOW_SOURCES) specRows.push({
     key: 'spec-source',
-    label: '사양 출처',
+    label: t('사양 출처'),
     keep: true,
     cells: cols.map((c, i) => {
       const s = specs[i];
@@ -558,20 +560,20 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
                 </ExternalLink>
                 {v?.page && (
                   <ExternalLink href={pageHref(s.source.url, v.page)} className="cmp-doclink">
-                    {v.label} 옵션 표 · p.{v.page} ↗
+                    {t('{label} 옵션 표', { label: v.label })} · p.{v.page} ↗
                   </ExternalLink>
                 )}
                 {publicNote(v?.note) && <span className="cmp-muted">{publicNote(v?.note)}</span>}
                 {s.reviewed ? (
-                  <Tag className="cmp-badge">검수 완료</Tag>
+                  <Tag className="cmp-badge">{t('검수 완료')}</Tag>
                 ) : (
                   <UnreviewedBadge />
                 )}
-                <span className="cmp-muted">추출일 {s.extractedAt}</span>
+                <span className="cmp-muted">{t('추출일 {d}', { d: s.extractedAt })}</span>
                 {publicNote(s.note) && <span className="cmp-muted">{publicNote(s.note)}</span>}
               </>
             ) : (
-              <span className="cmp-muted">사양 미수집</span>
+              <span className="cmp-muted">{t('사양 미수집')}</span>
             )}
           </div>
         ),
@@ -583,8 +585,8 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
     anyUnreviewed,
     mixed,
     sections: [
-      { key: 'basic', title: '기본 정보', rows: base },
-      { key: 'specs', title: '정격 사양 — 카탈로그 표기 그대로', rows: specRows },
+      { key: 'basic', title: t('기본 정보'), rows: base },
+      { key: 'specs', title: t('정격 사양 — 카탈로그 표기 그대로'), rows: specRows },
     ],
   };
 }
@@ -615,7 +617,7 @@ function VariantSelect({
   return (
     <div className="cmp-variant">
       <label htmlFor={selectId} className="cmp-variant__label">
-        {specs.variantAxis}
+        {t(specs.variantAxis ?? '')}
       </label>
       <select
         id={selectId}
@@ -625,12 +627,12 @@ function VariantSelect({
         onChange={(e) => onChange(col.id, e.target.value)}
       >
         <option value="" disabled={taken(undefined)}>
-          시리즈 전체(모든 옵션){taken(undefined) ? ' — 다른 열에서 비교 중' : ''}
+          {t('시리즈 전체(모든 옵션)')}{taken(undefined) ? t(' — 다른 열에서 비교 중') : ''}
         </option>
         {specs.variants.map((v) => (
           <option key={v.id} value={v.id} disabled={taken(v.id)}>
             {v.label}
-            {taken(v.id) ? ' — 다른 열에서 비교 중' : ''}
+            {taken(v.id) ? t(' — 다른 열에서 비교 중') : ''}
           </option>
         ))}
       </select>
@@ -646,18 +648,19 @@ function EmptyState({ type }: { type: CompareKind | null }) {
   );
   return (
     <section className="pg-card cmp-empty" data-testid="compare-empty">
-      <h2>비교하려면 2개 이상 담으세요</h2>
+      <h2>{t('비교하려면 2개 이상 담으세요')}</h2>
       <p className="pg-muted">
-        계통도 상세 패널이나 기기·제품 페이지의 <b>비교에 담기</b> 버튼으로 {type ? KIND_LABEL[type] : '기기 또는 제품'}을 최대 4개까지
-        담을 수 있습니다. 기기는 기기끼리, 제품은 제품끼리 비교합니다.
+        {t('계통도 상세 패널이나 기기·제품 페이지의 ')}
+        <b>{t('비교에 담기')}</b>
+        {t(' 버튼으로 {what}을 최대 4개까지 담을 수 있습니다. 기기는 기기끼리, 제품은 제품끼리 비교합니다.', { what: type ? KIND_LABEL[type] : t('기기 또는 제품') })}
       </p>
       <div className="pg-actions">
         <ButtonLink variant="primary" to="/">
-          계통도로 가기
+          {t('계통도로 가기')}
         </ButtonLink>
         {ready.map((k) => (
           <ButtonLink key={k} variant="secondary" to={compareHref(k, stored[k])}>
-            담아 둔 {KIND_LABEL[k]} 비교하기
+            {k === 'equipment' ? t('담아 둔 기기 비교하기') : t('담아 둔 제품 비교하기')}
           </ButtonLink>
         ))}
       </div>
@@ -703,7 +706,7 @@ export default function ComparePage() {
   const setDiffOnly = (on: boolean) => navigate({ search: withDiffParam(location.search, on) }, { replace: true });
 
   useEffect(() => {
-    document.title = pageTitle(type ? `${KIND_LABEL[type]} 비교` : '비교');
+    document.title = pageTitle(type ? t('{kind} 비교', { kind: KIND_LABEL[type] }) : t('비교'));
   }, [type]);
 
   // ───── 제품 열 옵션 해석 (사양을 불러온 뒤 URL 의 옵션 id 검증 — 틀리면 시리즈 전체로 되돌리고 안내) ─────
@@ -716,7 +719,7 @@ export default function ComparePage() {
     for (const rawId of ids) {
       const r = resolveProductColumn(rawId, specsMap?.get(splitCompareId(rawId).baseId), !!specsMap);
       const product = data.productById.get(r.productId)!;
-      if (r.invalidVariantId) invalidVariants.push(`${product.name}의 "${r.invalidVariantId}"`);
+      if (r.invalidVariantId) invalidVariants.push(t('{name}의 "{id}"', { name: product.name, id: r.invalidVariantId }));
       // 되돌린 결과가 다른 열과 같아지면(예: P1:없는옵션 + P1) 한 번만
       if (seen.has(r.colId)) {
         dupAfterFallback += 1;
@@ -747,7 +750,7 @@ export default function ComparePage() {
     const nextIds = effectiveIds.filter((x) => x !== id);
     go(nextIds);
     const name = columns.find((c) => c.id === id)?.name ?? id;
-    announce(`비교에서 ${name} 뺌 (${nextIds.length}/${COMPARE_MAX})`);
+    announce(t('비교에서 {name} 뺌 ({n}/{max})', { name, n: nextIds.length, max: COMPARE_MAX }));
     // 내 담기 목록과 같은 비교일 때만 목록에서도 뺀다 — 공유받은 링크에서 열을 빼도 내 목록은 그대로 (L3)
     const stored = type === 'equipment' ? storedEquipment : storedProduct;
     const same = stored.length === ids.length && ids.every((x) => stored.includes(x));
@@ -755,12 +758,12 @@ export default function ComparePage() {
   };
 
   const notices: string[] = [];
-  if (parsed.badType) notices.push(`비교 종류(type=${parsed.badType})를 알 수 없습니다 — equipment 또는 product 만 됩니다.`);
-  if (missing.length > 0) notices.push(`등록되지 않은 항목 ${missing.length}개(${missing.join(', ')})는 제외했습니다.`);
-  if (overflow.length > 0) notices.push(`한 번에 최대 4개까지 비교합니다 — ${overflow.length}개는 제외했습니다.`);
+  if (parsed.badType) notices.push(t('비교 종류(type={type})를 알 수 없습니다 — equipment 또는 product 만 됩니다.', { type: parsed.badType }));
+  if (missing.length > 0) notices.push(t('등록되지 않은 항목 {n}개({list})는 제외했습니다.', { n: missing.length, list: missing.join(', ') }));
+  if (overflow.length > 0) notices.push(t('한 번에 최대 4개까지 비교합니다 — {n}개는 제외했습니다.', { n: overflow.length }));
   if (invalidVariants.length > 0)
-    notices.push(`사양에 없는 옵션 ${invalidVariants.join(', ')}은(는) "시리즈 전체(모든 옵션)"로 표시합니다.`);
-  if (dupAfterFallback > 0) notices.push(`옵션을 되돌려 같아진 열 ${dupAfterFallback}개는 한 번만 표시합니다.`);
+    notices.push(t('사양에 없는 옵션 {list}은(는) "시리즈 전체(모든 옵션)"로 표시합니다.', { list: invalidVariants.join(', ') }));
+  if (dupAfterFallback > 0) notices.push(t('옵션을 되돌려 같아진 열 {n}개는 한 번만 표시합니다.', { n: dupAfterFallback }));
 
   let columns: Column[] = [];
   let sections: Section[] = [];
@@ -790,11 +793,11 @@ export default function ComparePage() {
     const r = productSections(productCols, specsState);
     sections = r.sections;
     anyUnreviewed = r.anyUnreviewed;
-    if (r.mixed) notices.push('서로 다른 기기의 제품을 함께 비교하고 있습니다 — "소속 기기" 행으로 구분하세요.');
+    if (r.mixed) notices.push(t('서로 다른 기기의 제품을 함께 비교하고 있습니다 — "소속 기기" 행으로 구분하세요.'));
   }
   /** 옵션 선택 칸이 있는 열이 하나라도 있으면 없는 열에도 같은 높이의 빈 자리 (머리 정렬) */
   const anyVariantCol = columns.some((c) => c.product && hasVariants(c.specs));
-  if (specsState.status === 'error' && columns.length >= 2) notices.push(`${SPECS_ERROR_TEXT} — 사양 외 정보만 비교합니다. 새로고침하면 다시 시도합니다.`);
+  if (specsState.status === 'error' && columns.length >= 2) notices.push(`${t(SPECS_ERROR_TEXT)}${t(' — 사양 외 정보만 비교합니다. 새로고침하면 다시 시도합니다.')}`);
 
   const sameAll = (r: Row) => r.cells.every((c) => c.text === r.cells[0].text);
   const shownSections = sections
@@ -803,13 +806,13 @@ export default function ComparePage() {
   // 차이만 보기를 켜면 숨겨질 행 수 (켜기 전에도 계산 — 누르는 순간 안내하려고)
   const sameCount = sections.reduce((n, s) => n + s.rows.filter((r) => !r.keep && sameAll(r)).length, 0);
   const hiddenCount = diffOnly ? sameCount : 0;
-  const diffText = (n: number) => (n > 0 ? `값이 모두 같은 ${n}개 행을 숨겼습니다.` : '모든 행의 값이 서로 다릅니다.');
+  const diffText = (n: number) => (n > 0 ? t('값이 모두 같은 {n}개 행을 숨겼습니다.', { n }) : t('모든 행의 값이 서로 다릅니다.'));
   const toggleDiff = () => {
     setDiffOnly(!diffOnly);
-    announce(diffOnly ? '모든 행을 표시합니다' : `차이만 보기 — ${diffText(sameCount)}`);
+    announce(diffOnly ? t('모든 행을 표시합니다') : `${t('차이만 보기')} — ${diffText(sameCount)}`);
   };
   const noticeText = notices.join(' ');
-  const title = type ? `${KIND_LABEL[type]} 비교` : '비교';
+  const title = type ? t('{kind} 비교', { kind: KIND_LABEL[type] }) : t('비교');
 
   return (
     <>
@@ -817,14 +820,15 @@ export default function ComparePage() {
     <div className="pg pg--wide cmp" data-testid="compare-page">
       <PageHeader
         className="cmp-head"
-        crumbs={[{ label: '계통도', to: '/' }, { label: title }]}
+        crumbs={[{ label: t('계통도'), to: '/' }, { label: title }]}
         title={title}
         lead={
           columns.length >= 2 &&
           type && (
             <p>
-              {KIND_LABEL[type]} {columns.length}
-              {type === 'equipment' ? '종' : '개'} · 링크를 복사해 보내면 같은 비교 화면이 열립니다.
+              {type === 'equipment'
+                ? t('기기 {n}종 · 링크를 복사해 보내면 같은 비교 화면이 열립니다.', { n: columns.length })
+                : t('제품 {n}개 · 링크를 복사해 보내면 같은 비교 화면이 열립니다.', { n: columns.length })}
             </p>
           )
         }
@@ -837,7 +841,7 @@ export default function ComparePage() {
               <span aria-hidden="true" className="cmp-diff__box">
                 {diffOnly ? '✓' : ''}
               </span>
-              차이만 보기
+              {t('차이만 보기')}
             </Button>
           </div>
           )
@@ -875,12 +879,12 @@ export default function ComparePage() {
           >
             <table className="cmp-table" data-testid="compare-table" style={{ ['--cmp-cols' as string]: columns.length }}>
               <caption id="cmp-caption" className="visually-hidden">
-                {title} 표 — 열은 비교 항목, 행은 속성
+                {t('{title} 표 — 열은 비교 항목, 행은 속성', { title })}
               </caption>
               <thead>
                 <tr>
                   <th scope="col" className="cmp-corner">
-                    속성
+                    {t('속성')}
                   </th>
                   {columns.map((c) => (
                     <th key={c.id} scope="col" className="cmp-colhead" data-testid={`compare-col-${c.id}`}>
@@ -891,7 +895,7 @@ export default function ComparePage() {
                           ) : c.eq ? (
                             <EquipmentVisual eq={c.eq} thumb />
                           ) : (
-                            <span className="cmp-muted">사진 없음</span>
+                            <span className="cmp-muted">{t('사진 없음')}</span>
                           )}
                         </div>
                         <span className="cmp-colhead__name">{c.name}</span>
@@ -910,12 +914,12 @@ export default function ComparePage() {
                         )}
                         <div className="cmp-colhead__actions">
                           <Link to={c.href} className="cmp-colhead__link">
-                            상세 보기<span className="visually-hidden"> — {c.name}</span> →
+                            {t('상세 보기')}<span className="visually-hidden"> — {c.name}</span> →
                           </Link>
                           <button
                             type="button"
                             className="cmp-colhead__remove"
-                            aria-label={`${c.name} 비교에서 빼기`}
+                            aria-label={t('{name} 비교에서 빼기', { name: c.name })}
                             data-testid={`compare-remove-${c.id}`}
                             onClick={() => removeColumn(c.id)}
                           >
@@ -949,8 +953,8 @@ export default function ComparePage() {
             </table>
           </div>
           <p className="pg-muted">
-            사양은 공개 카탈로그에 실린 값을 표기 그대로 옮긴 것입니다. 설계·견적에는 최신 카탈로그 원문을 확인하세요.
-            {type === 'equipment' && ' 대표 사양 범위는 그 기기에 속한 제품들의 값을 제품별로 나열한 것으로, 합치거나 계산하지 않았습니다.'}
+            {t('사양은 공개 카탈로그에 실린 값을 표기 그대로 옮긴 것입니다. 설계·견적에는 최신 카탈로그 원문을 확인하세요.')}
+            {type === 'equipment' && t(' 대표 사양 범위는 그 기기에 속한 제품들의 값을 제품별로 나열한 것으로, 합치거나 계산하지 않았습니다.')}
           </p>
         </>
       )}
@@ -992,19 +996,19 @@ function CopyLinkButton({ url }: { url: string }) {
       await navigator.clipboard.writeText(url);
       setFallback(false);
       setCopied(true);
-      announce('링크를 복사했습니다');
+      announce(t('링크를 복사했습니다'));
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
       setFallback(true);
-      announce('자동 복사가 안 됩니다 — 입력창의 주소를 직접 복사하세요');
+      announce(t('자동 복사가 안 됩니다 — 입력창의 주소를 직접 복사하세요'));
     }
   };
   return (
     <span className="cmp-copy">
       <Button className="cmp-copy__btn" testId="compare-copy-link" onClick={copy}>
-        {copied ? '링크 복사됨 ✓' : '링크 복사'}
+        {copied ? t('링크 복사됨 ✓') : t('링크 복사')}
       </Button>
       {fallback && (
         <input
@@ -1014,7 +1018,7 @@ function CopyLinkButton({ url }: { url: string }) {
           type="text"
           readOnly
           value={url}
-          aria-label="공유 링크 — 선택된 주소를 직접 복사하세요"
+          aria-label={t('공유 링크 — 선택된 주소를 직접 복사하세요')}
           onFocus={(e) => e.currentTarget.select()}
         />
       )}

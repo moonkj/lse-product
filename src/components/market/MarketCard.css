@@ -124,3 +124,11 @@
   font-size: var(--fs-sm);
   color: var(--color-text-muted);
 }
+
+/* 영어 화면: 공고·기사 제목은 한국어 원문 그대로라 표시 */
+.mkt__orig {
+  margin-left: 4px;
+  font-size: 0.8em;
+  font-weight: normal;
+  color: var(--color-text-muted, #666);
+}

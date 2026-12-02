@@ -12,6 +12,7 @@ import { buildChecklist, presetById, scenarioById, PRESET_TIER_LABELS, type Chec
 import PresetPicker from '../market/PresetPicker';
 import MarketButton from '../market/MarketButton';
 import ViewSwitch from './ViewSwitch';
+import { t } from '../../lib/i18n';
 import './stage.css';
 
 /** 기기 id → 계통도 기기 타일(참조 타일 제외) — 카드를 누르면 같은 ?node= 로 상세 패널이 열린다 */
@@ -46,7 +47,7 @@ interface CardProps {
 
 function StageCard({ eq, nodeId, imageUrl, selected, dimmed, preset, onPick }: CardProps) {
   const tier = preset ? (preset.tier ?? 'scenario') : undefined;
-  const tierLabel = preset?.tier ? PRESET_TIER_LABELS[preset.tier] : preset ? '시나리오' : '';
+  const tierLabel = preset?.tier ? PRESET_TIER_LABELS[preset.tier] : preset ? t('시나리오') : '';
   return (
     <li>
       <button
@@ -86,11 +87,11 @@ function Column({ col, render }: { col: StageColumn; render: (eq: EquipmentType)
           {col.code && <span className="scol__code">{col.code}</span>}
           {col.label}
         </h3>
-        <span className="scol__count" title={`보유 ${col.owned}종 / 전체 ${col.total}종`}>
-          보유 {col.owned}/{col.total}
+        <span className="scol__count" title={t('보유 {owned}종 / 전체 {total}종', { owned: col.owned, total: col.total })}>
+          {t('보유')} {col.owned}/{col.total}
         </span>
         <span className="scol__volt">{col.voltage}</span>
-        {col.gaps > 0 && <span className="scol__gaps">보완 {col.gaps}</span>}
+        {col.gaps > 0 && <span className="scol__gaps">{t('보완 {n}', { n: col.gaps })}</span>}
       </header>
       <div className="scol__body">
         {col.groupsList.map((g) => (
@@ -98,7 +99,7 @@ function Column({ col, render }: { col: StageColumn; render: (eq: EquipmentType)
             {g.label && (
               <h4 className="scol__group-title">
                 {g.label}
-                <span className="scol__group-n" title={`보유 ${g.items.filter((e) => e.coverage === 'owned').length}종 / 전체 ${g.items.length}종`}>
+                <span className="scol__group-n" title={t('보유 {owned}종 / 전체 {total}종', { owned: g.items.filter((e) => e.coverage === 'owned').length, total: g.items.length })}>
                   {g.items.filter((e) => e.coverage === 'owned').length}/{g.items.length}
                 </span>
               </h4>
@@ -121,8 +122,8 @@ function RowHead({ row }: { row: StageRow }) {
         <span className="stage__row-sub">{row.sub}</span>
       </h2>
       <span className="stage__row-n">
-        보유 {row.owned}/{row.total}
-        {row.gaps > 0 && <span className="stage__row-gaps"> · 보완 {row.gaps}</span>}
+        {t('보유')} {row.owned}/{row.total}
+        {row.gaps > 0 && <span className="stage__row-gaps"> · {t('보완 {n}', { n: row.gaps })}</span>}
       </span>
     </header>
   );
@@ -196,7 +197,7 @@ export default function StageView() {
           <GridSelect />
           <PresetPicker />
           <span className="stage__total" aria-live="polite" data-testid="stage-total">
-            카드 {total}개
+            {t('카드 {n}개', { n: total })}
           </span>
           <div className="dtool__end">
             <MarketButton />
@@ -206,11 +207,11 @@ export default function StageView() {
 
       <div className="stage__scroll">
         <p className="stage__lead">
-          계통맵과 같은 층으로 기기를 나눠 카드로 보여 줍니다. 카드를 누르면 계통맵과 같은 상세 정보가 열립니다.
+          {t('계통맵과 같은 층으로 기기를 나눠 카드로 보여 줍니다. 카드를 누르면 계통맵과 같은 상세 정보가 열립니다.')}
         </p>
 
         {isMobile && (
-          <div className="stage__tabs" role="tablist" aria-label="층">
+          <div className="stage__tabs" role="tablist" aria-label={t('층')}>
             {board.columns.map((c) => (
               <button
                 key={c.id}
@@ -244,7 +245,7 @@ export default function StageView() {
             <h2 id="stage-mon-title" className="stage__mon-title">
               {board.monitoringLabel}{' '}
               <span className="stage__mon-sub">
-                모든 층에 걸침 · 보유 {board.monitoring.filter((e) => e.coverage === 'owned').length}/{board.monitoring.length}
+                {t('모든 층에 걸침')} · {t('보유')} {board.monitoring.filter((e) => e.coverage === 'owned').length}/{board.monitoring.length}
               </span>
             </h2>
             <ul className="stage__mon-list">{board.monitoring.map(render)}</ul>

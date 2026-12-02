@@ -6,6 +6,7 @@ import { joinCompareId } from '../../store/useCompareStore';
 import { SPECS_ERROR_TEXT, useSpecs } from '../compare/useSpecs';
 import CompareToggle from '../compare/CompareToggle';
 import ExternalLink from '../common/ExternalLink';
+import { t } from '../../lib/i18n';
 import './ProductSpecs.css';
 
 /**
@@ -24,9 +25,11 @@ export default function ProductSpecs({ product }: { product: Product }) {
   if (state.status === 'ready' && !state.map.has(product.id)) return null;
   return (
     <section className="pg-card ps" aria-labelledby="specs-h" data-testid="product-specs" data-state={state.status}>
-      <h2 id="specs-h">정격 사양</h2>
-      {state.status === 'loading' && <p className="pg-muted">사양 불러오는 중…</p>}
-      {state.status === 'error' && <p className="pg-muted">{SPECS_ERROR_TEXT} — 새로고침하면 다시 시도합니다.</p>}
+      <h2 id="specs-h">{t('정격 사양')}</h2>
+      {state.status === 'loading' && <p className="pg-muted">{t('사양 불러오는 중…')}</p>}
+      {state.status === 'error' && <p className="pg-muted">
+          {t(SPECS_ERROR_TEXT)} — {t('새로고침하면 다시 시도합니다.')}
+        </p>}
       {state.status === 'ready' && <SpecsBody product={product} specs={state.map.get(product.id)!} />}
     </section>
   );
@@ -40,7 +43,7 @@ function PageLink({ specs, page, base, label }: { specs: Specs; page?: number; b
   if (!SHOW_SOURCE_LINKS) return null;
   if (!page || page === base) return null;
   return (
-    <ExternalLink href={pageHref(specs.source.url, page)} className="ps-page" title={`${label ?? specs.source.title} ${page}쪽`}>
+    <ExternalLink href={pageHref(specs.source.url, page)} className="ps-page" title={`${label ?? specs.source.title} ${t('{n}쪽', { n: page })}`}>
       p.{page}
     </ExternalLink>
   );
@@ -89,9 +92,9 @@ function useScrollEdges() {
 function Values({ entries, specs, base }: { entries: SpecEntry[]; specs: Specs; base?: number }) {
   if (entries.length === 0)
     return (
-      <span className="ps-none" title="카탈로그에 없음">
+      <span className="ps-none" title={t('카탈로그에 없음')}>
         <span aria-hidden="true">—</span>
-        <span className="visually-hidden">카탈로그에 없음</span>
+        <span className="visually-hidden">{t('카탈로그에 없음')}</span>
       </span>
     );
   return (
@@ -139,9 +142,9 @@ function SpecsBody({ product, specs }: { product: Product; specs: Specs }) {
       {specs.items.length > 0 && (
         <div className="ps-block" data-testid="product-specs-common">
           <h3 className="ps-h3">
-            {variants.length > 0 ? '시리즈 공통 사양' : '사양'}
+            {variants.length > 0 ? t('시리즈 공통 사양') : t('사양')}
             {commonBase && commonBase !== sourcePage && (
-              <PageLink specs={specs} page={commonBase} base={sourcePage} label="공통 사양 출처" />
+              <PageLink specs={specs} page={commonBase} base={sourcePage} label={t('공통 사양 출처')} />
             )}
           </h3>
           <dl className="ps-common">
@@ -161,17 +164,17 @@ function SpecsBody({ product, specs }: { product: Product; specs: Specs }) {
       {variants.length > 0 && (
         <div className="ps-block" data-testid="product-specs-variants" id={SPECS_VARIANTS_ANCHOR} tabIndex={-1}>
           <h3 className="ps-h3" id="specs-variants-h">
-            옵션별 사양{' '}
+            {t('옵션별 사양')}{' '}
             <span className="ps-axis">
-              · 옵션 기준: <b>{specs.variantAxis}</b> · {variants.length}개
+              · {t('옵션 기준:')} <b>{specs.variantAxis ? t(specs.variantAxis) : specs.variantAxis}</b> · {t('옵션 {n}개', { n: variants.length })}
             </span>
             {tableBase && tableBase !== sourcePage && (
-              <PageLink specs={specs} page={tableBase} base={sourcePage} label="옵션 표 출처" />
+              <PageLink specs={specs} page={tableBase} base={sourcePage} label={t('옵션 표 출처')} />
             )}
           </h3>
           {edges.overflow && (
             <p className="ps-hint" data-testid="product-specs-scroll-hint">
-              옆으로 밀어 {variants.length}개 옵션 모두 보기 <span aria-hidden="true">→</span>
+              {t('옆으로 밀어 {n}개 옵션 모두 보기', { n: variants.length })} <span aria-hidden="true">→</span>
             </p>
           )}
           <div
@@ -182,12 +185,12 @@ function SpecsBody({ product, specs }: { product: Product; specs: Specs }) {
             <div ref={scrollRef} className="ps-scroll" role="region" aria-labelledby="specs-variants-h" tabIndex={0}>
               <table className="ps-table">
                 <caption className="visually-hidden">
-                  {product.name} 옵션별 사양 — 열은 {specs.variantAxis} 옵션, 행은 사양
+                  {t('{name} 옵션별 사양 — 열은 {axis} 옵션, 행은 사양', { name: product.name, axis: specs.variantAxis ? t(specs.variantAxis) : '' })}
                 </caption>
                 <thead>
                   <tr>
                     <th scope="col" className="ps-corner">
-                      사양
+                      {t('사양')}
                     </th>
                     {variants.map((v) => (
                       <th
@@ -198,15 +201,15 @@ function SpecsBody({ product, specs }: { product: Product; specs: Specs }) {
                         data-testid={`product-spec-variant-${v.id}`}
                         data-hit={v.id === hit ? 'true' : undefined}
                       >
-                        <span className="ps-vhead__label">{v.label}</span>
-                        {v.id === hit && <span className="ps-vhead__hit">검색한 옵션</span>}
-                        <PageLink specs={specs} page={v.page} base={tableShown} label={`${v.label} 옵션 표`} />
+                        <span className="ps-vhead__label">{t(v.label)}</span>
+                        {v.id === hit && <span className="ps-vhead__hit">{t('검색한 옵션')}</span>}
+                        <PageLink specs={specs} page={v.page} base={tableShown} label={t('{label} 옵션 표', { label: t(v.label) })} />
                         <CompareToggle
                           kind="product"
                           id={joinCompareId(product.id, v.id)}
-                          name={variantDisplayName(product.name, v.label)}
+                          name={variantDisplayName(product.name, t(v.label))}
                           label="비교"
-                          ariaLabel={`비교: ${v.label} 옵션 담기`}
+                          ariaLabel={t('비교: {label} 옵션 담기', { label: t(v.label) })}
                           className="ps-vhead__toggle"
                         />
                       </th>
@@ -231,7 +234,7 @@ function SpecsBody({ product, specs }: { product: Product; specs: Specs }) {
         </div>
       )}
       <p className="pg-muted ps-foot">
-        공개 카탈로그에 실린 값을 표기 그대로 옮긴 것입니다. 설계·견적에는 최신 카탈로그 원문을 확인하세요.
+        {t('공개 카탈로그에 실린 값을 표기 그대로 옮긴 것입니다. 설계·견적에는 최신 카탈로그 원문을 확인하세요.')}
       </p>
     </>
   );

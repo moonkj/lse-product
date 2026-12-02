@@ -67,3 +67,7 @@
 
 /* 인쇄에는 나오지 않는다 */
 @media print{.splash,.splash-skip{display:none !important}}
+/* 영문판 (2026-12-02): html lang=en 이면 영어 글자 */
+.sp-en { display: none; }
+html[lang='en'] .sp-ko { display: none; }
+html[lang='en'] .sp-en { display: inline; }

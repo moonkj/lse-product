@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useData } from '../../data/load';
 import { getDiagramModel } from '../../lib/diagram/model';
 import { useSelectedNodeId, useViewMode } from '../../lib/diagram/url';
@@ -12,30 +12,6 @@ import { diagramOf, getActiveGrid } from '../../lib/diagram/grid';
 /** 차례 점등: 한 단계 사이 시간(초)·최대 지연 */
 const IGNITE_STEP = 0.11;
 const IGNITE_MAX = 1.6;
-/** 빛 입자 속도 (계통도 좌표/초) — 선택 경로는 빠르고 또렷하게, 전체 흐름은 느리고 옅게 */
-/** 물방울 화면 속도(px/초) — 배율과 무관하게 화면에서 같은 빠르기 (2026-11-27 3차: 더 느리게) */
-const DROP_SCREEN_SPEED_NODE = 38;
-const DROP_SCREEN_SPEED_ALL = 26;
-/** 짧은 선도 이보다 빨리 지나가지 않게 (초) */
-const DROP_MIN_MOVE = 1.3;
-/** 물방울 화면 크기(px) — 전압과 상관없이 모두 같음 (분기 기준) */
-const DROP_W = 10;
-const DROP_H = 10;
-/** 처음 화면 물방울 수 */
-const IDLE_DROPS = 14;
-/** id → 0~1 (선마다 다른 타이밍을 늘 같게) */
-const hash01 = (s: string) => {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return ((h >>> 0) % 10000) / 10000;
-};
-
-const pathLen = (d: string) => {
-  const p = pathPoints(d);
-  let t = 0;
-  for (let i = 0; i + 1 < p.length; i++) t += Math.hypot(p[i + 1].x - p[i].x, p[i + 1].y - p[i].y);
-  return t;
-};
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** 배율을 이 단위로 반올림해 줌 중 다시 그리기를 줄인다 */
@@ -114,21 +90,6 @@ export default function FlowLayer() {
   }, [flows, model.height]);
   // 선택한 제품 타일 (빛남 효과 자리)
   const selNode = selectedId ? model.nodeById.get(selectedId) : undefined;
-  // 처음 화면(전체 흐름)에서 물방울을 띄울 긴 간선 — 길이 상위 IDLE_DROPS 개
-  const idleDropIds = useMemo(() => {
-    if (selectedId) return new Set<string>();
-    // 시뮬레이션의 비상 공급 선은 짧아도 모두 물방울
-    const backup = sim ? flows.filter((f) => sim.edges.get(f.id) === 'backup').map((f) => f.id) : [];
-    return new Set([
-      ...backup,
-      ...flows
-        .filter((f) => f.dir !== 'bi')
-        .map((f) => ({ id: f.id, len: pathLen(f.d) }))
-        .sort((a, b) => b.len - a.len)
-        .slice(0, IDLE_DROPS)
-        .map((x) => x.id),
-    ]);
-  }, [flows, selectedId, sim]);
   const svgRef = useRef<SVGSVGElement>(null);
   const still = reducedMotion();
   // 탭 숨김·아주 작게 축소면 입자(SMIL)도 멈춤
@@ -161,57 +122,6 @@ export default function FlowLayer() {
     return () => mo.disconnect();
   }, [on, mode]);
 
-  // 물방울: 화면 기준 속도(배율로 나눔) — 확대해도 화면에서 같은 빠르기. 짧은 선은 최소 이동 시간 + 쉬는 시간
-  const dropScale = Math.max(0.35, scale);
-  const fxRef = useRef<HTMLDivElement>(null);
-  const drops = useMemo(() => {
-    if (still || (!on && !sim) || mode === 'gap') return [];
-    const node = !!selectedId;
-    return flows
-      .filter((f) => f.dir !== 'bi' && (node || idleDropIds.has(f.id)))
-      .map((f) => {
-        const len = pathLen(f.d);
-        const speed = (node ? DROP_SCREEN_SPEED_NODE : DROP_SCREEN_SPEED_ALL) / dropScale;
-        const move = Math.max(DROP_MIN_MOVE, len / speed);
-        const h1 = hash01(f.id);
-        const h2 = hash01(`${f.id}~`);
-        const rest = (len * dropScale < 140 ? 1.2 : 0.4) + h1 * 1.6;
-        return { id: f.id, d: f.d, rev: f.dir === 'reverse', node, len, move, rest, phase: h2, backup: sim?.edges.get(f.id) === 'backup' };
-      })
-      .filter((x) => x.len >= 8);
-  }, [flows, selectedId, idleDropIds, dropScale, still, on, mode, sim]);
-  const runKey = selectedId ?? 'all';
-  useLayoutEffect(() => {
-    const box = fxRef.current;
-    if (!box || !drops.length) return;
-    const anims: Animation[] = [];
-    const delay0 = (id: string) => Math.min(IGNITE_MAX, (order.get(id) ?? 0) * IGNITE_STEP) + 0.3;
-    for (const p of drops) {
-      const el = box.querySelector<HTMLElement>(`[data-flow-particle="${CSS.escape(p.id)}"]`);
-      if (!el?.animate) continue;
-      const T = p.move + p.rest;
-      const tm = p.move / T;
-      const fade = Math.min(0.08, tm / 4);
-      const [a, b] = p.rev ? ['100%', '0%'] : ['0%', '100%'];
-      const anim = el.animate(
-        [
-          { offset: 0, offsetDistance: a, opacity: 0 },
-          { offset: fade, opacity: 1 },
-          { offset: tm - fade, opacity: 1 },
-          { offset: tm, offsetDistance: b, opacity: 0 },
-          { offset: 1, offsetDistance: b, opacity: 0 },
-        ] as Keyframe[],
-        { duration: T * 1000, iterations: Infinity, delay: (delay0(p.id) + p.phase * T) * 1000, easing: 'linear', fill: 'backwards' },
-      );
-      anims.push(anim);
-    }
-    animsRef.current = anims;
-    return () => {
-      for (const x of anims) x.cancel();
-      animsRef.current = [];
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drops, runKey]);
   const animsRef = useRef<Animation[]>([]);
 
   if ((!on && !sim) || mode === 'gap') return null;
@@ -300,21 +210,9 @@ export default function FlowLayer() {
         return <path key={`a-${f.id}`} className="dflow__arrow" d="M-5 -5L5 0L-5 5Z" transform={`translate(${m.x} ${m.y}) rotate(${angle})`} />;
       })}
     </svg>
-    {/* 움직이는 효과는 SVG 밖 HTML 층 (2026-11-27 3차, 성능) — SVG 안에서 움직이면 계통도 그림 전체를 매 프레임 다시 그려 버벅임.
-        물방울은 CSS offset-path + Web Animations(transform 계열이라 작은 조각만 다시 그림), 변압기 빛남은 opacity·transform 만. */}
+    {/* 선택한 제품 빛남 층 (SVG 밖 HTML — opacity·transform 만) */}
     {!still && (
-      <div className="dflow-fx" ref={fxRef} style={{ width: model.width, height: model.height }} aria-hidden="true" data-testid="flow-particles">
-        {drops.map((p) => (
-          <div
-            key={`p-${run}-${p.id}`}
-            className={`dflow-drop${p.node ? '' : ' dflow-drop--idle'}${p.backup ? ' dflow-drop--backup' : ''}`}
-            data-flow-particle={p.id}
-            style={{ offsetPath: `path('${p.d}')`, offsetRotate: '0deg', width: DROP_W / dropScale, height: DROP_H / dropScale } as CSSProperties}
-          >
-            {/* 빛 원 (2026-11-27 5차: 리퀴드 캡슐은 모서리에서 선 밖으로 튀어나와 원으로 되돌림, 색은 그대로) */}
-            <span className="dflow-drop__blob" />
-          </div>
-        ))}
+      <div className="dflow-fx" style={{ width: model.width, height: model.height }} aria-hidden="true" data-testid="flow-particles">
         {/* 선택한 제품 빛남 (2026-11-27 사용자: 변압기 빛남 대신 선택된 제품이 빛나게) — 타일 둘레가 숨 쉬듯 은은하게 */}
         {selNode && (
           <div

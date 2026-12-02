@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
+import { t } from '../../lib/i18n';
 
 interface Props extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel'> {
   href: string;
@@ -17,7 +18,7 @@ export default function ExternalLink({ href, children, testId, className, ...res
   return (
     <a {...rest} className={className} href={href} target="_blank" rel="noopener noreferrer" data-testid={testId}>
       {children}
-      <span className="visually-hidden"> (새 탭에서 열림)</span>
+      <span className="visually-hidden"> {t('(새 탭에서 열림)')}</span>
     </a>
   );
 }

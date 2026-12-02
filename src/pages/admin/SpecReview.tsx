@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { useData } from '../../data/load';
+import { getSourceData } from '../../data/load';
 import type { SpecItem, SpecsFile } from '../../lib/schema';
 import { checkSpecs, specKeyLabels, type Issue as RuleIssue } from '../../lib/integrity';
 import { todayIso } from '../../lib/labels';
@@ -246,7 +246,8 @@ function IssueList({ issues, onFocus }: { issues: RuleIssue[]; onFocus: (id: str
 
 /** /#/admin "사양 검수" — specs.json 사람 검수 (값 정정·항목/옵션 편집·검수 완료 표시 → 검사 후 내보내기) */
 export default function SpecReview() {
-  const data = useData();
+  // 관리자는 한국어 원문 데이터를 편집·검증 (영어판 덮어쓰기 값이 원본에 들어가지 않게 — 2026-12-02 페르소나 검토)
+  const data = getSourceData();
   const { status, error, base, draft, past, future, staleBase, restoredAt, saveStatus, load, commit, undo, redo, resetToBase } = useSpecsAdminStore();
   const [selected, setSelected] = useState<string>();
   const [query, setQuery] = useState('');

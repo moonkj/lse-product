@@ -115,3 +115,17 @@ describe('자사 카탈로그·매뉴얼 판단', () => {
     expect(ownFromTitle('scan 20261201', getData())).toBeUndefined();
   });
 });
+
+// 2026-12-02 페르소나 검토: 감도전류가 A 로 적힌 카탈로그(0.03/0.1/0.3/0.5 A)를 mA 로 읽지 못해 30mA 누전차단기가 '개발 필요'로 나오던 문제
+describe('감도전류 단위', () => {
+  it('ELCB/RCCB 4P 63A 30mA → 개발 필요 아님, 30mA 충족 제품 있음', async () => {
+    const specs = await loadSpecs();
+    for (const q of ['ELCB 4P 63A 30mA', 'RCCB 4P 63A 30mA']) {
+      const s = searchBySpec(q, specs, getData());
+      const a = analyzeSpecText(q, specs, getData());
+      expect(a.items[0].verdict, q).not.toBe('dev');
+      const sens = s.results.flatMap((r) => r.options.flatMap((o) => o.checks)).filter((c) => c.field === 'sensitivity');
+      expect(sens.some((c) => c.verdict === 'ok'), q).toBe(true);
+    }
+  });
+});

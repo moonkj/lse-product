@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useUiStore } from '../../store/useUiStore';
 import { applyTheme, currentTheme, type Theme } from '../../lib/theme';
+import LangToggle from './LangToggle';
+import { t } from '../../lib/i18n';
 
 /**
  * 휴대폰 헤더 ☰ 메뉴 (2026-11-23 UX 토론 P0) — 600px 이하에서는 헤더 화면 메뉴가 숨겨져 제품 조회·라인업 현황·관리자로 갈 길이 없었다.
@@ -48,22 +50,22 @@ export default function MobileMenu() {
         <svg className="theme-toggle__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
-        <span className="theme-toggle__label">메뉴</span>
+        <span className="theme-toggle__label">{t('메뉴')}</span>
       </button>
       <dialog
         ref={ref}
         className="mmenu"
-        aria-label="화면 메뉴"
+        aria-label={t('화면 메뉴')}
         data-testid="mobile-menu"
         onClose={() => setOpen(false)}
         onClick={(e) => {
           if (e.target === e.currentTarget) setOpen(false); // 바깥(배경) 누르면 닫기
         }}
       >
-        <nav className="mmenu__panel" aria-label="화면">
+        <nav className="mmenu__panel" aria-label={t('화면')}>
           <div className="mmenu__head">
-            <strong>메뉴</strong>
-            <button type="button" className="mmenu__close" onClick={() => setOpen(false)} aria-label="메뉴 닫기" data-testid="mobile-menu-close">
+            <strong>{t('메뉴')}</strong>
+            <button type="button" className="mmenu__close" onClick={() => setOpen(false)} aria-label={t('메뉴 닫기')} data-testid="mobile-menu-close">
               ×
             </button>
           </div>
@@ -71,7 +73,7 @@ export default function MobileMenu() {
             {LINKS.map((l) => (
               <li key={l.to}>
                 <Link to={l.to} className="mmenu__link" aria-current={l.match(pathname) ? 'page' : undefined} data-testid={l.testId} onClick={() => setOpen(false)}>
-                  {l.label}
+                  {t(l.label)}
                 </Link>
               </li>
             ))}
@@ -86,7 +88,7 @@ export default function MobileMenu() {
                   window.setTimeout(openGuide, pathname === '/' ? 0 : 400);
                 }}
               >
-                사용법 보기
+                {t('사용법 보기')}
               </button>
             </li>
             <li>
@@ -100,8 +102,15 @@ export default function MobileMenu() {
                   setTheme(nextTheme);
                 }}
               >
-                {nextTheme === 'dark' ? '다크 모드로 보기' : '라이트 모드로 보기'}
+                {nextTheme === 'dark' ? t('다크 모드로 보기') : t('라이트 모드로 보기')}
               </button>
+            </li>
+            <li className="mmenu__lang">
+              {/* 휴대폰 헤더에서 뺀 언어 선택 */}
+              <span className="mmenu__langlabel">
+                <span lang="ko">언어</span> · <span lang="en">Language</span>
+              </span>
+              <LangToggle className="lang-toggle--menu" where="menu" />
             </li>
           </ul>
         </nav>

@@ -10,35 +10,42 @@ import {
 } from '../../lib/market/annual';
 import { cagr, fmt, linear, niceTicks } from '../../lib/market/chart';
 import SourceBadge from './SourceBadge';
+import { koOriginal } from '../../lib/market/source';
+import { cacheLang, t, tTable, type Lang } from '../../lib/i18n';
+import { localized } from '../../lib/i18n/overlay';
 import './annual.css';
 
-/** 빌드 시점 검증 — 출처·기준일·실적/전망·방법이 빠지면 여기서 실패 */
-const ANNUAL: MarketAnnual = MarketAnnualSchema.parse(annualJson);
+/** 검증 — 출처·기준일·실적/전망·방법이 빠지면 여기서 실패. 언어마다 한 번 (영어면 src/data/en/market-annual.json 덮어쓰기) */
+const parsed: Partial<Record<Lang, MarketAnnual>> = {};
+const annualData = (): MarketAnnual => (parsed[cacheLang()] ??= MarketAnnualSchema.parse(localized(annualJson, 'market-annual')));
+// 모듈을 불러올 때 원본(한국어) 검증 (예전처럼 빌드 시점 실패) — 언어별 캐시는 건드리지 않음: 영어 사전을 받기 전에 불려도 영어 캐시가 한국어로 굳지 않게 (2026-12-02)
+MarketAnnualSchema.parse(annualJson);
 
-const KIND_LABEL = { actual: '실적', forecast: '전망' } as const;
-const digitsFor = (unit: string) => (unit === '원/kWh' ? 2 : 1);
+const KIND_LABEL: Record<'actual' | 'forecast', string> = tTable({ actual: '실적', forecast: '전망' });
+// SMP(원/kWh)만 소수 둘째 자리 — 영어판 단위 KRW/kWh 도 같게
+const digitsFor = (unit: string) => (unit === '원/kWh' || unit === 'KRW/kWh' ? 2 : 1);
 
 /**
  * 연간 전력시장 지표 — 전력시장 지표 화면(/market)의 본문 (2026-11-19 사용자: 공백 표에서 빼서 계통도 도구줄 '시장 지표' 버튼 → 새 화면).
  * 실적 = 공식 통계 실선, 전망 = 공식 계획 점선. 지표마다 출처 배지. defaultOpen 이면 펼친 채로 연다.
  */
-export default function AnnualIndicators({ data = ANNUAL, defaultOpen = false }: { data?: MarketAnnual; defaultOpen?: boolean }) {
+export default function AnnualIndicators({ data = annualData(), defaultOpen = false }: { data?: MarketAnnual; defaultOpen?: boolean }) {
   const years = data.indicators.flatMap((i) => i.actual.map((p) => p.year));
   const first = Math.min(...years);
   const last = Math.max(...years);
   return (
     <details className="pg-card mai" data-testid="market-annual" open={defaultOpen || undefined}>
       <summary className="mai__summary">
-        <h2 className="mai__title">연간 전력시장 지표</h2>
+        <h2 className="mai__title">{t('연간 전력시장 지표')}</h2>
         <span className="mai__sub">
-          실적 {first}–{last} · 전망 공식 계획 · 기준 {data.asof}
+          {t('실적 {first}–{last} · 전망 공식 계획 · 기준 {asof}', { first, last, asof: data.asof })}
         </span>
       </summary>
       <p className="mai__note">{data.note}</p>
       <p className="mai__legend" aria-hidden="true">
-        <span className="mai__key mai__key--actual" /> 실적(공식 통계)
-        <span className="mai__key mai__key--forecast" /> 전망(공식 계획)
-        <span className="mai__key mai__key--base" /> 계획 문서의 기준연도 값
+        <span className="mai__key mai__key--actual" /> {t('실적(공식 통계)')}
+        <span className="mai__key mai__key--forecast" /> {t('전망(공식 계획)')}
+        <span className="mai__key mai__key--base" /> {t('계획 문서의 기준연도 값')}
       </p>
       <div className="mai__grid">
         {data.indicators.map((ind) => (
@@ -71,53 +78,54 @@ function IndicatorCard({ ind }: { ind: Indicator }) {
           {fmt(lastPt.value, digits)} {ind.unit}
         </b>{' '}
         <span className="mai-card__meta">
-          {lastPt.year}년 실적
+          {t('{year}년 실적', { year: lastPt.year })}
           {/* 증감은 ▲▼와 색으로 먼저 읽히게 (2026-11-23 UX 토론) — 색만이 아니라 기호·글자도 함께 */}
           {yoy !== undefined && (
             <>
-              {' · 전년 대비 '}
+              {` · ${t('전년 대비')} `}
               <span className={`mai-yoy mai-yoy--${yoy > 0 ? 'up' : yoy < 0 ? 'down' : 'flat'}`} data-testid={`mai-yoy-${ind.id}`}>
                 {yoy > 0 ? '▲' : yoy < 0 ? '▼' : '–'} {fmt(Math.abs(yoy), 1)}%
               </span>
             </>
           )}
-          {growth !== undefined && ` · ${firstPt.year}–${lastPt.year} 연평균 ${growth >= 0 ? '+' : ''}${fmt(growth, 1)}%`}
+          {growth !== undefined &&
+            ` · ${t('{from}–{to} 연평균 {v}%', { from: firstPt.year, to: lastPt.year, v: `${growth >= 0 ? '+' : ''}${fmt(growth, 1)}` })}`}
         </span>
       </p>
       <div className="mai-card__badges">
         <span className="mai-card__badge">
-          실적 <SourceBadge source={lastPt.source} needsCheck={lastPt.needsCheck} />
+          {t('실적')} <SourceBadge source={lastPt.source} needsCheck={lastPt.needsCheck} />
         </span>
         {fc && (
           <span className="mai-card__badge">
-            전망 <SourceBadge source={fc.source} needsCheck={fc.needsCheck} />
+            {t('전망')} <SourceBadge source={fc.source} needsCheck={fc.needsCheck} />
           </span>
         )}
       </div>
-      <div className="mai-chart" role="region" aria-label={`${ind.label} 차트 (가로 스크롤)`} tabIndex={0}>
+      <div className="mai-chart" role="region" aria-label={t('{label} 차트 (가로 스크롤)', { label: ind.label })} tabIndex={0}>
         <LineChart ind={ind} />
       </div>
       {/* 산출 근거는 기본으로 접는다 — 그래프보다 큰 자리를 차지했음 (2026-11-23 UX 토론) */}
       <details className="mai-card__basis" data-testid={`mai-basis-${ind.id}`}>
-        <summary>산출 근거 보기</summary>
+        <summary>{t('산출 근거 보기')}</summary>
       <dl className="mai-card__method">
-        <dt>실적 방법</dt>
+        <dt>{t('실적 방법')}</dt>
         <dd>
-          {lastPt.method} — {lastPt.source.title}
+          {lastPt.method} — <span lang="ko" data-i18n-keep>{lastPt.source.title}</span>{koOriginal()}
         </dd>
         {fc && (
           <>
-            <dt>전망 방법</dt>
+            <dt>{t('전망 방법')}</dt>
             <dd>
-              {fc.method} — {fc.source.title}
+              {fc.method} — <span lang="ko" data-i18n-keep>{fc.source.title}</span>{koOriginal()}
             </dd>
           </>
         )}
         {ind.planBase && (
           <>
-            <dt>전망 출발점</dt>
+            <dt>{t('전망 출발점')}</dt>
             <dd>
-              {ind.planBase.year}년 {fmt(ind.planBase.value, digits)} {ind.unit} — {ind.planBase.method}
+              {t('{year}년', { year: ind.planBase.year })} {fmt(ind.planBase.value, digits)} {ind.unit} — {ind.planBase.method}
             </dd>
           </>
         )}
@@ -126,7 +134,7 @@ function IndicatorCard({ ind }: { ind: Indicator }) {
         <ul className="mai-card__refs">
           {ind.refs.map((r) => (
             <li key={`${r.label}-${r.year}`}>
-              참고: {r.label} <b>{fmt(r.value, 1)} {r.unit}</b> ({r.year}년 {KIND_LABEL[r.kind]}) <SourceBadge source={r.source} needsCheck={r.needsCheck} />
+              {t('참고:')} {r.label} <b>{fmt(r.value, 1)} {r.unit}</b> ({t('{year}년', { year: r.year })} {KIND_LABEL[r.kind]}) <SourceBadge source={r.source} needsCheck={r.needsCheck} />
               <span className="mai-card__refmethod"> {r.method}</span>
             </li>
           ))}
@@ -142,7 +150,7 @@ function IndicatorCard({ ind }: { ind: Indicator }) {
 function tableRows(ind: Indicator): { label: string; value: number; kind: string }[] {
   return [
     ...ind.actual.map((p) => ({ label: `${p.year}`, value: p.value, kind: KIND_LABEL[p.kind] })),
-    ...(ind.planBase ? [{ label: `${ind.planBase.year} (계획 기준연도)`, value: ind.planBase.value, kind: '계획 문서' }] : []),
+    ...(ind.planBase ? [{ label: t('{year} (계획 기준연도)', { year: ind.planBase.year }), value: ind.planBase.value, kind: t('계획 문서') }] : []),
     ...ind.forecast.map((p) => ({ label: `${p.year}`, value: p.value, kind: KIND_LABEL[p.kind] })),
   ];
 }
@@ -153,9 +161,9 @@ function DataTable({ caption, rows, digits }: { caption: string; rows: { label: 
       <caption>{caption}</caption>
       <thead>
         <tr>
-          <th scope="col">연도</th>
-          <th scope="col">값</th>
-          <th scope="col">구분</th>
+          <th scope="col">{t('연도')}</th>
+          <th scope="col">{t('값')}</th>
+          <th scope="col">{t('구분')}</th>
         </tr>
       </thead>
       <tbody>
@@ -193,9 +201,14 @@ function LineChart({ ind }: { ind: Indicator }) {
   const forecastLine = ind.planBase ? [ind.planBase, ...ind.forecast] : [];
   const yearTicks = Array.from(new Set([ind.actual[0].year, lastActual.year, ...ind.forecast.map((p) => p.year)]));
   const lastFc = ind.forecast[ind.forecast.length - 1];
-  const summary = `${ind.label} ${ind.actual[0].year}년 ${fmt(ind.actual[0].value, digits)}에서 ${lastActual.year}년 ${fmt(lastActual.value, digits)} ${ind.unit}${
-    lastFc ? `, 계획 전망 ${lastFc.year}년 ${fmt(lastFc.value, digits)} ${ind.unit}` : ''
-  }`;
+  const summary = `${t('{label} {y0}년 {v0}에서 {y1}년 {v1} {unit}', {
+    label: ind.label,
+    y0: ind.actual[0].year,
+    v0: fmt(ind.actual[0].value, digits),
+    y1: lastActual.year,
+    v1: fmt(lastActual.value, digits),
+    unit: ind.unit,
+  })}${lastFc ? t(', 계획 전망 {year}년 {v} {unit}', { year: lastFc.year, v: fmt(lastFc.value, digits), unit: ind.unit }) : ''}`;
   return (
     <svg className="mai-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} data-testid={`market-annual-chart-${ind.id}`}>
       <text className="mai-svg__unit" x={M.l - 6} y={M.t - 4} textAnchor="end">
@@ -252,16 +265,16 @@ function MixCard({ mix }: { mix: MarketAnnual['mix'] }) {
         <p className="mai-card__desc">{mix.desc}</p>
       </header>
       <p className="mai-card__now">
-        <span className="mai-card__meta">{last.year}년 실적 </span>
+        <span className="mai-card__meta">{t('{year}년 실적', { year: last.year })} </span>
         {MIX_KEYS.map((k) => `${MIX_LABELS[k]} ${fmt(last.shares[k], 1)}%`).join(' · ')}
       </p>
       <div className="mai-card__badges">
         <span className="mai-card__badge">
-          실적 <SourceBadge source={last.source} needsCheck={last.needsCheck} />
+          {t('실적')} <SourceBadge source={last.source} needsCheck={last.needsCheck} />
         </span>
         {fc && (
           <span className="mai-card__badge">
-            전망 <SourceBadge source={fc.source} needsCheck={fc.needsCheck} />
+            {t('전망')} <SourceBadge source={fc.source} needsCheck={fc.needsCheck} />
           </span>
         )}
       </div>
@@ -272,43 +285,43 @@ function MixCard({ mix }: { mix: MarketAnnual['mix'] }) {
           </li>
         ))}
       </ul>
-      <div className="mai-chart" role="region" aria-label="전원믹스 차트 (가로 스크롤)" tabIndex={0}>
+      <div className="mai-chart" role="region" aria-label={t('전원믹스 차트 (가로 스크롤)')} tabIndex={0}>
         <MixChart actual={mix.actual} forecast={mix.forecast} />
       </div>
       <details className="mai-card__basis" data-testid="mai-basis-mix">
-        <summary>산출 근거 보기</summary>
+        <summary>{t('산출 근거 보기')}</summary>
       <dl className="mai-card__method">
-        <dt>실적 방법</dt>
+        <dt>{t('실적 방법')}</dt>
         <dd>
-          {last.method} — {last.source.title}
+          {last.method} — <span lang="ko" data-i18n-keep>{last.source.title}</span>{koOriginal()}
         </dd>
         {fc && (
           <>
-            <dt>전망 방법</dt>
-            <dd>{mix.forecast.map((p) => `${p.year}년: ${p.method}`).join(' / ')} — {fc.source.title}</dd>
+            <dt>{t('전망 방법')}</dt>
+            <dd>{mix.forecast.map((p) => `${t('{year}년', { year: p.year })}: ${p.method}`).join(' / ')} — <span lang="ko" data-i18n-keep>{fc.source.title}</span>{koOriginal()}</dd>
           </>
         )}
         {mix.planBase && (
           <>
-            <dt>계획 기준연도</dt>
+            <dt>{t('계획 기준연도')}</dt>
             <dd>
-              {mix.planBase.year}년 {MIX_KEYS.map((k) => `${MIX_LABELS[k]} ${fmt(mix.planBase!.shares[k], 1)}%`).join(' · ')} — {mix.planBase.method}
+              {t('{year}년', { year: mix.planBase.year })} {MIX_KEYS.map((k) => `${MIX_LABELS[k]} ${fmt(mix.planBase!.shares[k], 1)}%`).join(' · ')} — {mix.planBase.method}
             </dd>
           </>
         )}
       </dl>
       </details>
       <table className="visually-hidden">
-        <caption>전원믹스 발전량 비중(%)</caption>
+        <caption>{t('전원믹스 발전량 비중(%)')}</caption>
         <thead>
           <tr>
-            <th scope="col">연도</th>
+            <th scope="col">{t('연도')}</th>
             {MIX_KEYS.map((k) => (
               <th key={k} scope="col">
                 {MIX_LABELS[k]}
               </th>
             ))}
-            <th scope="col">구분</th>
+            <th scope="col">{t('구분')}</th>
           </tr>
         </thead>
         <tbody>
@@ -333,7 +346,9 @@ function MixChart({ actual, forecast }: { actual: MixPoint[]; forecast: MixPoint
   const slot = plotW / cols.length;
   const barW = Math.max(6, slot * 0.72);
   const y = linear(0, 100, MIX_H - MM.b, MM.t);
-  const summary = `전원믹스 ${actual[0].year}–${actual[actual.length - 1].year} 실적${forecast.length ? `, 계획 전망 ${forecast.map((p) => p.year).join('·')}` : ''}`;
+  const summary = `${t('전원믹스 {from}–{to} 실적', { from: actual[0].year, to: actual[actual.length - 1].year })}${
+    forecast.length ? t(', 계획 전망 {years}', { years: forecast.map((p) => p.year).join('·') }) : ''
+  }`;
   return (
     <svg className="mai-svg" viewBox={`0 0 ${MIX_W} ${MIX_H}`} role="img" aria-label={summary} data-testid="market-annual-chart-mix">
       {[0, 25, 50, 75, 100].map((t) => (

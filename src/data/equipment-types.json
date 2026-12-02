@@ -1046,6 +1046,9 @@
       "AAA015007"
     ],
     "abbr": "LBS/ASS",
+    "searchAliases": [
+      "switch-disconnector"
+    ],
     "productIds": [
       "P03077",
       "P03078"
@@ -1214,7 +1217,10 @@
       "verifiedBy": "제품맵 운영팀",
       "verifiedAt": "2026-11-18",
       "reviewDue": "2027-05-18"
-    }
+    },
+    "searchAliases": [
+      "metering unit"
+    ]
   },
   {
     "id": "meter",
@@ -1264,7 +1270,11 @@
     "lseCategoryCodes": [
       "AAA016003"
     ],
-    "abbr": "WHM"
+    "abbr": "WHM",
+    "searchAliases": [
+      "energy meter",
+      "kWh meter"
+    ]
   },
   {
     "id": "pf",
@@ -1974,7 +1984,9 @@
     ],
     "searchAliases": [
       "Susol Busway",
-      "GH-P"
+      "GH-P",
+      "busduct",
+      "bus duct"
     ]
   },
   {
@@ -2553,7 +2565,9 @@
       "LPB-2",
       "LPB-3",
       "UL67 Panelboard",
-      "UL67 패널보드"
+      "UL67 패널보드",
+      "distribution board",
+      "DB"
     ]
   },
   {
@@ -2662,7 +2676,9 @@
     ],
     "abbr": "ELCB",
     "searchAliases": [
-      "Metasol ELCB"
+      "Metasol ELCB",
+      "RCCB",
+      "RCD"
     ]
   },
   {
@@ -2848,7 +2864,8 @@
       "MMS-32",
       "MMS-63",
       "MMS-100",
-      "Metasol"
+      "Metasol",
+      "MPCB"
     ]
   },
   {
@@ -3131,7 +3148,9 @@
       "H100",
       "M100",
       "L100",
-      "LSLV"
+      "LSLV",
+      "VFD",
+      "AC drive"
     ]
   },
   {

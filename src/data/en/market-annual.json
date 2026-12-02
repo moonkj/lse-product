@@ -1,0 +1,237 @@
+{
+  "note": "Only official statistics (actuals) and official plans (forecasts) are shown. Forecasts are government plan targets and projections, not in-house forecasts. Base-year values in plan documents use a different scope from EPSIS actuals, so the two may not match.",
+  "indicators": {
+    "consumption": {
+      "label": "Electricity consumption",
+      "desc": "KEPCO electricity sales (energy sold to end users)",
+      "actual": [
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Electricity sales (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        }
+      ],
+      "refs": [
+        {
+          "method": "Source figure — target demand based on summer peak (base demand 145.6 GW − demand management 16.3 GW)",
+          "label": "11th Basic Plan 2038 target demand (peak)"
+        }
+      ],
+      "gapNote": "The 11th Basic Plan does not publish an annual consumption (TWh) forecast, so there is no forecast line. Only the peak demand (GW) forecast is shown for reference."
+    },
+    "generation": {
+      "label": "Power generation",
+      "desc": "Total generation (utilities + commercial self-generation, at generator terminals)",
+      "actual": [
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation (GWh) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        }
+      ],
+      "planBase": {
+        "method": "Source figure — 2023 generation in the plan document (different scope from EPSIS total generation)"
+      },
+      "forecast": [
+        {
+          "method": "Source figure — sum of generation forecasts by source"
+        },
+        {
+          "method": "Source figure — sum of generation forecasts by source"
+        }
+      ]
+    },
+    "capacity": {
+      "label": "Generation capacity",
+      "desc": "Total generation capacity (year-end, rated)",
+      "actual": [
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        },
+        {
+          "method": "Total generation capacity (MW) from source ÷ 1,000, rounded to one decimal (retrieved 2026-11-19)"
+        }
+      ],
+      "planBase": {
+        "method": "Source figure — 2023 capacity in the plan document (year-end, rated; different scope from EPSIS total)"
+      },
+      "forecast": [
+        {
+          "method": "Source figure — sum of capacity forecasts (year-end, rated)"
+        },
+        {
+          "method": "Source figure — sum of capacity forecasts (year-end, rated; includes 4.6 GW carbon-free market and reserved capacity)"
+        }
+      ]
+    },
+    "smp": {
+      "label": "Annual average SMP",
+      "unit": "KRW/kWh",
+      "desc": "Weighted average system marginal price (mainland and Jeju combined)",
+      "actual": [
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        },
+        {
+          "unit": "KRW/kWh",
+          "method": "Source figure — annual weighted average SMP, combined (retrieved 2026-11-19)"
+        }
+      ],
+      "gapNote": "There is no official SMP forecast, so only actuals are shown."
+    }
+  },
+  "mix": {
+    "label": "Power mix",
+    "desc": "Share of generation (%)",
+    "actual": [
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      },
+      {
+        "method": "Shares calculated from generation by source (MWh) — coal = anthracite + bituminous; LNG = gas steam + combined cycle (excluding oil); renewables = utility renewables; other = hydro, district energy, internal combustion, commercial self-generation and the rest (retrieved 2026-11-19)"
+      }
+    ],
+    "planBase": {
+      "method": "Sum of 2023 shares in the plan document — renewables = renewable 8.4 + new energy 1.2; other = 1.4 (different scope from EPSIS actuals)"
+    },
+    "forecast": [
+      {
+        "method": "Sum of source shares — renewables = renewable 18.8 + new energy 2.9; other = clean hydrogen/ammonia 2.4 + other 1.8"
+      },
+      {
+        "method": "Sum of source shares — renewables = renewable 29.2 + new energy 3.8; other = clean hydrogen/ammonia 6.2 + other 5.0"
+      }
+    ]
+  }
+}

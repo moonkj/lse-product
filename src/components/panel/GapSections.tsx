@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { Link } from 'react-router-dom';
 import { isGapCoverage } from '../../lib/labels';
 import { getDiagramModel, layerTitle, type NodeItem } from '../../lib/diagram/model';
@@ -14,7 +15,7 @@ export default function GapSections({ node, onSelect }: { node: NodeItem; onSele
     <>
       <section className="dp-section" aria-labelledby="dp-gap-related">
         <h3 id="dp-gap-related" className="dp-label">
-          이 기기와 연결된 자사 제품
+          {t('이 기기와 연결된 자사 제품')}
         </h3>
         {owned.length > 0 ? (
           <ul className="dp-related">
@@ -27,7 +28,7 @@ export default function GapSections({ node, onSelect }: { node: NodeItem; onSele
                     <span>
                       <strong>{n.node.eq.name}</strong>
                       <span className="dp-muted">
-                        {n.kind === 'signal' ? '신호로 연결' : n.kind === 'alt' ? '택1 연결' : '같은 회로'}
+                        {n.kind === 'signal' ? t('신호로 연결') : n.kind === 'alt' ? t('택1 연결') : t('같은 회로')}
                         {first ? ` · ${first.name}` : ''}
                       </span>
                     </span>
@@ -37,12 +38,12 @@ export default function GapSections({ node, onSelect }: { node: NodeItem; onSele
             })}
           </ul>
         ) : (
-          <p className="dp-muted">계통에서 바로 연결된 보유 기기가 없습니다.</p>
+          <p className="dp-muted">{t('계통에서 바로 연결된 보유 기기가 없습니다.')}</p>
         )}
       </section>
       <section className="dp-section dp-section--divided" aria-labelledby="dp-gap-layer">
         <h3 id="dp-gap-layer" className="dp-label">
-          같은 계층({layerTitle(node.layer)})의 보완 필요 기기
+          {t('같은 계층({layer})의 보완 필요 기기', { layer: layerTitle(node.layer) })}
         </h3>
         <div className="dp-chips">
           {sameLayerGaps.map((n) => (
@@ -58,10 +59,11 @@ export default function GapSections({ node, onSelect }: { node: NodeItem; onSele
           ))}
         </div>
         <p className="dp-muted">
-          전체 {model.nodes.length}종 · 미보유 <b>{c.missing}</b> · 일부 보유 <b>{c.partial}</b> · 계열사 보유 <b>{c.affiliate}</b> · 패널 구성품 <b>{c.sourced}</b>
+          {t('전체 {n}종', { n: model.nodes.length })} · {t('미보유')} <b>{c.missing}</b> · {t('일부 보유')} <b>{c.partial}</b> · {t('계열사 보유')} <b>{c.affiliate}</b> ·{' '}
+          {t('패널 구성품')} <b>{c.sourced}</b>
         </p>
         <Link to="/gap" className="dp-strong-link">
-          라인업 현황에서 전체 보기 →
+          {t('라인업 현황에서 전체 보기 →')}
         </Link>
       </section>
     </>

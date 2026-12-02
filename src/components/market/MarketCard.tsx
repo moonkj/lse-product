@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { useData } from '../../data/load';
 import { feedSourceRef, getMarketData, marketForEquipment } from '../../lib/market/feed';
 import { ddayLabel } from '../../lib/market/parse';
+import { koOriginal } from '../../lib/market/source';
+import { currentLang, t } from '../../lib/i18n';
 import SourceBadge from './SourceBadge';
 import EquipmentSignals from './EquipmentSignals';
 import './MarketCard.css';
@@ -20,7 +22,8 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 function deadlineLabel(deadline: string): string {
   const [d, t] = deadline.split('T');
   const [y, m, day] = d.split('-').map(Number);
-  const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, day)).getUTCDay()];
+  const date = new Date(Date.UTC(y, m - 1, day));
+  const wd = currentLang() === 'en' ? date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) : WEEKDAYS[date.getUTCDay()];
   return `${m}/${day}(${wd}) ${t}`;
 }
 
@@ -68,12 +71,12 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
     >
       <div className="mkt__head">
         <Heading id={headingId} className={variant === 'page' ? undefined : 'dp-label'}>
-          시장 동향
+          {t('시장 동향')}
         </Heading>
         {hasFeed && (
           <span className="mkt__src">
             <SourceBadge source={feedSourceRef(feed)} />
-            <span className="mkt__fetched">수집 {fetchedLabel(feed.fetchedAt)}</span>
+            <span className="mkt__fetched">{t('수집 {at}', { at: fetchedLabel(feed.fetchedAt) })}</span>
           </span>
         )}
       </div>
@@ -81,7 +84,8 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
       {m.openBids.length > 0 && (
         <div className="mkt__block">
           <Sub className="mkt__sub">
-            열린 입찰 공고 <span className="mkt__count">· {m.openBids.length}건</span>
+            {t('열린 입찰 공고')} <span className="mkt__count">· {t('{n}건', { n: m.openBids.length })}</span>
+            {koOriginal() && <span className="mkt__orig">{koOriginal()}</span>}
           </Sub>
           <ul className="mkt__list" data-testid="market-bids">
             {m.openBids.slice(0, MAX_BIDS).map((b) => (
@@ -90,11 +94,11 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
                 <span className="mkt__body">
                   <a href={b.url} target="_blank" rel="noopener noreferrer" className="mkt__title">
                     {b.title}
-                    <span className="visually-hidden">(새 창)</span>
+                    <span className="visually-hidden">{t('(새 창)')}</span>
                   </a>
                   <span className="mkt__meta">
-                    {b.kind}
-                    {b.org && ` · ${b.org}`} · 마감 {deadlineLabel(b.deadline)}
+                    {t(b.kind)}
+                    {b.org && ` · ${b.org}`} · {t('마감 {at}', { at: deadlineLabel(b.deadline) })}
                   </span>
                 </span>
               </li>
@@ -102,7 +106,7 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
           </ul>
           {m.openBids.length > MAX_BIDS && (
             <a href={feed.source.bidsUrl} target="_blank" rel="noopener noreferrer" className="mkt__more">
-              외 {m.openBids.length - MAX_BIDS}건 — 마켓뉴스 입찰 전체 보기 ↗
+              {t('외 {n}건 — 마켓뉴스 입찰 전체 보기', { n: m.openBids.length - MAX_BIDS })} ↗
             </a>
           )}
         </div>
@@ -110,30 +114,33 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
 
       {m.purchase.length > 0 && (
         <p className="mkt__purchase" data-testid="market-purchase">
-          <span className="mkt__k">구매 방식</span>
+          <span className="mkt__k">{t('구매 방식')}</span>
           {m.purchase.map((p, i) => (
             <span key={p.label}>
               {i > 0 && ' · '}
               <a href={p.example.url} target="_blank" rel="noopener noreferrer" title={p.example.title}>
-                {p.label} {p.count}건<span aria-hidden="true"> ↗</span>
-                <span className="visually-hidden">(새 창, 근거 공고)</span>
+                {t(p.label)} {t('{n}건', { n: p.count })}<span aria-hidden="true"> ↗</span>
+                <span className="visually-hidden">{t('(새 창, 근거 공고)')}</span>
               </a>
             </span>
           ))}
-          <span className="mkt__note">공고 제목 표기 기준</span>
+          <span className="mkt__note">{t('공고 제목 표기 기준')}</span>
         </p>
       )}
 
       {m.news.length > 0 && (
         <div className="mkt__block">
-          <Sub className="mkt__sub">관련 뉴스 {m.news.length}건</Sub>
+          <Sub className="mkt__sub">
+            {t('관련 뉴스 {n}건', { n: m.news.length })}
+            {koOriginal() && <span className="mkt__orig">{koOriginal()}</span>}
+          </Sub>
           <ul className="mkt__list" data-testid="market-news">
             {(allNews ? m.news : m.news.slice(0, MAX_NEWS)).map((n) => (
               <li key={n.id} className="mkt__item mkt__item--news">
                 <span className="mkt__body">
                   <a href={n.url} target="_blank" rel="noopener noreferrer" className="mkt__title">
                     {n.title}
-                    <span className="visually-hidden">(새 창)</span>
+                    <span className="visually-hidden">{t('(새 창)')}</span>
                   </a>
                   <span className="mkt__meta">
                     {n.media && `${n.media} · `}
@@ -145,7 +152,7 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
           </ul>
           {m.news.length > MAX_NEWS && (
             <button type="button" className="mkt__more mkt__more--btn" data-testid="market-news-more" aria-expanded={allNews} onClick={() => setAllNews((v) => !v)}>
-              {allNews ? '최근 3건만 보기' : `나머지 ${m.news.length - MAX_NEWS}건 더 보기`}
+              {allNews ? t('최근 3건만 보기') : t('나머지 {n}건 더 보기', { n: m.news.length - MAX_NEWS })}
             </button>
           )}
         </div>
@@ -153,7 +160,7 @@ export default function MarketCard({ equipmentId, variant = 'panel', now }: Mark
 
       {empty && (
         <p className="mkt__empty" data-testid="market-empty">
-          최근 연결된 공고·뉴스 없음
+          {t('최근 연결된 공고·뉴스 없음')}
         </p>
       )}
 

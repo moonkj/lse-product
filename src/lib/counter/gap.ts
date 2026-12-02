@@ -6,20 +6,21 @@
  *  · 같은 계통에서 이어지는 자사 보유 기기 (계통도 연결선 기준) — 같은 현장에 함께 제안
  *  · 개발·조달할 때 확인할 사양 (기기 설명의 '선정 포인트')
  */
-import { getData, type AppData } from '../../data/load';
+import { getData, getSourceData, type AppData } from '../../data/load';
 import type { Coverage } from '../schema';
-import { ADJACENT, ADJACENT_ROLE } from './match';
+import { t, tTable } from '../i18n';
+import { ADJACENT, adjacentRole } from './match';
 
 /** 대응 수준 — 일부 대응 / 다른 경로로 공급 / 개발 중 / 대응 불가 / 사업 범위 밖 */
 export type GapLevel = 'partial' | 'alternative' | 'developing' | 'none' | 'out';
 
-export const GAP_LEVEL_LABEL: Record<GapLevel, string> = {
+export const GAP_LEVEL_LABEL: Record<GapLevel, string> = tTable({
   partial: '일부만 대응',
   alternative: '자사 단품 없음 — 다른 경로로 공급',
   developing: '자사 개발 중 — 아직 판매 전',
   none: '대응 불가 — 조달 또는 개발 필요',
   out: '자사 사업 범위 밖',
-};
+});
 
 const LEVEL_OF: Partial<Record<Coverage, GapLevel>> = {
   partial: 'partial',
@@ -104,7 +105,12 @@ export function gapDetail(eq: string, data: AppData = getData()): GapDetail | un
   if (!e) return undefined;
   const level = LEVEL_OF[e.coverage];
   if (!level) return undefined;
-  const point = (label: string) => e.overview?.points.find((p) => p.label === label)?.text;
+  // 개요 항목은 한국어 원문 이름으로 찾고(영어판은 이름도 영어), 글자는 지금 언어 데이터의 같은 자리에서
+  const srcPoints = (getSourceData().equipmentTypeById.get(eq) ?? e).overview?.points ?? [];
+  const point = (label: string) => {
+    const i = srcPoints.findIndex((p) => p.label === label);
+    return i >= 0 ? e.overview?.points[i]?.text : undefined;
+  };
   const ga = e.gapAssessment;
   const neighbors = neighborsOf(eq, data);
   const products = (e.productIds ?? []).length;
@@ -112,40 +118,46 @@ export function gapDetail(eq: string, data: AppData = getData()): GapDetail | un
   const options: string[] = [];
   switch (e.coverage) {
     case 'partial':
-      reason = e.gapNote ?? '자사 라인업이 이 제품군의 일부 정격·용도만 다룹니다.';
-      options.push(`사양이 보유 범위 안이면 자사 제품${products ? ` ${products}개` : ''}로 대응 — 아래 '사양으로 자사 대응 제품 찾기'에서 확인`);
-      options.push('보유 범위를 벗어나면 조달 또는 개발을 사업부와 검토');
+      reason = e.gapNote ?? t('자사 라인업이 이 제품군의 일부 정격·용도만 다룹니다.');
+      options.push(
+        products
+          ? t("사양이 보유 범위 안이면 자사 제품 {n}개로 대응 — 아래 '사양으로 자사 대응 제품 찾기'에서 확인", { n: products })
+          : t("사양이 보유 범위 안이면 자사 제품으로 대응 — 아래 '사양으로 자사 대응 제품 찾기'에서 확인"),
+      );
+      options.push(t('보유 범위를 벗어나면 조달 또는 개발을 사업부와 검토'));
       break;
     case 'affiliate':
-      reason = e.affiliateName ? `자사는 만들지 않고 계열사 ${e.affiliateName}${iga(e.affiliateName)} 공급하는 제품입니다.` : '자사는 만들지 않고 계열사가 공급하는 제품입니다.';
-      options.push(`계열사${e.affiliateName ? `(${e.affiliateName})` : ''}와 공동 제안`);
-      if (neighbors.length) options.push('이어지는 자사 기기는 자사 제품으로 함께 제안');
+      reason = e.affiliateName
+        ? t('자사는 만들지 않고 계열사 {name}{p} 공급하는 제품입니다.', { name: e.affiliateName, p: iga(e.affiliateName) })
+        : t('자사는 만들지 않고 계열사가 공급하는 제품입니다.');
+      options.push(e.affiliateName ? t('계열사({name})와 공동 제안', { name: e.affiliateName }) : t('계열사와 공동 제안'));
+      if (neighbors.length) options.push(t('이어지는 자사 기기는 자사 제품으로 함께 제안'));
       break;
     case 'sourced':
-      reason = point('패널 구성') ?? '자사 수배전반을 구성할 때 타사 조달품을 넣어 공급합니다.';
-      options.push('자사 수배전반에 넣어 함께 공급 (단품 판매는 아님)');
-      options.push('단품만 경쟁하는 입찰이면 대응이 어려움 — 수배전반 일괄 발주로 유도');
+      reason = point('패널 구성') ?? t('자사 수배전반을 구성할 때 타사 조달품을 넣어 공급합니다.');
+      options.push(t('자사 수배전반에 넣어 함께 공급 (단품 판매는 아님)'));
+      options.push(t('단품만 경쟁하는 입찰이면 대응이 어려움 — 수배전반 일괄 발주로 유도'));
       break;
     case 'developing':
-      reason = e.gapNote ?? '개발 중인 제품으로, 아직 판매 라인업에 없습니다.';
-      options.push('출시 일정과 시제품 사양을 사업부에 확인');
-      options.push('출시 전에는 기존 자사 제품 조합으로 대신할 수 있는지 검토');
+      reason = e.gapNote ?? t('개발 중인 제품으로, 아직 판매 라인업에 없습니다.');
+      options.push(t('출시 일정과 시제품 사양을 사업부에 확인'));
+      options.push(t('출시 전에는 기존 자사 제품 조합으로 대신할 수 있는지 검토'));
       break;
     case 'missing':
-      reason = e.gapNote ?? SUPPLY_TEXT[ga?.supplyMode ?? 'unknown'] ?? SUPPLY_TEXT.unknown;
-      options.push('협력사 제품을 조달해 자사 수배전반·시스템과 함께 일괄 제안');
-      options.push('같은 수요가 반복되면 사업부에 신규 개발 검토 요청');
+      reason = e.gapNote ?? t(SUPPLY_TEXT[ga?.supplyMode ?? 'unknown'] ?? SUPPLY_TEXT.unknown);
+      options.push(t('협력사 제품을 조달해 자사 수배전반·시스템과 함께 일괄 제안'));
+      options.push(t('같은 수요가 반복되면 사업부에 신규 개발 검토 요청'));
       break;
     default: // na
-      reason = '자사가 다루지 않는 제품군입니다 (경쟁 대상 아님).';
-      options.push(neighbors.length ? '함께 쓰는 자사 제품으로 같은 현장에 제안' : '같은 현장의 다른 자사 제품으로 접근');
+      reason = t('자사가 다루지 않는 제품군입니다 (경쟁 대상 아님).');
+      options.push(neighbors.length ? t('함께 쓰는 자사 제품으로 같은 현장에 제안') : t('같은 현장의 다른 자사 제품으로 접근'));
   }
-  if (neighbors.length && e.coverage !== 'na' && e.coverage !== 'affiliate') options.push('같은 계통에 이어지는 자사 기기는 자사 제품으로 함께 제안');
+  if (neighbors.length && e.coverage !== 'na' && e.coverage !== 'affiliate') options.push(t('같은 계통에 이어지는 자사 기기는 자사 제품으로 함께 제안'));
   let basis: string | undefined;
   if (ga) {
     const note = ga.evidence?.[0]?.note;
     const who = [ga.verifiedBy, ga.verifiedAt].filter(Boolean).join(' ');
-    basis = [note, who && `${who} 확인`, ga.confidence !== 'confirmed' ? '추정' : undefined].filter(Boolean).join(' · ');
+    basis = [note, who && t('{who} 확인', { who }), ga.confidence !== 'confirmed' ? t('추정') : undefined].filter(Boolean).join(' · ');
   }
   return {
     eq,
@@ -155,7 +167,7 @@ export function gapDetail(eq: string, data: AppData = getData()): GapDetail | un
     reason,
     options,
     neighbors,
-    neighborRole: e.coverage === 'na' ? ADJACENT_ROLE[eq] : undefined,
+    neighborRole: e.coverage === 'na' ? adjacentRole(eq) : undefined,
     checkSpec: e.coverage === 'na' || e.coverage === 'affiliate' ? undefined : point('선정 포인트'),
     basis: basis || undefined,
   };

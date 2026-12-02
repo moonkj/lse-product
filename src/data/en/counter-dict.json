@@ -1,0 +1,29 @@
+{
+  "competitors": {
+    "hyosung": { "name": "Hyosung Heavy Industries" },
+    "hd": { "name": "HD Hyundai Electric" },
+    "iljin": { "name": "ILJIN Electric" }
+  },
+  "projects": {
+    "datacenter": { "label": "Data center" },
+    "substation": { "label": "Substation" },
+    "grid": { "label": "Transmission & distribution grid" },
+    "renewable": { "label": "Renewables & ESS" },
+    "factory": { "label": "Factory & industrial plant" },
+    "railway": { "label": "Railway" }
+  },
+  "adjacentRole": {
+    "motor": "used together with motors for starting, control and protection",
+    "generator": "used together with generators to connect and transfer their power to the grid",
+    "it-rack": "used together with server racks to distribute power",
+    "emergency-gen": "used together with emergency generators to transfer power",
+    "lighting-outlet": "used together with lighting and outlet circuits to divide and protect them"
+  },
+  "companionRole": {
+    "ess": "used in ESS installations to convert between DC and AC between the batteries and the grid",
+    "motor": "used together with motors for starting, control and protection"
+  },
+  "notInLineup": {
+    "rectifier": { "label": "Rectifier" }
+  }
+}

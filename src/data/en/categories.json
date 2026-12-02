@@ -1,0 +1,585 @@
+{
+  "AAA007002": {
+    "name": "Fast charger",
+    "path": [
+      "EV-CHARGER",
+      "Fast charger"
+    ]
+  },
+  "AAA007003": {
+    "name": "Slow charger",
+    "path": [
+      "EV-CHARGER",
+      "Slow charger"
+    ]
+  },
+  "AAA014": {
+    "name": "Low voltage (LV) devices",
+    "path": [
+      "Low voltage (LV) devices"
+    ]
+  },
+  "AAA014001": {
+    "name": "Air circuit breakers (ACB)",
+    "path": [
+      "Low voltage (LV) devices",
+      "Air circuit breakers (ACB)"
+    ]
+  },
+  "AAA014002": {
+    "name": "Molded case circuit breakers (MCCB)",
+    "path": [
+      "Low voltage (LV) devices",
+      "Molded case circuit breakers (MCCB)"
+    ]
+  },
+  "AAA014003": {
+    "name": "Earth leakage circuit breakers (ELCB)",
+    "path": [
+      "Low voltage (LV) devices",
+      "Earth leakage circuit breakers (ELCB)"
+    ]
+  },
+  "AAA014004": {
+    "name": "Miniature circuit breakers & circuit protectors",
+    "path": [
+      "Low voltage (LV) devices",
+      "Miniature circuit breakers & circuit protectors"
+    ]
+  },
+  "AAA014005": {
+    "name": "Magnetic contactors & overload relays",
+    "path": [
+      "Low voltage (LV) devices",
+      "Magnetic contactors & overload relays"
+    ]
+  },
+  "AAA014006": {
+    "name": "Manual motor starters (MMS)",
+    "path": [
+      "Low voltage (LV) devices",
+      "Manual motor starters (MMS)"
+    ]
+  },
+  "AAA014007": {
+    "name": "Electronic motor protection relays (EMPR)",
+    "path": [
+      "Low voltage (LV) devices",
+      "Electronic motor protection relays (EMPR)"
+    ]
+  },
+  "AAA014008": {
+    "name": "Surge protective devices (SPD)",
+    "path": [
+      "Low voltage (LV) devices",
+      "Surge protective devices (SPD)"
+    ]
+  },
+  "AAA014009": {
+    "name": "Voltage sag compensators (Sag Protector)",
+    "path": [
+      "Low voltage (LV) devices",
+      "Voltage sag compensators (Sag Protector)"
+    ]
+  },
+  "AAA014010": {
+    "name": "Soft starters",
+    "path": [
+      "Low voltage (LV) devices",
+      "Soft starters"
+    ]
+  },
+  "AAA014011": {
+    "name": "Digital metering controllers (DMC)",
+    "path": [
+      "Low voltage (LV) devices",
+      "Digital metering controllers (DMC)"
+    ]
+  },
+  "AAA015": {
+    "name": "Medium voltage (MV) devices",
+    "path": [
+      "Medium voltage (MV) devices"
+    ]
+  },
+  "AAA015001": {
+    "name": "Vacuum circuit breakers (VCB)",
+    "path": [
+      "Medium voltage (MV) devices",
+      "Vacuum circuit breakers (VCB)"
+    ]
+  },
+  "AAA015002": {
+    "name": "Vacuum contactors (VC)",
+    "path": [
+      "Medium voltage (MV) devices",
+      "Vacuum contactors (VC)"
+    ]
+  },
+  "AAA015003": {
+    "name": "Vacuum interrupters (VI)",
+    "path": [
+      "Medium voltage (MV) devices",
+      "Vacuum interrupters (VI)"
+    ]
+  },
+  "AAA015004": {
+    "name": "Current-limiting power fuses (PF)",
+    "path": [
+      "Medium voltage (MV) devices",
+      "Current-limiting power fuses (PF)"
+    ]
+  },
+  "AAA015006": {
+    "name": "Automatic load transfer switches (ALTS)",
+    "path": [
+      "Medium voltage (MV) devices",
+      "Automatic load transfer switches (ALTS)"
+    ]
+  },
+  "AAA015007": {
+    "name": "Load break switches",
+    "path": [
+      "Medium voltage (MV) devices",
+      "Load break switches"
+    ]
+  },
+  "AAA016": {
+    "name": "Protection / measurement / metering devices",
+    "path": [
+      "Protection / measurement / metering devices"
+    ]
+  },
+  "AAA016001": {
+    "name": "Digital protection relays",
+    "path": [
+      "Protection / measurement / metering devices",
+      "Digital protection relays"
+    ]
+  },
+  "AAA016002": {
+    "name": "Digital power meters (Measurement)",
+    "path": [
+      "Protection / measurement / metering devices",
+      "Digital power meters (Measurement)"
+    ]
+  },
+  "AAA016003": {
+    "name": "Energy meters",
+    "path": [
+      "Protection / measurement / metering devices",
+      "Energy meters"
+    ]
+  },
+  "AAA017": {
+    "name": "DC power devices",
+    "path": [
+      "DC power devices"
+    ]
+  },
+  "AAA017001": {
+    "name": "Susol DC air circuit breakers & switches",
+    "path": [
+      "DC power devices",
+      "Susol DC air circuit breakers & switches"
+    ]
+  },
+  "AAA017002": {
+    "name": "Susol DC molded case circuit breakers & switches",
+    "path": [
+      "DC power devices",
+      "Susol DC molded case circuit breakers & switches"
+    ]
+  },
+  "AAA017003": {
+    "name": "DC contactors (MC)",
+    "path": [
+      "DC power devices",
+      "DC contactors (MC)"
+    ]
+  },
+  "AAA017004": {
+    "name": "DC miniature circuit breakers (MCB)",
+    "path": [
+      "DC power devices",
+      "DC miniature circuit breakers (MCB)"
+    ]
+  },
+  "AAA017005": {
+    "name": "DC surge protective devices (SPD)",
+    "path": [
+      "DC power devices",
+      "DC surge protective devices (SPD)"
+    ]
+  },
+  "AAA017006": {
+    "name": "DC relays",
+    "path": [
+      "DC power devices",
+      "DC relays"
+    ]
+  },
+  "AAA018": {
+    "name": "Smart devices",
+    "path": [
+      "Smart devices"
+    ]
+  },
+  "AAA018001": {
+    "name": "Data acquisition units (DAU)",
+    "path": [
+      "Smart devices",
+      "Data acquisition units (DAU)"
+    ]
+  },
+  "AAA018002": {
+    "name": "Digital I/O devices",
+    "path": [
+      "Smart devices",
+      "Digital I/O devices"
+    ]
+  },
+  "AAA018003": {
+    "name": "Feeder meters",
+    "path": [
+      "Smart devices",
+      "Feeder meters"
+    ]
+  },
+  "AAA018004": {
+    "name": "Sensors",
+    "path": [
+      "Smart devices",
+      "Sensors"
+    ]
+  },
+  "AAA018005": {
+    "name": "Displays",
+    "path": [
+      "Smart devices",
+      "Displays"
+    ]
+  },
+  "AAA018006": {
+    "name": "Communication devices",
+    "path": [
+      "Smart devices",
+      "Communication devices"
+    ]
+  },
+  "AAA018007": {
+    "name": "Other smart devices",
+    "path": [
+      "Smart devices",
+      "Other smart devices"
+    ]
+  },
+  "BBB013": {
+    "name": "Automotive",
+    "path": [
+      "Automotive"
+    ]
+  },
+  "BBB007": {
+    "name": "Food & beverage",
+    "path": [
+      "Food & beverage"
+    ]
+  },
+  "BBB014": {
+    "name": "Shipbuilding & marine",
+    "path": [
+      "Shipbuilding & marine"
+    ]
+  },
+  "BBB010": {
+    "name": "Water treatment",
+    "path": [
+      "Water treatment"
+    ]
+  },
+  "BBB011": {
+    "name": "HVAC",
+    "path": [
+      "HVAC"
+    ]
+  },
+  "BBB005": {
+    "name": "LV drives",
+    "path": [
+      "LV drives"
+    ]
+  },
+  "BBB005018": {
+    "path": [
+      "LV drives",
+      "General"
+    ]
+  },
+  "BBB005014": {
+    "path": [
+      "LV drives",
+      "System"
+    ]
+  },
+  "BBB005013": {
+    "path": [
+      "LV drives",
+      "Drive Tool"
+    ]
+  },
+  "BBB006": {
+    "name": "MV drives",
+    "path": [
+      "MV drives"
+    ]
+  },
+  "BBB006001": {
+    "path": [
+      "MV drives",
+      "M1000"
+    ]
+  },
+  "BBB012": {
+    "name": "Energy saving",
+    "path": [
+      "Energy saving"
+    ]
+  },
+  "BBB012001": {
+    "name": "Glass",
+    "path": [
+      "Energy saving",
+      "Glass"
+    ]
+  },
+  "BBB012002": {
+    "name": "Metals",
+    "path": [
+      "Energy saving",
+      "Metals"
+    ]
+  },
+  "BBB012003": {
+    "name": "Buildings",
+    "path": [
+      "Energy saving",
+      "Buildings"
+    ]
+  },
+  "BBB012004": {
+    "name": "Oil refining",
+    "path": [
+      "Energy saving",
+      "Oil refining"
+    ]
+  },
+  "BBB012005": {
+    "name": "Environment",
+    "path": [
+      "Energy saving",
+      "Environment"
+    ]
+  },
+  "BBB012006": {
+    "name": "Paper",
+    "path": [
+      "Energy saving",
+      "Paper"
+    ]
+  },
+  "BBB008": {
+    "name": "Soft starters",
+    "path": [
+      "Soft starters"
+    ]
+  },
+  "BBB008001": {
+    "name": "Low voltage (LV)",
+    "path": [
+      "Soft starters",
+      "Low voltage (LV)"
+    ]
+  },
+  "BBB008002": {
+    "name": "Medium voltage (MV)",
+    "path": [
+      "Soft starters",
+      "Medium voltage (MV)"
+    ]
+  },
+  "BBB001008": {
+    "name": "XGT I/O modules",
+    "path": [
+      "PLC",
+      "XGT I/O modules"
+    ]
+  },
+  "BBB001002": {
+    "name": "XGT special modules",
+    "path": [
+      "PLC",
+      "XGT special modules"
+    ]
+  },
+  "BBB001009": {
+    "name": "XGT communication modules",
+    "path": [
+      "PLC",
+      "XGT communication modules"
+    ]
+  },
+  "BBB001011": {
+    "name": "XGR (redundant PLC)",
+    "path": [
+      "PLC",
+      "XGR (redundant PLC)"
+    ]
+  },
+  "BBB001004": {
+    "name": "XGB basic units",
+    "path": [
+      "PLC",
+      "XGB basic units"
+    ]
+  },
+  "BBB001013": {
+    "name": "XGB I/O modules",
+    "path": [
+      "PLC",
+      "XGB I/O modules"
+    ]
+  },
+  "BBB001014": {
+    "name": "XGB special modules",
+    "path": [
+      "PLC",
+      "XGB special modules"
+    ]
+  },
+  "BBB001015": {
+    "name": "XGB communication modules",
+    "path": [
+      "PLC",
+      "XGB communication modules"
+    ]
+  },
+  "BBB001016": {
+    "name": "XGB option modules",
+    "path": [
+      "PLC",
+      "XGB option modules"
+    ]
+  },
+  "BBB001021": {
+    "name": "Integrated safety",
+    "path": [
+      "PLC",
+      "Integrated safety"
+    ]
+  },
+  "BBB001017": {
+    "name": "XGS (Safety PLC) I/O modules",
+    "path": [
+      "PLC",
+      "XGS (Safety PLC) I/O modules"
+    ]
+  },
+  "BBB001019": {
+    "name": "MASTER-K series (discontinued)",
+    "path": [
+      "PLC",
+      "MASTER-K series (discontinued)"
+    ]
+  },
+  "BBB001020": {
+    "name": "GLOFA-GM series (discontinued)",
+    "path": [
+      "PLC",
+      "GLOFA-GM series (discontinued)"
+    ]
+  },
+  "BBB001018": {
+    "name": "Product list",
+    "path": [
+      "PLC",
+      "Product list"
+    ]
+  },
+  "BBB002001": {
+    "name": "Controllers",
+    "path": [
+      "Servo/Motion",
+      "Controllers"
+    ]
+  },
+  "BBB002002": {
+    "name": "Servo drives",
+    "path": [
+      "Servo/Motion",
+      "Servo drives"
+    ]
+  },
+  "BBB002003": {
+    "name": "Rotary motors",
+    "path": [
+      "Servo/Motion",
+      "Rotary motors"
+    ]
+  },
+  "BBB002007": {
+    "name": "DD motors",
+    "path": [
+      "Servo/Motion",
+      "DD motors"
+    ]
+  },
+  "BBB002004": {
+    "name": "Linear motors",
+    "path": [
+      "Servo/Motion",
+      "Linear motors"
+    ]
+  },
+  "BBB003002": {
+    "name": "Software",
+    "path": [
+      "HMI",
+      "Software"
+    ]
+  },
+  "BBB003004": {
+    "name": "XPC series",
+    "path": [
+      "HMI",
+      "XPC series"
+    ]
+  },
+  "BBB004": {
+    "name": "Planetary gearboxes",
+    "path": [
+      "Planetary gearboxes"
+    ]
+  },
+  "BBB004001": {
+    "name": "General-purpose planetary gearboxes",
+    "path": [
+      "Planetary gearboxes",
+      "General-purpose planetary gearboxes"
+    ]
+  },
+  "BBB004005": {
+    "name": "High-precision planetary gearboxes",
+    "path": [
+      "Planetary gearboxes",
+      "High-precision planetary gearboxes"
+    ]
+  },
+  "BBB009001": {
+    "name": "Backup software",
+    "path": [
+      "SOFTWARE",
+      "Backup software"
+    ]
+  }
+}

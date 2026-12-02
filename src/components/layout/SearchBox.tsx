@@ -7,6 +7,7 @@ import { homeSearchWithNode, type FocusState } from '../../lib/diagram/url';
 import { buildOptionIndex, optionHref } from '../../lib/search';
 import { buildSearchIndexes, rankSearch, type SearchResult as Result } from '../../lib/searchRank';
 import { useAppStore } from '../../store/useAppStore';
+import { t } from '../../lib/i18n';
 import './SearchBox.css';
 
 const SUGGESTIONS = ['VCB', 'ACB', 'MCCB', '보호계전기', '인버터', 'PLC'];
@@ -106,7 +107,7 @@ export default function SearchBox() {
   return (
     <form className="app-header__search search" role="search" onSubmit={(e) => e.preventDefault()}>
       <label htmlFor="global-search" className="visually-hidden">
-        제품·기기 검색
+        {t('제품·기기 검색')}
       </label>
       <svg className="search__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
         <circle cx="11" cy="11" r="7" />
@@ -116,7 +117,7 @@ export default function SearchBox() {
         id="global-search"
         type="search"
         autoComplete="off"
-        placeholder="기기·모델명 검색 (예: VCB, iS7)"
+        placeholder={t('기기·모델명 검색 (예: VCB, iS7)')}
         value={query}
         role="combobox"
         aria-expanded={showPopup && results.length > 0}
@@ -140,7 +141,7 @@ export default function SearchBox() {
       {showPopup && (
         <div className="search__popup">
           {results.length > 0 ? (
-            <ul id={listId} role="listbox" aria-label="검색 결과" className="search__list" data-testid="search-results">
+            <ul id={listId} role="listbox" aria-label={t('검색 결과')} className="search__list" data-testid="search-results">
               {results.map((r, i) => {
                 return (
                   <li
@@ -162,7 +163,7 @@ export default function SearchBox() {
                   >
                     {r.kind === 'equipment' ? (
                       <>
-                        <span className="search__kind">기기</span>
+                        <span className="search__kind">{t('기기')}</span>
                         <span className="search__main">
                           <strong>{abbrShown(r.node.eq) ? `${r.node.eq.abbr} · ` : ''}{r.node.eq.name}</strong>
                           <span className="search__sub">
@@ -172,19 +173,20 @@ export default function SearchBox() {
                       </>
                     ) : r.kind === 'option' ? (
                       <>
-                        <span className="search__kind search__kind--option">옵션</span>
+                        <span className="search__kind search__kind--option">{t('옵션')}</span>
                         <span className="search__main">
                           <strong>
-                            {r.doc.productName} · {r.doc.label}
+                            {r.doc.productName} · {t(r.doc.label)}
                           </strong>
                           <span className="search__sub">
-                            {r.doc.axis ? `${r.doc.axis} 옵션 · ` : ''}정격 열 강조
+                            {r.doc.axis ? `${t('{axis} 옵션', { axis: t(r.doc.axis) })} · ` : ''}
+                            {t('정격 열 강조')}
                           </span>
                         </span>
                       </>
                     ) : (
                       <>
-                        <span className="search__kind search__kind--product">제품</span>
+                        <span className="search__kind search__kind--product">{t('제품')}</span>
                         <span className="search__main">
                           <strong>{r.name}</strong>
                           <span className="search__sub">{r.path}</span>
@@ -197,9 +199,9 @@ export default function SearchBox() {
             </ul>
           ) : (
             <div className="search__empty">
-              <p data-testid="search-empty">“{q}” 에 대한 결과가 없습니다.</p>
+              <p data-testid="search-empty">{t('“{q}” 에 대한 결과가 없습니다.', { q })}</p>
               <div className="search__suggest" data-testid="search-suggestions">
-                <span>이렇게 찾아보세요:</span>
+                <span>{t('이렇게 찾아보세요:')}</span>
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s}
@@ -207,11 +209,11 @@ export default function SearchBox() {
                     className="search__chip"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
-                      setQuery(s);
+                      setQuery(t(s));
                       setActive(0);
                     }}
                   >
-                    {s}
+                    {t(s)}
                   </button>
                 ))}
               </div>
@@ -219,7 +221,7 @@ export default function SearchBox() {
           )}
           {opt.failed && (
             <p className="search__warn" role="status" data-testid="search-specs-failed">
-              모델명 색인을 불러오지 못했습니다. 연결 후 다시 검색해 주세요.
+              {t('모델명 색인을 불러오지 못했습니다. 연결 후 다시 검색해 주세요.')}
             </p>
           )}
         </div>

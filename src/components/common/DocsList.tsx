@@ -1,6 +1,7 @@
 import { DOC_TYPE_LABELS, type Product } from '../../lib/schema';
 import { docsByProductId } from '../../data/load';
 import ExternalLink from './ExternalLink';
+import { langOf, t } from '../../lib/i18n';
 import './DocsList.css';
 
 interface Props {
@@ -26,12 +27,12 @@ export default function DocsList({ product, max, testIdPrefix = 'doc', fallbackL
     return (
       <div className="docs-list docs-list--empty">
         <span className="docs-list__empty-badge" data-testid={`${testIdPrefix}s-empty`}>
-          자료 준비 중
+          {t('자료 준비 중')}
         </span>{' '}
         {entry ? (
-          <ExternalLink href={entry.deepLink}>공식 자료실에서 찾아보기 ↗</ExternalLink>
+          <ExternalLink href={entry.deepLink}>{t('공식 자료실에서 찾아보기')} ↗</ExternalLink>
         ) : fallbackLink ? (
-          <ExternalLink href={product.url}>공식 제품 페이지에서 보기 ↗</ExternalLink>
+          <ExternalLink href={product.url}>{t('공식 제품 페이지에서 보기')} ↗</ExternalLink>
         ) : null}
       </div>
     );
@@ -44,17 +45,17 @@ export default function DocsList({ product, max, testIdPrefix = 'doc', fallbackL
           <li key={d.url}>
             <ExternalLink href={d.url} testId={`${testIdPrefix}-link`} data-doc-type={d.type} className="docs-list__link">
               <span className={`doc-type-badge doc-type-badge--${d.type}`}>{DOC_TYPE_LABELS[d.type]}</span>
-              <span className="docs-list__title">{d.title}</span>
+              <span className="docs-list__title" data-i18n-keep lang={langOf(d.title)}>{d.title}</span>
               {d.lang && d.lang !== 'ko' && <span className="docs-list__meta">{d.lang.toUpperCase()}</span>}
               {d.updatedAt && <span className="docs-list__meta">{d.updatedAt}</span>}
             </ExternalLink>
           </li>
         ))}
       </ul>
-      {shown.length < docs.length && <p className="docs-list__more">외 {docs.length - shown.length}건</p>}
+      {shown.length < docs.length && <p className="docs-list__more">{t('외 {n}건', { n: docs.length - shown.length })}</p>}
       {entry && (
         <p className="docs-list__deeplink">
-          <ExternalLink href={entry.deepLink}>공식 자료실에서 전체 자료 보기 ↗</ExternalLink>
+          <ExternalLink href={entry.deepLink}>{t('공식 자료실에서 전체 자료 보기')} ↗</ExternalLink>
         </p>
       )}
     </div>

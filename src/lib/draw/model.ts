@@ -8,6 +8,7 @@
  * 선은 위(from, 전원 쪽) → 아래(to, 부하 쪽) 방향. 변압기는 from 쪽에 붙으면 2차, to 쪽에 붙으면 1차.
  */
 import { eqLabel } from '../labels';
+import { t } from '../i18n';
 import { getData } from '../../data/load';
 import type { Layer } from '../schema';
 import { RATED_EQ, defaultRating } from './ratings';
@@ -25,7 +26,7 @@ export const VOLTAGES: { id: VoltageId; label: string; kV: number; dc?: boolean 
   { id: 'dc0.8', label: '800V DC', kV: 0.8, dc: true },
 ];
 export const voltageOf = (id: VoltageId | undefined | null) => VOLTAGES.find((v) => v.id === id);
-export const voltageLabel = (id: VoltageId | undefined | null) => voltageOf(id)?.label ?? '전압 없음';
+export const voltageLabel = (id: VoltageId | undefined | null) => voltageOf(id)?.label ?? t('전압 없음');
 /** 같은 계통으로 보는 전압 (380/220V 는 한 계통) */
 export function sameSystem(a: VoltageId, b: VoltageId): boolean {
   if (a === b) return true;
@@ -203,39 +204,39 @@ export interface PanelType {
 export const PANEL_TYPES: PanelType[] = [
   {
     id: 'mv-swgr',
-    label: '특고압 수배전반',
+    get label() { return t('특고압 수배전반'); },
     v: '22.9',
     main: ['vcb'],
     accepts: ['lbs', 'alts', 'la', 'mof', 'vcb', 'protection-relay', 'ct-pt', 'pf', 'vc-vi', 'meter', 'aps'],
     defaults: [{ eq: 'lbs' }, { eq: 'la' }, { eq: 'mof' }, { eq: 'vcb' }, { eq: 'protection-relay' }, { eq: 'ct-pt' }],
-    hint: '22.9kV 수전 — 인입 개폐기·피뢰기·MOF·VCB·보호계전기',
+    get hint() { return t('22.9kV 수전 — 인입 개폐기·피뢰기·MOF·VCB·보호계전기'); },
   },
   {
     id: 'lv-swgr',
-    label: '저압 배전반',
+    get label() { return t('저압 배전반'); },
     v: '0.38',
     main: ['acb'],
     accepts: ['acb', 'mccb', 'busway', 'power-meter', 'spd', 'lv-ats', 'sag-protector', 'capacitor'],
     defaults: [{ eq: 'acb' }, { eq: 'mccb', qty: 4 }, { eq: 'power-meter' }, { eq: 'spd' }],
-    hint: '변압기 2차 380V — 주차단기(ACB)·분기 MCCB·계측기·SPD',
+    get hint() { return t('변압기 2차 380V — 주차단기(ACB)·분기 MCCB·계측기·SPD'); },
   },
   {
     id: 'panelboard',
-    label: '분전반',
+    get label() { return t('분전반'); },
     v: '0.38',
     main: ['branch-mccb', 'mccb'],
     accepts: ['branch-mccb', 'mccb', 'elcb', 'mcb-rcbo', 'spd', 'smart-device'],
     defaults: [{ eq: 'branch-mccb' }, { eq: 'elcb', qty: 6 }, { eq: 'mcb-rcbo', qty: 6 }],
-    hint: '층·구역 380/220V — 분전반 주차단기·누전차단기·MCB',
+    get hint() { return t('층·구역 380/220V — 분전반 주차단기·누전차단기·MCB'); },
   },
   {
     id: 'mcc',
-    label: '전동기 제어반 (MCC)',
+    get label() { return t('전동기 제어반 (MCC)'); },
     v: '0.38',
     main: ['mccb', 'acb'],
     accepts: ['mccb', 'acb', 'mms', 'ms', 'empr', 'lv-drive', 'soft-starter', 'power-meter'],
     defaults: [{ eq: 'mccb' }, { eq: 'mms', qty: 4 }, { eq: 'ms', qty: 4 }, { eq: 'empr', qty: 4 }],
-    hint: '전동기 피더 — 주 MCCB·MMS·전자개폐기·EMPR·인버터',
+    get hint() { return t('전동기 피더 — 주 MCCB·MMS·전자개폐기·EMPR·인버터'); },
   },
 ];
 export const panelTypeById = (id?: string) => PANEL_TYPES.find((p) => p.id === id);
@@ -246,7 +247,7 @@ export const newId = (prefix: string) => `${prefix}${Date.now().toString(36)}${(
 /** 새 상자 만들기 */
 export function makeNode(kind: DNode['kind'], x: number, y: number, eq?: string): DNode {
   const base = { id: newId(kind[0]), kind, x: snap(x), y: snap(y) };
-  if (kind === 'source') return { ...base, v: '22.9', label: '한전 수전' };
+  if (kind === 'source') return { ...base, v: '22.9', label: t('한전 수전') };
   if (kind === 'bus') return { ...base, v: '0.38', w: BUS_W };
   if (kind === 'panel') {
     const pt = panelTypeById(eq) ?? PANEL_TYPES[1];
@@ -255,7 +256,7 @@ export function makeNode(kind: DNode['kind'], x: number, y: number, eq?: string)
     const items = pt.defaults.map((d): PanelItem => {
       const isMain = !mainSeen && pt.main.includes(d.eq);
       if (isMain) mainSeen = true;
-      return { id: newId('i'), eq: d.eq, ...(d.qty && d.qty > 1 ? { qty: d.qty } : {}), ...defaultRating(pt.id, d.eq, isMain), ...(isMain || !RATED_EQ.has(d.eq) ? {} : { name: `회로 ${++branch}` }) };
+      return { id: newId('i'), eq: d.eq, ...(d.qty && d.qty > 1 ? { qty: d.qty } : {}), ...defaultRating(pt.id, d.eq, isMain), ...(isMain || !RATED_EQ.has(d.eq) ? {} : { name: t('회로 {n}', { n: ++branch }) }) };
     });
     return { ...base, eq: pt.id, v: pt.v, items };
   }
@@ -264,7 +265,7 @@ export function makeNode(kind: DNode['kind'], x: number, y: number, eq?: string)
   return { ...base, eq, v: eq ? defaultVoltage(eq) : undefined };
 }
 
-export function emptyDiagram(name = '새 단선도'): Diagram {
+export function emptyDiagram(name = t('새 단선도')): Diagram {
   return { id: newId('d'), name, nodes: [], edges: [], updatedAt: new Date().toISOString() };
 }
 
@@ -278,11 +279,11 @@ export function eqName(id?: string): string {
 
 export function nodeTitle(n: DNode): string {
   if (n.label) return n.label;
-  if (n.kind === 'bus') return `${voltageLabel(n.v)} 모선`;
-  if (n.kind === 'source') return '전원';
-  if (n.kind === 'panel') return panelTypeById(n.eq)?.label ?? '반';
+  if (n.kind === 'bus') return t('{v} 모선', { v: voltageLabel(n.v) });
+  if (n.kind === 'source') return t('전원');
+  if (n.kind === 'panel') return panelTypeById(n.eq)?.label ?? t('반');
   const e = n.eq ? getData().equipmentTypeById.get(n.eq) : undefined;
-  return e?.name ?? '기기';
+  return e?.name ?? t('기기');
 }
 
 /** 선의 '보내는 반' — 선이 반에서 나오면 그 반, 모선에서 나오면 그 모선을 먹이는 반 */

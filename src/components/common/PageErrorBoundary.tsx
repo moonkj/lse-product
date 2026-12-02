@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import ErrorDetails, { errorHeading, isNetworkError } from './ErrorDetails';
+import { t } from '../../lib/i18n';
 import './RootErrorBoundary.css';
 import { canAutoFreshReload, reloadFresh, tryAutoFreshReload } from '../../lib/freshReload';
 
@@ -58,21 +59,21 @@ export default class PageErrorBoundary extends Component<Props, State> {
     if (network && canAutoFreshReload())
       return (
         <p className="app-main__loading" role="status" data-testid="page-fresh-reload">
-          새 버전을 불러오는 중…
+          {t('새 버전을 불러오는 중…')}
         </p>
       );
     return (
       <div role="alert" className="root-error" data-testid="page-error" data-kind={network ? 'network' : undefined}>
         <h1>{errorHeading(error, '이 화면')}</h1>
         <ErrorDetails error={error} />
-        {stillOffline && <p className="root-error__hint">아직 오프라인입니다. 연결되면 다시 눌러 주세요.</p>}
+        {stillOffline && <p className="root-error__hint">{t('아직 오프라인입니다. 연결되면 다시 눌러 주세요.')}</p>}
         <p className="root-error__actions">
           <button type="button" className="root-error__btn root-error__btn--primary" data-testid="page-error-retry" onClick={this.retry}>
-            {network ? '다시 시도' : '새로고침'}
+            {network ? t('다시 시도') : t('새로고침')}
           </button>{' '}
           {/* HashRouter 밖으로 나가지 않도록 a href="#/" 사용 (경계가 라우터 컨텍스트 오류도 잡을 수 있게 Link 미사용) */}
           <a href="#/" className="root-error__btn">
-            계통도로 돌아가기
+            {t('계통도로 돌아가기')}
           </a>
         </p>
       </div>

@@ -9,6 +9,7 @@
 import { feederSource, isTransformer, panelTypeById, voltageOf, type DEdge, type DNode, type Diagram, type PanelItem } from './model';
 import { PF, downstreamKW, isThreePhase } from './load';
 import { recommendCable } from './cable';
+import { t } from '../i18n';
 import { stdAtLeast } from './ratings';
 
 /** 피더로 쓸 수 있는 저압 보호 차단기 */
@@ -255,10 +256,10 @@ export type DFixLike =
 
 /** 전압강하 기준 (%) — 단선도 전체 설정 (KEC 수용가 설비 참고: 저압 수전 조명 3·기타 5, 고압 수전 조명 6·기타 8) */
 export const VDROP_LIMITS: { pct: number; label: string }[] = [
-  { pct: 3, label: '3% (저압 수전 · 조명)' },
-  { pct: 5, label: '5% (저압 수전 · 기타)' },
-  { pct: 6, label: '6% (고압 수전 · 조명)' },
-  { pct: 8, label: '8% (고압 수전 · 기타)' },
+  { pct: 3, get label() { return t('3% (저압 수전 · 조명)'); } },
+  { pct: 5, get label() { return t('5% (저압 수전 · 기타)'); } },
+  { pct: 6, get label() { return t('6% (고압 수전 · 조명)'); } },
+  { pct: 8, get label() { return t('8% (고압 수전 · 기타)'); } },
 ];
 
 export const isLowVoltage = (v?: string) => !!v && (voltageOf(v as never)?.kV ?? 99) < 1 && !voltageOf(v as never)?.dc;
