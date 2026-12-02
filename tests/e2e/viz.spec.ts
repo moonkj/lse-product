@@ -78,6 +78,24 @@ test.describe('비주얼라이제이션', () => {
     await heat.screenshot({ path: SHOT + 'heatmap.png' });
   });
 
+  test('보유율 히트맵: 경쟁사 대비 미대응 표시 (2026-12-02) — 칸에 "경쟁 n", 누르면 경쟁사 제품', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/gap');
+    const heat = tid(page, 'gap-heatmap');
+    await expect(heat).toContainText('경쟁 n');
+    const cell = tid(page, 'gap-heat-L6-system');
+    await expect(tid(page, 'gap-heat-rival-L6-system')).toHaveText(/경쟁 [1-9]/);
+    await expect(cell).toHaveAttribute('aria-label', /경쟁사 대비 미대응/);
+    await cell.click();
+    const detail = tid(page, 'gap-heat-detail');
+    await expect(detail).toContainText('경쟁사 대비 미대응');
+    await expect(tid(page, 'gap-heat-rivals').first()).toContainText('Schneider Electric(Galaxy)');
+    await expect(detail).toContainText('사업부 확인 필요');
+    const axe = await new AxeBuilder({ page }).include('[data-testid="gap-heatmap"]').analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    await heat.screenshot({ path: SHOT + 'heatmap-rival.png' });
+  });
+
   test('시장 신호: 처음엔 켜져 있음, 끄면 사라지고 새로 고쳐도 꺼진 채(사용자가 끈 것만 기억), 다시 켜면 즉시', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.goto('./#/');

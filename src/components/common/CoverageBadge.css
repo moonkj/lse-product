@@ -75,3 +75,9 @@
 .cov-chip--na { background: var(--cov-na-bg); color: var(--cov-na-text); }
 /* chip 안에 badge 를 넣던 기존 기기 페이지 배치 호환 */
 .cov-chip .cov-badge { font-size: inherit; }
+
+/* 모양은 SVG — 글자는 숨김 (2026-12-02 체크·조달 마크가 중앙에서 벗어남) */
+.cov-badge__icon { position: relative; line-height: 1; }
+.cov-badge__svg { display: block; width: 100%; height: 100%; }
+.cov-badge__glyph { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cov-badge--affiliate .cov-badge__svg { display: none; }

@@ -12,12 +12,19 @@ export const MAX_FILE_BYTES = 120 * 1024 * 1024; // 자사 카탈로그는 70MB 
 
 const ext = (name: string) => name.toLowerCase().split('.').pop() ?? '';
 
-export async function readSpecFile(file: File): Promise<string> {
+/** 읽은 글자와 범위 (PDF는 전체 쪽수·읽은 쪽수) */
+export interface FileText {
+  text: string;
+  pages?: number;
+  readPages?: number;
+}
+
+export async function readSpecFile(file: File): Promise<FileText> {
   if (file.size > MAX_FILE_BYTES) throw new Error('파일이 너무 큽니다 (120MB 이하)');
   const e = ext(file.name);
-  if (['txt', 'csv', 'tsv', 'md'].includes(e)) return (await file.text()).replace(/\t/g, ' ');
-  if (e === 'xlsx') return xlsxText(await file.arrayBuffer());
-  if (e === 'docx') return docxText(await file.arrayBuffer());
+  if (['txt', 'csv', 'tsv', 'md'].includes(e)) return { text: (await file.text()).replace(/\t/g, ' ') };
+  if (e === 'xlsx') return { text: await xlsxText(await file.arrayBuffer()) };
+  if (e === 'docx') return { text: await docxText(await file.arrayBuffer()) };
   if (e === 'pdf') return pdfText(await file.arrayBuffer());
   throw new Error('읽을 수 없는 형식입니다 (PDF·Excel(.xlsx)·Word(.docx)·CSV·TXT)');
 }
@@ -98,12 +105,13 @@ async function docxText(buf: ArrayBuffer): Promise<string> {
     .join('\n');
 }
 
-async function pdfText(buf: ArrayBuffer): Promise<string> {
+async function pdfText(buf: ArrayBuffer): Promise<FileText> {
   const pdfjs = await import('pdfjs-dist');
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
   const lines: string[] = [];
-  for (let i = 1; i <= Math.min(doc.numPages, 40); i++) {
+  const readPages = Math.min(doc.numPages, 40);
+  for (let i = 1; i <= readPages; i++) {
     const page = await doc.getPage(i);
     const content = await page.getTextContent();
     // 같은 높이(y)의 글자를 한 줄로 — 표의 한 행이 한 줄이 되게
@@ -126,5 +134,5 @@ async function pdfText(buf: ArrayBuffer): Promise<string> {
           .trim(),
       );
   }
-  return lines.filter(Boolean).join('\n');
+  return { text: lines.filter(Boolean).join('\n'), pages: doc.numPages, readPages };
 }

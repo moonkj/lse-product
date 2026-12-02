@@ -56,3 +56,16 @@ textarea.cnt-spec__input { min-height: 72px; padding: 10px 12px; resize: vertica
 .cnt-spec__read dt { color: var(--color-text-muted); }
 .cnt-spec__read dd { margin: 0; }
 
+
+/* 분석 과정 (2026-12-02) */
+.cnt-spec__trace { margin: 4px 0 12px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-2); font-size: 13px; }
+.cnt-spec__trace > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+.cnt-spec__steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cnt-spec__steps > li { display: flex; flex-direction: column; gap: 4px; }
+.cnt-spec__twrap { overflow-x: auto; }
+.cnt-spec__ttable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cnt-spec__ttable th,
+.cnt-spec__ttable td { padding: 4px 6px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.cnt-spec__ttable tr.is-top td { font-weight: 700; }
+.cnt-spec__tspecs { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+.cnt-spec__tline { display: block; margin-top: 2px; color: var(--color-text-muted); font-size: 12px; word-break: break-all; }

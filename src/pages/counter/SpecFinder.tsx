@@ -8,9 +8,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import CoverageBadge from '../../components/common/CoverageBadge';
 import { useSpecs, SPECS_ERROR_TEXT } from '../../components/compare/useSpecs';
-import { useData } from '../../data/load';
+import { resolveProducts, useData } from '../../data/load';
 import { readSpecFile, SPEC_FILE_ACCEPT } from '../../lib/counter/fileText';
-import { FIELD_LABEL, analyzeSpecText, type FieldCheck, type ItemVerdict, type ProductResult, type SpecAnalysis, type SpecRequest, type SpecSearch } from '../../lib/counter/spec';
+import { FIELD_LABEL, analyzeSpecText, ownFromTitle, type DocTrace, type OwnCatalog, type FieldCheck, type ItemVerdict, type ProductResult, type SpecAnalysis, type SpecRequest, type SpecSearch } from '../../lib/counter/spec';
 import { eqLabel } from '../../lib/labels';
 import './SpecFinder.css';
 
@@ -31,11 +31,13 @@ export default function SpecFinder() {
   const [q, setQ] = useState('');
   // 분석할 글: 직접 쓴 글 또는 파일 글자 (파일 글자는 입력창에 넣지 않음 — 큰 파일이 입력창을 무겁게 해 화면이 멈추던 문제)
   const [source, setSource] = useState<{ text: string; from: 'typed' | 'file'; name?: string } | null>(null);
-  const [file, setFile] = useState<{ name: string; status: 'reading' | 'done' | 'error'; error?: string; lines?: number } | null>(null);
+  const [file, setFile] = useState<{ name: string; status: 'reading' | 'done' | 'error'; error?: string; lines?: number; pages?: number; readPages?: number; chars?: number } | null>(null);
   const [pick, setPick] = useState(0);
   const [drag, setDrag] = useState(false);
   const [analysis, setAnalysis] = useState<SpecAnalysis | null>(null);
   const [busy, setBusy] = useState(false);
+  // 글자 정보가 없는 PDF인데 파일명에 자사 제품명이 있을 때 (2026-12-02)
+  const [titleOwn, setTitleOwn] = useState<OwnCatalog | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // 분석은 '분석 중…'을 먼저 그린 뒤 다음 틱에 (긴 파일에서 화면이 굳어 보이지 않게)
@@ -57,16 +59,29 @@ export default function SpecFinder() {
     setQ(v);
     setFile(null);
     setSource({ text: v, from: 'typed' });
+    setTitleOwn(null);
   };
   const onFile = async (f: File | undefined) => {
     if (!f) return;
     setFile({ name: f.name, status: 'reading' });
+    setTitleOwn(null);
     try {
-      const text = await readSpecFile(f);
-      if (!text.trim()) throw new Error('파일에 글자 정보가 없습니다 — 스캔본이거나 글자를 그림으로 바꾼 PDF라 읽을 수 없습니다. 글자를 선택·복사할 수 있는 PDF나 Excel·Word 파일을 넣어 주세요');
-      setFile({ name: f.name, status: 'done', lines: text.split('\n').length });
+      const { text, pages, readPages } = await readSpecFile(f);
+      const title = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_%]+/g, ' ');
+      if (!text.trim()) {
+        // 스캔·그림 PDF — 사양 숫자는 못 읽지만 파일명에 자사 제품명이 있으면 그 제품을 보여 줌
+        const own = ownFromTitle(title, data);
+        if (own) {
+          setFile({ name: f.name, status: 'done', lines: 0 });
+          setSource(null);
+          setTitleOwn(own);
+          return;
+        }
+        throw new Error('파일에 글자 정보가 없습니다 — 스캔본이거나 글자를 그림으로 바꾼 PDF라 읽을 수 없습니다. 글자를 선택·복사할 수 있는 PDF나 Excel·Word 파일을 넣어 주세요');
+      }
+      setFile({ name: f.name, status: 'done', lines: text.split('\n').length, pages, readPages, chars: text.length });
       setQ('');
-      setSource({ text, from: 'file', name: f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_%]+/g, ' ') });
+      setSource({ text, from: 'file', name: title });
     } catch (e) {
       setFile({ name: f.name, status: 'error', error: e instanceof Error ? e.message : String(e) });
     }
@@ -155,7 +170,7 @@ export default function SpecFinder() {
       <p className="cnt-spec__filehint">PDF · Excel(.xlsx) · Word(.docx) · CSV · TXT — 이 상자에 끌어다 놓아도 됩니다. 스캔 이미지 PDF는 글자를 읽을 수 없습니다.</p>
       {file && (
         <p className={`cnt-spec__filestate cnt-spec__filestate--${file.status}`} role="status" data-testid="spec-file-state">
-          {file.status === 'reading' ? `${file.name} 읽는 중…` : file.status === 'done' ? `파일: ${file.name} (${file.lines?.toLocaleString()}줄) 을(를) 읽었습니다.` : `${file.name}: ${file.error}`}
+          {file.status === 'reading' ? `${file.name} 읽는 중…` : file.status === 'done' ? (titleOwn ? `파일: ${file.name} — 글자 정보가 없는 PDF(스캔·그림)라 파일명으로 판단했습니다.` : `파일: ${file.name} (${file.pages ? `${file.pages}쪽 중 ${file.readPages}쪽, ` : ''}${file.lines?.toLocaleString()}줄 · ${file.chars?.toLocaleString()}자) 을(를) 읽었습니다.`) : `${file.name}: ${file.error}`}
         </p>
       )}
       <div className="cnt-samples" role="group" aria-label="사양 예시">
@@ -176,6 +191,12 @@ export default function SpecFinder() {
         <p className="cnt-muted" role="status" data-testid="spec-busy">
           분석 중…
         </p>
+      )}
+
+      {titleOwn && (
+        <div className="cnt-spec__result" aria-live="polite" data-testid="spec-title-own">
+          <OwnCatalogBlock own={titleOwn} note={`파일명에 자사 제품명(${titleOwn.key.toUpperCase()})이 있어 자사 ${titleOwn.eq.name} 자료로 보입니다. 글자를 읽을 수 없는 PDF라 사양 숫자는 비교하지 못했습니다 — 사양을 비교하려면 글자를 선택할 수 있는 카탈로그 PDF를 넣거나 사양을 직접 입력해 주세요.`} />
+        </div>
       )}
 
       {analysis && items && !busy && (
@@ -251,14 +272,133 @@ export default function SpecFinder() {
               <h3 className="cnt-spec__detailh">선택한 항목: {cur?.line}</h3>
             </>
           )}
-          {cur && <SpecDetail s={cur.search} verdict={cur.verdict} />}
+          {analysis.mode === 'document' && analysis.trace && <TraceBlock trace={analysis.trace} lineCount={analysis.lineCount} file={file} />}
+          {cur && <SpecDetail s={cur.search} verdict={cur.verdict} own={analysis.mode === 'document' ? analysis.own : undefined} />}
         </div>
       )}
     </section>
   );
 }
 
-function SpecDetail({ s, verdict }: { s: SpecSearch; verdict: ItemVerdict }) {
+/** 문서 분석 과정 — 무엇을 읽고 어떻게 판단했는지 (2026-12-02 사용자: 상세 분석 없이 바로 판단하는 것 같음) */
+function TraceBlock({ trace, lineCount, file }: { trace: DocTrace; lineCount: number; file: { pages?: number; readPages?: number; chars?: number } | null }) {
+  const top = trace.candidates[0];
+  const no = (n: number) => ['①', '②', '③', '④', '⑤'][n];
+  const hasModels = trace.models.length > 0;
+  return (
+    <details className="cnt-spec__trace" open data-testid="spec-trace">
+      <summary>분석 과정 — 무엇을 읽고 어떻게 판단했는지</summary>
+      <ol className="cnt-spec__steps">
+        <li>
+          <b>① 읽은 범위</b>
+          <span>
+            {file?.pages ? `${file.pages}쪽 중 앞 ${file.readPages}쪽 · ` : ''}
+            {lineCount.toLocaleString()}줄{file?.chars ? ` · ${file.chars.toLocaleString()}자` : ''}. 제품 종류와 사양 숫자가 함께 있는 줄이 적어 견적 목록이 아니라 사양서·카탈로그 한 부로 봤습니다.
+          </span>
+        </li>
+        <li>
+          <b>② 제품 종류 후보</b>
+          {trace.candidates.length === 0 ? (
+            <span>찾은 제품 종류가 없습니다.</span>
+          ) : (
+            <div className="cnt-spec__twrap">
+              <table className="cnt-spec__ttable" data-testid="spec-trace-cands">
+                <thead>
+                  <tr>
+                    <th scope="col">후보</th>
+                    <th scope="col">점수</th>
+                    <th scope="col">근거</th>
+                    <th scope="col">찾은 말</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trace.candidates.map((c, i) => (
+                    <tr key={c.eq.id} className={i === 0 ? 'is-top' : undefined}>
+                      <td>
+                        {i === 0 ? '▶ ' : ''}
+                        {eqLabel(c.eq)} <CoverageBadge coverage={c.eq.coverage} variant="icon" />
+                      </td>
+                      <td>{c.score.toLocaleString()}</td>
+                      <td>
+                        {c.via.join(' · ')}
+                        {c.lines ? ` (${c.lines}줄)` : ''}
+                      </td>
+                      <td>{c.terms.map((t) => `'${t}'`).join(', ') || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <span className="cnt-muted">
+            점수: 파일명의 자사 제품명 300 · 표지의 자사 제품명 100 · 파일명의 제품 종류 30 · 표지(앞 10줄) 한 줄 3 · 본문 한 줄 1.
+            {top ? ` 가장 높은 ${top.eq.name}을(를) 주 제품으로 골랐습니다.` : ''}
+          </span>
+        </li>
+        {hasModels && (
+          <li>
+            <b>③ 문서에서 찾은 자사 제품명</b>
+            <span data-testid="spec-trace-models">{trace.models.map((m) => `${m.name} (${m.where})`).join(' · ')}</span>
+          </li>
+        )}
+        <li>
+          <b>{no(hasModels ? 3 : 2)} 읽은 사양</b>
+          {trace.specs.length === 0 ? (
+            <span>비교할 사양 숫자를 찾지 못했습니다.</span>
+          ) : (
+            <ul className="cnt-spec__tspecs" data-testid="spec-trace-specs">
+              {trace.specs.map((sp) => (
+                <li key={sp.field}>
+                  <b>
+                    {FIELD_LABEL[sp.field]} {sp.text}
+                  </b>{' '}
+                  <span className="cnt-muted">
+                    ({sp.rated ? '정격 표기 줄의 최대값' : '문서 최대값'} · 문서에서 읽은 값 {sp.count}개, {sp.min}~{sp.text})
+                  </span>
+                  {sp.line && <q className="cnt-spec__tline">{sp.line.length > 120 ? `${sp.line.slice(0, 120)}…` : sp.line}</q>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {trace.skipped > 0 && <span className="cnt-muted">시험·절연·주파수·온도처럼 정격이 아닌 숫자가 있는 {trace.skipped}줄은 뺐습니다.</span>}
+        </li>
+        <li>
+          <b>{no(hasModels ? 4 : 3)} 자사 자료 여부</b>
+          <span>
+            {trace.ownSignals.length
+              ? `${trace.ownSignals.join(' · ')} — 자사 카탈로그·매뉴얼 판단 근거`
+              : '자사 제품명·회사명을 찾지 못해 경쟁사·고객 사양으로 보고 자사 제품 사양과 비교했습니다.'}
+          </span>
+        </li>
+      </ol>
+    </details>
+  );
+}
+
+/** 자사 카탈로그·매뉴얼 — 그 자사 제품이 곧 대응 제품 */
+function OwnCatalogBlock({ own, note }: { own: OwnCatalog; note: string }) {
+  return (
+    <div className="cnt-spec__verdict cnt-spec__verdict--ok" role="status" data-testid="spec-own">
+      <b>
+        자사 제품 자료로 판단 — 자사 대응 제품 {own.products.length}개 ({eqLabel(own.eq)})
+      </b>
+      <span>{note}</span>
+      <ul className="cnt-products" aria-label="자사 대응 제품">
+        {own.products.slice(0, 12).map((p) => (
+          <li key={p.id}>
+            <Link to={`/product/${encodeURIComponent(p.id)}`} className="cnt-product" data-testid="spec-own-product">
+              {p.name}
+            </Link>
+          </li>
+        ))}
+        {own.products.length > 12 && <li className="cnt-muted">외 {own.products.length - 12}개</li>}
+      </ul>
+    </div>
+  );
+}
+
+function SpecDetail({ s, verdict, own }: { s: SpecSearch; verdict: ItemVerdict; own?: OwnCatalog }) {
+  const data = useData();
   if (s.notInLineup.length > 0) return <NotInLineupDetail s={s} />;
   const ok = s.results.filter((r) => r.verdict === 'ok');
   const unknown = s.results.filter((r) => r.verdict === 'unknown');
@@ -286,7 +426,12 @@ function SpecDetail({ s, verdict }: { s: SpecSearch; verdict: ItemVerdict }) {
         <dt>읽은 사양</dt>
         <dd>{s.requests.map((r) => `${FIELD_LABEL[r.field]} ${r.text}`).join(' · ')}</dd>
       </dl>
-      {verdict === 'dev' ? (
+      {own ? (
+        <OwnCatalogBlock
+          own={own}
+          note={`${own.by === 'brand' ? `문서 앞쪽에 자사 회사명(${own.key})이 있고 주 제품이 자사 보유 제품군(${own.eq.name})이라` : `파일명·표지에 자사 제품명(${own.key.toUpperCase()})이 있어`} 자사 카탈로그·매뉴얼로 봤습니다.${own.named ? '' : ` 문서에 나온 개별 모델명을 찾지 못해 ${own.eq.name}의 자사 제품 전체를 보여 줍니다.`} 아래 사양 비교는 문서에 나온 최대 정격을 등록된 개별 모델과 맞춰 본 참고입니다.`}
+        />
+      ) : verdict === 'dev' ? (
         <div className="cnt-spec__verdict cnt-spec__verdict--dev" role="status" data-testid="spec-dev-needed">
           <b>현재 자사 라인업으로는 이 사양에 대응할 수 없습니다 — 개발이 필요합니다.</b>
           <span>
@@ -320,10 +465,27 @@ function SpecDetail({ s, verdict }: { s: SpecSearch; verdict: ItemVerdict }) {
           </span>
         </div>
       )}
+      {!own && s.results.length === 0 && verdict !== 'dev' && s.equipment.some((e) => e.coverage === 'owned' || e.coverage === 'partial') && (
+        <div className="cnt-spec__group" data-testid="spec-family">
+          <h3>이 제품군의 자사 제품 — 정격을 직접 확인해 보세요</h3>
+          <ul className="cnt-products">
+            {s.equipment
+              .flatMap((e) => resolveProducts(e, data))
+              .slice(0, 12)
+              .map((p) => (
+                <li key={p.id}>
+                  <Link to={`/product/${encodeURIComponent(p.id)}`} className="cnt-product">
+                    {p.name}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
       {[
         { id: 'ok', title: '대응 가능', items: ok },
         { id: 'unknown', title: '확인 필요 (정격표에 해당 항목 없음)', items: unknown },
-        { id: 'fail', title: '사양 미충족', items: fail },
+        { id: 'fail', title: own ? '등록 모델과 문서 최대 정격 비교 (참고)' : '사양 미충족', items: fail },
       ]
         .filter((g) => g.items.length > 0)
         .map((g) => (

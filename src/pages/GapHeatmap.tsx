@@ -10,6 +10,7 @@ import CoverageBadge from '../components/common/CoverageBadge';
 import { resolveProducts } from '../data/load';
 import { COVERAGE_LABELS } from '../lib/labels';
 import { CATEGORY_LABELS, eqLabel, isMainLayer } from '../lib/labels';
+import { RIVAL_BASIS, rivalsOf } from '../lib/counter/rivals';
 import { LAYERS, LAYER_LABELS, type EquipmentCategory, type EquipmentType, type Layer } from '../lib/schema';
 
 const CATS = Object.keys(CATEGORY_LABELS) as EquipmentCategory[];
@@ -24,12 +25,14 @@ export function heatColor(r: number): string {
 
 export default function GapHeatmap({ equipment, onPick, active }: { equipment: readonly EquipmentType[]; onPick: (l: Layer) => void; active: Layer | null }) {
   const grid = useMemo(() => {
-    const m = new Map<string, { owned: number; total: number; names: string[]; items: EquipmentType[] }>();
+    const m = new Map<string, { owned: number; total: number; names: string[]; items: EquipmentType[]; rival: number }>();
     for (const e of equipment) {
       if (e.coverage === 'na') continue;
       const k = `${e.layer}|${e.category}`;
-      const c = m.get(k) ?? { owned: 0, total: 0, names: [], items: [] };
+      const c = m.get(k) ?? { owned: 0, total: 0, names: [], items: [], rival: 0 };
       c.items.push(e);
+      // 경쟁사는 공급하는데 자사는 대응 못 하는(일부만 하는) 기기 수 (2026-12-02)
+      if (rivalsOf(e.id).length > 0) c.rival += 1;
       c.total += 1;
       c.owned += e.coverage === 'owned' ? 1 : e.coverage === 'partial' ? 0.5 : 0;
       c.names.push(`${e.abbr ?? e.name}(${e.coverage === 'owned' ? '보유' : e.coverage === 'partial' ? '일부' : '보완'})`);
@@ -45,7 +48,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
     <section className="pg-card gx-card" aria-labelledby="gx-heat-h" data-testid="gap-heatmap">
       <div className="gx-card__head">
         <h2 id="gx-heat-h">보유율 히트맵</h2>
-        <p className="gx-card__hint">계층 × 기기 범주. 칸 = 보유 / 전체(일부 보유는 절반). 칸을 누르면 바로 아래에 그 칸의 보유 제품과 보유가 필요한 기기가 나옵니다.</p>
+        <p className="gx-card__hint">계층 × 기기 범주. 칸 = 보유 / 전체(일부 보유는 절반). <b className="gx-heat__rival-key">경쟁 n</b> = 경쟁사는 공급하는데 자사는 대응하지 못하는 기기 수. 칸을 누르면 바로 아래에 그 칸의 보유 제품과 보유가 필요한 기기, 경쟁사 제품이 나옵니다.</p>
       </div>
       <div className="gx-heat__wrap">
         <table className="gx-heat">
@@ -74,7 +77,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
                     <td key={c}>
                       <button
                         type="button"
-                        className={`gx-heat__cell${on ? ' is-picked' : ''}`}
+                        className={`gx-heat__cell${on ? ' is-picked' : ''}${v.rival ? ' has-rival' : ''}`}
                         aria-pressed={on}
                         style={{ background: heatColor(r), color: r > 0.28 && r < 0.82 ? '#1a1a1a' : '#fff', textShadow: r > 0.28 && r < 0.82 ? 'none' : undefined }}
                         title={v.names.join(', ')}
@@ -82,11 +85,17 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
                           setPicked(on ? null : { l, c });
                           if (!on) onPick(l);
                         }}
-                        aria-label={`${Math.round(r * 100)}% ${v.total}종 — ${LAYER_LABELS[l]} ${CATEGORY_LABELS[c]}: ${v.names.join(', ')}`}
+                        aria-label={`${Math.round(r * 100)}% ${v.total}종${v.rival ? `, 경쟁사 대비 미대응 ${v.rival}종` : ''} — ${LAYER_LABELS[l]} ${CATEGORY_LABELS[c]}: ${v.names.join(', ')}`}
                         data-testid={`gap-heat-${l}-${c}`}
                       >
                         {Math.round(r * 100)}%<small>{v.total}종</small>
                       </button>
+                      {/* 버튼 밖 표식 — 화면 읽기는 버튼 이름에 포함 */}
+                      {v.rival > 0 && (
+                        <span className="gx-heat__rival" aria-hidden="true" data-testid={`gap-heat-rival-${l}-${c}`}>
+                          경쟁 {v.rival}
+                        </span>
+                      )}
                     </td>
                   );
                 })}
@@ -109,6 +118,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
 function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: EquipmentCategory; items: EquipmentType[]; ratio: number; onClose: () => void }) {
   const owned = items.filter((e) => e.coverage === 'owned' || e.coverage === 'partial');
   const need = items.filter((e) => e.coverage !== 'owned');
+  const rivalCount = need.filter((e) => rivalsOf(e.id).length > 0).length;
   return (
     <div className="gx-heat__detail" data-testid="gap-heat-detail" role="region" aria-label={`${LAYER_LABELS[layer]} ${CATEGORY_LABELS[cat]} 상세`}>
       <div className="gx-heat__detail-head">
@@ -146,7 +156,10 @@ function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: 
           )}
         </section>
         <section>
-          <h4>보유가 필요한 기기 <small>{need.length}종</small></h4>
+          <h4>
+            보유가 필요한 기기 <small>{need.length}종</small>
+            {rivalCount > 0 && <span className="gx-heat__rival gx-heat__rival--inline">경쟁사 대비 미대응 {rivalCount}</span>}
+          </h4>
           {need.length === 0 ? (
             <p className="gx-heat__none">모두 보유</p>
           ) : (
@@ -155,12 +168,18 @@ function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: 
                 <li key={e.id}>
                   <Link to={`/equipment/${e.id}`}>{eqLabel(e)}</Link> <CoverageBadge coverage={e.coverage} />
                   <span className="gx-heat__products">{e.coverage === 'partial' ? '라인업 일부만 보유 — 나머지 보완 필요' : `${COVERAGE_LABELS[e.coverage]} — 자사 제품 확보 필요`}</span>
+                  {rivalsOf(e.id).length > 0 && (
+                    <span className="gx-heat__rivals" data-testid="gap-heat-rivals">
+                      경쟁사 공급: {rivalsOf(e.id).map((x) => `${x.name}(${x.series})`).join(' · ')}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
           )}
         </section>
       </div>
+      {rivalCount > 0 && <p className="gx-heat__basis">경쟁사 제품: {RIVAL_BASIS}</p>}
     </div>
   );
 }

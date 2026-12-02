@@ -67,6 +67,39 @@ test.describe('사양으로 자사 대응 제품 찾기', () => {
     await expect(page.getByTestId('spec-input')).toHaveValue('');
   });
 
+  // 2026-12-02 사용자: 자사 카탈로그를 넣었는데 대응 제품 없다고 나옴 · PDF를 넣으면 상세 분석 없이 바로 판단하는 것 같음
+  test('자사 카탈로그 PDF → 분석 과정(읽은 범위·후보 순위·사양과 읽은 줄·자사 자료 근거) + 자사 대응 제품', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/counter');
+    await page.getByTestId('spec-file').setInputFiles('tests/fixtures/spec/[Susol_ACB]_Catalog_EN_2026.pdf');
+    await expect(page.getByTestId('spec-file-state')).toContainText('1쪽 중 1쪽');
+    const trace = page.getByTestId('spec-trace');
+    await expect(trace).toBeVisible();
+    await expect(trace).toContainText('읽은 범위');
+    await expect(page.getByTestId('spec-trace-cands').locator('tbody tr').first()).toContainText('기중차단기');
+    await expect(page.getByTestId('spec-trace-cands')).toContainText('파일명 자사 제품명');
+    await expect(page.getByTestId('spec-trace-specs')).toContainText('정격전류 6300A');
+    await expect(page.getByTestId('spec-trace-specs')).toContainText('Rated current In 6300A');
+    await expect(trace).toContainText('정격이 아닌 숫자가 있는 1줄');
+    await expect(trace).toContainText('ls-electric.com');
+    const own = page.getByTestId('spec-own');
+    await expect(own).toContainText('자사 대응 제품');
+    await expect(own.getByTestId('spec-own-product').first()).toBeVisible();
+    const axe = await new AxeBuilder({ page }).include('[data-testid="spec-finder"]').analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    await page.getByTestId('spec-finder').screenshot({ path: SHOT + 'spec-trace.png' });
+  });
+
+  test('글자 없는 PDF(스캔·그림) → 파일명의 자사 제품명(GIMAC-B)으로 대응 제품 표시', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/counter');
+    await page.getByTestId('spec-file').setInputFiles('tests/fixtures/spec/[GIMAC-B MAIN]_Manual_EN_202206.pdf');
+    await expect(page.getByTestId('spec-file-state')).toContainText('파일명으로 판단');
+    const own = page.getByTestId('spec-title-own');
+    await expect(own).toContainText('GIMAC-B');
+    await expect(own).toContainText('사양 숫자는 비교하지 못했습니다');
+  });
+
   test('분석 방법 안내와 읽은 내용(제품 종류·찾은 말·사양)이 보임', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('./#/counter');

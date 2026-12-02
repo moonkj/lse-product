@@ -1,7 +1,7 @@
 /** 경쟁 대응 — 사양으로 자사 대응 제품 찾기 (2026-12-01) */
 import { describe, expect, it } from 'vitest';
 import { getData, loadSpecs } from '../../../src/data/load';
-import { parseSpecs, searchBySpec } from '../../../src/lib/counter/spec';
+import { analyzeSpecText, ownFromTitle, parseSpecs, searchBySpec } from '../../../src/lib/counter/spec';
 
 describe('parseSpecs', () => {
   it('A·AF·kA·kV·P·kW·kVA·mA 를 구분해 읽음', () => {
@@ -86,3 +86,32 @@ describe('정류기 — 철도 직류 전력설비는 자사 공급 (공식 제�
   });
 });
 
+
+// 2026-12-02 사용자: 자사 카탈로그를 넣었는데 대응 제품이 없다고 나옴 → 자사 카탈로그·매뉴얼이면 그 자사 제품이 대응 제품
+describe('자사 카탈로그·매뉴얼 판단', () => {
+  const body = (n: number) => Array.from({ length: n }, (_, i) => `Section ${i + 1} general description of the product family and accessories`).join('\n');
+  it('파일명에 자사 제품명 → 대응 가능 + 그 제품', async () => {
+    const specs = await loadSpecs();
+    const text = ['Air Circuit Breaker', 'Rated current 8000A', 'Breaking capacity 150kA', body(90)].join('\n');
+    const a = analyzeSpecText(text, specs, getData(), { title: '[Susol ACB] Catalog EN 202301' });
+    expect(a.mode).toBe('document');
+    expect(a.own?.by).toBe('name');
+    expect(a.own?.eq.id).toBe('acb');
+    expect(a.own!.products.length).toBeGreaterThan(0);
+    expect(a.items[0].verdict).toBe('ok');
+  });
+  it('제품명 없이 자사 누리집 주소 → 자사 자료(brand), 한 번 언급(동등 이상)은 아님', async () => {
+    const specs = await loadSpecs();
+    const doc = ['Air Circuit Breaker catalog', 'Rated current 8000A 150kA', body(90)].join('\n');
+    const own = analyzeSpecText(`${doc}\nwww.ls-electric.com`, specs, getData(), { title: 'catalog' });
+    expect(own.own?.by).toBe('brand');
+    expect(own.items[0].verdict).toBe('ok');
+    const other = analyzeSpecText(`${doc}\nLS ELECTRIC 동등 이상`, specs, getData(), { title: '입찰 사양서' });
+    expect(other.own).toBeUndefined();
+  });
+  it('글자 없는 PDF: 파일명으로 자사 제품 (GIMAC-B 매뉴얼 → GIMAC-B), 자사 제품명이 없으면 없음', () => {
+    const o = ownFromTitle('[GIMAC-B MAIN] Manual EN 202206', getData());
+    expect(o?.products.map((p) => p.name).join(',')).toContain('GIMAC-B');
+    expect(ownFromTitle('scan 20261201', getData())).toBeUndefined();
+  });
+});
