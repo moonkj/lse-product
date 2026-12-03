@@ -595,7 +595,7 @@ export default function AdminPage() {
       </header>
 
       {view === 'mgmt' ? (
-        <MgmtEditor onPublish={(files) => setPublishFiles(files)} />
+        <MgmtEditor />
       ) : view === 'features' ? (
         <FeatureSettings onPublish={(files) => setPublishFiles(files)} />
       ) : view === 'specs' ? (

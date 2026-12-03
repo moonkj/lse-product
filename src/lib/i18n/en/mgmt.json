@@ -61,5 +61,7 @@
   "관련 자료": "Related documents",
   "이 기기 종류의 신규 기기·개발 과제 {n}": "New devices & development projects in this equipment type ({n})",
   "신규 기기": "New device",
-  "개발 과제": "Development project"
+  "개발 과제": "Development project",
+  "담당자 수정": "Owner edit",
+  "관리자에게 받은 수정 코드로 맡은 항목을 직접 고칩니다": "Edit your assigned items with the edit code from the admin"
 }

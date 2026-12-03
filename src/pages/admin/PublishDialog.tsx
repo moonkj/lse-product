@@ -8,15 +8,21 @@ interface Props {
   defaultMessage: string;
   onClose: () => void;
   onDone?: (r: Extract<PublishResult, { ok: true }>) => void;
+  /** 직접 보내기 (담당·일정: 바뀐 항목만 암호화해 /api/mgmt/publish) — 없으면 files 를 /api/admin/publish 로 */
+  send?: (password: string, message: string) => Promise<PublishResult>;
+  /** 비밀번호 칸 이름 (제품 담당자는 '수정 코드') */
+  passwordLabel?: string;
+  initialPassword?: string;
+  hideMessage?: boolean;
 }
 
 /**
  * "사이트에 반영" 확인 창 — 관리자 비밀번호 + 변경 요약을 받아 저장소에 커밋한다 (2026-11-23 사용자: 관리자 탭에서 제품맵 수정이 바로 반영돼야 함).
  * 비밀번호는 이 창이 닫히면 버린다 (저장하지 않음).
  */
-export default function PublishDialog({ files, defaultMessage, onClose, onDone }: Props) {
+export default function PublishDialog({ files, defaultMessage, onClose, onDone, send, passwordLabel = '관리자 비밀번호', initialPassword = '', hideMessage = false }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(initialPassword);
   const [message, setMessage] = useState(defaultMessage);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PublishResult | null>(null);
@@ -31,7 +37,7 @@ export default function PublishDialog({ files, defaultMessage, onClose, onDone }
     e.preventDefault();
     if (!password || busy) return;
     setBusy(true);
-    const r = await publishFiles(files, password, message);
+    const r = send ? await send(password, message) : await publishFiles(files, password, message);
     setBusy(false);
     setResult(r);
     if (r.ok) {
@@ -48,9 +54,7 @@ export default function PublishDialog({ files, defaultMessage, onClose, onDone }
         </h2>
         {result?.ok ? (
           <div className="apub__done" role="status" data-testid="admin-publish-done">
-            <p>
-              반영을 요청했습니다. 약 {PUBLISH_ETA_MIN}분 뒤 모든 사용자 화면에 보입니다.
-            </p>
+            <p>반영을 요청했습니다. 약 {PUBLISH_ETA_MIN}분 뒤 모든 사용자 화면에 보입니다.</p>
             <p>
               <a href={result.url} target="_blank" rel="noreferrer">
                 변경 기록 보기 ↗
@@ -67,12 +71,14 @@ export default function PublishDialog({ files, defaultMessage, onClose, onDone }
             <p className="apub__files">
               반영할 파일: <strong>{names.join(', ')}</strong>
             </p>
+            {!hideMessage && (
+              <label className="apub__field">
+                <span>변경 요약</span>
+                <input type="text" value={message} maxLength={200} onChange={(e) => setMessage(e.target.value)} data-testid="admin-publish-message" />
+              </label>
+            )}
             <label className="apub__field">
-              <span>변경 요약</span>
-              <input type="text" value={message} maxLength={200} onChange={(e) => setMessage(e.target.value)} data-testid="admin-publish-message" />
-            </label>
-            <label className="apub__field">
-              <span>관리자 비밀번호</span>
+              <span>{passwordLabel}</span>
               <input
                 type="password"
                 value={password}

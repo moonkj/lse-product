@@ -8,7 +8,8 @@
  */
 import { z } from 'zod';
 import { create } from 'zustand';
-import { decryptJson, type EncFile } from './crypto';
+import type { AnyEncFile } from './crypto';
+import { decryptAny } from './parts';
 
 export const PersonSchema = z.object({
   name: z.string().min(1),
@@ -27,13 +28,22 @@ export const MilestoneSchema = z.object({
   /** 예: 개발 착수, 시제품, 인증·시험, 양산·출시 */
   label: z.string().min(1),
   /** 목표 시기 YYYY-MM 또는 YYYY-MM-DD */
-  date: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/).optional(),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}(-\d{2})?$/)
+    .optional(),
   status: z.enum(MILESTONE_STATUS),
   /** 실제 완료일 */
-  doneAt: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/).optional(),
+  doneAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}(-\d{2})?$/)
+    .optional(),
   note: z.string().optional(),
   /** 시작 시기 (2026-12-04 상세 입력) */
-  start: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/).optional(),
+  start: z
+    .string()
+    .regex(/^\d{4}-\d{2}(-\d{2})?$/)
+    .optional(),
   /** 이 단계 담당자 */
   owner: z.string().optional(),
   /** 진행률 0~100 */
@@ -114,6 +124,8 @@ export const MgmtEntrySchema = z.object({
   links: z.array(LinkSchema).default([]),
   updatedAt: z.string().optional(),
   updatedBy: z.string().optional(),
+  /** 이 항목을 고칠 수 있는 제품 담당자 id (파일의 평문 editors 표가 원본 — 열 때 채움) */
+  editorIds: z.array(z.string()).optional(),
 });
 export type MgmtEntry = z.infer<typeof MgmtEntrySchema>;
 
@@ -132,15 +144,20 @@ export const CustomItemSchema = MgmtEntrySchema.extend({
 });
 export type CustomItem = z.infer<typeof CustomItemSchema>;
 
+/** 제품 담당자 (2026-12-04 사용자: 관리자도 되고 제품 담당자도 수정) — 관리자가 만들고 '수정 코드'를 전달. 이름은 암호화된 부분에만 */
+export const EditorSchema = z.object({ id: z.string().regex(/^[a-z0-9]{6,32}$/), name: z.string().min(1) });
+export type Editor = z.infer<typeof EditorSchema>;
+
 export const MgmtFileSchema = z.object({
   v: z.literal(1),
+  editors: z.array(EditorSchema).default([]),
   equipment: z.record(z.string(), MgmtEntrySchema).default({}),
   products: z.record(z.string(), MgmtEntrySchema).default({}),
   custom: z.record(z.string(), CustomItemSchema).default({}),
 });
 export type MgmtFile = z.infer<typeof MgmtFileSchema>;
 
-export const emptyMgmt = (): MgmtFile => ({ v: 1, equipment: {}, products: {}, custom: {} });
+export const emptyMgmt = (): MgmtFile => ({ v: 1, editors: [], equipment: {}, products: {}, custom: {} });
 
 /** 그 기기 종류 아래에 직접 추가한 기기·과제 */
 export const customUnder = (data: MgmtFile | null, equipmentId: string): [string, CustomItem][] =>
@@ -150,7 +167,7 @@ export const customUnder = (data: MgmtFile | null, equipmentId: string): [string
 export function weightedProgress(e: MgmtEntry | undefined): number | undefined {
   if (!e || !e.milestones.length) return undefined;
   if (e.milestones.some((m) => m.progress !== undefined))
-    return e.milestones.reduce((s, m) => s + (m.status === 'done' ? 100 : m.progress ?? 0), 0) / (e.milestones.length * 100);
+    return e.milestones.reduce((s, m) => s + (m.status === 'done' ? 100 : (m.progress ?? 0)), 0) / (e.milestones.length * 100);
   return e.milestones.filter((m) => m.status === 'done').length / e.milestones.length;
 }
 
@@ -177,8 +194,8 @@ export const progressOf = (e: MgmtEntry | undefined): number | undefined => (e?.
 
 // ── 불러오기·열기 ──
 // 암호화 파일은 있을 때만 (없으면 아직 등록된 정보 없음) — 필요할 때만 받음
-const encMods = import.meta.glob<EncFile>('../../data/product-mgmt.enc.json', { import: 'default' });
-export async function loadEncFile(): Promise<EncFile | null> {
+const encMods = import.meta.glob<AnyEncFile>('../../data/product-mgmt.enc.json', { import: 'default' });
+export async function loadEncFile(): Promise<AnyEncFile | null> {
   const load = Object.values(encMods)[0];
   return load ? load() : null;
 }
@@ -231,7 +248,7 @@ export const useMgmt = create<MgmtState>((set, get) => ({
       return false;
     }
     try {
-      const data = MgmtFileSchema.parse(await decryptJson(f, password));
+      const data = await decryptAny(f, password);
       try {
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
       } catch {

@@ -34,7 +34,7 @@ export function MilestoneTimeline({ milestones, compact = false }: { milestones:
     <ol className={`mgmt-tl${compact ? ' mgmt-tl--compact' : ''}`} data-testid="mgmt-timeline">
       {milestones.map((m) => {
         const s = shownStatus(m);
-        const when = m.status === 'done' && m.doneAt ? m.doneAt : m.start && m.date ? `${m.start} → ${m.date}` : m.date ?? t('시기 미정');
+        const when = m.status === 'done' && m.doneAt ? m.doneAt : m.start && m.date ? `${m.start} → ${m.date}` : (m.date ?? t('시기 미정'));
         return (
           <li key={m.id} className={`mgmt-tl__step is-${s}`}>
             <span className="mgmt-tl__dot" aria-hidden="true" />
@@ -117,11 +117,7 @@ export function EntryView({ entry, headingLevel = 4 }: { entry: MgmtEntry; headi
         <dt>{t('전력상품전략팀 담당')}</dt>
         <dd>{person(entry.strategy)}</dd>
         <dt>{t('제품 담당')}</dt>
-        <dd>
-          {entry.productTeam
-            ? `${entry.productTeam.team}${entry.productTeam.owner ? ` · ${person(entry.productTeam.owner)}` : ''}`
-            : t('미지정')}
-        </dd>
+        <dd>{entry.productTeam ? `${entry.productTeam.team}${entry.productTeam.owner ? ` · ${person(entry.productTeam.owner)}` : ''}` : t('미지정')}</dd>
         {entry.target && (
           <>
             <dt>{t('목표 시기')}</dt>
@@ -276,6 +272,11 @@ export default function MgmtSection({ equipmentId, productId, showEmpty = false 
     <section className="mgmt internal-only" aria-labelledby="mgmt-h" data-testid="mgmt-section">
       <h3 id="mgmt-h" className="mgmt__h">
         {t('담당·일정')} <span className="mgmt__tag">{t('사내 정보')}</span>
+        {status === 'open' && (
+          <Link to="/mgmt-edit" className="mgmt__edit" data-testid="mgmt-owner-edit" title={t('관리자에게 받은 수정 코드로 맡은 항목을 직접 고칩니다')}>
+            ✏️ {t('담당자 수정')}
+          </Link>
+        )}
       </h3>
       {status === 'none' && <p className="mgmt__muted">{t('아직 등록된 담당·일정 정보가 없습니다. 관리자 화면의 담당·일정 탭에서 입력합니다.')}</p>}
       {status === 'locked' && <UnlockForm />}

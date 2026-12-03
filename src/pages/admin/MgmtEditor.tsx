@@ -9,14 +9,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSourceData } from '../../data/load';
 import { COVERAGE_LABELS } from '../../lib/schema';
-import { MIN_PASSWORD_LEN, encryptJson } from '../../lib/mgmt/crypto';
+import { MIN_PASSWORD_LEN, type AnyEncFile } from '../../lib/mgmt/crypto';
+import { encryptFull, encryptPatch, keysFor, partKey, type MgmtPatch } from '../../lib/mgmt/parts';
+import { editorIdOf, fetchLatest, makeCode, publishMgmt } from '../../lib/mgmt/remote';
+import type { PublishResult } from '../../lib/admin/publish';
+import PublishDialog from './PublishDialog';
 import {
   CUSTOM_KIND,
   CUSTOM_KIND_LABEL,
   HEALTH,
   HEALTH_LABEL,
   MILESTONE_STATUS,
-  MgmtFileSchema,
   PRIORITY,
   PRIORITY_LABEL,
   STAGES,
@@ -33,7 +36,7 @@ import {
   type Milestone,
 } from '../../lib/mgmt/model';
 import { EntryView } from '../../components/mgmt/MgmtSection';
-import { forgetPassword, hasDraft, openWith, rememberPassword, rememberedPassword, saveDraft } from '../../lib/mgmt/local';
+import { forgetCode, forgetPassword, hasDraft, openWith, rememberCode, rememberPassword, rememberedCode, rememberedPassword, saveDraft } from '../../lib/mgmt/local';
 import { eqLabel, todayIso } from '../../lib/labels';
 import ProjectImport from './ProjectImport';
 import '../../components/mgmt/mgmt.css';
@@ -60,6 +63,8 @@ type Kind = 'equipment' | 'products';
 type Sel = { kind: 'equipment' | 'products' | 'custom'; id: string } | null;
 type Filter = 'all' | 'registered' | 'developing' | 'delayed';
 const newId = () => Math.random().toString(36).slice(2, 9);
+/** 제품 담당자 id — 소문자·숫자 12자 (수정 코드 앞부분) */
+const newEditorId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
 const YM = /^\d{4}-\d{2}(-\d{2})?$/;
 const ymOrUndef = (v: string) => (YM.test(v) ? v : undefined);
 const isDelayed = (e?: MgmtEntry) => !!e?.milestones.some((m) => shownStatus(m) === 'delayed');
@@ -70,7 +75,13 @@ const blank = (): MgmtEntry => ({
   links: [],
 });
 
-export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<string, string>) => void }) {
+/**
+ * mode 'owner' (2026-12-04 사용자: "관리자도 되고 제품 담당자도"): 사이트의 '담당자 수정'(#/mgmt-edit)에서 수정 코드로 들어온 제품 담당자 —
+ * 관리자가 맡긴 항목만 목록에 보이고 고칠 수 있음. 항목 추가·지우기, 열람 비밀번호 바꾸기, 담당 지정은 관리자만.
+ */
+export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner' }) {
+  const owner = mode === 'owner';
+  const slot = owner ? 'owner' : 'admin';
   const data = getSourceData();
   const [file, setFile] = useState<MgmtFile | null>(null);
   const [password, setPassword] = useState('');
@@ -101,6 +112,21 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
   const tried = useRef(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importMsg, setImportMsg] = useState('');
+  // 반영본(저장소 최신) · 편집을 시작한 기준 · 열람 비밀번호를 바꿔 통째로 올려야 하는지
+  const [pub, setPub] = useState<AnyEncFile | null>(null);
+  const [base, setBase] = useState<MgmtFile | null>(null);
+  const [rekey, setRekey] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  // 제품 담당자
+  const [code, setCode] = useState(() => (owner ? (rememberedCode() ?? '') : ''));
+  const [myKeys, setMyKeys] = useState<Set<string>>(new Set());
+  const myId = owner ? editorIdOf(code) : null;
+  const can = (k: 'equipment' | 'products' | 'custom', id: string) => !owner || myKeys.has(partKey(k, id));
+  // 관리자: 담당자 관리
+  const [newEditor, setNewEditor] = useState('');
+  const [codePw, setCodePw] = useState('');
+  const [codes, setCodes] = useState<Record<string, string>>({});
+  const [codeMsg, setCodeMsg] = useState('');
   useEffect(() => {
     setImportOpen(false);
     setImportMsg('');
@@ -111,33 +137,88 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
     if (tried.current) return;
     tried.current = true;
     void (async () => {
-      const pub = await loadEncFile().catch(() => null);
+      const pub = await loadPublished();
+      setPub(pub);
       const pw = rememberedPassword();
-      if (pw) {
+      if (pw && (!owner || editorIdOf(code))) {
         try {
-          const r = await openWith(pw, pub);
+          const r = await openWith(pw, pub, slot);
+          if (owner && !ownerReady(pub, r.file)) throw new Error('owner');
           setPassword(pw);
           setFile(r.file);
+          setBase(r.base);
           setDirty(r.dirty);
           if (r.newerElsewhere)
             setNotice('다른 곳에서 더 최근에 사이트에 반영한 내용이 있습니다. 지금 보이는 것은 이 PC에서 작성 중인 내용입니다 — 반영하면 그 내용을 덮어씁니다.');
           setPhase('open');
-        } catch {
-          forgetPassword();
-          setRemembered(false);
-          setError('이 PC에 기억한 비밀번호로 열리지 않습니다(다른 곳에서 바꿨을 수 있음). 지금 열람 비밀번호를 넣어 주세요.');
+        } catch (err) {
+          if (!(err instanceof Error && err.message === 'owner')) {
+            forgetPassword();
+            setRemembered(false);
+            setError('이 PC에 기억한 비밀번호로 열리지 않습니다(다른 곳에서 바꿨을 수 있음). 지금 열람 비밀번호를 넣어 주세요.');
+          }
         }
       }
-      setExists(!!pub || hasDraft());
+      setExists(!!pub || hasDraft(slot));
     })();
   }, []);
 
   // 작성 중인 내용은 이 PC에 암호화해 저장 — 다시 들어와도 이어서 (반영 전에도)
   useEffect(() => {
     if (phase !== 'open' || !file || !password) return;
-    const h = setTimeout(() => void saveDraft(file, password, dirty).catch(() => undefined), 600);
+    const h = setTimeout(() => void saveDraft(file, password, dirty, base, slot).catch(() => undefined), 600);
     return () => clearTimeout(h);
-  }, [phase, file, password, dirty]);
+  }, [phase, file, password, dirty, base, slot]);
+
+  /** 저장소 최신본 (배포 전이라도) — 서버에 못 닿으면 사이트에 들어 있는 것 */
+  async function loadPublished(): Promise<AnyEncFile | null> {
+    const latest = await fetchLatest();
+    return latest !== undefined ? latest : await loadEncFile().catch(() => null);
+  }
+
+  /** 제품 담당자: 새 형식 반영본에서 이 코드의 담당자에게 맡긴 항목이 있어야 열림 */
+  function ownerReady(p: AnyEncFile | null, f: MgmtFile): boolean {
+    const id = editorIdOf(code);
+    setError('');
+    if (!id) return (setError('수정 코드 형식이 맞지 않습니다 — 관리자에게 받은 코드를 그대로 붙여 넣으세요'), false);
+    if (!p || p.v !== 2) return (setError('아직 제품 담당자 수정을 쓸 수 없습니다 — 관리자가 먼저 한 번 사이트에 반영해야 합니다'), false);
+    const keys = keysFor(p, id);
+    if (!keys.size || !f.editors.some((x) => x.id === id)) return (setError('이 수정 코드로 맡은 항목이 없습니다 — 관리자에게 담당 지정을 요청하세요'), false);
+    setMyKeys(keys);
+    return true;
+  }
+
+  /** 사이트에 반영 — 처음·v1·열람 비밀번호를 바꿨으면 통째로, 아니면 바뀐 항목만 (다른 사람이 고친 항목을 덮어쓰지 않음) */
+  async function send(secret: string, message: string): Promise<PublishResult> {
+    if (!file) return { ok: false, error: '열린 내용이 없습니다' };
+    try {
+      let payload: { full: Awaited<ReturnType<typeof encryptFull>> } | { patch: MgmtPatch };
+      if (!owner && (!pub || pub.v !== 2 || rekey)) payload = { full: await encryptFull(file, password) };
+      else {
+        if (!pub || pub.v !== 2) return { ok: false, error: '관리자가 먼저 한 번 사이트에 반영해야 합니다' };
+        const patch = await encryptPatch(base, file, password, pub.kdf, { withEditors: !owner });
+        if (!patch) return { ok: false, error: '반영할 변경이 없습니다' };
+        if (owner) {
+          const extra = Object.keys(patch.parts).filter((k) => !myKeys.has(k));
+          if (extra.length) return { ok: false, error: '맡지 않은 항목이 바뀌어 있습니다 — 새로 고친 뒤 다시 해 주세요' };
+        }
+        payload = { patch };
+      }
+      const r = await publishMgmt(owner ? { code: secret } : { password: secret }, payload, message);
+      if (r.ok) {
+        const now = new Date().toISOString();
+        setPub('full' in payload ? payload.full : ({ ...(pub as AnyEncFile), updatedAt: now } as AnyEncFile));
+        setBase(file);
+        setRekey(false);
+        setDirty(false);
+        setNotice('');
+        if (owner && secret !== code) setCode(secret);
+      }
+      return r;
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  }
 
   // 이름에 약어가 들어 있으면 또 붙이지 않음 ('DC-DC DC-DC 컨버터' 방지)
   const eqName = (id: string) => {
@@ -158,21 +239,22 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
         .filter((e) => e.coverage !== 'na')
         .sort((a, b) => rank(a.coverage) - rank(b.coverage) || a.name.localeCompare(b.name, 'ko'))
         .map((e) => {
-          const customs = Object.entries(file?.custom ?? {}).filter(([, c]) => c.equipmentId === e.id && match(`${c.name} ${c.abbr ?? ''}`) && keep(c));
-          const selfOk = match(`${e.abbr ?? ''} ${e.name} ${e.id}`) && keep(file?.equipment[e.id], e.coverage === 'developing');
+          const customs = Object.entries(file?.custom ?? {}).filter(([cid, c]) => c.equipmentId === e.id && can('custom', cid) && match(`${c.name} ${c.abbr ?? ''}`) && keep(c));
+          const selfOk = can('equipment', e.id) && match(`${e.abbr ?? ''} ${e.name} ${e.id}`) && keep(file?.equipment[e.id], e.coverage === 'developing');
           return {
             id: e.id,
             label: eqName(e.id),
             sub: COVERAGE_LABELS[e.coverage],
             entry: file?.equipment[e.id],
             customs,
+            locked: !can('equipment', e.id),
             show: selfOk || customs.length > 0,
           };
         })
         .filter((r) => r.show);
     }
     return data.products
-      .filter((p) => match(`${p.name} ${p.id}`) && keep(file?.products[p.id]))
+      .filter((p) => can('products', p.id) && match(`${p.name} ${p.id}`) && keep(file?.products[p.id]))
       .slice(0, 300)
       .map((p) => ({
         id: p.id,
@@ -180,9 +262,11 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
         sub: p.id,
         entry: file?.products[p.id],
         customs: [] as [string, CustomItem][],
+        locked: false,
         show: true,
       }));
-  }, [data, kind, file, q, filter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, kind, file, q, filter, myKeys, owner]);
 
   const counts = useMemo(() => {
     const all = file ? [...Object.values(file.equipment), ...Object.values(file.products), ...Object.values(file.custom)] : [];
@@ -222,12 +306,20 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
   if (phase === 'start')
     return (
       <section className="admin-feat" data-testid="admin-mgmt">
-        <h2>담당·일정</h2>
-        <p className="admin-feat__desc">
-          기기 종류·제품마다, 그리고 기기 종류 아래에 직접 추가한 <b>신규 기기·개발 과제</b>마다 <b>전력상품전략팀 담당자</b>, <b>제품 담당 팀·참여자</b>, 단계·진행 상태,{' '}
-          <b>개발 마일스톤</b>, 이슈·위험, 관련 자료를 입력합니다. 저장소와 사이트가 공개라 <b>사내 열람 비밀번호로 암호화</b>해 올리고, 사이트에서는 그 비밀번호를 아는 사람만
-          '사내 정보 열기'로 봅니다(고객 보기에서는 숨김). 개인 휴대폰 번호 같은 민감한 연락처는 넣지 마세요.
-        </p>
+        <h2>{owner ? '담당·일정 — 제품 담당자 수정' : '담당·일정'}</h2>
+        {owner && (
+          <p className="admin-feat__desc">
+            관리자가 맡긴 기기·제품의 담당·일정을 직접 고칩니다. <b>사내 열람 비밀번호</b>와 관리자에게 받은 <b>수정 코드</b>를 넣으세요. 맡은 항목만 보이고 고칠 수 있으며,
+            '사이트에 반영'을 누르면 약 4분 뒤 모두에게 보입니다.
+          </p>
+        )}
+        {!owner && (
+          <p className="admin-feat__desc">
+            기기 종류·제품마다, 그리고 기기 종류 아래에 직접 추가한 <b>신규 기기·개발 과제</b>마다 <b>전력상품전략팀 담당자</b>, <b>제품 담당 팀·참여자</b>, 단계·진행 상태,{' '}
+            <b>개발 마일스톤</b>, 이슈·위험, 관련 자료를 입력합니다. 저장소와 사이트가 공개라 <b>사내 열람 비밀번호로 암호화</b>해 올리고, 사이트에서는 그 비밀번호를 아는 사람만
+            '사내 정보 열기'로 봅니다(고객 보기에서는 숨김). 개인 휴대폰 번호 같은 민감한 연락처는 넣지 마세요.
+          </p>
+        )}
         {exists === null ? (
           <p>여는 중…</p>
         ) : (
@@ -239,9 +331,19 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
               setBusy(true);
               try {
                 if (exists) {
-                  const r = await openWith(password, await loadEncFile().catch(() => null));
+                  const p = await loadPublished();
+                  setPub(p);
+                  const r = await openWith(password, p, slot);
+                  if (owner && !ownerReady(p, r.file)) {
+                    setBusy(false);
+                    return;
+                  }
+                  if (owner && remember) rememberCode(code.trim());
                   setFile(r.file);
+                  setBase(r.base);
                   setDirty(r.dirty);
+                } else if (owner) {
+                  throw new Error('아직 등록된 담당·일정 정보가 없습니다 — 관리자가 먼저 입력해야 합니다');
                 } else {
                   if (password.length < MIN_PASSWORD_LEN) throw new Error(`열람 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`);
                   if (password !== password2) throw new Error('두 비밀번호가 다릅니다');
@@ -268,16 +370,22 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
               사내 열람 비밀번호{' '}
               <input type="password" autoComplete="new-password" value={password} onChange={(ev) => setPassword(ev.target.value)} data-testid="admin-mgmt-password" />
             </label>
-            {!exists && (
+            {owner && (
+              <label>
+                수정 코드{' '}
+                <input type="password" autoComplete="off" value={code} onChange={(ev) => setCode(ev.target.value)} placeholder="관리자에게 받은 코드" data-testid="owner-code" />
+              </label>
+            )}
+            {!exists && !owner && (
               <label>
                 한 번 더 <input type="password" autoComplete="new-password" value={password2} onChange={(ev) => setPassword2(ev.target.value)} data-testid="admin-mgmt-password2" />
               </label>
             )}
             <label className="admin-mgmt__remember">
-              <input type="checkbox" checked={remember} onChange={(ev) => setRemember(ev.target.checked)} data-testid="admin-mgmt-remember" /> 이 PC에서 기억 — 다음부터 묻지 않음
-              (여럿이 쓰는 PC에서는 끄세요)
+              <input type="checkbox" checked={remember} onChange={(ev) => setRemember(ev.target.checked)} data-testid="admin-mgmt-remember" /> 이 PC에서 기억
+              {owner ? '(비밀번호·수정 코드)' : ''} — 다음부터 묻지 않음 (여럿이 쓰는 PC에서는 끄세요)
             </label>
-            <button type="submit" className="btn btn--primary" disabled={!password || busy} data-testid="admin-mgmt-open">
+            <button type="submit" className="btn btn--primary" disabled={!password || busy || (owner && !code.trim())} data-testid="admin-mgmt-open">
               {exists ? '열기' : '새로 만들기'}
             </button>
             {error && (
@@ -289,6 +397,95 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
         )}
       </section>
     );
+
+  /** 관리자: 제품 담당자 추가·지우기, 수정 코드 받기 */
+  function editorsBox() {
+    const eds = file?.editors ?? [];
+    const assigned = (id: string) =>
+      file ? [...Object.values(file.equipment), ...Object.values(file.products), ...Object.values(file.custom)].filter((x) => x.editorIds?.includes(id)).length : 0;
+    return (
+      <details className="admin-mgmt__pw" data-testid="admin-mgmt-editors">
+        <summary>제품 담당자 {eds.length}명</summary>
+        <div className="admin-mgmt__pwbox">
+          <p className="admin-feat__desc">
+            담당자를 추가하고 각 항목의 '2. 담당·참여자'에서 고칠 수 있는 담당자를 고른 뒤 사이트에 반영하세요. 담당자에게는 <b>수정 코드</b>와 열람 비밀번호를 사내 메신저로 따로
+            전합니다. 담당자는 사이트의 담당·일정 영역에서 '✏️ 담당자 수정'으로 맡은 항목만 고칩니다. 막으려면 담당자를 지우고 반영하세요. 관리자 비밀번호를 바꾸면 모든 수정 코드가
+            바뀝니다.
+          </p>
+          <ul className="admin-mgmt__editors">
+            {eds.map((ed) => (
+              <li key={ed.id}>
+                <b>{ed.name}</b> <small>맡은 항목 {assigned(ed.id)}개</small>{' '}
+                {codes[ed.id] ? (
+                  <>
+                    <code data-testid={`admin-mgmt-code-${ed.id}`}>{codes[ed.id]}</code>{' '}
+                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => void navigator.clipboard?.writeText(codes[ed.id])}>
+                      복사
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    disabled={!codePw}
+                    onClick={async () => {
+                      setCodeMsg('');
+                      const r = await makeCode(codePw, ed.id);
+                      if (r.ok) setCodes((c) => ({ ...c, [ed.id]: r.code }));
+                      else setCodeMsg(r.error);
+                    }}
+                    data-testid={`admin-mgmt-getcode-${ed.id}`}
+                  >
+                    수정 코드 받기
+                  </button>
+                )}{' '}
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm admin-mgmt__danger"
+                  onClick={() => {
+                    if (!file || !window.confirm(`${ed.name} 담당자를 지울까요? 반영하면 이 담당자의 수정 코드로는 더 고칠 수 없습니다.`)) return;
+                    const strip = <T extends MgmtEntry>(rec: Record<string, T>) =>
+                      Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, v.editorIds?.includes(ed.id) ? { ...v, editorIds: v.editorIds.filter((x) => x !== ed.id) } : v]));
+                    setFile({ ...file, editors: eds.filter((x) => x.id !== ed.id), equipment: strip(file.equipment), products: strip(file.products), custom: strip(file.custom) });
+                    setDirty(true);
+                  }}
+                >
+                  지우기
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              if (!file || !newEditor.trim()) return;
+              setFile({ ...file, editors: [...eds, { id: newEditorId(), name: newEditor.trim() }] });
+              setNewEditor('');
+              setDirty(true);
+            }}
+          >
+            <label>
+              담당자 이름·팀 <input value={newEditor} onChange={(ev) => setNewEditor(ev.target.value)} placeholder="예: 홍길동 (SST 개발팀)" data-testid="admin-mgmt-editor-name" />
+            </label>
+            <button type="submit" className="btn btn--secondary btn--sm" disabled={!newEditor.trim()} data-testid="admin-mgmt-editor-add">
+              담당자 추가
+            </button>
+          </form>
+          {eds.length > 0 && (
+            <label>
+              관리자 비밀번호 (수정 코드 받기용){' '}
+              <input type="password" autoComplete="off" value={codePw} onChange={(ev) => setCodePw(ev.target.value)} data-testid="admin-mgmt-codepw" />
+            </label>
+          )}
+          {codeMsg && (
+            <p className="admin-mgmt__error" role="alert">
+              {codeMsg}
+            </p>
+          )}
+        </div>
+      </details>
+    );
+  }
 
   const selTitle =
     sel?.kind === 'custom' && file?.custom[sel.id]
@@ -324,18 +521,9 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
             className="btn btn--primary"
             disabled={!dirty}
             data-testid="admin-mgmt-publish"
-            onClick={async () => {
+            onClick={() => {
               setError('');
-              try {
-                const enc = await encryptJson(MgmtFileSchema.parse(file), password);
-                setDirty(false);
-                setNotice('');
-                onPublish({
-                  'product-mgmt.enc.json': JSON.stringify(enc, null, 2) + '\n',
-                });
-              } catch (err) {
-                setError(err instanceof Error ? err.message : String(err));
-              }
+              setPublishing(true);
             }}
           >
             {dirty ? '사이트에 반영' : '반영할 변경 없음'}
@@ -346,73 +534,108 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
             </p>
           )}
 
-          <details className="admin-mgmt__pw" data-testid="admin-mgmt-pw">
-            <summary>열람 비밀번호 바꾸기 · 이 PC 기억 {remembered ? '켜짐' : '꺼짐'}</summary>
-            <div className="admin-mgmt__pwbox">
-              <form
-                onSubmit={(ev) => {
-                  ev.preventDefault();
-                  setPwMsg('');
-                  if (newPw.length < MIN_PASSWORD_LEN) return setPwMsg(`새 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`);
-                  if (newPw !== newPw2) return setPwMsg('두 비밀번호가 다릅니다');
-                  setPassword(newPw);
-                  if (remembered) rememberPassword(newPw);
-                  setNewPw('');
-                  setNewPw2('');
-                  setDirty(true);
-                  setPwMsg("바꿨습니다. '사이트에 반영'을 눌러야 사이트에 적용되고, 그 뒤 담당자들에게 새 비밀번호를 사내 채널로 알려 주세요.");
-                }}
-              >
-                <label>
-                  새 열람 비밀번호 ({MIN_PASSWORD_LEN}자 이상){' '}
-                  <input type="password" autoComplete="new-password" value={newPw} onChange={(ev) => setNewPw(ev.target.value)} data-testid="admin-mgmt-newpw" />
-                </label>
-                <label>
-                  한 번 더 <input type="password" autoComplete="new-password" value={newPw2} onChange={(ev) => setNewPw2(ev.target.value)} data-testid="admin-mgmt-newpw2" />
-                </label>
-                <button type="submit" className="btn btn--secondary btn--sm" disabled={!newPw} data-testid="admin-mgmt-changepw">
-                  비밀번호 바꾸기
-                </button>
-              </form>
-              {pwMsg && (
-                <p className="admin-feat__desc" role="status">
-                  {pwMsg}
-                </p>
-              )}
-              <p className="admin-feat__desc">
-                {remembered ? (
-                  <>
-                    이 PC(브라우저)에 비밀번호가 기억되어 있어 관리자 화면과 사이트의 '사내 정보'가 묻지 않고 열립니다.{' '}
-                    <button
-                      type="button"
-                      className="btn btn--secondary btn--sm"
-                      onClick={() => {
-                        forgetPassword();
-                        setRemembered(false);
-                      }}
-                      data-testid="admin-mgmt-forget"
-                    >
-                      이 PC에서 잊기
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    이 PC에 비밀번호를 기억하지 않습니다. 들어올 때마다 묻습니다.{' '}
-                    <button
-                      type="button"
-                      className="btn btn--secondary btn--sm"
-                      onClick={() => {
-                        rememberPassword(password);
-                        setRemembered(true);
-                      }}
-                    >
-                      이 PC에서 기억
-                    </button>
-                  </>
+          {publishing && (
+            <PublishDialog
+              files={{ 'product-mgmt.enc.json': '' }}
+              defaultMessage={owner ? '담당·일정 갱신 (제품 담당자)' : '담당·일정 갱신 (암호화)'}
+              passwordLabel={owner ? '수정 코드' : '관리자 비밀번호'}
+              initialPassword={owner ? code : ''}
+              hideMessage={owner}
+              send={send}
+              onClose={() => setPublishing(false)}
+            />
+          )}
+          {owner && myId && (
+            <span className="admin-mgmt__stat">
+              {file?.editors.find((x) => x.id === myId)?.name ?? '제품 담당자'} · 맡은 항목 {myKeys.size}개
+            </span>
+          )}
+          {owner && (
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              onClick={() => {
+                forgetCode();
+                setCode('');
+                setFile(null);
+                setPhase('start');
+              }}
+              data-testid="owner-forget"
+            >
+              수정 코드 잊기
+            </button>
+          )}
+          {!owner && editorsBox()}
+          {!owner && (
+            <details className="admin-mgmt__pw" data-testid="admin-mgmt-pw">
+              <summary>열람 비밀번호 바꾸기 · 이 PC 기억 {remembered ? '켜짐' : '꺼짐'}</summary>
+              <div className="admin-mgmt__pwbox">
+                <form
+                  onSubmit={(ev) => {
+                    ev.preventDefault();
+                    setPwMsg('');
+                    if (newPw.length < MIN_PASSWORD_LEN) return setPwMsg(`새 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`);
+                    if (newPw !== newPw2) return setPwMsg('두 비밀번호가 다릅니다');
+                    setPassword(newPw);
+                    setRekey(true);
+                    if (remembered) rememberPassword(newPw);
+                    setNewPw('');
+                    setNewPw2('');
+                    setDirty(true);
+                    setPwMsg("바꿨습니다. '사이트에 반영'을 눌러야 사이트에 적용되고, 그 뒤 담당자들에게 새 비밀번호를 사내 채널로 알려 주세요.");
+                  }}
+                >
+                  <label>
+                    새 열람 비밀번호 ({MIN_PASSWORD_LEN}자 이상){' '}
+                    <input type="password" autoComplete="new-password" value={newPw} onChange={(ev) => setNewPw(ev.target.value)} data-testid="admin-mgmt-newpw" />
+                  </label>
+                  <label>
+                    한 번 더 <input type="password" autoComplete="new-password" value={newPw2} onChange={(ev) => setNewPw2(ev.target.value)} data-testid="admin-mgmt-newpw2" />
+                  </label>
+                  <button type="submit" className="btn btn--secondary btn--sm" disabled={!newPw} data-testid="admin-mgmt-changepw">
+                    비밀번호 바꾸기
+                  </button>
+                </form>
+                {pwMsg && (
+                  <p className="admin-feat__desc" role="status">
+                    {pwMsg}
+                  </p>
                 )}
-              </p>
-            </div>
-          </details>
+                <p className="admin-feat__desc">
+                  {remembered ? (
+                    <>
+                      이 PC(브라우저)에 비밀번호가 기억되어 있어 관리자 화면과 사이트의 '사내 정보'가 묻지 않고 열립니다.{' '}
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() => {
+                          forgetPassword();
+                          setRemembered(false);
+                        }}
+                        data-testid="admin-mgmt-forget"
+                      >
+                        이 PC에서 잊기
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      이 PC에 비밀번호를 기억하지 않습니다. 들어올 때마다 묻습니다.{' '}
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() => {
+                          rememberPassword(password);
+                          setRemembered(true);
+                        }}
+                      >
+                        이 PC에서 기억
+                      </button>
+                    </>
+                  )}
+                </p>
+              </div>
+            </details>
+          )}
         </div>
       </div>
       <div className="admin-mgmt__grid">
@@ -446,6 +669,8 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                 <button
                   type="button"
                   className={sel?.kind === kind && sel.id === i.id ? 'is-on' : ''}
+                  disabled={i.locked}
+                  title={i.locked ? '맡은 항목이 아닙니다 (아래 신규 기기·과제만 고칠 수 있음)' : undefined}
                   onClick={() => {
                     setSel({ kind, id: i.id });
                     setAdding(null);
@@ -578,29 +803,31 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
             </form>
           ) : !sel ? (
             <div className="admin-mgmt__card">
-              <p>왼쪽에서 기기 종류나 제품을 고르세요. 개발 중 기기가 맨 위에 있습니다.</p>
-              <button
-                type="button"
-                className="btn btn--secondary btn--sm"
-                onClick={() =>
-                  setAdding({
-                    equipmentId: list[0]?.id ?? data.equipmentTypes[0].id,
-                    name: '',
-                    abbr: '',
-                    kind: 'device',
-                  })
-                }
-                data-testid="admin-mgmt-add"
-              >
-                ＋ 신규 기기·개발 과제 추가
-              </button>
+              <p>{owner ? `왼쪽에서 맡은 항목을 고르세요 (${myKeys.size}개).` : '왼쪽에서 기기 종류나 제품을 고르세요. 개발 중 기기가 맨 위에 있습니다.'}</p>
+              {!owner && (
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() =>
+                    setAdding({
+                      equipmentId: list[0]?.id ?? data.equipmentTypes[0].id,
+                      name: '',
+                      abbr: '',
+                      kind: 'device',
+                    })
+                  }
+                  data-testid="admin-mgmt-add"
+                >
+                  ＋ 신규 기기·개발 과제 추가
+                </button>
+              )}
             </div>
           ) : (
             <>
               <div className="admin-mgmt__head">
                 <h3>{selTitle}</h3>
                 {entry && <EntryBadges entry={entry} />}
-                {sel.kind === 'equipment' && (
+                {sel.kind === 'equipment' && !owner && (
                   <button
                     type="button"
                     className="btn btn--secondary btn--sm"
@@ -1011,6 +1238,28 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                           참여자 추가
                         </button>
                       </fieldset>
+                      {!owner && (
+                        <fieldset data-testid="admin-mgmt-assign">
+                          <legend>이 항목을 고칠 수 있는 제품 담당자</legend>
+                          {file && file.editors.length > 0 ? (
+                            file.editors.map((ed) => (
+                              <label key={ed.id} className="admin-mgmt__check">
+                                <input
+                                  type="checkbox"
+                                  checked={(e.editorIds ?? []).includes(ed.id)}
+                                  onChange={(ev) => update({ editorIds: ev.target.checked ? [...(e.editorIds ?? []), ed.id] : (e.editorIds ?? []).filter((x) => x !== ed.id) })}
+                                  data-testid={`admin-mgmt-assign-${ed.id}`}
+                                />{' '}
+                                {ed.name}
+                              </label>
+                            ))
+                          ) : (
+                            <p className="admin-mgmt__hint admin-mgmt__wide">
+                              위쪽 '제품 담당자'에서 담당자를 먼저 추가하세요. 지정한 담당자는 사이트에서 수정 코드로 이 항목만 고칠 수 있습니다.
+                            </p>
+                          )}
+                        </fieldset>
+                      )}
                     </div>
                   )}
 
@@ -1399,7 +1648,7 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                     >
                       다음 →
                     </button>
-                    {(entry || sel.kind === 'custom') && (
+                    {(entry || sel.kind === 'custom') && !owner && (
                       <button
                         type="button"
                         className="btn btn--secondary btn--sm admin-mgmt__danger"

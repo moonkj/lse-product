@@ -74,6 +74,19 @@
 - 그림으로만 된 PDF(스캔본)와 예전 .ppt 는 못 읽음
 - 코드: `src/lib/mgmt/extract.ts`, `src/pages/admin/ProjectImport.tsx`, `src/lib/counter/fileText.ts`(pptx)
 
+## 4-3. 제품 담당자도 수정 (2026-12-04)
+
+사용자 요청: "관리자 말고 제품 담당자가 수정이 가능하도록", "관리자도 되고 제품 담당자도" → 사용자 선택: **자기 제품만**
+
+- **관리자**: 담당·일정 위쪽 '제품 담당자'에서 담당자(이름·팀)를 추가하고, 항목마다 '2. 담당·참여자' → '이 항목을 고칠 수 있는 제품 담당자'에서 지정한 뒤 사이트에 반영. '수정 코드 받기'(관리자 비밀번호)로 담당자별 코드를 받아 열람 비밀번호와 함께 사내 메신저로 전달
+- **제품 담당자**: 사이트 담당·일정 영역의 '✏️ 담당자 수정'(`#/mgmt-edit`) → 열람 비밀번호 + 수정 코드 → 맡은 항목만 목록에 보이고 고침 → '사이트에 반영'(약 4분). 항목 추가·지우기, 열람 비밀번호 바꾸기, 담당 지정은 관리자만
+- **파일 형식 v2**: 항목마다 따로 암호화(같은 키, 조각마다 새 iv) + 평문 표 `editors`(항목 키 → 담당자 id). 담당자 이름은 암호화된 `meta` 안에만. 예전 v1도 열리고, 관리자가 처음 반영할 때 v2로 바뀜
+- **서버 확인**(`functions/api/mgmt/publish.ts`): 서버는 내용을 풀지 못함(열람 비밀번호 모름). 수정 코드 = 담당자 id + HMAC(관리자 비밀번호) — 따로 저장하지 않음. 담당자가 올린 조각이 표에서 그 담당자에게 맡긴 항목인지만 확인
+- **동시 수정**: 바뀐 항목만 올리고 서버가 저장소 최신본에 조각 단위로 합침(GitHub sha로 확인, 겹치면 다시 읽어 합침) → 서로 다른 항목은 덮어쓰지 않음. 편집 화면은 배포를 기다리지 않고 저장소 최신본에서 시작(GET)
+- 담당자를 막으려면 그 담당자를 지우고 반영. 관리자 비밀번호(Cloudflare `ADMIN_PASSWORD`)를 바꾸면 모든 수정 코드가 바뀜
+- 커밋 메시지에 담당자 이름을 넣지 않음(공개 저장소)
+- 코드: `src/lib/mgmt/parts.ts`, `src/lib/mgmt/remote.ts`, `functions/api/mgmt/publish.ts`·`code.ts`, `src/pages/admin/OwnerEditPage.tsx`, 테스트 `tests/unit/lib/mgmt-parts.test.ts`, `tests/unit/functions/mgmt-publish.test.ts`, e2e `admin-mgmt.spec.ts`
+
 ## 5. 코드
 
 - `src/lib/mgmt/crypto.ts` — 암호화·복호화
@@ -81,5 +94,5 @@
 - `src/components/mgmt/MgmtSection.tsx` — 담당·일정 영역, 마일스톤 타임라인, 목록용 다음 단계 표시
 - `src/components/mgmt/DevSchedule.tsx` — 개발 일정 한눈에
 - `src/pages/admin/MgmtEditor.tsx` — 관리자 편집
-- `functions/api/admin/publish.ts` — 반영 허용 파일에 `product-mgmt.enc.json` 추가
+- `functions/api/admin/publish.ts` — 반영 허용 파일에 `product-mgmt.enc.json` 추가 (2026-12-04부터 담당·일정은 `functions/api/mgmt/publish.ts`로 반영)
 - 테스트: `tests/unit/lib/mgmt.test.ts`

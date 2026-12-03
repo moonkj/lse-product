@@ -32,6 +32,42 @@ async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iter: 
   return subtle().deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
+/** 담당자별 수정 (2026-12-04, v2): 파일을 항목마다 따로 암호화 — 같은 salt 로 만든 키 하나, 조각마다 새 iv */
+export interface EncBlob {
+  iv: string;
+  ct: string;
+}
+export type Kdf = EncFile['kdf'];
+export interface EncFileV2 {
+  v: 2;
+  kdf: Kdf;
+  updatedAt: string;
+  /** 'meta' · 'equipment:<id>' · 'products:<id>' · 'custom:<id>' → 암호문 */
+  parts: Record<string, EncBlob>;
+  /** 항목 키 → 고칠 수 있는 제품 담당자 id (평문 — 서버가 담당자가 맡은 항목만 고쳤는지 확인. 이름은 암호화된 meta 안에만) */
+  editors: Record<string, string[]>;
+}
+export type AnyEncFile = EncFile | EncFileV2;
+
+export const newKdf = (): Kdf => ({ alg: 'PBKDF2', hash: 'SHA-256', iter: ITER, salt: b64(crypto.getRandomValues(new Uint8Array(new ArrayBuffer(16)))) });
+export const keyFor = (password: string, kdf: Kdf): Promise<CryptoKey> => deriveKey(password, unb64(kdf.salt), kdf.iter);
+
+export async function encryptBlob(key: CryptoKey, data: unknown): Promise<EncBlob> {
+  const iv = crypto.getRandomValues(new Uint8Array(new ArrayBuffer(12)));
+  const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(data))));
+  return { iv: b64(iv), ct: b64(ct) };
+}
+
+/** 키가 틀리면 Error('비밀번호가 맞지 않습니다') */
+export async function decryptBlob<T = unknown>(key: CryptoKey, blob: EncBlob): Promise<T> {
+  try {
+    const pt = await subtle().decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, key, unb64(blob.ct));
+    return JSON.parse(new TextDecoder().decode(pt)) as T;
+  } catch {
+    throw new Error('비밀번호가 맞지 않습니다');
+  }
+}
+
 export async function encryptJson(data: unknown, password: string, now = new Date().toISOString()): Promise<EncFile> {
   if (password.length < MIN_PASSWORD_LEN) throw new Error(`열람 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`);
   const salt = crypto.getRandomValues(new Uint8Array(new ArrayBuffer(16)));

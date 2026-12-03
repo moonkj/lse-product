@@ -2,7 +2,45 @@
  * 관리자 '담당·일정' (2026-12-04 개편) — 새로 만들기 → 항목 상세 입력(단계별 카드) → 신규 기기 추가 → 미리 보기 → 반영 대화상자
  * (실제 반영은 서버 비밀번호가 필요해 하지 않음)
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, type BrowserContext } from '@playwright/test';
+import { applyPatch, checkCode, codeFor } from '../../functions/api/mgmt/publish';
+
+/**
+ * 담당·일정 서버(/api/mgmt/*)를 흉내 — 실제 사이트·저장소를 건드리지 않음. 합치기 규칙은 실제 서버 코드(applyPatch) 그대로.
+ * 처음엔 파일 없음(서버가 원본 — 사이트에 들어 있는 암호 파일보다 우선).
+ */
+const ADMIN_PW = 'admin-pass-e2e';
+function fakeServer(context: BrowserContext) {
+  const st: { file: unknown; posts: Record<string, unknown>[] } = { file: null, posts: [] };
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+  const reply = (status: number, body: unknown) => ({ status, headers: { ...cors, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  void context.route('https://lse-grid-map.pages.dev/api/mgmt/**', async (route) => {
+    const r = route.request();
+    if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (r.method() === 'GET') return route.fulfill(reply(200, { file: st.file }));
+    const body = r.postDataJSON() as Record<string, unknown>;
+    if (r.url().endsWith('/code')) {
+      if (body.password !== ADMIN_PW) return route.fulfill(reply(401, { error: '관리자 비밀번호가 맞지 않습니다' }));
+      return route.fulfill(reply(200, { code: await codeFor(ADMIN_PW, String(body.editorId)) }));
+    }
+    st.posts.push(body);
+    const id = typeof body.code === 'string' ? await checkCode(ADMIN_PW, body.code) : null;
+    const who = body.password === ADMIN_PW ? ({ admin: true } as const) : id ? { editorId: id } : null;
+    if (!who) return route.fulfill(reply(401, { error: '비밀번호·코드가 맞지 않습니다' }));
+    const now = new Date().toISOString();
+    if (body.full) st.file = { ...(body.full as object), updatedAt: now };
+    else {
+      const next = applyPatch(st.file, body.patch, who, now);
+      if (Array.isArray(next)) return route.fulfill(reply(next[0], { error: next[1] }));
+      st.file = next;
+    }
+    return route.fulfill(reply(200, { ok: true, sha: 'e2e', url: 'https://github.com/moonkj/lse-product/commit/e2e' }));
+  });
+  return st;
+}
+test.beforeEach(({ context }) => {
+  fakeServer(context);
+});
 
 const SHOT = 'C:/Users/kjmoon/AppData/Local/Temp/claude/692784dc4ab60723/d18e3653-3fd9-4f20-94d1-21c5c8f01a5e/scratchpad/fix5/';
 const tid = (page: import('@playwright/test').Page, id: string) => page.getByTestId(id);
@@ -186,4 +224,107 @@ test('담당·일정: 과제요약서를 넣으면 항목·예정 일정을 찾�
   await expect(pv).toContainText('정격 DC 1500V');
   await expect(pv).not.toContainText('하이퍼스케일');
   await expect(pv).toContainText('2030-12');
+});
+
+test('담당·일정: 관리자가 담당자를 지정하면 제품 담당자가 수정 코드로 맡은 항목만 고침', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  await ctx.unrouteAll();
+  const server = fakeServer(ctx);
+  const page = await ctx.newPage();
+  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await page.goto('./#/admin');
+  await tid(page, 'admin-tab-mgmt').click();
+  await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-password2').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-remember').uncheck();
+  await tid(page, 'admin-mgmt-open').click();
+
+  // 담당자 추가 → SST 에 지정, VCB 는 지정 안 함
+  await page.locator('[data-testid="admin-mgmt-editors"] summary').click();
+  await tid(page, 'admin-mgmt-editor-name').fill('김담당 (SST 개발팀)');
+  await tid(page, 'admin-mgmt-editor-add').click();
+  await page.locator('[data-testid="admin-mgmt-editors"] summary').click();
+  await tid(page, 'admin-mgmt-item-sst').click();
+  await tid(page, 'admin-mgmt-summary').fill('관리자가 쓴 개요');
+  await tid(page, 'admin-mgmt-sec-people').click();
+  await page.locator('[data-testid^="admin-mgmt-assign-"]').check();
+  await tid(page, 'admin-mgmt-item-vcb').click();
+  await tid(page, 'admin-mgmt-sec-basic').click();
+  await tid(page, 'admin-mgmt-summary').fill('VCB 개요');
+
+  // 수정 코드 받기 (관리자 비밀번호 필요)
+  await page.locator('[data-testid="admin-mgmt-editors"] summary').click();
+  await tid(page, 'admin-mgmt-codepw').fill(ADMIN_PW);
+  await page.locator('[data-testid^="admin-mgmt-getcode-"]').click();
+  const code = (await page.locator('[data-testid^="admin-mgmt-code-"]').textContent())!.trim();
+  expect(code).toMatch(/^[a-z0-9]{12}-[A-Za-z0-9_-]{22}$/);
+  await page.screenshot({ path: SHOT + 'admin-mgmt-editors.png' });
+  await page.locator('[data-testid="admin-mgmt-editors"] summary').click();
+
+  // 관리자 반영 (처음이라 통째로)
+  await tid(page, 'admin-mgmt-publish').click();
+  await tid(page, 'admin-publish-password').fill(ADMIN_PW);
+  await tid(page, 'admin-publish-submit').click();
+  await expect(tid(page, 'admin-publish-done')).toBeVisible();
+  expect(server.posts[0].full).toBeTruthy();
+  const stored = JSON.stringify(server.file);
+  expect(stored).not.toContain('김담당');
+  expect(stored).not.toContain('관리자가 쓴');
+  expect((server.file as { editors: Record<string, string[]> }).editors).toEqual({ 'equipment:sst': [code.split('-')[0]] });
+  await tid(page, 'admin-publish-done').getByRole('button', { name: '닫기' }).click();
+
+  // 제품 담당자 — 다른 PC (새 브라우저 상태, 같은 서버)
+  const ctx2 = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  const st2 = server; // 같은 서버 상태 (관리자가 올린 파일)를 이어서 씀
+  await ctx2.route('https://lse-grid-map.pages.dev/api/mgmt/**', async (route) => {
+    const r = route.request();
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' };
+    if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (r.method() === 'GET') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ file: st2.file }) });
+    const body = r.postDataJSON() as Record<string, unknown>;
+    st2.posts.push(body);
+    const id = typeof body.code === 'string' ? await checkCode(ADMIN_PW, body.code) : null;
+    if (!id) return route.fulfill({ status: 401, headers: cors, contentType: 'application/json', body: JSON.stringify({ error: '수정 코드가 맞지 않습니다' }) });
+    const next = applyPatch(st2.file, body.patch, { editorId: id }, new Date().toISOString());
+    if (Array.isArray(next)) return route.fulfill({ status: next[0], headers: cors, contentType: 'application/json', body: JSON.stringify({ error: next[1] }) });
+    st2.file = next;
+    return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ ok: true, sha: 'e2e2', url: 'https://github.com/x' }) });
+  });
+  const p2 = await ctx2.newPage();
+  await p2.goto('./#/mgmt-edit');
+  await tid(p2, 'admin-mgmt-password').fill('viewing-pass-2026!');
+  await tid(p2, 'owner-code').fill('aaaaaaaaaaaa-wrong');
+  await tid(p2, 'admin-mgmt-open').click();
+  await expect(p2.getByRole('alert')).toContainText('맡은 항목이 없습니다');
+  await tid(p2, 'owner-code').fill(code);
+  await tid(p2, 'admin-mgmt-open').click();
+  // 맡은 항목(SST)만 보이고, 추가·지우기·비밀번호 바꾸기·담당자 관리 없음
+  await expect(p2.locator('[data-testid^="admin-mgmt-item-"]')).toHaveCount(1);
+  await expect(tid(p2, 'admin-mgmt-item-sst')).toBeVisible();
+  await expect(p2.getByText('김담당 (SST 개발팀) · 맡은 항목 1개')).toBeVisible();
+  await expect(tid(p2, 'admin-mgmt-editors')).toHaveCount(0);
+  await expect(tid(p2, 'admin-mgmt-add')).toHaveCount(0);
+  await tid(p2, 'admin-mgmt-item-sst').click();
+  await expect(tid(p2, 'admin-mgmt-summary')).toHaveValue('관리자가 쓴 개요');
+  await tid(p2, 'admin-mgmt-summary').fill('담당자가 고친 개요');
+  await p2.screenshot({ path: SHOT + 'owner-edit.png' });
+  await tid(p2, 'admin-mgmt-publish').click();
+  await expect(tid(p2, 'admin-publish-password')).toHaveValue(code); // 수정 코드가 미리 들어 있음
+  await tid(p2, 'admin-publish-submit').click();
+  await expect(tid(p2, 'admin-publish-done')).toBeVisible();
+  const last = server.posts.at(-1) as { patch: { parts: Record<string, unknown>; editors?: unknown } };
+  expect(Object.keys(last.patch.parts)).toEqual(['equipment:sst']);
+  expect(last.patch.editors).toBeUndefined();
+
+  // 관리자 화면을 다시 열면 담당자가 고친 내용 + 관리자 내용(VCB) 그대로
+  await page.reload();
+  await tid(page, 'admin-tab-mgmt').click();
+  await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-open').click();
+  await tid(page, 'admin-mgmt-item-sst').click();
+  await expect(tid(page, 'admin-mgmt-summary')).toHaveValue('담당자가 고친 개요');
+  await tid(page, 'admin-mgmt-item-vcb').click();
+  await expect(tid(page, 'admin-mgmt-summary')).toHaveValue('VCB 개요');
+  await ctx2.close();
+  await ctx.close();
 });

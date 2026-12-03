@@ -44,6 +44,8 @@ export function prefetchPages(): void {
 // 관리자 편집 화면 — 별도 청크 (일반 사용자 번들에 포함되지 않음), 앱 레이아웃 밖 전체 화면
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 const AdminGate = lazy(() => import('./pages/admin/AdminGate'));
+// 제품 담당자 수정 (수정 코드로 맡은 항목만, 2026-12-04) — 관리자 게이트 밖
+const OwnerEditPage = lazy(() => import('./pages/admin/OwnerEditPage'));
 
 export default function App() {
   // 언어를 바꾸면 화면 전체를 다시 그림 (렌더 밖에서 만든 글자·데이터도 새 언어로) — 2026-12-02 영문판
@@ -65,6 +67,16 @@ export default function App() {
               <AdminGate>
                 <AdminPage />
               </AdminGate>
+            </Suspense>
+          </PageErrorBoundary>
+        }
+      />
+      <Route
+        path="mgmt-edit"
+        element={
+          <PageErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<p role="status">{t('화면을 불러오는 중…')}</p>}>
+              <OwnerEditPage />
             </Suspense>
           </PageErrorBoundary>
         }
