@@ -1,6 +1,8 @@
 /** 제품 조회 (/products) 필터·검색·CSV — src/lib/pages/productCatalog.ts */
 import { describe, expect, it } from 'vitest';
 import { getData } from '../../../src/data/load';
+import type { ProductSpecs } from '../../../src/lib/schema';
+import specsJson from '../../../src/data/specs.json';
 import {
   EMPTY_FILTERS,
   buildProductCsv,
@@ -9,6 +11,8 @@ import {
   filterProducts,
   parseProductFilters,
   productFiltersToParams,
+  ratingMatch,
+  representativeRatings,
   voltageOfLayer,
 } from '../../../src/lib/pages/productCatalog';
 
@@ -77,5 +81,50 @@ describe('제품 조회', () => {
     expect(csv).toContain('\r\n');
     const evil = { ...rows[0], product: { ...rows[0].product, name: '=HYPERLINK("x")' } };
     expect(buildProductCsv([evil])).toContain(`"'=HYPERLINK(""x"")"`);
+  });
+});
+
+describe('제품 조회 정격 검색·CSV (2026-12-03)', () => {
+  const specs = new Map(Object.entries((specsJson as { products: Record<string, ProductSpecs> }).products));
+  const srows = buildProductRows(data, specs);
+  it.each(['ACB 4000A', 'VFD 37kW', '인버터 37kW', '몰드변압기 1000kVA', 'VCB 25.8kV', 'busway 4000A', '50kA 차단기'])('"%s" → 충족 제품이 있고 맨 앞', (q) => {
+    const rm = ratingMatch(srows, q)!;
+    expect(rm, q).not.toBeNull();
+    expect(rm.checked).toBe(true);
+    const res = filterProducts(srows, f({ q }));
+    expect(res.length, q).toBeGreaterThan(0);
+    expect(rm.okIds.has(res[0].product.id), q).toBe(true);
+    // 미충족이 확인된 제품은 결과에 없음
+    expect(res.some((r) => rm.failIds.has(r.product.id)), q).toBe(false);
+  });
+  it('정격 판정 예: VCB 25.8kV → 24kV 이하 VCB 는 빠짐, 몰드변압기 1000kVA → P01110', () => {
+    const vcb = filterProducts(srows, f({ q: 'VCB 25.8kV' })).map((r) => r.product.id);
+    expect(vcb).toEqual(expect.arrayContaining(['P01062', 'P02216']));
+    expect(ratingMatch(srows, '몰드변압기 1000kVA')!.okIds).toEqual(new Set(['P01110']));
+  });
+  it('정격 토큰이 없거나 낱말이 없으면 정격 검색 아님 (기존 검색 그대로)', () => {
+    expect(ratingMatch(srows, 'Susol')).toBeNull();
+    expect(ratingMatch(srows, '250AF')).toBeNull();
+    expect(filterProducts(srows, f({ q: '250AF' })).map((r) => r.product.id)).toContain('P01023');
+  });
+  it('사양을 못 불렀으면 낱말로만 좁히고 checked=false', () => {
+    const rm = ratingMatch(rows, 'ACB 4000A')!;
+    expect(rm.checked).toBe(false);
+    expect(filterProducts(rows, f({ q: 'ACB 4000A' })).length).toBeGreaterThan(0);
+  });
+  it('CSV 대표 정격 열: 전압·전류·차단전류·프레임 (예전 "있음" 대신)', () => {
+    const csv = buildProductCsv(srows.filter((r) => r.product.id === 'P00206'));
+    const header = csv.split('\r\n')[0];
+    expect(header).toContain('대표 정격');
+    expect(csv).toMatch(/정격전류 200~6300 A/);
+    expect(csv).toMatch(/정격차단전류 65~150 kA/);
+    expect(csv).toMatch(/프레임 630~6300 AF/);
+    expect(csv).not.toMatch(/,있음,/);
+    expect(representativeRatings(undefined)).toBe('');
+  });
+  it('CSV 분류: 한국어 화면이면 국문 사이트의 영어 분류명을 한국어로 (Power Transmission → 송변전)', () => {
+    const csv = buildProductCsv(srows.filter((r) => r.product.id === 'AAA009004'));
+    expect(csv).toContain('송변전');
+    expect(csv).not.toContain('Power Transmission');
   });
 });

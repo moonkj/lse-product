@@ -1,3 +1,4 @@
+import { isCustomerView } from '../../lib/audience';
 import { t, tTable } from '../../lib/i18n';
 import type { EquipmentType } from '../../lib/schema';
 import {
@@ -18,6 +19,8 @@ const EVIDENCE_LABELS = tTable({ url: '링크', doc: '문서', meeting: '회의'
  * 보유 기기(GIS·승압 TR)는 "정격 확인 필요" 로만 표시 (테두리는 그대로).
  */
 export default function GapAssessmentSection({ eq }: { eq: EquipmentType }) {
+  // 고객 보기 (2026-12-03): 판정 근거·확인자·재확인 기한은 내부 정보
+  if (isCustomerView()) return null;
   const g = eq.gapAssessment;
   if (!g) return null;
   const conf = gapConfidence(eq);

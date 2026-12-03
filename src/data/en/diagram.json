@@ -15,6 +15,8 @@
   },
   "nodes": {
     "n-acb-2": { "label": "TR2 secondary main breaker" },
+    "n-feeder-cb": { "label": "Substation feeder (OCR, reclose)" },
+    "n-feeder-cb2": { "label": "Substation standby feeder" },
     "bus-229": { "label": "22.9 kV bus" },
     "bus-380": { "label": "380 V bus" },
     "ep-mv-motor": { "label": "MV motor" },

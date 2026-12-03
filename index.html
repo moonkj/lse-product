@@ -12,7 +12,12 @@
         if (localStorage.getItem('lse-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
         // 영어로 볼 사람은 첫 그리기 전에 lang=en (주소 ?lang= 우선) — 2026-12-02 영문판
         var ql = (location.search + '&' + (location.hash.split('?')[1] || '')).match(/(?:^|[?&])lang=(en|ko)/);
-        if ((ql ? ql[1] : localStorage.getItem('lse-lang')) === 'en') { document.documentElement.lang = 'en'; document.title = 'LS ELECTRIC power grid product map'; }
+        if ((ql ? ql[1] : localStorage.getItem('lse-lang')) === 'en') {
+          document.documentElement.lang = 'en'; document.title = 'LS ELECTRIC power grid product map';
+          // 영어 사전·데이터 묶음 조각을 앱 코드와 함께 미리 받음 (빌드 때 경로가 채워짐) — 성능 2026-12-03
+          var enb = '__EN_BUNDLE__';
+          if (enb.indexOf('__') !== 0) { var pl = document.createElement('link'); pl.rel = 'modulepreload'; pl.href = enb; document.head.appendChild(pl); }
+        }
       } catch (e) {}
     </script>
     <!-- 첫 화면(스플래시): 그리기 전에 정한다. 이 탭에서 이미 봤거나, #/경로 바로가기 링크이거나, 자동화 테스트(webdriver)면 건너뜀 -->

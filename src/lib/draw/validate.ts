@@ -11,29 +11,34 @@
  *  15 상 최대 부하 전류 > 주차단기 정격
  *  16 반 안 차단기 차단용량 < 예상 단락전류 (위 변압기 %Z 기준)  17 고른 전선이 차단기 정격보다 가늚
  *  18 전압강하 5% 초과 → 굵은 전선
- *  19 반 → 반 피더: 하위 주차단기가 상위 보내는 차단기보다 크거나 1.6배 차이가 안 남 (보호협조)
+ *  19 반 → 반 피더: 하위 주차단기가 상위 보내는 차단기보다 큼 → 보내는 차단기를 하위 주차단기 이상(1.0배)으로 (보호협조)
+ *     정격 비 1.6배 미만은 참고 (1.6배는 퓨즈 선택차단 기준 — 차단기는 단한시 지연·선택차단표로 확인, 위쪽 ACB 면 ST ≥ 0.1초)
  *  20 피더 전선이 보내는 차단기 정격보다 가늚
  *  21 변압기 아래 합산 부하(÷역률 0.9) > 변압기 용량 → 용량 올리기 (80% 넘으면 참고)
  *  22 반 아래쪽까지 합산한 부하 전류 > 그 반 주차단기
  *  23 아래 반·부하로 가는 선에 보내는 회로를 정할 수 없음 (부하 중복 합산 가능) — 참고
+ *  24 이중 연결 — 전원 쪽 선이 둘 이상인 상자는 절체기(ATS·ALTS) 자신이어야 함 (2026-12-03: 절체기를 '두 번째 전원'으로 반에 잇던 구성도 지적)
+ *  25 끝단 기기 아래 연결   26 전원 기기 위 연결
+ *  27 절체기(ATS·ALTS)에 들어오는 선은 2개 (상용 + 예비/비상) — 아니면 경고
+ *  28 피더 전선 단락 열적 강도: S < √(I²t)/k (k = 143 XLPE 구리, t = 0.1초) → 굵은 전선
  */
 import { getData, type SpecsMap } from '../../data/load';
 import { t } from '../i18n';
 import type { Coverage } from '../schema';
-import { maxOf, productRatings, trSecondaryA, trShortCircuitKA } from '../builder/specParse';
+import { maxOf, productRatings, trSecondaryA } from '../builder/specParse';
 import { candidateProducts, isInstrumentProduct, smallestVariant } from '../builder/validate';
 import { ampsInRange, ampsOptions, stdAtLeast, variantFor, RATED_EQ } from './ratings';
 import { PF, STD_KVA, UNBALANCE_LIMIT, circuitAmps, downstreamKW, ownKW, phaseSummary, transformerLoadPct } from './load';
-import { VDROP_WARN, cableAmps, cableForDrop, recommendCable, voltageDrop } from './cable';
+import { cableAmps, cableForDrop, recommendCable, shortCircuitMinMM2, voltageDrop, CABLE_SIZES } from './cable';
 import { itemKA, variantForKA } from './ratings';
-import { shortCircuitKA } from './sc';
-import { cumulativeFeederDrop, feederCableFor, feederMap, pinFeederFixes, worstIncomingFeeder } from './feeder';
+import { shortCircuitKA, trTerminalKA } from './sc';
+import { ACB_ST_DELAY, FEEDER_RATIO, FEEDER_RATIO_INFO, cumulativeFeederDrop, feederCableFor, feederMap, pinFeederFixes, vdLimitFor, worstIncomingFeeder } from './feeder';
 
 /** 저압 반 전류: 380V 삼상, 220V 반은 단상 */
 const panelAmps = (kw: number, v?: string) => (v === '0.22' ? (kw * 1000) / (220 * PF) : (kw * 1000) / (Math.sqrt(3) * 380 * PF));
 
-/** 보호협조: 상위 차단기 정격이 하위의 이 배수 이상이면 전류 선택 차단 가능성이 높다고 본다 (간이 기준) */
-export const SELECTIVITY_RATIO = 1.6;
+/** 보호협조 참고 배수 (퓨즈 선택차단 1.6배 규칙) — 차단기 제안은 1.0배(FEEDER_RATIO), 이 값은 참고 안내에만 */
+export const SELECTIVITY_RATIO = FEEDER_RATIO_INFO;
 import {
   feederSource as feederSourceOf,
   eqName,
@@ -65,7 +70,9 @@ export type DFix =
   | { type: 'addFeeder'; node: string; edge: string; eq: string; amps: number; poles?: 1 | 2 | 3 | 4; cable?: number; name?: string; product?: string; variant?: string }
   | { type: 'addItem'; node: string; eq: string }
   | { type: 'removeItem'; node: string; item: string }
-  | { type: 'insertBetween'; edge: string; eq: string; hv?: VoltageId; lv?: VoltageId };
+  | { type: 'insertBetween'; edge: string; eq: string; hv?: VoltageId; lv?: VoltageId }
+  /** 절체기로 받게 고치기 — ats 가 있으면 node 로 들어오는 다른 선을 그 절체기로 옮기고, 없으면 node 바로 위에 새 절체기(eq)를 넣어 들어오는 선을 모두 그쪽으로 */
+  | { type: 'insertTransfer'; node: string; eq: string; ats?: string };
 
 export interface DIssue {
   key: string;
@@ -102,6 +109,8 @@ export function pickTransformer(upper: VoltageId, lower: VoltageId): string {
 const SWAP: Record<string, string> = { vcb: 'acb', acb: 'vcb', lbs: 'mccb', mccb: 'branch-mccb', 'branch-mccb': 'mccb', 'protection-relay': 'power-meter', 'power-meter': 'protection-relay', la: 'spd', spd: 'la', alts: 'lv-ats', 'lv-ats': 'alts' };
 
 const ATS = new Set(['lv-ats', 'alts']);
+/** 두 전원을 받는 절체기 */
+const DUAL_OK = new Set(['ats', 'lv-ats', 'alts', 'mv-ats']);
 const GENERATORS = new Set(['generator', 'emergency-gen']);
 
 function ratingIssues(out: DIssue[], key: string, label: string, eq: string, productId: string | undefined, v: VoltageId | undefined, specs: SpecsMap | undefined, node: string, item?: string) {
@@ -179,7 +188,7 @@ function mainBreakerCheck(out: DIssue[], d: Diagram, n: DNode, label: string, eq
   if (!spec || !p) return;
   const r = productRatings(spec);
   const need = trSecondaryA(tr.kVA, lv.kV);
-  const isc = trShortCircuitKA(tr.kVA, lv.kV, tr.pctZ ?? 6);
+  const isc = trTerminalKA(tr.kVA, lv.kV, tr.pctZ ?? 6);
   const a = maxOf(r.A);
   const ka = maxOf(r.kA);
   const key = `${n.id}${item ? `:${item}` : ''}`;
@@ -256,7 +265,14 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
               message: t("'{title}'이(가) 자동절환개폐기(ATS) 없이 '{other}'에 바로 연결됐습니다. 상용 전원과 겹쳐 들어갈 수 있습니다.", { title, other: nodeTitle(other) }),
               node: n.id,
               edge: e.id,
-              fix: { label: t('사이에 {eq} 넣기', { eq: n.v === '0.38' || n.v === '0.22' ? t('저압 ATS') : 'ALTS' }), fix: { type: 'insertBetween', edge: e.id, eq: n.v === '0.38' || n.v === '0.22' ? 'lv-ats' : 'alts' } },
+              // 상대 상자에 다른 전원(상용) 선도 들어오면 그 선까지 절체기로 받게 (절체기를 '두 번째 전원'으로 잇지 않게 — 2026-12-03)
+              fix: {
+                label: t('사이에 {eq} 넣기', { eq: n.v === '0.38' || n.v === '0.22' ? t('저압 ATS') : 'ALTS' }),
+                fix:
+                  e.to === other.id && d.edges.some((x) => x.to === other.id && x.id !== e.id)
+                    ? { type: 'insertTransfer', node: other.id, eq: n.v === '0.38' || n.v === '0.22' ? 'lv-ats' : 'alts' }
+                    : { type: 'insertBetween', edge: e.id, eq: n.v === '0.38' || n.v === '0.22' ? 'lv-ats' : 'alts' },
+              },
             });
         }
     }
@@ -387,7 +403,7 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
       // 16 차단용량 / 17 전선 / 18 전압강하 (저압반)
       if (n.v === '0.38' || n.v === '0.22') {
         const isc = panelShortCircuitKA(d, n.id);
-        const limit18 = d.vdLimit ?? VDROP_WARN;
+        const limit18 = vdLimitFor(d);
         const feederVd18 = cumulativeFeederDrop(d, n.id);
         const feederOver = feederVd18 > limit18;
         const worst = feederOver ? worstIncomingFeeder(d, n.id) : undefined;
@@ -435,7 +451,8 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
               fix: { label: t('{c}SQ로', { c: rec }), fix: { type: 'setItem', node: n.id, item: it.id, patch: { cable: rec } } },
             });
           const vd = voltageDrop(it);
-          const limit = d.vdLimit ?? VDROP_WARN;
+          // KEC 232.3.9 기본값: 조명 회로(이름에 조명·전등)는 조명 기준, 100m 넘는 배선은 길이 가산
+          const limit = vdLimitFor(d, { lighting: /조명|전등|light/i.test(it.name ?? ''), lengthM: it.lengthM });
           const feederVd = cumulativeFeederDrop(d, n.id);
           if (!feederOver && vd !== undefined && vd + feederVd > limit) {
             const thick = cableForDrop(it, limit, feederVd);
@@ -513,14 +530,15 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
           message: t("보호협조: '{b}' 주차단기 {d}A가 위쪽 {up} {u}A보다 큽니다. 고장 때 위쪽이 먼저 떨어질 수 있습니다.", { b: nodeTitle(b), d: String(down.amps), up: upName, u: String(up.amps) }),
           node: b.id,
           edge: via.id,
-          // 하위를 낮추면 하위 과부하 경고와 부딪치므로, 위쪽 보내는 회로를 올리는 쪽을 제안
+          // 하위를 낮추면 하위 과부하 경고와 부딪치므로, 위쪽 보내는 회로를 하위 주차단기 이상(1.0배)으로 올리는 쪽을 제안
+          // (2026-12-03: 예전 1.6배는 퓨즈 규칙이라 피더·전선을 과하게 키움)
           fix: {
             label: upFeeder
-              ? t('위쪽 {name}를 {a}A로 (이 선에 고정)', { name: upFeeder.name || eqName(upFeeder.eq), a: stdAtLeast(down.amps * SELECTIVITY_RATIO) })
-              : t("'{a}'에 {n}A 피더 회로 넣기", { a: nodeTitle(a), n: stdAtLeast(down.amps * SELECTIVITY_RATIO) }),
+              ? t('위쪽 {name}를 {a}A로 (이 선에 고정)', { name: upFeeder.name || eqName(upFeeder.eq), a: stdAtLeast(down.amps * FEEDER_RATIO) })
+              : t("'{a}'에 {n}A 피더 회로 넣기", { a: nodeTitle(a), n: stdAtLeast(down.amps * FEEDER_RATIO) }),
             fix: {
               type: 'multi',
-              fixes: pinFeederFixes(d, via, a, upFeeder, stdAtLeast(down.amps * SELECTIVITY_RATIO), {
+              fixes: pinFeederFixes(d, via, a, upFeeder, stdAtLeast(down.amps * FEEDER_RATIO), {
                 name: t('{b} 피더', { b: nodeTitle(b) }),
                 variantOf: (p, amps) => variantFor(p, amps, specs)?.id,
               }),
@@ -532,7 +550,9 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
           key: `${via.id}:19b`,
           rule: 'DRW-19',
           severity: 'info',
-          message: t("보호협조 참고: 위쪽 {up} {u}A와 '{b}' 주차단기 {d}A의 정격 비가 {r}배입니다. 1.6배 이상이면 선택 차단이 쉬워집니다 (제조사 선택차단표로 확인).", { up: upName, u: String(up.amps), b: nodeTitle(b), d: String(down.amps), r: (up.amps / down.amps).toFixed(2) }),
+          message:
+            t("보호협조 참고: 위쪽 {up} {u}A와 '{b}' 주차단기 {d}A의 정격 비가 {r}배입니다. 차단기끼리는 정격 비만으로 선택 차단이 정해지지 않습니다 — 제조사 선택차단표로 확인하세요 (1.6배는 퓨즈 기준).", { up: upName, u: String(up.amps), b: nodeTitle(b), d: String(down.amps), r: (up.amps / down.amps).toFixed(2) }) +
+            (up.eq === 'acb' ? t(' 위쪽이 ACB 면 단한시(ST) 지연을 {s}초 이상으로 두면 선택 차단이 됩니다.', { s: ACB_ST_DELAY }) : ''),
           node: b.id,
           edge: via.id,
         });
@@ -553,6 +573,31 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
     }
   }
 
+  // 28 피더 전선 단락 열적 강도 (단열): 보내는 반의 예상 단락전류로 t = 0.1초 동안 견디는지 — S ≥ √(I²t)/k, k = 143 (XLPE 구리)
+  //    분기 회로는 MCCB 순시(한류)로 훨씬 짧게 끊겨 여기서 보지 않음 (피더는 위쪽 ACB 단한시 지연 등으로 길어질 수 있음)
+  for (const e of d.edges) {
+    if (!e.cable) continue;
+    const a0 = byId.get(e.from);
+    // 모선에서 나가는 선은 그 모선에 물린 보내는 반 기준
+    const a = a0?.kind === 'bus' ? feederSourceOf(d, e) : a0;
+    if (!a || a.kind !== 'panel' || !(a.v === '0.38' || a.v === '0.22')) continue;
+    const isc = shortCircuitKA(d, a.id);
+    if (!isc) continue;
+    const need = shortCircuitMinMM2(isc);
+    if (e.cable >= need) continue;
+    const thick = CABLE_SIZES.find((c) => c.mm2 >= need)?.mm2;
+    const b = byId.get(e.to);
+    out.push({
+      key: `${e.id}:28`,
+      rule: 'DRW-28',
+      severity: 'warn',
+      message: t("'{a}' → '{b}' 피더 전선 {c}SQ는 단락전류 약 {isc}kA를 0.1초 견디려면 {need}SQ 이상이어야 합니다 (단열 계산, k = 143 XLPE 구리).", { a: nodeTitle(a), b: b ? nodeTitle(b) : e.to, c: String(e.cable), isc: fmt(isc, 1), need: fmt(need, 1) }),
+      node: e.to,
+      edge: e.id,
+      fix: thick ? { label: t('피더 전선 {c}SQ로', { c: thick }), fix: { type: 'setEdge', edge: e.id, patch: { cable: thick } } } : undefined,
+    });
+  }
+
   // 23 보내는 회로를 정할 수 없는 피더 — 위쪽 회로에 부하를 적었으면 아래 부하와 중복될 수 있다
   {
     const fm = feederMap(d);
@@ -571,32 +616,63 @@ export function validateDiagram(d: Diagram, specs?: SpecsMap): DIssue[] {
     }
   }
 
-  // 24 이중 연결 — 한 상자에 전원 쪽 선이 둘 이상 (2026-12-01: '잇기'로 전원이 두 군데서 들어오던 문제). 절체기(ATS·ALTS)는 두 전원이 정상
+  // 24 이중 연결 — 한 상자에 전원 쪽 선이 둘 이상 (2026-12-01: '잇기'로 전원이 두 군데서 들어오던 문제)
+  //    두 전원을 받아도 되는 것은 절체기(ATS·ALTS, 또는 ATS 를 넣은 반) 자신뿐 (2026-12-03 배전 설계 검토:
+  //    예전엔 '절체기·발전기에서 오는 선이 하나라도 있으면' 정상으로 봐서, ATS 를 저압반의 두 번째 전원으로 잇는 잘못된 구성이 통과했다)
+  // 27 절체기에 들어오는 선은 2개 (상용 + 예비/비상)
   {
-    const DUAL_OK = new Set(['ats', 'lv-ats', 'alts', 'mv-ats']);
+    const isTransfer = (n: DNode) => (n.kind === 'equipment' && !!n.eq && DUAL_OK.has(n.eq)) || (n.kind === 'panel' && !!n.items?.some((i) => DUAL_OK.has(i.eq)));
     const incoming = new Map<string, string[]>();
     for (const e of d.edges) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
     for (const [id, froms] of incoming) {
       const n = byId.get(id);
       if (!n || froms.length < 2 || n.kind === 'bus' || n.kind === 'source') continue;
-      // 절체기 자신이거나, 들어오는 선 하나가 절체기·발전기에서 오면(상용 + 비상 전원) 정상
-      const viaTransfer = froms.some((f) => {
-        const fn = byId.get(f);
-        return !!fn?.eq && (DUAL_OK.has(fn.eq) || fn.eq === 'emergency-gen' || fn.eq === 'generator');
-      });
-      const ok = (n.kind === 'equipment' && !!n.eq && DUAL_OK.has(n.eq)) || viaTransfer;
+      if (isTransfer(n)) {
+        out.push({ key: `${id}:24`, rule: 'DRW-24', severity: 'info', message: t("'{n}'에 전원 쪽 선이 {k}개입니다 (상용·비상 두 전원을 절체기로 받는 구성).", { n: nodeTitle(n), k: froms.length }), node: id });
+        continue;
+      }
+      // 들어오는 선 하나가 절체기·발전기에서 오면: 절체기를 '두 번째 전원'으로 이은 구성 → 다른 선도 절체기로 받게
+      const viaAts = froms.map((f) => byId.get(f)).find((fn) => !!fn && isTransfer(fn));
+      const viaGen = froms.map((f) => byId.get(f)).find((fn) => !!fn?.eq && fn.kind === 'equipment' && GENERATORS.has(fn.eq));
+      const list = froms.map((f) => `'${byId.get(f) ? nodeTitle(byId.get(f)!) : f}'`).join('·');
+      if (viaAts || viaGen) {
+        const lv = n.v === '0.38' || n.v === '0.22';
+        out.push({
+          key: `${id}:24`,
+          rule: 'DRW-24',
+          severity: 'warn',
+          message: viaAts
+            ? t("'{n}'에 전원 쪽 선이 {k}개({list})이고 그중 하나가 절체기 '{ats}'입니다. 절체기는 상용·비상 두 전원을 받아 한 선으로 내보내야 합니다 — 상용 전원 선도 절체기로 옮기세요.", { n: nodeTitle(n), k: froms.length, list, ats: nodeTitle(viaAts) })
+            : t("'{n}'에 전원 쪽 선이 {k}개({list})입니다. 발전기와 상용 전원은 절체기(ATS)로 받아 한 선으로 이어야 합니다.", { n: nodeTitle(n), k: froms.length, list }),
+          node: id,
+          fix: viaAts
+            ? { label: t("상용 전원 선을 '{ats}'로 옮기기", { ats: nodeTitle(viaAts) }), fix: { type: 'insertTransfer', node: id, eq: viaAts.eq ?? 'lv-ats', ats: viaAts.id } }
+            : { label: t('위에 {eq} 넣어 두 전원 받기', { eq: lv ? t('저압 ATS') : 'ALTS' }), fix: { type: 'insertTransfer', node: id, eq: lv ? 'lv-ats' : 'alts' } },
+        });
+        continue;
+      }
       out.push({
         key: `${id}:24`,
         rule: 'DRW-24',
-        severity: ok ? 'info' : 'error',
-        message: ok
-          ? t("'{n}'에 전원 쪽 선이 {k}개입니다 (상용·비상 두 전원을 절체기로 받는 구성).", { n: nodeTitle(n), k: froms.length })
-          : t("'{n}'에 전원 쪽 선이 {k}개 들어옵니다({list}). 이중 연결 — 한 군데만 남기고 나머지 선을 지우세요.", {
-              n: nodeTitle(n),
-              k: froms.length,
-              list: froms.map((f) => `'${byId.get(f) ? nodeTitle(byId.get(f)!) : f}'`).join('·'),
-            }),
+        severity: 'error',
+        message: t("'{n}'에 전원 쪽 선이 {k}개 들어옵니다({list}). 이중 연결 — 한 군데만 남기고 나머지 선을 지우세요.", { n: nodeTitle(n), k: froms.length, list }),
         node: id,
+      });
+    }
+    // 27 절체기(ATS·ALTS 기기 상자)는 상용 + 예비/비상 두 선을 받아야 함
+    for (const n of d.nodes) {
+      if (n.kind !== 'equipment' || !n.eq || !DUAL_OK.has(n.eq)) continue;
+      const k = incoming.get(n.id)?.length ?? 0;
+      if (k === 2) continue;
+      out.push({
+        key: `${n.id}:27`,
+        rule: 'DRW-27',
+        severity: 'warn',
+        message:
+          k < 2
+            ? t("'{n}'에 들어오는 선이 {k}개입니다. 절체기는 상용 + 예비(비상) 두 전원을 받아야 절체할 수 있습니다.", { n: nodeTitle(n), k })
+            : t("'{n}'에 들어오는 선이 {k}개입니다. 절체기는 두 전원(상용 + 예비/비상)을 받습니다 — 3개 이상은 절체기를 나누거나 선을 정리하세요.", { n: nodeTitle(n), k }),
+        node: n.id,
       });
     }
   }

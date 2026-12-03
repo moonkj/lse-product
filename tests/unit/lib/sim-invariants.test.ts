@@ -46,10 +46,12 @@ function reach(starts: string[], blocked: Set<string>) {
 }
 const BASE_MAIN = reach(MAIN, new Set());
 const ALL = [...model.nodeById.values()].filter((n) => !n.ref && (out.has(n.id) || inn.has(n.id))).map((n) => n.id);
-const NOT_GROUND = new Set(['mccb', 'branch-mccb', 'mms', 'ms', 'pf', 'lbs', 'auto-switch', 'alts', 'lv-ats', 'dc-devices']);
+// 2026-12-03 배전 설계 검토: 단락은 차단 능력 없는 접촉기·개폐기 제외, 지락은 TN 기준(MCCB·MMS 도 동작)
+const NOT_SHORT = new Set(['ms', 'lbs', 'auto-switch', 'alts', 'lv-ats', 'vc-vi']);
+const NOT_GROUND = new Set(['ms', 'pf', 'lbs', 'auto-switch', 'alts', 'lv-ats', 'dc-devices']);
 const NOT_OVERLOAD = new Set(['pf', 'lbs', 'auto-switch', 'alts', 'lv-ats', 'ehv-gis', 'gis-154', 'recloser']);
 // 검증 대상 아님(계통도에 상위 차단기가 없어 '보호기기 없음'이 정상인 곳): 발전기·승압변압기
-const skip = (t: FaultType) => (t === 'ground' ? NOT_GROUND : t === 'overload' ? NOT_OVERLOAD : new Set<string>());
+const skip = (t: FaultType) => (t === 'ground' ? NOT_GROUND : t === 'overload' ? NOT_OVERLOAD : NOT_SHORT);
 
 /** 사고 지점에서 위로, 동작 가능한 보호기기를 지나지 않고 트립 기기에 닿는 경로가 있는지 (경로별 선택성) */
 function nearestOnSomePath(fault: string, trip: string, t: FaultType): boolean {
@@ -103,8 +105,10 @@ function check(label: string, opened: string[], faults: string[], t: FaultType =
     if (skip(t).has(eqId(tr))) problems.push(`${label}: ${tr} 는 ${t} 에 동작하지 않아야 함`);
   }
   for (const x of r.transferred) {
-    const lost = (inn.get(x) ?? []).some((u) => BASE_MAIN.has(u) && (!allAlive.has(u) || blocked.has(u)));
-    const alive = (inn.get(x) ?? []).some((u) => allAlive.has(u) && !blocked.has(u));
+    // 우선(상용) 입력 = 평소 주 전원으로 받던 첫 입력 — 그 입력을 잃고 다른 입력이 살아 있어야 절체 (2026-12-03)
+    const preferred = (inn.get(x) ?? []).find((u) => BASE_MAIN.has(u));
+    const lost = !!preferred && (!allAlive.has(preferred) || blocked.has(preferred));
+    const alive = (inn.get(x) ?? []).some((u) => u !== preferred && allAlive.has(u) && !blocked.has(u));
     if (!lost || !alive) problems.push(`${label}: 절체 ${x} 조건 아님 (잃은 입력 ${lost}, 살아 있는 입력 ${alive})`);
   }
   return r;

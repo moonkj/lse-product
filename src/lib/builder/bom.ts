@@ -1,4 +1,4 @@
-/** 계통 구성 시뮬레이션 — 제품 목록(BOM) 표·CSV */
+/** 단선도 그리기(템플릿 점검) — 제품 목록(BOM) 표·CSV */
 import { eqLabel } from '../labels';
 import { getData, type SpecsMap } from '../../data/load';
 import { COVERAGE_LABELS } from '../schema';
@@ -64,7 +64,7 @@ export function buildBom(b: Build, t: Template, specs?: SpecsMap): BomRow[] {
 
 export function bomCsv(rows: BomRow[], t: Template, b: Build, today: string): string {
   const head = [
-    [tr('계통 구성 시뮬레이션 — {name}', { name: t.label })],
+    [tr('단선도 그리기 — {name}', { name: t.label })],
     [tr('기준일 {today} · 변압기 {kVA}kVA · %Z {pctZ}%', { today, kVA: b.params.kVA, pctZ: b.params.pctZ })],
     [tr(DISCLAIMER)],
     [],

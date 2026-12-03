@@ -17,6 +17,7 @@ import { edgeKind, isBus, type EdgeKind } from '../diagram/geometry';
 import { hopsAcrossBus } from '../diagram/topology';
 import { gridOfNode } from '../diagram/grid';
 import { t, tTable } from '../i18n';
+import { isCustomerView } from '../audience';
 
 // 라벨·순서 상수는 lib/labels.ts 가 단일 출처 (기존 import 경로 호환용 재수출)
 export { CATEGORY_LABELS, CATEGORY_ORDER, COVERAGE_ORDER } from '../labels';
@@ -189,8 +190,16 @@ export function csvCell(raw: string): string {
  * CSV 문자열 (UTF-8 BOM 포함 — Excel 한글 깨짐 방지).
  * 마지막 열 "판정" = 공백 후보/확정 (화면 목록 배지와 같은 gapConfidence — 재확인 기한이 지나면 후보). 보유·해당 없음은 빈칸.
  */
-export function buildGapCsv(list: EquipmentType[], coverageLabel: (c: Coverage) => string, layerLabel: (l: Layer) => string): string {
+export function buildGapCsv(
+  list: EquipmentType[],
+  coverageLabel: (c: Coverage) => string,
+  layerLabel: (l: Layer) => string,
+  opts: { customer?: boolean } = { customer: isCustomerView() },
+): string {
   const header = ['상태', '계층', '계층명', '기기 ID', '기기명', '약어', '기능', '계열사', '메모', '판정'].map((h) => t(h));
+  // 고객 보기(2026-12-03 전문가 검토): 보유 상태·공백 메모·판정 열은 빼고 기기 목록만
+  const COVERAGE_COLS = new Set([0, 8, 9]);
+  const keep = (r: string[]) => (opts.customer ? r.filter((_, i) => !COVERAGE_COLS.has(i)) : r);
   const rows = list.map((eq) => [
     coverageLabel(eq.coverage),
     eq.layer,
@@ -203,7 +212,7 @@ export function buildGapCsv(list: EquipmentType[], coverageLabel: (c: Coverage) 
     eq.gapNote ?? '',
     ((c) => (c ? confidenceLabel(eq.coverage, c) : ''))(gapConfidence(eq)),
   ]);
-  return '﻿' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  return '﻿' + [header, ...rows].map((r) => keep(r).map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
 /** 브라우저에서 텍스트 파일 다운로드 */

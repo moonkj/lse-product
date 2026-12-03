@@ -5,10 +5,12 @@ import { busOffset } from './geometry';
 import { COVERAGE_LABELS } from '../schema';
 import { csvCell } from '../pages/catalog';
 import { candidateProducts, clampQty, DISCLAIMER, isInstrumentProduct } from '../builder/validate';
-import { maxOf, productRatings, trSecondaryA, trShortCircuitKA } from '../builder/specParse';
+import { maxOf, productRatings, trSecondaryA } from '../builder/specParse';
 import { POWER_ORIGIN_EQ, TERMINAL_EQ, TRANSFORMERS, eqName, isTransformer, makeNode, newId, nodeSize, nodeTitle, panelTypeById, snap, voltageLabel, voltageOf, type DEdge, type DNode, type Diagram, type PanelItem } from './model';
 import { upstreamTransformer } from './validate';
-import { ampsOptions, defaultRating, itemSpecText, kaText, stdAtLeast, variantFor, variantLabel } from './ratings';
+import { RATED_EQ, ampsInRange, ampsOptions, defaultRating, itemSpecText, kaText, stdAtLeast, variantFor, variantForKA, variantLabel } from './ratings';
+import { shortCircuitKA, trTerminalKA } from './sc';
+import { isCustomerView } from '../audience';
 import { balancePhases } from './load';
 
 /** 반 하나의 단상 회로를 상에 고르게 나눈다 */
@@ -195,6 +197,34 @@ export function insertBetween(d: Diagram, edgeId: string, eq: string, hv?: DNode
   });
 }
 
+/**
+ * 절체기로 두 전원 받기 (2026-12-03 배전 설계 검토: ATS 를 반의 '두 번째 전원'으로 잇던 구성 고치기)
+ *  · ats 가 있으면: node 로 들어오는 다른 선(상용 전원)을 그 절체기로 옮긴다 → 상용·비상 → 절체기 → node
+ *  · 없으면: node 바로 위에 새 절체기(eq)를 넣고 node 로 들어오던 선을 모두 절체기로, 절체기 → node 한 선
+ */
+export function insertTransfer(d: Diagram, nodeId: string, eq: string, atsId?: string): Diagram {
+  const target = d.nodes.find((n) => n.id === nodeId);
+  if (!target) return d;
+  if (atsId) {
+    if (!d.nodes.some((n) => n.id === atsId)) return d;
+    const moved = d.edges.map((e) => (e.to === nodeId && e.from !== atsId ? { ...e, to: atsId, tx: undefined } : e));
+    // 절체기 → node 선이 없으면 잇는다
+    const edges = moved.some((e) => e.from === atsId && e.to === nodeId) ? moved : [...moved, { id: newId('e'), from: atsId, to: nodeId }];
+    return touch(d, { edges });
+  }
+  const ts = nodeSize(target);
+  const n = makeNode('equipment', 0, 0, eq);
+  n.v = target.v ?? n.v;
+  const sn = nodeSize(n);
+  n.x = snap(target.x + ts.w / 2 - sn.w / 2);
+  n.y = snap(target.y);
+  // 새 절체기 자리만큼 node 와 그 아래 상자들을 내린다
+  const shift = sn.h + 40;
+  const nodes = d.nodes.map((x) => (x.y >= target.y ? { ...x, y: x.y + shift } : x));
+  const edges = d.edges.map((e) => (e.to === nodeId ? { ...e, to: n.id, tx: undefined } : e));
+  return touch(d, { nodes: [...nodes, n], edges: [...edges, { id: newId('e'), from: n.id, to: nodeId }] });
+}
+
 export function applyDFix(d: Diagram, f: DFix): Diagram {
   switch (f.type) {
     case 'setProduct':
@@ -215,6 +245,8 @@ export function applyDFix(d: Diagram, f: DFix): Diagram {
       return removeItem(d, f.node, f.item);
     case 'insertBetween':
       return insertBetween(d, f.edge, f.eq, f.hv, f.lv);
+    case 'insertTransfer':
+      return insertTransfer(d, f.node, f.eq, f.ats);
     case 'multi':
       return f.fixes.reduce((acc, x) => applyDFix(acc, x), d);
     case 'addFeeder': {
@@ -322,18 +354,22 @@ export function diagramBomCsv(d: Diagram, rows: DBomRow[], today: string): strin
     [t('기준일 {date} · 상자 {n} · 선 {m}', { date: today, n: d.nodes.length, m: d.edges.length })],
     [t(DISCLAIMER)],
     [],
-    ['위치', '기기', '보유 상태', '선택 제품', '형식(발주용)', '대표 정격', '수량'].map((h) => t(h)),
   ];
-  const body = rows.map((r) => [r.where, r.equipment, r.coverage, r.product, r.format, r.rating, String(r.qty)]);
+  // 고객 보기: 보유 상태(라인업 공백) 열을 뺀다 (2026-12-03 전문가 검토 — 고객 앞에 내부 정보가 나가지 않게)
+  const cv = isCustomerView();
+  const drop = <T,>(cols: T[], at: number) => (cv ? cols.filter((_, k) => k !== at) : cols);
+  head.push(drop(['위치', '기기', '보유 상태', '선택 제품', '형식(발주용)', '대표 정격', '수량'], 2).map((h) => t(h)));
+  const body = rows.map((r) => drop([r.where, r.equipment, r.coverage, r.product, r.format, r.rating, String(r.qty)], 2));
   const sum = bomByFormat(rows);
-  body.push([], [t('형식별 합계')], ['기기', '보유 상태', '형식', '수량', '위치'].map((h) => t(h)));
-  for (const s of sum) body.push([s.equipment, s.coverage, s.format, String(s.qty), s.where.join(', ')]);
+  body.push([], [t('형식별 합계')], drop(['기기', '보유 상태', '형식', '수량', '위치'], 1).map((h) => t(h)));
+  for (const s of sum) body.push(drop([s.equipment, s.coverage, s.format, String(s.qty), s.where.join(', ')], 1));
   return '﻿' + [...head, ...body].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
 /**
  * 비어 있는 제품을 정격이 맞는 자사 제품으로 채우기 — 상자 전압(변압기는 1차) 이상, 정격 정보가 있는 제품 먼저.
- * 변압기 아래 저압반 주차단기(ACB)는 변압기 2차 정격전류·단락전류까지 맞는 제품·옵션.
+ * 변압기 아래 저압반 주차단기(ACB)는 변압기 2차 정격전류까지 맞는 제품·옵션.
+ * 반 안 차단기(RATED_EQ)는 모두 그 반의 예상 단락전류(sc.ts) 이상 차단용량인 제품·프레임 (2026-12-03: 예전엔 저압반 주차단기만 봤다)
  */
 export function fillProducts(d: Diagram, specs?: SpecsMap): Diagram {
   if (!specs) return d;
@@ -369,10 +405,12 @@ export function fillProducts(d: Diagram, specs?: SpecsMap): Diagram {
       const pt = panelTypeById(n.eq);
       const tr = upstreamTransformer(d, n.id);
       const lv = tr?.lv ? voltageOf(tr.lv) : undefined;
-      const need = tr?.kVA && lv && !lv.dc ? { a: trSecondaryA(tr.kVA, lv.kV), ka: trShortCircuitKA(tr.kVA, lv.kV, tr.pctZ ?? 6) } : undefined;
+      const need = tr?.kVA && lv && !lv.dc ? { a: trSecondaryA(tr.kVA, lv.kV), ka: trTerminalKA(tr.kVA, lv.kV, tr.pctZ ?? 6) } : undefined;
       const mainId = n.items.find((i) => pt?.main.includes(i.eq))?.id;
       const prefer = pt?.id === 'panelboard' ? '분전반' : undefined;
-      next = { ...next, items: n.items.map((i) => (i.product ? i : { ...i, product: pick(i.eq, n.v, i.id === mainId && pt?.id === 'lv-swgr' ? need?.a : undefined, i.id === mainId && pt?.id === 'lv-swgr' ? need?.ka : undefined, prefer) })) };
+      const scKA = panelNeedKA(d, n.id, mainId && pt?.id === 'lv-swgr' ? need?.ka : undefined);
+      const isMainLv = (i: PanelItem) => i.id === mainId && pt?.id === 'lv-swgr';
+      next = { ...next, items: n.items.map((i) => (i.product ? i : { ...i, product: pick(i.eq, n.v, isMainLv(i) ? need?.a : undefined, breaksFault(i.eq) ? scKA : undefined, prefer) })) };
     }
     // 정격전류·극수·프레임이 비어 있으면 기본값 (저압반 주차단기는 변압기 2차 정격전류 이상)
     if (n.kind === 'panel' && next.items?.length) {
@@ -381,6 +419,7 @@ export function fillProducts(d: Diagram, specs?: SpecsMap): Diagram {
       const lv = tr?.lv ? voltageOf(tr.lv) : undefined;
       const needA = tr?.kVA && lv && !lv.dc ? trSecondaryA(tr.kVA, lv.kV) : undefined;
       const mainId = next.items.find((i) => pt?.main.includes(i.eq))?.id;
+      const scKA = panelNeedKA(d, n.id);
       const items = next.items.map((i) => {
         if (!pt) return i;
         const isMain = i.id === mainId;
@@ -388,7 +427,10 @@ export function fillProducts(d: Diagram, specs?: SpecsMap): Diagram {
         let amps = i.amps ?? (isMain && pt.id === 'lv-swgr' && needA ? stdAtLeast(needA) : def.amps);
         const opts = amps ? ampsOptions(i.product, undefined, specs) : [];
         if (amps && opts.length && !opts.includes(amps)) amps = opts.find((a) => a >= amps!) ?? opts[opts.length - 1];
-        const variant = i.variant ?? (i.product ? variantFor(i.product, amps, specs)?.id : undefined);
+        // 차단기는 예상 단락전류 이상 차단용량 프레임을 먼저 (정격전류 범위에 맞을 때), 아니면 정격전류만 맞는 가장 작은 프레임
+        const byKA = !i.variant && i.product && scKA && breaksFault(i.eq) ? variantForKA(i.product, scKA, amps, specs)?.id : undefined;
+        const kaOk = byKA && ampsInRange({ ...i, amps, variant: byKA }, specs) ? byKA : undefined;
+        const variant = i.variant ?? kaOk ?? (i.product ? variantFor(i.product, amps, specs)?.id : undefined);
         const patch = { amps, poles: i.poles ?? def.poles, variant };
         return patch.amps === i.amps && patch.poles === i.poles && patch.variant === i.variant ? i : { ...i, ...patch };
       });
@@ -401,6 +443,15 @@ export function fillProducts(d: Diagram, specs?: SpecsMap): Diagram {
 }
 
 export { TRANSFORMERS };
+
+/** 단락전류를 끊어야 하는 반 안 차단기 (정격전류 고르는 기기 중 버스웨이·개폐기·접촉기 제외) */
+function breaksFault(eq: string): boolean {
+  return RATED_EQ.has(eq) && !['busway', 'lbs', 'alts', 'lv-ats', 'ms', 'vc-vi'].includes(eq);
+}
+/** 반의 예상 단락전류 (kA) — 피더 전선까지 반영한 값(sc.ts), 계산이 안 되면 fallback */
+function panelNeedKA(d: Diagram, nodeId: string, fallback?: number): number | undefined {
+  return shortCircuitKA(d, nodeId) ?? fallback;
+}
 
 /**
  * 아래 상자를 위 상자 바로 밑 빈 자리로 (연결 안내 '잇기' — 옆·위에 있던 새 상자를 이으면 선이 상자 위로 돌아가던 문제, 2026-12-01)

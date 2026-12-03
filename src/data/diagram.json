@@ -179,25 +179,25 @@
     {
       "id": "n-dline",
       "equipmentTypeId": "dist-line",
-      "x": 1169,
+      "x": 887,
       "y": 1322
     },
     {
       "id": "n-recloser",
       "equipmentTypeId": "recloser",
-      "x": 1508,
+      "x": 520,
       "y": 1322
     },
     {
       "id": "n-auto-sw",
       "equipmentTypeId": "auto-switch",
-      "x": 1847,
+      "x": 300,
       "y": 1322
     },
     {
       "id": "n-pole-tr",
       "equipmentTypeId": "pole-tr",
-      "x": 2111,
+      "x": 90,
       "y": 1322
     },
     {
@@ -545,6 +545,22 @@
       "y": 612
     },
     {
+      "id": "n-feeder-cb",
+      "equipmentTypeId": "vcb",
+      "ref": true,
+      "label": "변전소 피더 (OCR·재폐로)",
+      "x": 887,
+      "y": 1146
+    },
+    {
+      "id": "n-feeder-cb2",
+      "equipmentTypeId": "vcb",
+      "ref": true,
+      "label": "변전소 예비 피더",
+      "x": 1847,
+      "y": 1410
+    },
+    {
       "id": "n-tr-66",
       "equipmentTypeId": "cast-tr",
       "ref": true,
@@ -714,6 +730,13 @@
     {
       "id": "e014",
       "from": "n-fcl",
+      "to": "n-feeder-cb",
+      "kind": "power",
+      "voltage": "22.9kV"
+    },
+    {
+      "id": "e091",
+      "from": "n-feeder-cb",
       "to": "n-dline",
       "kind": "power",
       "voltage": "22.9kV"
@@ -761,8 +784,15 @@
       "voltage": "22.9kV 상용"
     },
     {
+      "id": "e092",
+      "from": "n-fcl",
+      "to": "n-feeder-cb2",
+      "kind": "power",
+      "voltage": "22.9kV"
+    },
+    {
       "id": "e021",
-      "from": "n-auto-sw",
+      "from": "n-feeder-cb2",
       "to": "n-alts",
       "kind": "power",
       "voltage": "예비 회선(별도 피더)"
@@ -1350,11 +1380,11 @@
         },
         {
           "x": 2826,
-          "y": 1455
+          "y": 1332
         },
         {
           "x": 980,
-          "y": 1455
+          "y": 1332
         },
         {
           "x": 980,

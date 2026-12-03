@@ -229,3 +229,10 @@ a.pcard__pic:hover img { transform: scale(1.04); }
 }
 /* 영어 사양 이름은 길어 84px 칸에서 여러 줄로 쪼개짐 (2026-12-02) */
 :root:lang(en) .pcard__spec { grid-template-columns: 128px 1fr; }
+
+/* 정격 검색 ("ACB 4000A" — 2026-12-03): 조건·충족 개수 줄과 카드 '충족' 표시 */
+.pres__rating { margin: 0; font-size: 14px; color: var(--color-text-soft); }
+.pcard__tag--rating { color: var(--cov-owned-text); background: var(--cov-owned-bg); }
+@media (max-width: 900px) {
+  .pres__rating { order: 1; }
+}

@@ -77,6 +77,7 @@ export function getData(want: Lang = currentLang()): AppData {
   const lang: Lang = want === 'en' && !isEnglishReady() ? 'ko' : want;
   const hit = caches[lang];
   if (hit) return hit;
+  if (lang === 'en') return (caches.en = buildEnglish(getData('ko')));
   const products = parseOrThrow(ProductsSchema, loc(productsJson, 'products', lang), 'products.json');
   const categories = parseOrThrow(CategoriesSchema, loc(categoriesJson, 'categories', lang), 'categories.json');
   const equipmentTypes = parseOrThrow(EquipmentTypesSchema, loc(equipmentTypesJson, 'equipment-types', lang), 'equipment-types.json');
@@ -106,6 +107,33 @@ export function getData(want: Lang = currentLang()): AppData {
   return data;
 }
 
+/**
+ * 영어판 = 검증을 마친 한국어 데이터 + 영어 덮어쓰기 (성능 2026-12-03: 영어 데이터를 zod 로 다시 검증하던 시간 제거).
+ * 덮어쓰기는 글자만 바꾸므로(overlay 는 원본에 있는 키만, 같은 타입일 때만 바꿈) 구조·타입은 한국어 검증 결과 그대로.
+ * 사진·자료(docs)는 언어와 무관해 한국어 것을 그대로 같이 쓴다.
+ */
+function buildEnglish(ko: AppData): AppData {
+  const products = overlay(ko.products, enOverlay('products'));
+  const categories = overlay(ko.categories, enOverlay('categories'));
+  const equipmentTypes = overlay(ko.equipmentTypes, enOverlay('equipment-types'));
+  const diagram = overlay(ko.diagram, enOverlay('diagram'));
+  const diagramDc = overlay(ko.diagramDc, enOverlay('diagram-dc'));
+  const familiesOv = enOverlay('families') as { families?: unknown } | undefined;
+  const families = overlay(Object.fromEntries(ko.familyByEquipmentId), familiesOv?.families);
+  return {
+    ...ko,
+    products,
+    categories,
+    equipmentTypes,
+    diagram,
+    diagramDc,
+    productById: new Map(products.map((p) => [p.id, p])),
+    categoryByCode: new Map(categories.map((c) => [c.code, c])),
+    equipmentTypeById: new Map(equipmentTypes.map((e) => [e.id, e])),
+    familyByEquipmentId: new Map(Object.entries(families)),
+  };
+}
+
 /** 한국어 원문 데이터 (언어와 상관없이 원문으로 비교할 때) */
 export const getSourceData = (): AppData => getData('ko');
 
@@ -124,6 +152,19 @@ const specsPromises: Partial<Record<Lang, Promise<SpecsMap>>> = {};
 /** specs.json 을 불러와 SpecsFileSchema 로 검증한 뒤 제품 id → 사양 Map. 언어마다 메모 (영어면 src/data/en/specs*.json 덮어쓰기). 실패하면 다음 호출에서 재시도 */
 export function loadSpecs(want: Lang = currentLang()): Promise<SpecsMap> {
   const lang: Lang = want === 'en' && !isEnglishReady() ? 'ko' : want;
+  // 영어 = 검증한 한국어 사양 + 덮어쓰기 (다시 검증하지 않음, 성능 2026-12-03)
+  if (lang === 'en')
+    specsPromises.en ??= loadSpecs('ko')
+      .then((ko) => {
+        const ov = enOverlay('specs') as { products?: unknown } | undefined;
+        const map: SpecsMap = ov?.products ? new Map(Object.entries(overlay(Object.fromEntries(ko), ov.products))) : ko;
+        specsCaches.en = map;
+        return map;
+      })
+      .catch((e: unknown) => {
+        specsPromises.en = undefined;
+        throw e;
+      });
   specsPromises[lang] ??= import('./specs.json')
     .then((m) => {
       const file = parseOrThrow(SpecsFileSchema, loc(m.default, 'specs', lang), 'specs.json');
@@ -156,10 +197,16 @@ export function equipmentImageUrl(equipmentId: string): string | undefined {
   return img ? `${import.meta.env.BASE_URL}${img.file}` : undefined;
 }
 
+/**
+ * 기기 썸네일은 같은 이름의 WebP 를 쓴다 (성능 2026-12-03: PNG 60장 2.0 MB → WebP 0.4 MB). PNG 는 그대로 남겨 둔다(데이터 파일 경로·관리자 화면 호환).
+ * 새 썸네일을 넣을 때 .webp 도 함께 만들 것 — tests/unit/perf-images.test.ts 가 짝이 없으면 실패.
+ */
+const thumbWebp = (path: string) => (/^images\/equipment\/thumb\/[^/]+\.png$/.test(path) ? path.replace(/\.png$/, '.webp') : path);
+
 /** 계통도 타일용 160px 썸네일 URL. 없으면 undefined → 심볼 표시 */
 export function equipmentThumbUrl(equipmentId: string): string | undefined {
   const img = getData().equipmentImageById.get(equipmentId);
-  return img ? `${import.meta.env.BASE_URL}${img.thumb}` : undefined;
+  return img ? `${import.meta.env.BASE_URL}${thumbWebp(img.thumb)}` : undefined;
 }
 
 /** 제품 사진 (없으면 undefined → 기기 대표 사진으로 대체). thumb=true 면 160px 썸네일 */

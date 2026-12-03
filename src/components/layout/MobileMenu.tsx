@@ -1,26 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useUiStore } from '../../store/useUiStore';
 import { applyTheme, currentTheme, type Theme } from '../../lib/theme';
 import LangToggle from './LangToggle';
 import { t } from '../../lib/i18n';
+import { useCustomerView } from '../../lib/audience';
+import { NAV, navSection } from './Header';
 
 /**
- * 휴대폰 헤더 ☰ 메뉴 (2026-11-23 UX 토론 P0) — 600px 이하에서는 헤더 화면 메뉴가 숨겨져 제품 조회·라인업 현황·관리자로 갈 길이 없었다.
+ * 휴대폰 헤더 ☰ 메뉴 (2026-11-23 UX 토론 P0) — 900px 이하에서는 헤더 화면 메뉴가 숨겨져 제품 조회·라인업 현황으로 갈 길이 없었다.
  * 모달 대화상자(<dialog>)라 열려 있는 동안 포커스가 메뉴 안에 머물고 Esc 로 닫힌다. 화면을 옮기면 자동으로 닫힌다.
+ * 2026-12-03 정보 구조 검토: 항목마다 한 줄 설명(헤더 메뉴 툴팁과 같은 글), 전력시장 지표 추가, 관리자는 목록 맨 아래 작은 링크로.
+ * 고객 보기에서는 내부 메뉴(라인업 현황·경쟁 대응)와 관리자를 숨긴다.
  */
-const LINKS: { to: string; label: string; match: (p: string) => boolean; testId: string }[] = [
-  { to: '/', label: '계통도', match: (p) => p === '/', testId: 'mmenu-home' },
-  { to: '/products', label: '제품 조회', match: (p) => p.startsWith('/product'), testId: 'mmenu-products' },
-  { to: '/gap', label: '라인업 현황', match: (p) => p.startsWith('/gap'), testId: 'mmenu-gap' },
-  { to: '/builder', label: '계통 구성', match: (p) => p.startsWith('/builder'), testId: 'mmenu-builder' },
-  { to: '/counter', label: '경쟁 대응', match: (p) => p.startsWith('/counter'), testId: 'mmenu-counter' },
-  { to: '/admin', label: '관리자', match: (p) => p.startsWith('/admin'), testId: 'mmenu-admin' },
-];
+const TEST_IDS: Record<string, string> = {
+  '/': 'mmenu-home',
+  '/products': 'mmenu-products',
+  '/gap': 'mmenu-gap',
+  '/builder': 'mmenu-builder',
+  '/counter': 'mmenu-counter',
+};
+
+/** 메뉴 설명 '이름 — 설명' 에서 설명만 (영어도 같은 ' — ' 구분) */
+const descOnly = (s: string) => {
+  const i = s.indexOf(' — ');
+  const d = i >= 0 ? s.slice(i + 3) : s;
+  return d.charAt(0).toUpperCase() + d.slice(1); // 영어 설명은 문장 첫 글자 대문자
+
+};
 
 export default function MobileMenu() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const customer = useCustomerView();
+  const section = navSection(pathname);
+  const items = customer ? NAV.filter((m) => !m.internal) : NAV;
   const openGuide = useUiStore((s) => s.openGuide);
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -70,25 +83,38 @@ export default function MobileMenu() {
             </button>
           </div>
           <ul className="mmenu__list">
-            {LINKS.map((l) => (
+            {items.map((l) => (
               <li key={l.to}>
-                <Link to={l.to} className="mmenu__link" aria-current={l.match(pathname) ? 'page' : undefined} data-testid={l.testId} onClick={() => setOpen(false)}>
-                  {t(l.label)}
+                <Link to={l.to} className="mmenu__link mmenu__link--2" aria-current={section === l.to ? 'page' : undefined} data-testid={TEST_IDS[l.to]} onClick={() => setOpen(false)}>
+                  <span className="mmenu__name">{t(`${l.label}@@nav`)}</span>
+                  <span className="mmenu__desc">{descOnly(t(l.desc))}</span>
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                to="/market"
+                className="mmenu__link mmenu__link--2"
+                aria-current={pathname.startsWith('/market') ? 'page' : undefined}
+                data-testid="mmenu-market"
+                onClick={() => setOpen(false)}
+              >
+                <span className="mmenu__name">{t('전력시장 지표')}</span>
+                <span className="mmenu__desc">{t('연간 전력 수요·설비·전원 구성 추이')}</span>
+              </Link>
+            </li>
             <li>
               <button
                 type="button"
                 className="mmenu__link mmenu__link--btn"
                 data-testid="mmenu-guide"
                 onClick={() => {
+                  // 지금 화면의 길잡이 — 화면을 옮기지 않음 (2026-12-03). 메뉴가 닫힌 뒤 대상 위치를 잰다
                   setOpen(false);
-                  if (pathname !== '/') navigate('/');
-                  window.setTimeout(openGuide, pathname === '/' ? 0 : 400);
+                  window.setTimeout(openGuide, 120);
                 }}
               >
-                {t('사용법 보기')}
+                {t('이 화면 사용법 보기')}
               </button>
             </li>
             <li>
@@ -113,6 +139,14 @@ export default function MobileMenu() {
               <LangToggle className="lang-toggle--menu" where="menu" />
             </li>
           </ul>
+          {/* 관리자 — 주 목록에서 빼고 맨 아래 작은 링크 (운영 담당 전용, 고객 보기에서는 숨김) */}
+          {!customer && (
+            <p className="mmenu__foot">
+              <Link to="/admin" className="mmenu__admin" data-testid="mmenu-admin" onClick={() => setOpen(false)}>
+                {t('관리자')}
+              </Link>
+            </p>
+          )}
         </nav>
       </dialog>
     </>

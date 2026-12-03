@@ -70,7 +70,7 @@ export const PRESETS: { id: string; label: string; desc: string; make: () => Dia
           { k: 'tr', kind: 'equipment', x: 200, y: 500, eq: 'cast-tr', patch: { kVA: 2000 } },
           { k: 'lv', kind: 'panel', x: 180, y: 820, eq: 'lv-swgr' },
           { k: 'gen', kind: 'equipment', x: 440, y: 500, eq: 'emergency-gen' },
-          { k: 'ats', kind: 'equipment', x: 440, y: 660, eq: 'lv-ats' },
+          { k: 'ats', kind: 'equipment', x: 200, y: 660, eq: 'lv-ats' },
           { k: 'ups', kind: 'equipment', x: 200, y: 1000, eq: 'ups' },
           { k: 'rack1', kind: 'equipment', x: 200, y: 1160, eq: 'it-rack' },
           { k: 'sst', kind: 'equipment', x: 760, y: 500, eq: 'sst' },
@@ -86,7 +86,8 @@ export const PRESETS: { id: string; label: string; desc: string; make: () => Dia
           ['mv', 'hvbus'],
           ['hvbus', 'tr'],
           ['hvbus', 'sst'],
-          ['tr', 'lv'],
+          // 상용(변압기)·비상(발전기) 두 전원을 ATS 가 받아 저압반으로 한 선 (2026-12-03: 예전엔 ATS 를 저압반의 두 번째 전원으로 이었다)
+          ['tr', 'ats'],
           ['gen', 'ats'],
           ['ats', 'lv'],
           ['lv', 'ups'],

@@ -1,6 +1,8 @@
 import { t, tTable } from '../../lib/i18n';
 import { COVERAGE_LABELS, gapConfidence } from '../../lib/labels';
 import { getDiagramModel, type NodeItem } from '../../lib/diagram/model';
+import { useCustomerView } from '../../lib/audience';
+import { isCustomerNeutral } from '../../lib/audienceLabels';
 
 const KIND_SUFFIX = tTable({ power: '', signal: ' · 신호', alt: ' · 택1' });
 
@@ -10,6 +12,7 @@ const KIND_SUFFIX = tTable({ power: '', signal: ' · 신호', alt: ' · 택1' })
  */
 export default function NeighborChips({ node, onSelect }: { node: NodeItem; onSelect: (id: string) => void }) {
   const model = getDiagramModel();
+  const cv = useCustomerView();
   const list = model.neighbors.get(node.id) ?? [];
   const endpoints = model.endpointNeighbors.get(node.id) ?? [];
   if (list.length === 0 && endpoints.length === 0) return null;
@@ -29,12 +32,12 @@ export default function NeighborChips({ node, onSelect }: { node: NodeItem; onSe
               <button
                 key={n.node.id}
                 type="button"
-                className={`dp-chip dp-chip--${n.node.coverage}`}
-                data-confidence={gapConfidence(n.node.eq)}
+                className={`dp-chip dp-chip--${cv && isCustomerNeutral(n.node.coverage) ? 'neutral' : n.node.coverage}`}
+                data-confidence={cv ? undefined : gapConfidence(n.node.eq)}
                 data-testid={`neighbor-chip-${n.node.id}`}
                 onClick={() => onSelect(n.node.id)}
                 title={n.via ? `${t('{name} 경유', { name: n.via })}${n.sibling ? ` · ${t('같은 모선에서 갈라진 회로')}` : ''}` : undefined}
-                aria-label={`${visible}${name !== n.node.eq.name ? ` ${n.node.eq.name}` : ''}, ${COVERAGE_LABELS[n.node.coverage]}${n.via ? `, ${t('{name} 경유', { name: n.via })}` : ''} — ${t('선택')}`}
+                aria-label={`${visible}${name !== n.node.eq.name ? ` ${n.node.eq.name}` : ''}${cv ? '' : `, ${COVERAGE_LABELS[n.node.coverage]}`}${n.via ? `, ${t('{name} 경유', { name: n.via })}` : ''} — ${t('선택')}`}
               >
                 {n.arrow && <span aria-hidden="true">{n.arrow} </span>}
                 {name}

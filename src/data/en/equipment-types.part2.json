@@ -85,7 +85,7 @@
       "points": [
         { "label": "Role", "text": "Used on panelboard branch circuits and circuits in wet locations; most models also provide overload and short-circuit protection." },
         { "label": "How it works", "text": "A zero-phase current transformer (ZCT) detects earth fault current from the imbalance between outgoing and return current. Rated sensitivity ranges from 30 mA for personnel protection to 100 mA or more for equipment protection." },
-        { "label": "Selection points", "text": "Check rated current and number of poles, sensitivity and operating time, and rated breaking current. For loads with DC components, such as inverters, check the operating type (e.g., Type A)." },
+        { "label": "Selection points", "text": "Check rated current and number of poles, sensitivity and operating time, and rated breaking current. For loads with DC components, such as inverters, check the operating type: Type F for single-phase inverters, and Type B for three-phase inverter (VFD) loads, which can produce smooth DC leakage (Type A detects only pulsating DC)." },
         { "label": "LS ELECTRIC lineup", "text": "Supplies the industrial Metasol ELCB (Type A, 30–400 AF) and panelboard ELCBs (30/50/100 AF)." }
       ],
       "sources": [
@@ -395,7 +395,13 @@
       ]
     },
     "learnPoints": ["An ESS PCS operates bidirectionally for charging and discharging"],
-    "gapNote": "Included in PV and ESS solutions — standalone lineup needs confirmation"
+    "gapNote": "Included in PV and ESS solutions — standalone lineup needs confirmation",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "ESS category — PCS is presented as a component of ESS and PV systems; a standalone PCS lineup needs confirmation" },
+        { "note": "The PV System category covers the whole solar power system — not a standalone PCS, so it is excluded from linked products" }
+      ]
+    }
   },
   "ess": {
     "name": "Energy storage system",

@@ -82,27 +82,34 @@
       "전압을 높이면 같은 전력에서 전류가 줄어 선로 손실(I²R)이 감소",
       "최고 전압 등급은 제품별 사양 확인"
     ],
-    "coverage": "owned",
+    "coverage": "partial",
     "lseCategoryCodes": [
       "AAA009005"
     ],
     "abbr": "GSU",
     "gapAssessment": {
       "supplyMode": "in-house",
-      "basis": "homepage-menu",
+      "basis": "catalog",
       "confidence": "candidate",
       "evidence": [
         {
+          "type": "doc",
+          "ref": "유입변압기(초고압+배전) 카탈로그 C84021-06-202504",
+          "note": "4쪽: IEC·ANSI(IEEE)·한전 규격 최대 550kV, 3상 800MVA·단상 500MVA까지 생산 — 345kV급 대응, 765kV급은 제품 범위 밖"
+        },
+        {
           "type": "url",
-          "ref": "https://www.ls-electric.com/ko/product/",
-          "note": "제품 메뉴에 있으나 최고 전압 등급은 확인 필요"
+          "ref": "https://www.ls-electric.com/ko/product/category/AAA009005",
+          "note": "Power Transformer 카테고리 — 765kV급 제품 표기 없음"
         }
       ],
+      "reviewDue": "2027-06-03",
       "ratingScope": {
         "required": "345/765kV",
-        "offered": "확인 필요"
+        "offered": "345kV급 (최대 550kV·3상 800MVA), 765kV 미대응"
       }
-    }
+    },
+    "gapNote": "345kV 대응 (유입변압기 최대 550kV·3상 800MVA), 765kV 미대응"
   },
   {
     "id": "ehv-gis",
@@ -143,7 +150,7 @@
       "공기절연(AIS) 대비 설치 면적이 크게 작음",
       "차단기(GCB)는 고장전류를 끊고, 단로기는 무부하 상태에서 회로를 분리"
     ],
-    "coverage": "owned",
+    "coverage": "partial",
     "lseCategoryCodes": [
       "AAA009004"
     ],
@@ -155,15 +162,17 @@
       "evidence": [
         {
           "type": "url",
-          "ref": "https://www.ls-electric.com/ko/product/",
-          "note": "제품 메뉴에 있으나 최고 전압 등급은 확인 필요"
+          "ref": "https://www.ls-electric.com/ko/product/category/AAA009004",
+          "note": "GIS 카테고리 Description 표: 정격전압 25.8~420kV, 정격차단전류 최대 63kA — 362kV급 대응, 765kV(800kV)급 표기 없음"
         }
       ],
+      "reviewDue": "2027-06-03",
       "ratingScope": {
         "required": "345/765kV",
-        "offered": "확인 필요"
+        "offered": "25.8~420kV (362kV급 4000~6300A·50/63kA), 765kV 미대응"
       }
-    }
+    },
+    "gapNote": "345kV 대응 (GIS 25.8~420kV), 765kV 미대응"
   },
   {
     "id": "la-ehv",
@@ -217,7 +226,12 @@
       "verifiedBy": "제품맵 운영팀",
       "verifiedAt": "2026-11-18",
       "reviewDue": "2027-05-18"
-    }
+    },
+    "searchAliases": [
+      "surge arrester",
+      "arrester",
+      "lightning arrester"
+    ]
   },
   {
     "id": "ct-pt-ehv",
@@ -996,6 +1010,10 @@
       "P02202",
       "P02203",
       "EN-P00003"
+    ],
+    "searchAliases": [
+      "MV switchgear",
+      "switchgear"
     ]
   },
   {
@@ -1066,7 +1084,7 @@
       "points": [
         {
           "label": "역할",
-          "text": "보통 LBS나 ASS 바로 앞에 설치해, 뒤에 이어지는 변압기·차단기·배전반 기기의 절연 파괴를 방지."
+          "text": "보통 인입 개폐기(LBS·ASS) 바로 뒤 부하 측에 설치해 개폐기로 피뢰기를 분리·점검할 수 있게 하고, 뒤에 이어지는 변압기·차단기·배전반 기기의 절연 파괴를 방지."
         },
         {
           "label": "동작 원리",
@@ -1078,14 +1096,14 @@
         },
         {
           "label": "패널 구성",
-          "text": "LS ELECTRIC 특고압 수배전반을 구성할 때 인입부 LBS·ASS 앞단에 타사 조달품으로 들어감."
+          "text": "LS ELECTRIC 특고압 수배전반을 구성할 때 인입부 LBS·ASS 뒷단(부하 측)에 타사 조달품으로 들어감."
         }
       ],
       "basis": "general",
       "sources": []
     },
     "learnPoints": [
-      "보통 인입 개폐기 바로 뒤에 설치"
+      "보통 인입 개폐기 바로 뒤(부하 측)에 설치 — 개폐기로 분리해 점검"
     ],
     "coverage": "sourced",
     "lseCategoryCodes": [],
@@ -1109,7 +1127,12 @@
       "verifiedBy": "제품맵 운영팀",
       "verifiedAt": "2026-11-18",
       "reviewDue": "2027-05-18"
-    }
+    },
+    "searchAliases": [
+      "surge arrester",
+      "arrester",
+      "lightning arrester"
+    ]
   },
   {
     "id": "alts",
@@ -1435,7 +1458,13 @@
       "verifiedBy": "제품맵 운영팀",
       "verifiedAt": "2026-11-18",
       "reviewDue": "2027-05-18"
-    }
+    },
+    "searchAliases": [
+      "CT",
+      "PT",
+      "VT",
+      "변류기"
+    ]
   },
   {
     "id": "protection-relay",
@@ -1606,7 +1635,8 @@
     "abbr": "MV Drive",
     "searchAliases": [
       "M1000",
-      "M1000A"
+      "M1000A",
+      "MV inverter"
     ]
   },
   {
@@ -1725,6 +1755,11 @@
     "abbr": "TR",
     "productIds": [
       "P01109"
+    ],
+    "searchAliases": [
+      "oil transformer",
+      "oil-immersed transformer",
+      "유입 TR"
     ]
   },
   {
@@ -1787,7 +1822,9 @@
     "searchAliases": [
       "Susol LV SWGR",
       "Solution 2000",
-      "LS EK60"
+      "LS EK60",
+      "LV switchgear",
+      "switchboard"
     ]
   },
   {
@@ -1931,7 +1968,9 @@
       "Susol",
       "Metasol",
       "Susol MCCB",
-      "Metasol MCCB"
+      "Metasol MCCB",
+      "circuit breaker",
+      "molded case circuit breaker"
     ]
   },
   {
@@ -2020,22 +2059,22 @@
       "sources": [
         {
           "title": "[SPD] 서지보호기 카탈로그",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
           "page": 4
         },
         {
           "title": "[SPD] 서지보호기 카탈로그",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
           "page": 9
         },
         {
           "title": "[SPD] 서지보호기 카탈로그",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
           "page": 33
         },
         {
           "title": "[SPD] 서지보호기 카탈로그",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
           "page": 42
         }
       ]
@@ -2114,7 +2153,10 @@
     ],
     "abbr": "DPM",
     "searchAliases": [
-      "GIMAC"
+      "GIMAC",
+      "power meter",
+      "DPM",
+      "multi meter"
     ],
     "excludeProductIds": [
       "P01086",
@@ -2172,7 +2214,12 @@
       "verifiedBy": "제품맵 운영팀",
       "verifiedAt": "2026-11-18",
       "reviewDue": "2027-05-18"
-    }
+    },
+    "searchAliases": [
+      "capacitor",
+      "APFC",
+      "power factor correction"
+    ]
   },
   {
     "id": "sag-protector",
@@ -2271,7 +2318,8 @@
           "ref": "https://www.ls-electric.com/ko/product/category/AAA011001",
           "note": "E-House 소개에 \"UPS·배터리\"를 통합 설비로 언급 — 단품 UPS 라인업은 아님"
         }
-      ]
+      ],
+      "reviewDue": "2027-06-03"
     }
   },
   {
@@ -2338,7 +2386,7 @@
         },
         {
           "label": "동작 원리",
-          "text": "두 전원이 동기되면 짧게 병렬 운전한 뒤 폐쇄 절체(CTTS)해 순간 정전 없이 옮기고, 차단기 동시 투입은 인터록으로 방지."
+          "text": "정전 시 비상발전기가 기동해 전압이 확립되면 상용 차단기를 연 뒤 발전기 쪽으로 개방 절체(OTTS). 두 전원이 모두 살아 있는 복전 후 재절체·시험 운전 때만 동기를 확인하고 짧게 병렬하는 폐쇄 절체(CTTS)로 순간 정전 없이 옮기며, 차단기 동시 투입은 인터록으로 방지."
         },
         {
           "label": "선정 포인트",
@@ -2490,7 +2538,8 @@
     ],
     "searchAliases": [
       "Smart MCC",
-      "Solution Power MCC"
+      "Solution Power MCC",
+      "motor control center"
     ]
   },
   {
@@ -2554,7 +2603,8 @@
       "ratingScope": {
         "required": "국내 KS 분전반 함체 포함",
         "offered": "UL67 패널보드(북미) — 국내 KS 함체는 별도 확인 필요"
-      }
+      },
+      "reviewDue": "2027-06-03"
     },
     "productIds": [
       "US-1671"
@@ -2640,7 +2690,7 @@
         },
         {
           "label": "선정 포인트",
-          "text": "정격전류와 극수, 감도전류와 동작시간, 정격차단전류를 확인. 인버터처럼 직류 성분이 섞이는 부하에는 A형 등 동작 타입을 확인."
+          "text": "정격전류와 극수, 감도전류와 동작시간, 정격차단전류를 확인. 인버터처럼 직류 성분이 섞이는 부하는 동작 타입을 확인 — 단상 인버터는 F형, 3상 인버터(VFD) 부하는 평활 직류 누설까지 검출하는 B형이 필요 (A형은 맥동 직류까지만)."
         },
         {
           "label": "자사 제품군",
@@ -2937,7 +2987,13 @@
       "Metasol MS",
       "Susol MS",
       "Metasol",
-      "Susol"
+      "Susol",
+      "MC",
+      "contactor",
+      "magnetic contactor",
+      "전자접촉기",
+      "thermal overload relay",
+      "열동계전기"
     ]
   },
   {
@@ -2998,7 +3054,10 @@
     "lseCategoryCodes": [
       "AAA014007"
     ],
-    "abbr": "EMPR"
+    "abbr": "EMPR",
+    "searchAliases": [
+      "EOCR"
+    ]
   },
   {
     "id": "soft-starter",
@@ -3150,7 +3209,10 @@
       "L100",
       "LSLV",
       "VFD",
-      "AC drive"
+      "AC drive",
+      "inverter",
+      "인버터",
+      "VSD"
     ]
   },
   {
@@ -3249,7 +3311,8 @@
       "유성 감속기",
       "Planetary Gearbox",
       "Precision Planetary Gearbox",
-      "Gearbox"
+      "Gearbox",
+      "gear reducer"
     ]
   },
   {
@@ -3369,11 +3432,6 @@
       "BBB009"
     ],
     "abbr": "PLC",
-    "productIds": [
-      "SSQ-420",
-      "SSQ-679",
-      "SSQ-423"
-    ],
     "searchAliases": [
       "XGT",
       "XGB",
@@ -3584,7 +3642,8 @@
     "productIds": [
       "P01214",
       "P01086",
-      "P01087"
+      "P01087",
+      "SSQ-420"
     ]
   },
   {
@@ -3674,8 +3733,31 @@
     "gapNote": "PV·ESS 솔루션 내 포함 — 단품 라인업 확인 필요",
     "searchAliases": [
       "EnGather PCS",
-      "EnGather"
-    ]
+      "EnGather",
+      "solar inverter",
+      "PV inverter"
+    ],
+    "excludeProductIds": [
+      "AAA012"
+    ],
+    "gapAssessment": {
+      "supplyMode": "in-house",
+      "basis": "homepage-menu",
+      "confidence": "candidate",
+      "evidence": [
+        {
+          "type": "url",
+          "ref": "https://www.ls-electric.com/ko/product/category/AAA013",
+          "note": "ESS 카테고리 — PCS는 ESS·PV 시스템 구성품으로 소개, 단품 PCS 라인업은 확인 필요"
+        },
+        {
+          "type": "url",
+          "ref": "https://www.ls-electric.com/ko/product/category/AAA012",
+          "note": "PV System 카테고리는 태양광 발전 시스템 전체 — PCS 단품이 아니라 연결 제품에서 제외"
+        }
+      ],
+      "reviewDue": "2027-06-03"
+    }
   },
   {
     "id": "ess",
@@ -3758,7 +3840,7 @@
       "sources": [
         {
           "title": "[SPD] 서지보호기 카탈로그",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
           "page": 9
         },
         {
@@ -3788,7 +3870,9 @@
       "DC MCB",
       "DC SPD",
       "DC Relay",
-      "고전압 DC Relay"
+      "고전압 DC Relay",
+      "DC breaker",
+      "직류차단기"
     ]
   },
   {
@@ -4190,6 +4274,10 @@
       "AMS",
       "스마트 고압 배전반",
       "스마트 저압 배전반"
+    ],
+    "productIds": [
+      "SSQ-679",
+      "SSQ-423"
     ]
   },
   {

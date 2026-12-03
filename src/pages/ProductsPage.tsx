@@ -18,9 +18,11 @@ import {
   filterProducts,
   parseProductFilters,
   productFiltersToParams,
+  ratingMatch,
   type Facet,
   type ProductFilters,
   type ProductRow,
+  type RatingMatch,
   type SortKey,
 } from '../lib/pages/productCatalog';
 import { useSpecs } from '../components/compare/useSpecs';
@@ -63,7 +65,7 @@ function FacetGroup({ title, facet, options, selected, counts, onToggle }: Facet
   );
 }
 
-function ProductCard({ row, specs }: { row: ProductRow; specs?: SpecsMap }) {
+function ProductCard({ row, specs, ratingOk }: { row: ProductRow; specs?: SpecsMap; ratingOk?: string }) {
   const p = row.product;
   // 다른 제품 사진으로 대체하지 않는다 — 기기 대표 사진이 이 제품 것일 때만 (2026-11-23)
   const img = productImageUrl(p.id, true) ?? (equipmentPhotoIsOf(row.equipment[0]?.id, p.id) ? equipmentThumbUrl(row.equipment[0].id) : undefined);
@@ -80,6 +82,11 @@ function ProductCard({ row, specs }: { row: ProductRow; specs?: SpecsMap }) {
         <span className="pcard__tag">{BUSINESS_LABELS[p.business]}</span>
         {row.ul && <span className="pcard__tag pcard__tag--ul">UL</span>}
         {p.discontinued && <span className="pcard__tag pcard__tag--disc">{t('단종')}</span>}
+        {ratingOk && (
+          <span className="pcard__tag pcard__tag--rating" data-testid={`pcard-rating-${p.id}`} title={t('정격 조건 {spec} 충족 (카탈로그 대표 정격 기준)', { spec: ratingOk })}>
+            {t('{spec} 충족', { spec: ratingOk })}
+          </span>
+        )}
       </div>
       <h2 className="pcard__name">
         <Link to={`/product/${encodeURIComponent(p.id)}`}>{p.name}</Link>
@@ -148,11 +155,14 @@ export default function ProductsPage() {
     return () => clearTimeout(t);
   }, [qDraft]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const result = useMemo(() => filterProducts(rows, filters), [rows, filters]);
+  // 정격 검색 ("ACB 4000A"·"인버터 37kW" — 정격 토큰은 사양으로 비교, 나머지 낱말로 좁힘)
+  const rating = useMemo<RatingMatch | null>(() => ratingMatch(rows, filters.q), [rows, filters.q]);
+  const result = useMemo(() => filterProducts(rows, filters, undefined, rating), [rows, filters, rating]);
+  const ratingOkCount = rating ? result.filter((r) => rating.okIds.has(r.product.id)).length : 0;
   useEffect(() => {
     announce(t('제품 {n}개', { n: result.length }));
   }, [result.length]);
-  const counts = (facet: Facet) => facetCounts(rows, filters, facet);
+  const counts = (facet: Facet) => facetCounts(rows, filters, facet, rating);
   const toggleIn = <T extends string>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const active =
     filters.business.length + filters.stage.length + filters.voltage.length + filters.source.length + Number(filters.ul) + Number(filters.specsOnly) + Number(filters.showDiscontinued) + Number(!!filters.q);
@@ -261,6 +271,18 @@ export default function ProductsPage() {
             {specsState.status === 'loading' && <span className="pres__note"> · {t('사양 불러오는 중…')}</span>}
             {specsState.status === 'error' && <span className="pres__note"> · {t('사양 데이터를 불러오지 못했습니다')}</span>}
           </p>
+          {rating && (
+            <p className="pres__rating" data-testid="products-rating" role="status">
+              {rating.checked ? (
+                <>
+                  <b>{t('정격 조건 {spec}: 충족 제품 {n}', { spec: rating.spec, n: ratingOkCount })}</b>
+                  <span className="pres__note"> · {t('카탈로그 대표 정격 기준 참고 — 미충족 제품은 빼고, 사양 데이터가 없는 제품은 함께 보여 줍니다.')}</span>
+                </>
+              ) : (
+                t('정격 조건 {spec}: 사양을 불러온 뒤 비교합니다', { spec: rating.spec })
+              )}
+            </p>
+          )}
 
           {active > 0 && (
             // 고른 조건을 결과 위에 모아 보여 주고 하나씩 풀 수 있게 (2026-11-23 UX 토론)
@@ -323,7 +345,7 @@ export default function ProductsPage() {
           ) : (
             <ul className="pgrid" data-testid="products-grid">
               {result.slice(0, limit).map((r) => (
-                <ProductCard key={r.product.id} row={r} specs={specs} />
+                <ProductCard key={r.product.id} row={r} specs={specs} ratingOk={rating?.okIds.has(r.product.id) ? rating.spec : undefined} />
               ))}
             </ul>
           )}

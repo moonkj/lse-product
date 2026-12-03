@@ -77,6 +77,8 @@ test.describe('사고 시뮬레이션', () => {
     await expect(tid(page, 'sim-alt-0')).toHaveValue('n-alts');
     await expect(tid(page, 'diagram-node-n-lbs')).toHaveAttribute('data-sim', 'unused');
     await expect(tid(page, 'diagram-node-n-alts')).not.toHaveAttribute('data-sim', 'dead');
+    // 상용 피더 차단기(참조 타일 n-feeder-cb)를 열면 ALTS 가 예비 피더로 절체 (2026-12-03: 예비 쪽만 끊기면 절체 아님)
+    await expect(tid(page, 'sim-timeline')).toContainText('예비 회선으로 자동 절체');
     // 수전 정전: 중요 부하 유지율 · 복구 순서
     await tid(page, 'sim-scenario-grid-loss').click();
     await expect(tid(page, 'sim-important')).toContainText('%');

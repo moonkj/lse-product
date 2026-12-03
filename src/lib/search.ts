@@ -140,6 +140,26 @@ export function productNameExact(name: string, query: string): boolean {
   return normalizeModel(name) === qn || modelTokens(name).includes(qn);
 }
 
+/**
+ * 정격 숫자 토큰 (2026-12-03 검색 P0: "ACB 4000A"·"VFD 37kW"·"VCB 25.8kV"·"50kA 차단기" 가 0건이던 문제).
+ * 숫자 + 단위(A·AF·kA·kV·V·kW·kVA·MVA·P·극·mA). 앞에 영문자·숫자가 붙은 형식명(TS250·AH-06D)은 정격이 아님.
+ */
+const RATING_TOKEN_RE = /(?<![A-Za-z0-9.])\d+(?:[.,]\d+)?\s*(?:MVA|kVA|kW|kA|kV|AF|mA|A|V|P|극)(?![A-Za-z0-9가-힣])/gi;
+
+export interface RatingQuery {
+  /** 정격 토큰을 뺀 나머지 낱말 (기기·별칭·제품명으로 찾을 부분) */
+  words: string;
+  /** 정격 토큰 (질의에 적힌 그대로, 예: ['4000A']) */
+  ratings: string[];
+}
+
+/** 질의를 정격 토큰과 나머지 낱말로 나눈다. 정격 토큰이 없으면 ratings = [] */
+export function splitRatingQuery(q: string): RatingQuery {
+  const ratings = (q.match(RATING_TOKEN_RE) ?? []).map((s) => s.replace(/\s+/g, ''));
+  const words = q.replace(RATING_TOKEN_RE, ' ').replace(/\s+/g, ' ').trim();
+  return { words, ratings };
+}
+
 /** 옵션 결과를 누르면 갈 주소 — 제품 페이지가 ?opt= 로 그 옵션 열을 강조·스크롤 */
 export function optionHref(productId: string, variantId: string): string {
   return `/product/${productId}?opt=${encodeURIComponent(variantId)}`;

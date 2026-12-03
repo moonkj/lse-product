@@ -2,7 +2,7 @@
  * 경쟁 대응 (/counter) — 경쟁사 뉴스 제목·요약이나 제품명을 넣으면 자사 대응 기기·제품을 보여 준다.
  * 주소 #/counter?q=… 로 열 수 있다 (시장 뉴스 사이트의 기사 링크용). 규칙 사전 기반 참고 결과.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useRef, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getData } from '../data/load';
 import PageHeader from '../components/common/PageHeader';
@@ -16,6 +16,12 @@ import { currentLang, langOf, t } from '../lib/i18n';
 import { articleUrlOf, slugWords, splitPasted, type Article } from '../lib/counter/article';
 import { gapList } from '../lib/counter/gap';
 import GapSection, { scrollToGap } from './counter/GapSection';
+import SpecFit from './counter/SpecFit';
+import { parseSpecs } from '../lib/counter/spec';
+import { useCustomerView } from '../lib/audience';
+import { withShareParams } from '../lib/share';
+import { copyText } from '../lib/copyText';
+import type { Coverage } from '../lib/schema';
 import './pages.css';
 import './CounterPage.css';
 
@@ -38,6 +44,20 @@ const SAMPLES_EN = [
 ];
 /** 언어를 바꾸면 화면을 다시 그리므로, 쓰던 글을 이 탭에 잠깐 보관 (주소 반영 전에 바꿔도 남게) */
 const DRAFT_KEY = 'lse-counter-draft';
+/** 주소(?q=)에 담는 글 길이 상한 — 긴 기사 본문은 주소가 너무 길어져 링크가 깨지거나 메신저에서 잘림 (2026-12-03 영업 검토) */
+export const MAX_Q_IN_URL = 300;
+/** 주소에 담을 수 있는 글인가 (기사 주소는 길어도 담음) */
+export const qFitsUrl = (q: string) => q.length <= MAX_Q_IN_URL || !!articleUrlOf(q);
+/** 영어 문장 가운데 들어가는 프로젝트 이름은 소문자로 시작 ("this data center project") — 약어(HVDC 등)는 그대로 */
+const inSentence = (label: string) => (currentLang() === 'en' && /^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
+/** 고객 보기에서 숨기는 커버리지 — 자사 제품이 없는 카드 (2026-12-03) */
+const NO_LS_PRODUCT: readonly Coverage[] = ['missing', 'developing', 'na'];
+/** 고객 보기 카드 머리 문구 — 내부 영업 말투('대응') 대신 */
+function customerResp(c: Coverage): string {
+  if (c === 'affiliate') return t('LS 계열사 제품');
+  if (c === 'sourced') return t('LS 수배전반에 포함');
+  return t('LS ELECTRIC 제품');
+}
 const readDraft = () => {
   try {
     return sessionStorage.getItem(DRAFT_KEY) ?? '';
@@ -49,6 +69,10 @@ const readDraft = () => {
 export default function CounterPage() {
   const [params, setParams] = useSearchParams();
   const [text, setText] = useState(params.get('q') ?? readDraft());
+  // 입력은 바로, 판단(사전 매칭)은 한 박자 늦게 — 긴 글(2만 자 이상)을 칠 때 글자마다 화면이 멈추던 문제 (2026-12-03 성능 검토: 4배 느린 CPU 에서 376ms/글자)
+  const deferredText = useDeferredValue(text);
+  const cv = useCustomerView();
+  const [copyMsg, setCopyMsg] = useState('');
   useEffect(() => {
     try {
       sessionStorage.setItem(DRAFT_KEY, text);
@@ -63,51 +87,74 @@ export default function CounterPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       const q = text.trim();
-      if ((params.get('q') ?? '') !== q) setParams(q ? { q } : {}, { replace: true });
+      // 긴 글은 주소에 담지 않음 (이 탭의 sessionStorage 에만) — 링크 복사 때 안내
+      const want = q && qFitsUrl(q) ? q : '';
+      if ((params.get('q') ?? '') !== want) setParams(want ? { q: want } : {}, { replace: true });
     }, 400);
     return () => clearTimeout(timer);
   }, [text, params, setParams]);
-  // 주소가 바뀌어 들어오면 (뉴스 사이트 링크) 입력에 반영
+  // 주소가 바뀌어 들어오면 (뉴스 사이트 링크) 입력에 반영 — 처음 그릴 때는 건너뜀
+  // (언어 전환으로 다시 그릴 때 쓰던 글(이 탭 보관분)을 빈 주소 값으로 지우던 문제, 2026-12-03)
+  const firstSync = useRef(true);
   useEffect(() => {
+    if (firstSync.current) {
+      firstSync.current = false;
+      return;
+    }
     const q = params.get('q') ?? '';
-    setText((cur) => (cur.trim() === q ? cur : q));
+    // 긴 글을 쓰는 중이라 주소에서 q 를 뺀 경우는 입력을 지우지 않음
+    setText((cur) => (cur.trim() === q || (!q && !qFitsUrl(cur.trim())) ? cur : q));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.get('q')]);
 
   // 기사 주소면 서버 함수(/api/article)로 본문까지 받아 판단. 못 받으면 주소의 단어로만
-  const url = articleUrlOf(text);
+  const url = articleUrlOf(deferredText);
   const [fetched, setFetched] = useState<{ url: string; article?: Article; error?: string } | undefined>();
   useEffect(() => {
     if (!url) return;
     if (fetched?.url === url) return;
     const ctl = new AbortController();
+    // 8초 안에 못 받으면 멈추고 주소의 단어로 판단 (2026-12-03 — 느린 기사 사이트에서 '읽는 중…'이 끝나지 않음)
+    let timedOut = false;
+    let limit: ReturnType<typeof setTimeout> | undefined;
     const timer = setTimeout(async () => {
       setFetched({ url });
+      limit = setTimeout(() => {
+        timedOut = true;
+        ctl.abort();
+      }, 8000);
       try {
         const res = await fetch(new URL(`api/article?url=${encodeURIComponent(url)}`, document.baseURI).toString(), { signal: ctl.signal });
         const body = (await res.json().catch(() => ({}))) as Partial<Article> & { error?: string };
         if (!res.ok || (!body.title && !body.body)) setFetched({ url, error: body.error ? t(body.error) : t('본문을 받지 못했습니다 ({status}).', { status: res.status }) });
         else setFetched({ url, article: { url, title: body.title ?? '', description: body.description ?? '', body: body.body ?? '' } });
       } catch (e) {
-        if ((e as Error)?.name !== 'AbortError') setFetched({ url, error: t('본문을 받지 못했습니다 (연결 실패).') });
+        if (timedOut) setFetched({ url, error: t('본문을 받지 못했습니다 (시간 초과).') });
+        else if ((e as Error)?.name !== 'AbortError') setFetched({ url, error: t('본문을 받지 못했습니다 (연결 실패).') });
+      } finally {
+        clearTimeout(limit);
       }
     }, 300);
     return () => {
       clearTimeout(timer);
+      clearTimeout(limit);
       ctl.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
   const state = url ? (fetched?.url === url ? fetched : { url }) : undefined;
-  const pasted = useMemo(() => splitPasted(text), [text]);
+  const pasted = useMemo(() => splitPasted(deferredText), [deferredText]);
   const result = useMemo(() => {
     if (state?.article) return matchArticle(`${state.article.title} ${state.article.description}`, state.article.body);
     if (url) return matchText(slugWords(url));
-    return pasted.body ? matchArticle(pasted.title, pasted.body) : matchText(text);
-  }, [state?.article, url, pasted, text]);
+    return pasted.body ? matchArticle(pasted.title, pasted.body) : matchText(deferredText);
+  }, [state?.article, url, pasted, deferredText]);
+  // 글에 정격(A·kA·kV·kW·P…)이 있으면 찾은 기기마다 사양 검색을 함께 (2026-12-03 영업 검토) — 기사면 제목·본문에서
+  const specSource = state?.article ? `${state.article.title} ${state.article.description} ${state.article.body}` : deferredText;
+  const specReqs = useMemo(() => parseSpecs(specSource.slice(0, 20000)), [specSource]);
   const loading = !!url && !state?.article && !state?.error;
   const data = getData();
-  const empty = !text.trim();
+  const empty = !deferredText.trim();
   // 결과 묶음 (2026-11-27 사용자: 위 '대응 묶음'과 아래 묶음이 따로 놀아 헷갈림 → 번호 붙은 한 흐름으로)
   //  ① 직접 대응 — 기사 속 제품군과 같은 종류의 자사 제품
   //  ② 관련 제품 — 기사 속 제품이 자사 범위 밖일 때 함께 쓰는 자사 제품 (직접 대체품 아님)
@@ -146,7 +193,7 @@ export default function CounterPage() {
         items: companion,
       },
       ...result.projects.map((pj) => {
-        const label = projectLabel(pj);
+        const label = inSentence(projectLabel(pj));
         return {
         id: `project-${pj.id}`,
         testId: `counter-project-${pj.id}`,
@@ -157,13 +204,17 @@ export default function CounterPage() {
         items: pj.equipment
           .filter((id) => data.equipmentTypeById.has(id) && !used.has(id))
           .map((id): EquipmentHit => ({ eq: id, score: 0, terms: [], project: label }))
+          .filter((h) => !cv || !NO_LS_PRODUCT.includes(cov(h) ?? 'na'))
           .sort((a, b) => covRank(cov(a)) - covRank(cov(b))),
         compact: !onlyProject,
         preset: pj.preset,
         };
       }),
       { id: 'mention', testId: 'counter-group-mention', title: t('본문에 언급된 제품'), desc: t('기사 본문에 곁가지로 나온 제품군입니다. 기사 주제와 직접 관련이 없을 수 있습니다.'), items: mention },
-    ].filter((g) => g.items.length > 0);
+    ]
+      // 고객 보기: 자사 제품이 없는 카드(미보유·개발 중)는 빼고 LS 제품만 (2026-12-03)
+      .map((g) => (cv ? { ...g, items: g.items.filter((h) => !NO_LS_PRODUCT.includes(cov(h) ?? 'na')) } : g))
+      .filter((g) => g.items.length > 0);
     // 자사 대응 불가·제한 기기 상세 (2026-12-02 사용자: 불가능 제품을 좀 더 상세히) — 기사 속 → 본문 언급 → 프로젝트 구성 순
     // origin.label 은 화면 표기, article/project 는 판단용 (표기가 언어마다 달라 글자로 비교하지 않음)
     const origin = new Map<string, { label: string; article?: boolean; project?: boolean }>();
@@ -178,16 +229,66 @@ export default function CounterPage() {
     const articleGap = gaps.filter((g) => g.fromArticle).length;
     return { groups, direct, outOfScope, related, srcNames, gaps, articleOk, articleGap };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
+  }, [result, cv]);
   const groups = view.groups;
   const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦'];
+
+  // ── 결과 공유 (2026-12-03 영업 검토): 링크 복사 · 요약 복사 · 인쇄 ──
+  const appUrl = (path: string) => withShareParams(`${window.location.origin}${window.location.pathname}${window.location.search}#${path}`);
+  const qNow = text.trim();
+  const longText = !!qNow && !qFitsUrl(qNow);
+  const flash = (msg: string) => {
+    setCopyMsg(msg);
+    window.setTimeout(() => setCopyMsg((m) => (m === msg ? '' : m)), 6000);
+  };
+  const copyLink = async () => {
+    const link = appUrl(longText || !qNow ? '/counter' : `/counter?q=${encodeURIComponent(qNow)}`);
+    const ok = await copyText(link);
+    if (!ok) flash(t('복사하지 못했습니다 — 주소 창의 주소를 직접 복사하세요.'));
+    else flash(longText ? t('링크를 복사했습니다. 긴 글은 링크에 담지 않습니다 — 요약 복사를 쓰세요.') : t('링크를 복사했습니다.'));
+  };
+  const summaryText = () => {
+    const lines: string[] = [];
+    const title = state?.article?.title || (pasted.body ? pasted.title : qNow.split('\n')[0]).slice(0, 160);
+    lines.push(`${t('경쟁 대응')} — ${title}`);
+    lines.push(`${t('경쟁사')}: ${result.competitors.length ? result.competitors.map(competitorName).join(', ') : t('찾지 못함')}`);
+    const groupsLine = [...view.direct.map((h) => eqLabel(data.equipmentTypeById.get(h.eq)!)), ...view.outOfScope.map((h) => data.equipmentTypeById.get(h.eq)!.name)];
+    lines.push(`${t('기사 속 제품군')}: ${groupsLine.length ? groupsLine.join(', ') : t('특정 제품군 없음')}`);
+    if (result.projects.length) lines.push(`${t('프로젝트')}: ${result.projects.map(projectLabel).join(', ')}`);
+    lines.push('');
+    lines.push(`${t('LS ELECTRIC 대응 제품')}:`);
+    let n = 0;
+    for (const g of groups) {
+      for (const h of g.items) {
+        const e = data.equipmentTypeById.get(h.eq)!;
+        const prods = candidateProducts(h.eq).slice(0, 5);
+        if (!prods.length) continue;
+        n += 1;
+        lines.push(`- ${eqLabel(e)}: ${prods.map((p) => p.name).join(', ')}`);
+        lines.push(`  ${appUrl(`/equipment/${h.eq}`)}`);
+      }
+    }
+    if (!n) lines.push(`- ${t('찾지 못함')}`);
+    if (!cv && view.gaps.length) {
+      lines.push('');
+      lines.push(`${t('자사 대응 불가·제한')} (${t('내부용')}):`);
+      for (const g of view.gaps) lines.push(`- ${data.equipmentTypeById.get(g.eq)?.name ?? g.eq} · ${g.origin}`);
+    }
+    lines.push('');
+    lines.push(t('키워드 사전으로 자동 연결한 참고 결과입니다. 사양·대응 여부는 카탈로그와 사업부 확인이 필요합니다.'));
+    return lines.join('\n');
+  };
+  const copySummary = async () => {
+    const ok = await copyText(summaryText());
+    flash(ok ? t('요약을 복사했습니다.') : t('복사하지 못했습니다.'));
+  };
 
   return (
     <div className="pg cnt" data-testid="counter-page">
       <PageHeader
         crumbs={[{ label: t('계통도'), to: '/' }, { label: t('경쟁 대응') }]}
         title={t('경쟁 대응')}
-        lead={t('경쟁사 뉴스 기사 주소(본문까지 읽음)나 제목·본문, 경쟁사 제품명을 넣으면, 그 제품군에 대응하는 자사 기기와 제품을 보유 상태와 함께 보여 줍니다. 프로젝트성 기사면 그 계통의 대응 제품 묶음도 보여 줍니다.')}
+        lead={cv ? t('뉴스 기사 주소나 제목·본문, 제품명을 넣으면 그 제품군에 맞는 LS ELECTRIC 제품을 보여 줍니다.') : t('경쟁사 뉴스 기사 주소(본문까지 읽음)나 제목·본문, 경쟁사 제품명을 넣으면, 그 제품군에 대응하는 자사 기기와 제품을 보유 상태와 함께 보여 줍니다. 프로젝트성 기사면 그 계통의 대응 제품 묶음도 보여 줍니다.')}
       />
 
       <section className="pg-card cnt-input" aria-labelledby="cnt-q-label">
@@ -245,7 +346,28 @@ export default function CounterPage() {
       {!empty && !loading && (
         <div className="cnt-results" aria-live="polite" data-testid="counter-results">
           <section className="pg-card cnt-summary" aria-label={t('이 기사에서 찾은 것')} data-testid="counter-summary">
-            <h2 className="cnt-summary__h">{t('이 기사에서 찾은 것')}</h2>
+            <div className="cnt-summary__top">
+              <h2 className="cnt-summary__h">{t('이 기사에서 찾은 것')}</h2>
+              <div className="cnt-share no-print" role="group" aria-label={t('결과 공유')} data-testid="counter-share">
+                <button type="button" className="btn btn--secondary btn--sm" onClick={copyLink} data-testid="counter-copy-link">
+                  {t('링크 복사')}
+                </button>
+                <button type="button" className="btn btn--secondary btn--sm" onClick={copySummary} data-testid="counter-copy-summary">
+                  {t('요약 복사')}
+                </button>
+                <button type="button" className="btn btn--secondary btn--sm" onClick={() => window.print()} data-testid="counter-print">
+                  {t('인쇄')}
+                </button>
+              </div>
+            </div>
+            {longText && (
+              <p className="cnt-muted cnt-share__note" data-testid="counter-long-note">
+                {t('긴 글은 링크에 담지 않습니다 — 요약 복사를 쓰세요.')}
+              </p>
+            )}
+            <p className="cnt-share__msg" role="status" aria-live="polite" data-testid="counter-share-msg">
+              {copyMsg}
+            </p>
             <dl className="cnt-summary__dl">
               <dt>{t('경쟁사')}</dt>
               <dd>
@@ -273,12 +395,12 @@ export default function CounterPage() {
                   <span className="cnt-muted">{t('특정 제품군 없음')}</span>
                 )}
               </dd>
-              {view.direct.length + view.outOfScope.length > 0 && (
+              {!cv && view.direct.length + view.outOfScope.length > 0 && (
                 <>
                   <dt>{t('자사 대응')}</dt>
                   <dd data-testid="counter-verdict">
-                    <span className="cnt-verdict cnt-verdict--ok">{t('가능 {n}', { n: view.articleOk })}</span>
-                    <span className={`cnt-verdict ${view.articleGap ? 'cnt-verdict--gap' : ''}`}>{t('불가·제한 {n}', { n: view.articleGap })}</span>
+                    <span className="cnt-verdict cnt-verdict--ok">{t('가능 {n}', { n: view.articleOk })}</span>{' '}
+                    <span className={`cnt-verdict ${view.articleGap ? 'cnt-verdict--gap' : ''}`}>{t('불가·제한 {n}', { n: view.articleGap })}</span>{' '}
                     {/* 아래 상세는 프로젝트 구성 기기까지 보여 줘 숫자가 달라 보였음 — 무엇이 더 들어갔는지 표시 (2026-12-02 페르소나 검토) */}
                     {view.gaps.length > view.articleGap && <span className="cnt-muted">{t('(상세는 프로젝트 구성 기기 포함 {n})', { n: view.gaps.length })} </span>}
                     {view.gaps.length > 0 && (
@@ -325,9 +447,9 @@ export default function CounterPage() {
                   return (
                     <li key={h.eq}>
                       <Link to={`/equipment/${h.eq}`} className="cnt-bundle__item" data-testid={`counter-hit-${h.eq}`}>
-                        <CoverageBadge coverage={e.coverage} variant="icon" />
+                        {!cv && <CoverageBadge coverage={e.coverage} variant="icon" />}
                         <span>{eqLabel(e)}</span>
-                        <span className="cnt-muted">{COVERAGE_LABELS[e.coverage]}{n ? ` · ${t('제품 {n}', { n })}` : ''}</span>
+                        <span className="cnt-muted">{cv ? (n ? t('제품 {n}', { n }) : customerResp(e.coverage)) : `${COVERAGE_LABELS[e.coverage]}${n ? ` · ${t('제품 {n}', { n })}` : ''}`}</span>
                       </Link>
                     </li>
                   );
@@ -343,15 +465,15 @@ export default function CounterPage() {
                 // 본문에서만 찾은 제품군 — 기사 주제가 아니라 곁가지 언급일 수 있어 '대응'이라 단정하지 않음
                 const bodyOnly = !adj && !!h.bodyTerms?.length && h.bodyTerms.length === h.terms.length;
                 return (
-                  <li key={h.eq} className={`pg-card cnt-hit cnt-hit--${e.coverage}${adj ? ' cnt-hit--related' : ''}`} data-testid={`counter-hit-${h.eq}`}>
+                  <li key={h.eq} className={`pg-card cnt-hit cnt-hit--${cv ? 'cv' : e.coverage}${adj ? ' cnt-hit--related' : ''}`} data-testid={`counter-hit-${h.eq}`}>
                     <div className="cnt-hit__head">
                       <h3 className="cnt-hit__title">
                         <Link to={`/equipment/${h.eq}`}>{eqLabel(e)}</Link>
                       </h3>
-                      <CoverageBadge coverage={e.coverage} />
+                      {!cv && <CoverageBadge coverage={e.coverage} />}
                     </div>
                     <p className="cnt-hit__resp">
-                      <b>{compOf ? t('{name} 구성 제품', { name: compOf.name }) : adj ? t('{name} 관련 자사 제품', { name: adj.name }) : bodyOnly && (e.coverage === 'owned' || e.coverage === 'partial') ? t('본문에 언급된 관련 자사 제품') : RESPONSE_LABEL[e.coverage]}</b> · {LAYER_LABELS[e.layer]}
+                      <b>{compOf ? t('{name} 구성 제품', { name: compOf.name }) : adj ? t('{name} 관련 자사 제품', { name: adj.name }) : bodyOnly && (e.coverage === 'owned' || e.coverage === 'partial') ? t('본문에 언급된 관련 자사 제품') : cv ? customerResp(e.coverage) : RESPONSE_LABEL[e.coverage]}</b> · {LAYER_LABELS[e.layer]}
                     </p>
                     <p className="cnt-hit__why">
                       {h.project ? (
@@ -391,7 +513,8 @@ export default function CounterPage() {
                     ) : (
                       <p className="cnt-muted">{e.coverage === 'owned' || e.coverage === 'partial' ? t('제품맵에 개별 제품으로 올라 있지 않습니다 (시스템·일괄 공급).') : t('고를 수 있는 자사 제품이 없습니다.')}</p>
                     )}
-                    {e.coverage !== 'owned' && view.gaps.some((x) => x.eq === h.eq) && (
+                    {specReqs.length > 0 && products.length > 0 && <SpecFit eq={e} requests={specReqs} customer={cv} />}
+                    {!cv && e.coverage !== 'owned' && view.gaps.some((x) => x.eq === h.eq) && (
                       <p className="cnt-hit__more">
                         <button type="button" className="cnt-linkbtn" onClick={() => scrollToGap(h.eq)} data-testid="counter-gap-jump">
                           {t('대응이 안 되는 이유와 대안 보기 ↓')}
@@ -411,7 +534,7 @@ export default function CounterPage() {
             </section>
             ))
           )}
-          {view.gaps.length > 0 && <GapSection gaps={view.gaps} />}
+          {!cv && view.gaps.length > 0 && <GapSection gaps={view.gaps} />}
         </div>
       )}
       <SpecFinder />

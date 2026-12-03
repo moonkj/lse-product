@@ -1,10 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useInRouterContext, useSearchParams } from 'react-router-dom';
 import { getData } from '../../data/load';
 import { COVERAGE_LABELS, LAYER_LABELS } from '../../lib/schema';
 import { todayIso } from '../../lib/labels';
 import { announce } from '../../lib/announce';
-import { downloadText } from '../../lib/pages/catalog';
+import { csvCell, downloadText } from '../../lib/pages/catalog';
 import {
   PRESET_TIERS,
   PRESET_TIER_LABELS,
@@ -20,7 +21,8 @@ import {
   type Preset,
   type Scenario,
 } from '../../lib/market/presets';
-import { usePresetStore } from '../../lib/market/presetStore';
+import { presetFromQuery, usePresetStore } from '../../lib/market/presetStore';
+import { isCustomerView, useCustomerView } from '../../lib/audience';
 import { CONFIDENCE_LABELS, koOriginal } from '../../lib/market/source';
 import { t } from '../../lib/i18n';
 import SourceBadge from './SourceBadge';
@@ -41,7 +43,7 @@ function nodeEqMap(): Map<string, string> {
 }
 
 /** 계통도 타일([data-node-id])에 data-preset-* 를 단다 / 뗀다. 스타일은 preset.css */
-export function markNodes(rows: ChecklistRow[] | null, root: ParentNode = document): void {
+export function markNodes(rows: ChecklistRow[] | null, root: ParentNode = document, customer = isCustomerView()): void {
   const byEq = new Map((rows ?? []).map((r) => [r.eq.id, r]));
   const map = nodeEqMap();
   root.querySelectorAll<HTMLElement>('.dnode[data-node-id]').forEach((el) => {
@@ -49,7 +51,8 @@ export function markNodes(rows: ChecklistRow[] | null, root: ParentNode = docume
     const r = eqId ? byEq.get(eqId) : undefined;
     if (r) {
       el.dataset.presetTier = markTier(r);
-      if (r.warn) el.dataset.presetWarn = 'true';
+      // 고객 보기: 미보유 경고(⚠)는 달지 않음 (2026-12-03)
+      if (r.warn && !customer) el.dataset.presetWarn = 'true';
       else delete el.dataset.presetWarn;
       if (r.scenario && r.tier) el.dataset.presetScenario = 'true';
       else delete el.dataset.presetScenario;
@@ -90,7 +93,7 @@ function Counts({ rows }: { rows: ChecklistRow[] }) {
   );
 }
 
-function Checklist({ rows }: { rows: ChecklistRow[] }) {
+function Checklist({ rows, customer }: { rows: ChecklistRow[]; customer: boolean }) {
   return (
     <table className="mpre__table">
       <thead>
@@ -98,12 +101,12 @@ function Checklist({ rows }: { rows: ChecklistRow[] }) {
           <th scope="col">{t('등급')}</th>
           <th scope="col">{t('기기')}</th>
           <th scope="col">{t('계층')}</th>
-          <th scope="col">{t('보유 상태')}</th>
+          {!customer && <th scope="col">{t('보유 상태')}</th>}
         </tr>
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.eq.id} data-warn={r.warn ? 'true' : undefined}>
+          <tr key={r.eq.id} data-warn={r.warn && !customer ? 'true' : undefined}>
             <td>
               <span className={`mpre__tier mpre__tier--${markTier(r)}`}>{rowTierLabel(r)}</span>
               {r.tier && r.scenario && <span className="mpre__plus"> {t('+수전')}</span>}
@@ -113,10 +116,12 @@ function Checklist({ rows }: { rows: ChecklistRow[] }) {
               {r.note && <span className="mpre__note"> · {r.note}</span>}
             </td>
             <td>{r.eq.layer}</td>
-            <td className={`mpre__cov mpre__cov--${r.coverage}`}>
-              {r.warn && <span aria-hidden="true">⚠ </span>}
-              {COVERAGE_LABELS[r.coverage]}
-            </td>
+            {!customer && (
+              <td className={`mpre__cov mpre__cov--${r.coverage}`}>
+                {r.warn && <span aria-hidden="true">⚠ </span>}
+                {COVERAGE_LABELS[r.coverage]}
+              </td>
+            )}
           </tr>
         ))}
       </tbody>
@@ -125,18 +130,18 @@ function Checklist({ rows }: { rows: ChecklistRow[] }) {
 }
 
 /** A4 인쇄용 체크리스트 — 인쇄할 때만 body 에 붙는다 (preset.css @media print) */
-function PrintSheet({ preset, scenario, rows }: { preset: Preset; scenario?: Scenario; rows: ChecklistRow[] }) {
+function PrintSheet({ preset, scenario, rows, customer }: { preset: Preset; scenario?: Scenario; rows: ChecklistRow[]; customer: boolean }) {
   const file = getPresets();
   const keys = [...new Set([...preset.sourceKeys, ...(scenario?.sourceKeys ?? [])])];
   const demand = demandOf(preset);
   return createPortal(
-    <div className="mpre-print" data-testid="preset-print">
+    <div className="mpre-print" data-testid="preset-print" data-customer={customer ? 'true' : undefined}>
       <h1>
         {t('수요처 체크리스트 — {label}', { label: preset.label })}
         {scenario ? ` · ${t('수전 방식: {label}', { label: scenario.label })}` : ''}
       </h1>
       <p>
-        {t('출력 {date} · 기준 {basis} · 보유 상태 = 제품맵 기준', { date: todayIso(), basis: preset.basis })}
+        {customer ? t('출력 {date} · 기준 {basis}', { date: todayIso(), basis: preset.basis }) : t('출력 {date} · 기준 {basis} · 보유 상태 = 제품맵 기준', { date: todayIso(), basis: preset.basis })}
       </p>
       {demand && (
         <p>
@@ -152,8 +157,8 @@ function PrintSheet({ preset, scenario, rows }: { preset: Preset; scenario?: Sce
             <th>{t('등급')}</th>
             <th>{t('계층')}</th>
             <th>{t('기기')}</th>
-            <th>{t('보유 상태')}</th>
-            <th>{t('경고')}</th>
+            {!customer && <th>{t('보유 상태')}</th>}
+            {!customer && <th>{t('경고')}</th>}
             <th>{t('메모')}</th>
           </tr>
         </thead>
@@ -168,8 +173,8 @@ function PrintSheet({ preset, scenario, rows }: { preset: Preset; scenario?: Sce
                 {r.eq.layer} {LAYER_LABELS[r.eq.layer]}
               </td>
               <td>{r.eq.name}</td>
-              <td>{COVERAGE_LABELS[r.coverage]}</td>
-              <td>{r.warn ? `⚠ ${t('경고')}` : ''}</td>
+              {!customer && <td>{COVERAGE_LABELS[r.coverage]}</td>}
+              {!customer && <td>{r.warn ? `⚠ ${t('경고')}` : ''}</td>}
               <td>{r.note}</td>
             </tr>
           ))}
@@ -189,6 +194,54 @@ function PrintSheet({ preset, scenario, rows }: { preset: Preset; scenario?: Sce
   );
 }
 
+/** 고객용 체크리스트 CSV — 보유 상태·경고 열 없음 (2026-12-03 전문가 검토: 고객에게 보내는 파일에 자사 공백이 실림) */
+export function buildCustomerPresetCsv(preset: Preset, scenario: Scenario | undefined, rows: ChecklistRow[]): string {
+  const header = ['수요처', '수전 방식', '등급', '계층', '계층명', '기기 ID', '기기명', '수전 방식 추가', '메모'].map((h) => t(h));
+  const scen = preset.scenarios && scenario ? scenario.label : '';
+  const body = rows.map((r) => [preset.label, scen, rowTierLabel(r), r.eq.layer, LAYER_LABELS[r.eq.layer], r.eq.id, r.eq.name, r.scenario ? t('예') : '', r.note]);
+  return '\ufeff' + [header, ...body].map((r) => r.map((c) => csvCell(c ?? '')).join(',')).join('\r\n') + '\r\n';
+}
+
+/**
+ * 수요처 선택 ↔ 주소 ?preset=…&scenario=… (2026-12-03 — 수요처 보기를 링크·북마크로).
+ * 주소가 바뀌면(링크로 열기·뒤로가기) 그 값을 고르고, 고른 값이 바뀌면 주소를 고친다(기록은 남기지 않음).
+ */
+function PresetUrlSync() {
+  const [params, setParams] = useSearchParams();
+  const presetId = usePresetStore((s) => s.presetId);
+  const scenarioId = usePresetStore((s) => s.scenarioId);
+  const urlPreset = params.get('preset');
+  const urlScenario = params.get('scenario');
+  useEffect(() => {
+    const q = presetFromQuery(params);
+    if (!q.presetId) return;
+    const st = usePresetStore.getState();
+    if (q.presetId !== st.presetId) st.setPreset(q.presetId);
+    if (q.scenarioId !== st.scenarioId) st.setScenario(q.scenarioId);
+    // 주소 값이 바뀔 때만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlPreset, urlScenario]);
+  useEffect(() => {
+    const want = presetById(presetId) ? presetId : null;
+    const wantScen = want && scenarioId ? scenarioId : null;
+    if ((urlPreset ?? null) === want && (urlScenario ?? null) === wantScen) return;
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (want) next.set('preset', want);
+        else next.delete('preset');
+        if (wantScen) next.set('scenario', wantScen);
+        else next.delete('scenario');
+        return next;
+      },
+      { replace: true },
+    );
+    // 고른 값이 바뀔 때만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetId, scenarioId]);
+  return null;
+}
+
 /**
  * 계통도 도구줄 '수요처' 버튼 + 패널 (전력시장 토론 P0-3·P1).
  * 유형을 고르면 html[data-preset] + 타일 data-preset-tier 로 필수·이중화·선택을 강조(나머지 흐림),
@@ -200,6 +253,9 @@ export default function PresetPicker() {
   const setPreset = usePresetStore((s) => s.setPreset);
   const setScenario = usePresetStore((s) => s.setScenario);
   const clear = usePresetStore((s) => s.clear);
+  // 고객 보기 (2026-12-03): 보유 상태·미보유 경고(⚠)를 패널·체크리스트·인쇄·CSV 에서 뺌
+  const cv = useCustomerView();
+  const inRouter = useInRouterContext();
   const [open, setOpen] = useState(false);
   const [printing, setPrinting] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -213,23 +269,23 @@ export default function PresetPicker() {
     () => (preset ? buildChecklist(preset, scenario, getData().equipmentTypeById) : null),
     [preset, scenario],
   );
-  const warns = rows?.filter((r) => r.warn) ?? [];
+  const warns = cv ? [] : (rows?.filter((r) => r.warn) ?? []);
 
   // 문서 루트 표시 + 타일 표시. 타일이 다시 그려지면(계통도 재마운트) MutationObserver 로 다시 단다
   useEffect(() => {
     const html = document.documentElement;
     if (preset) html.dataset.preset = preset.id;
     else delete html.dataset.preset;
-    markNodes(rows);
+    markNodes(rows, document, cv);
     const inner = document.querySelector('.diagram__inner');
-    const mo = inner && rows ? new MutationObserver(() => markNodes(rows)) : null;
+    const mo = inner && rows ? new MutationObserver(() => markNodes(rows, document, cv)) : null;
     if (mo && inner) mo.observe(inner, { childList: true, subtree: true });
     return () => {
       mo?.disconnect();
       delete html.dataset.preset;
       markNodes(null);
     };
-  }, [preset, rows]);
+  }, [preset, rows, cv]);
 
   // 바깥 클릭·Esc 로 닫기
   useEffect(() => {
@@ -279,7 +335,7 @@ export default function PresetPicker() {
     }
     setPreset(p.id);
     const list = buildChecklist(p, p.scenarios ? scenarioById(scenarioId) : undefined, getData().equipmentTypeById);
-    const w = list.filter((r) => r.warn).length;
+    const w = cv ? 0 : list.filter((r) => r.warn).length;
     announce(
       `${t('{label} — 기기 {n}종 강조', { label: p.label, n: list.length })}${w ? t(', 미보유·일부 보유 경고 {n}종', { n: w }) : ''}`,
     );
@@ -287,13 +343,17 @@ export default function PresetPicker() {
 
   const exportCsv = () => {
     if (!preset || !rows) return;
-    downloadText(`lse-preset-${preset.id}${scenario ? `-${scenario.id}` : ''}-${todayIso().replace(/-/g, '')}.csv`, buildPresetCsv(preset, scenario, rows));
+    downloadText(
+      `lse-preset-${preset.id}${scenario ? `-${scenario.id}` : ''}-${todayIso().replace(/-/g, '')}.csv`,
+      cv ? buildCustomerPresetCsv(preset, scenario, rows) : buildPresetCsv(preset, scenario, rows),
+    );
   };
 
   const demand = preset ? demandOf(preset) : undefined;
 
   return (
     <div className="mpre" ref={wrapRef}>
+      {inRouter && <PresetUrlSync />}
       <button
         ref={btnRef}
         type="button"
@@ -373,7 +433,7 @@ export default function PresetPicker() {
 
               <Counts rows={rows} />
 
-              {warns.length > 0 ? (
+              {cv ? null : warns.length > 0 ? (
                 <div className="mpre__warns" role="note" data-testid="preset-warns">
                   <b>⚠ {t('필요 기기 중 자사 미보유·일부 보유 {n}종', { n: warns.length })}</b>
                   <ul>
@@ -390,7 +450,7 @@ export default function PresetPicker() {
 
               <details className="mpre__list">
                 <summary>{t('체크리스트 {n}종', { n: rows.length })}</summary>
-                <Checklist rows={rows} />
+                <Checklist rows={rows} customer={cv} />
               </details>
 
               <div className="mpre__actions">
@@ -411,7 +471,7 @@ export default function PresetPicker() {
           )}
         </div>
       )}
-      {printing && preset && rows && <PrintSheet preset={preset} scenario={scenario} rows={rows} />}
+      {printing && preset && rows && <PrintSheet preset={preset} scenario={scenario} rows={rows} customer={cv} />}
     </div>
   );
 }

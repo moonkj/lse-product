@@ -69,6 +69,13 @@ export const useLang = create<LangState>((set) => ({
   lang: typeof window === 'undefined' ? 'ko' : initialLang(),
   setLang: async (lang) => {
     if (lang === 'en') await (await import('./load')).loadEnglish();
+    // 바꾸기 전에 새 언어 데이터·계통도 모델을 미리 만들어 둠 — 다시 그릴 때 그 시간이 겹치지 않게 (성능 2026-12-03)
+    try {
+      const [{ getData }, { getDiagramModel }] = await Promise.all([import('../../data/load'), import('../diagram/model')]);
+      getDiagramModel(getData(lang));
+    } catch {
+      /* 실패해도 바꾸는 건 그대로 — 그릴 때 다시 만들고 오류는 화면 오류 경계가 안내 */
+    }
     try {
       window.localStorage.setItem(KEY, lang);
     } catch {

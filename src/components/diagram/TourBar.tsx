@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import type { DiagramModel } from '../../lib/diagram/model';
 import { getDiagramController } from '../../lib/diagram/view';
 import { announce } from '../../lib/announce';
+import { isCustomerView, useCustomerView } from '../../lib/audience';
 
 export const useTour = create<{ step: number | null; start: () => void; stop: () => void; go: (n: number) => void }>((set) => ({
   step: null,
@@ -18,6 +19,7 @@ export const useTour = create<{ step: number | null; start: () => void; stop: ()
 
 export default function TourBar({ model }: { model: DiagramModel }) {
   const { step, stop, go } = useTour();
+  const cv = useCustomerView();
   const layers = model.layers;
   const total = layers.length;
   useEffect(() => {
@@ -28,7 +30,8 @@ export default function TourBar({ model }: { model: DiagramModel }) {
     c?.jumpToLayer(l.id);
     setTimeout(() => c?.focusLayer(l.id), 350);
     const s = model.layerStats.get(l.id);
-    announce(`${step + 1}/${total} ${l.label}${s ? ` — ${t('보유 {owned}/{total}', { owned: s.owned, total: s.total })}` : ''}`);
+    // 고객 보기에서는 보유 비율을 읽지 않음 (2026-12-03)
+    announce(`${step + 1}/${total} ${l.label}${s && !isCustomerView() ? ` — ${t('보유 {owned}/{total}', { owned: s.owned, total: s.total })}` : ''}`);
   }, [step, layers, model, total]);
   useEffect(() => {
     if (step === null) return;
@@ -71,9 +74,9 @@ export default function TourBar({ model }: { model: DiagramModel }) {
           {l.id.startsWith('L') ? `${l.id} ` : ''}
           {l.label}
         </b>
-        {s && (
-          <span className="dtour__stat">
-            {t('보유 {owned}/{total}', { owned: s.owned, total: s.total })} ({pct}%){s.gaps ? ` · ${t('보완 {n}', { n: s.gaps })}` : ''}
+        {s && !cv && (
+          <span className="dtour__stat" data-testid="tour-stat">
+            {t('보유 {owned}/{total}', { owned: s.owned, total: s.total })} ({pct}%){s.gaps ? ` · ${t('보완 필요 {n}', { n: s.gaps })}` : ''}
           </span>
         )}
       </div>

@@ -11,6 +11,7 @@ import './LayerNav.css';
 import { useLiquidPill } from '../../lib/useLiquidPill';
 import { GRID_LABELS, getActiveGrid } from '../../lib/diagram/grid';
 import { t } from '../../lib/i18n';
+import { useCustomerView } from '../../lib/audience';
 
 /** 내비 짧은 이름 — 전압은 둘째 줄(데이터 voltage)로 내려 한 줄 유지 (5라운드 합의) */
 const SHORT: Partial<Record<Layer, string>> = {
@@ -101,6 +102,8 @@ export default function LayerNav() {
   const visibleKey = useView((s) => (onHome && s.ready ? visibleLayersKey(model, s) : ''));
   const visible = useMemo(() => new Set(visibleKey.split(' ').filter(Boolean)), [visibleKey]);
   const listMode = useMediaQuery('(max-height: 699px)');
+  // 고객 보기: 보유/전체 숫자·보완 알약·보유율 막대·요약 카드·라인업 현황 링크를 숨김 (2026-12-03 영업 검토)
+  const cv = useCustomerView();
 
   const coverage = useMemo(() => layerCoverage(model), [model]);
   const mainLayers = useMemo(() => model.layers.filter((l) => isMainLayer(l.id)), [model]);
@@ -315,14 +318,18 @@ export default function LayerNav() {
               </span>
             )}
           </span>
-          <span className="visually-hidden">&nbsp;</span>
-          <span className="layer-nav__count">{`${s.owned}/${s.total}`}</span>
-          {/* 공백 알약 — 0이면 자리만. 읽기는 아래 보조 설명이 맡음 */}
-          <span className={`layer-nav__gap${s.gaps > 0 ? ' has-gap' : ''}`} aria-hidden="true">
-            {s.gaps > 0 ? t('보완 {n}', { n: s.gaps }) : ''}
-          </span>
-          <CoverageBar counts={coverage.get(l.id)!} className="layer-nav__bar" />
-          <span className="visually-hidden">{` · ${l.label}, ${t('보유 {owned} / 전체 {total}, 보완 필요 {gaps}', { owned: s.owned, total: s.total, gaps: s.gaps })}`}</span>
+          {!cv && (
+            <>
+              <span className="visually-hidden">&nbsp;</span>
+              <span className="layer-nav__count">{`${s.owned}/${s.total}`}</span>
+              {/* 공백 알약 — 0이면 자리만. 읽기는 아래 보조 설명이 맡음 */}
+              <span className={`layer-nav__gap${s.gaps > 0 ? ' has-gap' : ''}`} aria-hidden="true" data-testid="layer-nav-gap">
+                {s.gaps > 0 ? t('보완 필요 {n}', { n: s.gaps }) : ''}
+              </span>
+              <CoverageBar counts={coverage.get(l.id)!} className="layer-nav__bar" />
+              <span className="visually-hidden">{` · ${l.label}, ${t('보유 {owned} / 전체 {total}, 보완 필요 {gaps}', { owned: s.owned, total: s.total, gaps: s.gaps })}`}</span>
+            </>
+          )}
         </button>
       </li>
     );
@@ -331,17 +338,22 @@ export default function LayerNav() {
   return (
     <nav
       ref={navRef}
-      className={`layer-nav${gap ? ' layer-nav--gap' : ''}${listMode || !rowHeights ? ' layer-nav--list' : ' layer-nav--axis'}`}
+      className={`layer-nav${gap && !cv ? ' layer-nav--gap' : ''}${cv ? ' layer-nav--customer' : ''}${listMode || !rowHeights ? ' layer-nav--list' : ' layer-nav--axis'}`}
       aria-label={t('계층 바로가기')}
       data-testid="layer-nav"
     >
       <span className="layer-nav__curpill" ref={curPillRef} aria-hidden="true" />
       <div className="nav-block">
         <h2 className="nav-section-title">
-          {t('계층 바로가기')}{' '}
-          <span className="nav-section-title__sub" title={t('보완 필요 = 미보유 + 일부 보유')}>
-            · {t('보유/전체')}
-          </span>
+          {t('계층 바로가기')}
+          {!cv && (
+            <>
+              {' '}
+              <span className="nav-section-title__sub" title={t('보완 필요 = 미보유 + 일부 보유')}>
+                · {t('보유/전체')}
+              </span>
+            </>
+          )}
         </h2>
         <div
           className="layer-nav__axis"
@@ -373,6 +385,7 @@ export default function LayerNav() {
             <ul className="layer-nav__list layer-nav__list--side">{sideLayers.map((l, i) => renderRow(l, i))}</ul>
           </div>
         )}
+        {!cv && (
         <section className="layer-nav__summary" aria-label={t('전체 보유 요약')} data-testid="layer-nav-summary">
           <p className="layer-nav__summary-title" data-testid="layer-nav-summary-basis">
             {/* 숫자 기준을 밝힌다 — 라인업 현황(전체 기기)과 숫자가 다른 이유 (2026-11-23 UX 토론 P0) */}
@@ -408,10 +421,13 @@ export default function LayerNav() {
             </Link>
           </p>
         </section>
+        )}
         {/* 휴대폰 세로: 헤더의 "계통도 · 공백 표" 메뉴는 검색창 자리를 위해 숨김 → 칩 줄 끝에서 공백 표로 */}
-        <Link to="/gap" className="layer-nav__gaplink" data-testid="gap-table-link-mobile">
-          {t('라인업 현황')} <span aria-hidden="true">→</span>
-        </Link>
+        {!cv && (
+          <Link to="/gap" className="layer-nav__gaplink" data-testid="gap-table-link-mobile">
+            {t('라인업 현황')} <span aria-hidden="true">→</span>
+          </Link>
+        )}
       </div>
     </nav>
   );

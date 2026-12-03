@@ -11,6 +11,7 @@ import PageHeader, { type Crumb } from '../components/common/PageHeader';
 import EquipmentVisual from '../components/pages/EquipmentVisual';
 import ProductVisual, { FALLBACK_PHOTO_LABEL, equipmentPhotoIsOf, hasProductPhoto } from '../components/pages/ProductVisual';
 import ProductSpecs, { SPECS_VARIANTS_ANCHOR } from '../components/pages/ProductSpecs';
+import MgmtSection from '../components/mgmt/MgmtSection';
 import { useSpecs } from '../components/compare/useSpecs';
 import { hasVariants } from '../lib/pages/compare';
 import {
@@ -27,6 +28,8 @@ import { gapConfidence, pageTitle } from '../lib/labels';
 import { requestPanelFocus } from '../lib/diagram/url';
 import NotFoundPage from './NotFoundPage';
 import { t } from '../lib/i18n';
+import { useCustomerView } from '../lib/audience';
+import { isCustomerNeutral } from '../lib/audienceLabels';
 import './pages.css';
 import './ProductPage.css';
 
@@ -122,6 +125,11 @@ export default function ProductPage() {
           </div>
         </div>
       </section>
+
+      {/* 담당·일정 (사내 정보) — 제품 정보가 없으면 기기 종류 정보 */}
+      <div className="pg-card">
+        <MgmtSection productId={product.id} equipmentId={eq?.id} />
+      </div>
 
       <ProductSpecs product={product} />
 
@@ -272,6 +280,8 @@ function DocGroups({ docs, entry, product }: { docs: DocRef[]; entry?: ProductDo
 const EDGE_KIND_NAME = { power: '전력선', signal: '신호선', alt: '택1 연결' } as const;
 
 function PositionCard({ nodeId, eq }: { nodeId: string; eq: EquipmentType }) {
+  // 고객 보기 (2026-12-03): 인접 기기의 공백 테두리(빨강)를 중립으로
+  const cv = useCustomerView();
   const chain = neighborChain(nodeId);
   if (chain.length === 0) return null;
   const selfIdx = chain.findIndex((l) => l.node.id === nodeId);
@@ -289,9 +299,9 @@ function PositionCard({ nodeId, eq }: { nodeId: string; eq: EquipmentType }) {
               <li>
                 <Link
                   to={self ? diagramHref(l.node.id) : `/equipment/${l.eq.id}`}
-                  className={`pg-chain__node pg-chain__node--${l.eq.coverage}${self ? ' pg-chain__node--self' : ''}`}
+                  className={`pg-chain__node pg-chain__node--${cv && isCustomerNeutral(l.eq.coverage) ? 'neutral' : l.eq.coverage}${self ? ' pg-chain__node--self' : ''}`}
                   aria-current={self ? 'true' : undefined}
-                  data-confidence={gapConfidence(l.eq)}
+                  data-confidence={cv ? undefined : gapConfidence(l.eq)}
                   title={l.eq.name}
                 >
                   <EquipmentVisual eq={l.eq} thumb />

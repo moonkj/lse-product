@@ -5,6 +5,7 @@ import { usePlanStore } from '../../lib/market/planStore';
 import { announce } from '../../lib/announce';
 import { useMarketOverlay } from './VizLayers';
 import { useTour } from './TourBar';
+import { useCustomerView } from '../../lib/audience';
 
 /**
  * 도구줄 [보기 옵션 ▾] — 계획 겹쳐 보기·전력시장 지표를 한 버튼으로 (2026-11-23 UX 토론: 도구줄이 넘쳐 선택 영역 칩·안내가 잘림).
@@ -22,6 +23,8 @@ export default function ViewOptions() {
   const btnRef = useRef<HTMLButtonElement>(null);
   const firstRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  // 고객 보기 (2026-12-03): 계획 겹쳐 보기(자사 보유 상태 포함)·시장 신호(입찰 배지)는 내부용 → 메뉴에서 뺌
+  const cv = useCustomerView();
 
   useEffect(() => {
     if (!open) return;
@@ -59,7 +62,7 @@ export default function ViewOptions() {
       >
         <span aria-hidden="true">☰</span>
         <span className="dflow-toggle__label"> {t('보기 옵션')}</span>
-        {planOn && (
+        {planOn && !cv && (
           <>
             <span className="dopts__dot" aria-hidden="true" />
             <span className="visually-hidden"> ({t('계획 켜짐')})</span>
@@ -69,6 +72,7 @@ export default function ViewOptions() {
       </button>
       {open && (
         <div id={panelId} className="dopts__panel" data-testid="view-options-panel">
+          {!cv && (
           <button
             ref={firstRef}
             type="button"
@@ -90,6 +94,8 @@ export default function ViewOptions() {
               {planOn ? t('켬') : t('끔')}
             </span>
           </button>
+          )}
+          {!cv && (
           <button
             type="button"
             className="dopts__item"
@@ -110,7 +116,9 @@ export default function ViewOptions() {
               {marketOn ? t('켬') : t('끔')}
             </span>
           </button>
+          )}
           <button
+            ref={cv ? firstRef : undefined}
             type="button"
             className="dopts__item"
             data-testid="tour-start"

@@ -8,6 +8,8 @@ import { buildOptionIndex, optionHref } from '../../lib/search';
 import { buildSearchIndexes, rankSearch, type SearchResult as Result } from '../../lib/searchRank';
 import { useAppStore } from '../../store/useAppStore';
 import { t } from '../../lib/i18n';
+import { useCustomerView } from '../../lib/audience';
+import type { Coverage } from '../../lib/schema';
 import './SearchBox.css';
 
 const SUGGESTIONS = ['VCB', 'ACB', 'MCCB', '보호계전기', '인버터', 'PLC'];
@@ -62,6 +64,10 @@ export default function SearchBox() {
   const idx = useMemo(buildSearchIndexes, []);
   const opt = useOptionIndex();
   const listId = useId();
+  // 고객 보기: 미보유·일부 보유 같은 라인업 공백 라벨은 숨기고 보유·계열사 보유만 표시 (2026-12-03)
+  const customer = useCustomerView();
+  const coverageText = (c: Coverage) =>
+    customer && c !== 'owned' && c !== 'affiliate' ? '' : ` · ${COVERAGE_LABELS[c]}`;
 
   const q = query.trim();
   const results = useMemo<Result[]>(() => rankSearch(q, idx, opt.index), [q, idx, opt.index]);
@@ -167,7 +173,8 @@ export default function SearchBox() {
                         <span className="search__main">
                           <strong>{abbrShown(r.node.eq) ? `${r.node.eq.abbr} · ` : ''}{r.node.eq.name}</strong>
                           <span className="search__sub">
-                            {layerTitle(r.node.layer)} · {COVERAGE_LABELS[r.node.coverage]}
+                            {layerTitle(r.node.layer)}
+                            {coverageText(r.node.coverage)}
                           </span>
                         </span>
                       </>

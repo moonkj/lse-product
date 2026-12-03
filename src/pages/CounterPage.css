@@ -115,3 +115,20 @@
   .cnt-gap__origin { margin-left: 0; }
 }
 .cnt-gap > .cnt-hit__more { margin-top: 10px; }
+
+/* 결과 공유 줄 (2026-12-03) — 링크 복사 · 요약 복사 · 인쇄 */
+.cnt-summary__top { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.cnt-summary__top .cnt-summary__h { margin: 0; }
+.cnt-share { display: flex; gap: 6px; flex-wrap: wrap; }
+.cnt-share__note { margin: 6px 0 0; font-size: 13px; }
+.cnt-share__msg { margin: 4px 0 0; min-height: 0; font-size: 13px; color: var(--color-text-muted); }
+.cnt-share__msg:empty { display: none; }
+/* 정격 충족 한 줄 (2026-12-03) */
+.cnt-fit { margin: 6px 0 0; font-size: 13px; }
+.cnt-fit a { font-weight: var(--fw-semibold); }
+.cnt-fit--none { color: var(--color-text-muted); }
+/* 영어: 판정 칩 사이 여백 (글자 추출에서도 붙지 않게 사이에 공백 글자) */
+.cnt-verdict + .cnt-verdict { margin-left: 2px; }
+@media print {
+  .cnt-input .cnt-samples, .cnt-input .cnt-note, .cnt-linkbtn, .cnt-hit__more { display: none !important; }
+}

@@ -1,6 +1,6 @@
 {
   "width": 1900,
-  "height": 2030,
+  "height": 2190,
   "review": {
     "status": "pending",
     "changedAt": "2026-11-23",
@@ -14,7 +14,7 @@
       "x": 0,
       "width": 1900,
       "y": 0,
-      "height": 700
+      "height": 860
     },
     {
       "id": "L5",
@@ -22,7 +22,7 @@
       "voltage": "22.9kV → 380V AC / 800V DC",
       "x": 0,
       "width": 1900,
-      "y": 700,
+      "y": 860,
       "height": 300
     },
     {
@@ -31,7 +31,7 @@
       "voltage": "380/220V · 기존 방식",
       "x": 0,
       "width": 950,
-      "y": 1000,
+      "y": 1160,
       "height": 700
     },
     {
@@ -40,7 +40,7 @@
       "voltage": "800V DC · 차세대",
       "x": 950,
       "width": 950,
-      "y": 1000,
+      "y": 1160,
       "height": 700
     },
     {
@@ -49,7 +49,7 @@
       "voltage": "AC 380/220V · 800V DC",
       "x": 0,
       "width": 1900,
-      "y": 1700,
+      "y": 1860,
       "height": 330
     }
   ],
@@ -104,22 +104,54 @@
       "width": 1500
     },
     {
+      "id": "dc-fcb-tr",
+      "equipmentTypeId": "vcb",
+      "x": 450,
+      "y": 780,
+      "ref": true,
+      "label": "TR 피더"
+    },
+    {
+      "id": "dc-fcb-sst",
+      "equipmentTypeId": "vcb",
+      "x": 1050,
+      "y": 780,
+      "ref": true,
+      "label": "SST 1 피더"
+    },
+    {
+      "id": "dc-fcb-sst2",
+      "equipmentTypeId": "vcb",
+      "x": 1250,
+      "y": 780,
+      "ref": true,
+      "label": "SST 2 피더"
+    },
+    {
+      "id": "dc-fcb-sstr",
+      "equipmentTypeId": "vcb",
+      "x": 1450,
+      "y": 780,
+      "ref": true,
+      "label": "예비 SST 피더"
+    },
+    {
       "id": "dc-tr",
       "equipmentTypeId": "cast-tr",
       "x": 450,
-      "y": 850
+      "y": 1010
     },
     {
       "id": "dc-sst",
       "equipmentTypeId": "sst",
       "x": 1050,
-      "y": 850
+      "y": 1010
     },
     {
       "id": "dc-sst-2",
       "equipmentTypeId": "sst",
       "x": 1250,
-      "y": 850,
+      "y": 1010,
       "ref": true,
       "label": "SST 2"
     },
@@ -127,7 +159,7 @@
       "id": "dc-sst-r",
       "equipmentTypeId": "sst",
       "x": 1450,
-      "y": 850,
+      "y": 1010,
       "ref": true,
       "label": "예비 SST (N+1)"
     },
@@ -135,7 +167,7 @@
       "id": "dc-acb",
       "equipmentTypeId": "acb",
       "x": 450,
-      "y": 1110
+      "y": 1270
     },
     {
       "id": "dc-bus-380",
@@ -143,26 +175,26 @@
       "label": "380V 모선",
       "layer": "L6",
       "x": 450,
-      "y": 1230,
+      "y": 1390,
       "width": 600
     },
     {
       "id": "dc-ats",
       "equipmentTypeId": "lv-ats",
       "x": 450,
-      "y": 1380
+      "y": 1540
     },
     {
       "id": "dc-gen",
       "equipmentTypeId": "emergency-gen",
       "x": 750,
-      "y": 1380
+      "y": 1540
     },
     {
       "id": "dc-ups",
       "equipmentTypeId": "ups",
       "x": 450,
-      "y": 1560
+      "y": 1720
     },
     {
       "id": "dc-bus-800",
@@ -170,44 +202,44 @@
       "label": "800V DC 모선",
       "layer": "REN",
       "x": 1350,
-      "y": 1100,
+      "y": 1260,
       "width": 700
     },
     {
       "id": "dc-sscb",
       "equipmentTypeId": "sscb",
       "x": 1150,
-      "y": 1300
+      "y": 1460
     },
     {
       "id": "dc-dcb",
       "equipmentTypeId": "dc-devices",
       "x": 1450,
-      "y": 1300
+      "y": 1460
     },
     {
       "id": "dc-dcdc",
       "equipmentTypeId": "dc-dc",
       "x": 1650,
-      "y": 1300
+      "y": 1460
     },
     {
       "id": "dc-ess",
       "equipmentTypeId": "ess",
       "x": 1650,
-      "y": 1500
+      "y": 1660
     },
     {
       "id": "dc-rpp",
       "equipmentTypeId": "panelboard",
       "x": 450,
-      "y": 1860
+      "y": 2020
     },
     {
       "id": "dc-rack-ac",
       "equipmentTypeId": "it-rack",
       "x": 700,
-      "y": 1860,
+      "y": 2020,
       "ref": true,
       "label": "AC 랙"
     },
@@ -215,13 +247,13 @@
       "id": "dc-rack",
       "equipmentTypeId": "it-rack",
       "x": 1150,
-      "y": 1860
+      "y": 2020
     },
     {
       "id": "dc-rack-dc2",
       "equipmentTypeId": "it-rack",
       "x": 1450,
-      "y": 1860,
+      "y": 2020,
       "ref": true,
       "label": "DC 랙 B"
     }
@@ -276,7 +308,7 @@
     {
       "id": "dc-e007",
       "from": "dc-bus-229",
-      "to": "dc-tr",
+      "to": "dc-fcb-tr",
       "voltage": "22.9kV",
       "points": [
         {
@@ -285,14 +317,20 @@
         },
         {
           "x": 450,
-          "y": 790
+          "y": 720
         }
       ]
+    },
+    {
+      "id": "dc-e027",
+      "from": "dc-fcb-tr",
+      "to": "dc-tr",
+      "voltage": "22.9kV"
     },
     {
       "id": "dc-e008",
       "from": "dc-bus-229",
-      "to": "dc-sst",
+      "to": "dc-fcb-sst",
       "voltage": "22.9kV",
       "points": [
         {
@@ -301,14 +339,20 @@
         },
         {
           "x": 1050,
-          "y": 790
+          "y": 720
         }
       ]
+    },
+    {
+      "id": "dc-e028",
+      "from": "dc-fcb-sst",
+      "to": "dc-sst",
+      "voltage": "22.9kV"
     },
     {
       "id": "dc-e009",
       "from": "dc-bus-229",
-      "to": "dc-sst-2",
+      "to": "dc-fcb-sst2",
       "voltage": "22.9kV",
       "points": [
         {
@@ -317,14 +361,20 @@
         },
         {
           "x": 1250,
-          "y": 790
+          "y": 720
         }
       ]
     },
     {
+      "id": "dc-e029",
+      "from": "dc-fcb-sst2",
+      "to": "dc-sst-2",
+      "voltage": "22.9kV"
+    },
+    {
       "id": "dc-e010",
       "from": "dc-bus-229",
-      "to": "dc-sst-r",
+      "to": "dc-fcb-sstr",
       "voltage": "22.9kV",
       "points": [
         {
@@ -333,9 +383,15 @@
         },
         {
           "x": 1450,
-          "y": 790
+          "y": 720
         }
       ]
+    },
+    {
+      "id": "dc-e030",
+      "from": "dc-fcb-sstr",
+      "to": "dc-sst-r",
+      "voltage": "22.9kV"
     },
     {
       "id": "dc-e011",
@@ -351,11 +407,11 @@
       "points": [
         {
           "x": 450,
-          "y": 1170
+          "y": 1330
         },
         {
           "x": 450,
-          "y": 1230
+          "y": 1390
         }
       ]
     },
@@ -367,11 +423,11 @@
       "points": [
         {
           "x": 450,
-          "y": 1230
+          "y": 1390
         },
         {
           "x": 450,
-          "y": 1320
+          "y": 1480
         }
       ]
     },
@@ -408,11 +464,11 @@
       "points": [
         {
           "x": 1050,
-          "y": 910
+          "y": 1070
         },
         {
           "x": 1050,
-          "y": 1100
+          "y": 1260
         }
       ]
     },
@@ -424,11 +480,11 @@
       "points": [
         {
           "x": 1250,
-          "y": 910
+          "y": 1070
         },
         {
           "x": 1250,
-          "y": 1100
+          "y": 1260
         }
       ]
     },
@@ -440,11 +496,11 @@
       "points": [
         {
           "x": 1450,
-          "y": 910
+          "y": 1070
         },
         {
           "x": 1450,
-          "y": 1100
+          "y": 1260
         }
       ]
     },
@@ -456,11 +512,11 @@
       "points": [
         {
           "x": 1150,
-          "y": 1100
+          "y": 1260
         },
         {
           "x": 1150,
-          "y": 1240
+          "y": 1400
         }
       ]
     },
@@ -472,11 +528,11 @@
       "points": [
         {
           "x": 1450,
-          "y": 1100
+          "y": 1260
         },
         {
           "x": 1450,
-          "y": 1240
+          "y": 1400
         }
       ]
     },
@@ -489,11 +545,11 @@
       "points": [
         {
           "x": 1650,
-          "y": 1100
+          "y": 1260
         },
         {
           "x": 1650,
-          "y": 1240
+          "y": 1400
         }
       ]
     },

@@ -1,3 +1,5 @@
+import DevSchedule from '../components/mgmt/DevSchedule';
+import { NextMilestoneFor } from '../components/mgmt/MgmtSection';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import growthJson from '../data/market-growth.json';
@@ -232,7 +234,7 @@ export default function GapPage() {
                 <span className="gx-layer__num">
                   {t('보유')} <b>{r.owned}</b>/{r.total}
                 </span>
-                <span className={`gx-layer__gap${r.gaps > 0 ? ' has-gap' : ''}`}>{r.gaps > 0 ? t('보완 {n}', { n: r.gaps }) : t('보완 없음')}</span>
+                <span className={`gx-layer__gap${r.gaps > 0 ? ' has-gap' : ''}`}>{r.gaps > 0 ? t('보완 필요 {n}', { n: r.gaps }) : t('보완 없음')}</span>
                 <span className="visually-hidden">
                   {' '}
                   — {SEGMENTS.map((s) => `${t(s.label)} ${s.covs.reduce((a, c) => a + r.counts[c], 0)}`).join(', ')}
@@ -304,6 +306,8 @@ export default function GapPage() {
                             )}
                           </p>
                           {memo && <p className="gx-item__memo">{memo}</p>}
+                          {/* 개발 중: 다음 마일스톤 (사내 정보가 열려 있을 때만) */}
+                          {e.coverage === 'developing' && <NextMilestoneFor equipmentId={e.id} />}
                         </div>
                         {node && (
                           <ButtonLink variant="ghost" size="sm" to={diagramHref(node.id)}>
@@ -314,6 +318,8 @@ export default function GapPage() {
                     );
                   })}
                 </ul>
+                {/* 개발 일정 한눈에 (사내 정보, 2026-12-03) */}
+                {g.id === 'developing' && <DevSchedule />}
               </section>
             ))}
           {visible.length === 0 && <p className="gx-empty">{t('조건에 맞는 기기가 없습니다.')}</p>}

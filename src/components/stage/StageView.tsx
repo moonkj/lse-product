@@ -13,6 +13,8 @@ import PresetPicker from '../market/PresetPicker';
 import MarketButton from '../market/MarketButton';
 import ViewSwitch from './ViewSwitch';
 import { t } from '../../lib/i18n';
+import { useCustomerView } from '../../lib/audience';
+import { customerCoverageCaption, isCustomerNeutral } from '../../lib/audienceLabels';
 import './stage.css';
 
 /** 기기 id → 계통도 기기 타일(참조 타일 제외) — 카드를 누르면 같은 ?node= 로 상세 패널이 열린다 */
@@ -46,6 +48,10 @@ interface CardProps {
 }
 
 function StageCard({ eq, nodeId, imageUrl, selected, dimmed, preset, onPick }: CardProps) {
+  // 고객 보기 (2026-12-03): 공백 카드(빨강 테두리·'미보유')를 중립으로, 보유 상태 글자는 고객용 표현으로
+  const cv = useCustomerView();
+  const neutral = cv && isCustomerNeutral(eq.coverage);
+  const covLabel = cv ? customerCoverageCaption(eq.coverage) ?? (neutral ? '' : COVERAGE_LABELS[eq.coverage]) : COVERAGE_LABELS[eq.coverage];
   const tier = preset ? (preset.tier ?? 'scenario') : undefined;
   const tierLabel = preset?.tier ? PRESET_TIER_LABELS[preset.tier] : preset ? t('시나리오') : '';
   return (
@@ -53,8 +59,8 @@ function StageCard({ eq, nodeId, imageUrl, selected, dimmed, preset, onPick }: C
       <button
         type="button"
         className="scard"
-        data-cov={eq.coverage}
-        data-gap={isGapCoverage(eq.coverage) || undefined}
+        data-cov={neutral ? 'neutral' : eq.coverage}
+        data-gap={(!cv && isGapCoverage(eq.coverage)) || undefined}
         data-dim={dimmed || undefined}
         data-preset-tier={tier}
         aria-pressed={selected}
@@ -70,7 +76,7 @@ function StageCard({ eq, nodeId, imageUrl, selected, dimmed, preset, onPick }: C
             {abbrShown(eq) && <b className="scard__abbr-inline">{eq.abbr}</b>} {eq.name}
           </span>
           <span className="scard__meta">
-            <span className="scard__cov">{COVERAGE_LABELS[eq.coverage]}</span>
+            {covLabel && <span className="scard__cov">{covLabel}</span>}
             {tierLabel && <span className="scard__tier">{tierLabel}</span>}
           </span>
         </span>
@@ -87,11 +93,11 @@ function Column({ col, render }: { col: StageColumn; render: (eq: EquipmentType)
           {col.code && <span className="scol__code">{col.code}</span>}
           {col.label}
         </h3>
-        <span className="scol__count" title={t('보유 {owned}종 / 전체 {total}종', { owned: col.owned, total: col.total })}>
+        <span className="scol__count internal-only" title={t('보유 {owned}종 / 전체 {total}종', { owned: col.owned, total: col.total })}>
           {t('보유')} {col.owned}/{col.total}
         </span>
         <span className="scol__volt">{col.voltage}</span>
-        {col.gaps > 0 && <span className="scol__gaps">{t('보완 {n}', { n: col.gaps })}</span>}
+        {col.gaps > 0 && <span className="scol__gaps internal-only">{t('보완 {n}', { n: col.gaps })}</span>}
       </header>
       <div className="scol__body">
         {col.groupsList.map((g) => (
@@ -99,7 +105,7 @@ function Column({ col, render }: { col: StageColumn; render: (eq: EquipmentType)
             {g.label && (
               <h4 className="scol__group-title">
                 {g.label}
-                <span className="scol__group-n" title={t('보유 {owned}종 / 전체 {total}종', { owned: g.items.filter((e) => e.coverage === 'owned').length, total: g.items.length })}>
+                <span className="scol__group-n internal-only" title={t('보유 {owned}종 / 전체 {total}종', { owned: g.items.filter((e) => e.coverage === 'owned').length, total: g.items.length })}>
                   {g.items.filter((e) => e.coverage === 'owned').length}/{g.items.length}
                 </span>
               </h4>
@@ -121,7 +127,7 @@ function RowHead({ row }: { row: StageRow }) {
         {row.label}
         <span className="stage__row-sub">{row.sub}</span>
       </h2>
-      <span className="stage__row-n">
+      <span className="stage__row-n internal-only">
         {t('보유')} {row.owned}/{row.total}
         {row.gaps > 0 && <span className="stage__row-gaps"> · {t('보완 {n}', { n: row.gaps })}</span>}
       </span>
@@ -152,7 +158,8 @@ export default function StageView() {
   const nodeByEq = useNodeByEquipment();
   const selectedNode = useSelectedNodeId();
   const selectNode = useSelectNode();
-  const gapMode = useViewMode() === 'gap';
+  const cv = useCustomerView();
+  const gapMode = useViewMode() === 'gap' && !cv;
   const presetRows = usePresetRows();
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const selectedEqId = selectedNode ? getDiagramModel().nodeById.get(selectedNode)?.eq.id : undefined;
@@ -223,7 +230,7 @@ export default function StageView() {
                 onClick={() => setTab(c.id)}
               >
                 {c.code ? `${c.code} ` : ''}
-                {c.label} <span className="stage__tab-n">{c.owned}/{c.total}</span>
+                {c.label} <span className="stage__tab-n internal-only">{c.owned}/{c.total}</span>
               </button>
             ))}
           </div>
@@ -245,7 +252,11 @@ export default function StageView() {
             <h2 id="stage-mon-title" className="stage__mon-title">
               {board.monitoringLabel}{' '}
               <span className="stage__mon-sub">
-                {t('모든 층에 걸침')} · {t('보유')} {board.monitoring.filter((e) => e.coverage === 'owned').length}/{board.monitoring.length}
+                {t('모든 층에 걸침')}
+                <span className="internal-only">
+                  {' '}
+                  · {t('보유')} {board.monitoring.filter((e) => e.coverage === 'owned').length}/{board.monitoring.length}
+                </span>
               </span>
             </h2>
             <ul className="stage__mon-list">{board.monitoring.map(render)}</ul>

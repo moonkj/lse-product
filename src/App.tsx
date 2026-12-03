@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import PageErrorBoundary from './components/common/PageErrorBoundary';
 import { t, useLang } from './lib/i18n';
 import AppLayout from './components/layout/AppLayout';
 import HomePage from './pages/HomePage';
@@ -37,6 +38,8 @@ const CounterPage = lazy(loaders.counter);
  */
 export function prefetchPages(): void {
   for (const load of Object.values(loaders)) load().catch(() => undefined);
+  // 정격 사양(specs, 약 170 KB)도 미리 — 계통 구성·비교·제품 화면이 오프라인·자동 배포 뒤에도 바로 열리게 (성능 2026-12-03)
+  void import('./data/load').then((m) => m.loadSpecs()).catch(() => undefined);
 }
 // 관리자 편집 화면 — 별도 청크 (일반 사용자 번들에 포함되지 않음), 앱 레이아웃 밖 전체 화면
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
@@ -44,20 +47,26 @@ const AdminGate = lazy(() => import('./pages/admin/AdminGate'));
 
 export default function App() {
   // 언어를 바꾸면 화면 전체를 다시 그림 (렌더 밖에서 만든 글자·데이터도 새 언어로) — 2026-12-02 영문판
+  // 언어를 바꾸면 화면 전체를 다시 그림 (렌더 밖에서 만든 글자·데이터도 새 언어로) — 2026-12-02 영문판
+  // startTransition 은 쓰지 않음: 다시 그리기가 늦춰지면 LangToggle 이 옮긴 초점이 뒤이은 다시 그리기로 사라짐 (i18n.spec 초점 검사)
   const lang = useLang((s) => s.lang);
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  const { pathname } = useLocation();
   return (
     <Routes key={lang}>
       <Route
         path="admin"
         element={
-          <Suspense fallback={<p role="status">{t('관리자 화면을 불러오는 중…')}</p>}>
-            <AdminGate>
-              <AdminPage />
-            </AdminGate>
-          </Suspense>
+          // 관리자 조각을 못 받아도(오프라인·배포 직후) 앱 전체가 아니라 이 화면만 안내 (성능·신뢰성 2026-12-03)
+          <PageErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<p role="status">{t('관리자 화면을 불러오는 중…')}</p>}>
+              <AdminGate>
+                <AdminPage />
+              </AdminGate>
+            </Suspense>
+          </PageErrorBoundary>
         }
       />
       <Route element={<AppLayout />}>

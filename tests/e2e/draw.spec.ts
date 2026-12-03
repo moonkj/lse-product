@@ -6,6 +6,11 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const tid = (page: Page, id: string) => page.getByTestId(id);
+/** 파일·내보내기 메뉴 열기 (2026-12-03: 공유·저장·PNG·SVG·인쇄는 메뉴 안) */
+const openMenu = async (page: Page, which: 'file' | 'export') => {
+  const m = tid(page, `draw-menu-${which}`);
+  if ((await m.getAttribute('open')) === null) await m.locator('summary').click();
+};
 const SHOT = 'C:/Users/kjmoon/AppData/Local/Temp/claude/692784dc4ab60723/d18e3653-3fd9-4f20-94d1-21c5c8f01a5e/scratchpad/ux/';
 
 test.describe('단선도 그리기', () => {
@@ -137,6 +142,7 @@ test.describe('단선도 그리기', () => {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.goto('./#/builder');
     await tid(page, 'draw-preset').selectOption('substation');
+    await openMenu(page, 'file');
     await tid(page, 'draw-share').click();
     await expect(tid(page, 'draw-share-note')).toContainText('복사했습니다');
     const url = await page.evaluate(() => navigator.clipboard.readText());
@@ -160,13 +166,16 @@ test.describe('단선도 그리기', () => {
     await page.goto('./#/builder');
     await expect(tid(page, 'draw-png')).toBeDisabled();
     await tid(page, 'draw-preset').selectOption('datacenter');
+    await openMenu(page, 'export');
     const [svg] = await Promise.all([page.waitForEvent('download'), tid(page, 'draw-svg').click()]);
     expect(svg.suggestedFilename()).toMatch(/^단선도_.*\.svg$/);
+    await openMenu(page, 'export');
     const [png] = await Promise.all([page.waitForEvent('download'), tid(page, 'draw-png').click()]);
     expect(png.suggestedFilename()).toMatch(/^단선도_.*\.png$/);
     const pngPath = SHOT + 'drw-export.png';
     await png.saveAs(pngPath);
     // 인쇄: 숨은 인쇄용 창에 단선도 그림만 넣고 그 창을 인쇄 (페이지 화면 스타일과 무관)
+    await openMenu(page, 'export');
     await tid(page, 'draw-print').click();
     const frame = page.locator('iframe[data-print-frame]');
     await expect(frame).toHaveCount(1);
@@ -280,7 +289,7 @@ test.describe('단선도 그리기', () => {
     await tid(page, 'draw-preset').selectOption('substation');
     await page.locator('[data-kind="panel"][data-eq="lv-swgr"]').dblclick();
     const ed = tid(page, 'panel-editor');
-    await expect(ed.getByTestId('panel-isc')).toContainText('25.3kA');
+    await expect(ed.getByTestId('panel-isc')).toContainText('27.6kA'); // IEC 60909 간이식 c = 1.05 (2026-12-03, 예전 25.3kA)
     await ed.getByTestId('panel-close').click();
     await page.locator('[data-kind="panel"][data-eq="panelboard"]').dblclick();
     await expect(ed.getByTestId('panel-isc')).toHaveCount(0);
@@ -293,7 +302,8 @@ test.describe('단선도 그리기', () => {
     await page.screenshot({ path: SHOT + 'drw-panel-cable.png' });
     await ed.locator('.bld-issue', { hasText: '전압강하' }).getByTestId('panel-fix').click();
     await expect(ed.locator('.bld-issue', { hasText: '전압강하' })).toHaveCount(0);
-    await expect(r1.getByTestId('panel-cable')).toHaveValue('10');
+    // 수용가 변압기가 있어 기본 기준은 8% (KEC 232.3.9), R·X 식 → 6SQ 로 6.6% (2026-12-03, 예전 5% 기준·간이식 → 10SQ)
+    await expect(r1.getByTestId('panel-cable')).toHaveValue('6');
   });
 
   test('피더: 선에 보내는 회로·전선·길이 → 아래 분전반 단락전류, 회로표 CSV·인쇄', async ({ page }) => {
@@ -347,6 +357,7 @@ test.describe('단선도 그리기', () => {
     await tid(page, 'draw-bom-toggle').click();
     await tid(page, 'draw-bom-format').click();
     await expect(tid(page, 'draw-bom-format-table')).toContainText('MCCB');
+    await openMenu(page, 'file');
     const [file] = await Promise.all([page.waitForEvent('download'), tid(page, 'draw-save-file').click()]);
     expect(file.suggestedFilename()).toMatch(/\.json$/);
     const path = SHOT + 'drw-file.json';
@@ -398,6 +409,7 @@ test.describe('단선도 그리기', () => {
     const n1 = await count();
     await tid(page, 'draw-preset').selectOption('datacenter');
     expect(await count()).toBe(n1);
+    await openMenu(page, 'export');
     const [dl] = await Promise.all([page.waitForEvent('download'), tid(page, 'draw-svg').click()]);
     const svg = await (await import('node:fs/promises')).readFile((await dl.path())!, 'utf8');
     expect(svg).toContain('<image href="data:image/');

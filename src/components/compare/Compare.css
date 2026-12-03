@@ -159,3 +159,9 @@
   .cmp-tray__go { min-height: 44px; }
   .cmp-tray__remove { width: 44px; height: 44px; }
 }
+
+/* 기기·제품을 함께 담았을 때 안내 (2026-12-03) */
+.cmp-tray__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.cmp-tray__hint { font-size: var(--fs-xs, 12px); color: var(--color-text-muted); }
+/* 비교 화면 설명줄의 '＋ 제품 더 담기' */
+.cmp-more { white-space: nowrap; font-weight: var(--fw-bold); }

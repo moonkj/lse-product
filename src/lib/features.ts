@@ -9,7 +9,7 @@ import site from '../data/features.json';
 export type FeatureKey = keyof typeof site;
 
 export const FEATURE_INFO: Record<FeatureKey, { label: string; desc: string }> = {
-  drawSim: { label: '계통 구성 — 사고 시뮬레이션', desc: '계통 구성(내 단선도 그리기) 도구줄에 ⚠ 사고 시뮬레이션 버튼을 보여 줍니다.' },
+  drawSim: { label: '단선도 그리기 — 사고 시뮬레이션', desc: '단선도 그리기 도구줄에 ⚠ 사고 시뮬레이션 버튼을 보여 줍니다.' },
 };
 
 export const SITE_FEATURES: Record<FeatureKey, boolean> = { ...site };

@@ -9,7 +9,7 @@ import { getDiagramModel } from '../../lib/diagram/model';
 import { useRef } from 'react';
 import { FAULT_TYPE_LABEL, SIM_SCENARIOS, altGroups, unusedAltNodes, useSimActions, useSimState, type FaultType } from '../../lib/diagram/sim';
 import { useSimGraph } from './useSim';
-import TccChart, { tccKindOf } from './TccChart';
+import TccChart, { tccKindOf, tccRating } from './TccChart';
 import { eqLabel, todayIso } from '../../lib/labels';
 import { announce } from '../../lib/announce';
 import { useSimResult } from './useSim';
@@ -58,8 +58,8 @@ export default function SimPanel() {
   // 보호협조 곡선: 1차(또는 차단 실패) + 후비
   const eqIdOf = (id: string) => model.nodeById.get(id)?.eq.id ?? '';
   const curves = [
-    ...r.failed.map((id) => ({ id: `f-${id}`, label: model.nodeById.get(id)?.title ?? id, kind: tccKindOf(eqIdOf(id))!, role: 'failed' as const })),
-    ...r.tripped.map((id) => ({ id: `t-${id}`, label: model.nodeById.get(id)?.title ?? id, kind: tccKindOf(eqIdOf(id))!, role: (r.failed.length ? 'backup' : 'primary') as 'backup' | 'primary' })),
+    ...r.failed.map((id) => ({ id: `f-${id}`, label: model.nodeById.get(id)?.title ?? id, kind: tccKindOf(eqIdOf(id))!, role: 'failed' as const, rating: tccRating(eqIdOf(id), id) })),
+    ...r.tripped.map((id) => ({ id: `t-${id}`, label: model.nodeById.get(id)?.title ?? id, kind: tccKindOf(eqIdOf(id))!, role: (r.failed.length ? 'backup' : 'primary') as 'backup' | 'primary', rating: tccRating(eqIdOf(id), id) })),
   ].filter((c) => c.kind).slice(0, 4);
   const faultMultiple = opts.faultType === 'overload' ? 3 : opts.faultType === 'ground' ? 8 : 20;
   const printReport = () => {

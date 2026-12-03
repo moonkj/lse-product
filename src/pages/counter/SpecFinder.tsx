@@ -4,12 +4,13 @@
  * 줄(항목)마다 자사 제품·옵션 중 카탈로그 정격으로 충족하는 것을 찾고, 충족하는 제품이 없으면 '개발 필요'를 알린다.
  * 파일은 브라우저 안에서만 읽는다.
  */
+import { isCustomerView, useCustomerView } from '../../lib/audience';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import CoverageBadge from '../../components/common/CoverageBadge';
 import { useSpecs, SPECS_ERROR_TEXT } from '../../components/compare/useSpecs';
 import { resolveProducts, useData } from '../../data/load';
-import { readSpecFile, SPEC_FILE_ACCEPT } from '../../lib/counter/fileText';
+import { readSpecFile, SPEC_FILE_ACCEPT, warmSpecFileReader } from '../../lib/counter/fileText';
 import { FIELD_LABEL, analyzeSpecText, ownFromTitle, type DocTrace, type OwnCatalog, type FieldCheck, type ItemVerdict, type ProductResult, type SpecAnalysis, type SpecRequest, type SpecSearch } from '../../lib/counter/spec';
 import { eqLabel } from '../../lib/labels';
 import { notInLineupLabel } from '../../lib/counter/match';
@@ -22,6 +23,8 @@ const EXAMPLES_EN = ['MCCB 3P 250A 50kA', 'ACB 4000A 100kA', 'VCB 24kV 630A 25kA
 const LIST_EXAMPLE = 'ACB 4P 4000A 100kA 2EA\nMCCB 3P 250A 50kA 12EA\nVCB 24kV 630A 25kA 3EA\nELCB 2P 30mA 20EA\nACB 8000A 1EA';
 
 const VERDICT_TEXT: Record<ItemVerdict, string> = tTable({ ok: '대응 가능', unknown: '확인 필요', dev: '개발 필요', incomplete: '종류·사양 부족' });
+/** 고객 보기 판정 글자 (2026-12-03) — '개발 필요'·'대응' 같은 내부 말 대신 */
+const verdictText = (v: ItemVerdict) => (isCustomerView() ? (v === 'ok' ? t('충족 제품 있음') : v === 'dev' ? t('충족 제품 없음 — 문의') : VERDICT_TEXT[v]) : VERDICT_TEXT[v]);
 
 function checkText(c: FieldCheck, req: SpecRequest) {
   const label = FIELD_LABEL[c.field];
@@ -35,6 +38,7 @@ const viaText = (v: string) => t(v);
 export default function SpecFinder() {
   const data = useData();
   const specs = useSpecs('counter-spec');
+  const cv = useCustomerView();
   const [q, setQ] = useState('');
   // 분석할 글: 직접 쓴 글 또는 파일 글자 (파일 글자는 입력창에 넣지 않음 — 큰 파일이 입력창을 무겁게 해 화면이 멈추던 문제)
   const [source, setSource] = useState<{ text: string; from: 'typed' | 'file'; name?: string } | null>(null);
@@ -103,6 +107,7 @@ export default function SpecFinder() {
       className={`pg-card cnt-spec${drag ? ' is-drag' : ''}`}
       aria-labelledby="cnt-spec-h"
       data-testid="spec-finder"
+      onDragEnter={warmSpecFileReader}
       onDragOver={(e) => {
         e.preventDefault();
         if (!drag) setDrag(true);
@@ -117,7 +122,7 @@ export default function SpecFinder() {
       }}
     >
       <h2 id="cnt-spec-h" className="cnt-spec__h">{t('사양·파일로 자사 대응 제품 찾기')}</h2>
-      <p className="cnt-spec__lead">{t('경쟁사 제품의 종류와 사양을 쓰거나 사양서·견적 파일을 넣으면, 그 사양을 충족하는 자사 제품·옵션을 찾습니다. 충족하는 제품이 없으면 개발이 필요하다고 알려 드립니다.')}</p>
+      <p className="cnt-spec__lead">{cv ? t('제품 종류와 사양을 쓰거나 사양서·견적 파일을 넣으면, 그 사양을 충족하는 LS ELECTRIC 제품·옵션을 찾습니다.') : t('경쟁사 제품의 종류와 사양을 쓰거나 사양서·견적 파일을 넣으면, 그 사양을 충족하는 자사 제품·옵션을 찾습니다. 충족하는 제품이 없으면 개발이 필요하다고 알려 드립니다.')}</p>
       <ol className="cnt-spec__how" aria-label={t('분석 방법')} data-testid="spec-how">
         <li>
           <b>{t('① 제품 종류')}</b> {t('글에서 제품 종류를 찾습니다 (ACB·MCCB·VCB·인버터·소프트 스타터 등 경쟁 대응 사전).')}
@@ -158,7 +163,7 @@ export default function SpecFinder() {
           <button type="submit" className="cnt-spec__go" data-testid="spec-go">
             {t('분석')}
           </button>
-          <button type="button" className="cnt-spec__file" onClick={() => fileRef.current?.click()} data-testid="spec-file-btn">
+          <button type="button" className="cnt-spec__file" onClick={() => fileRef.current?.click()} onFocus={warmSpecFileReader} onPointerEnter={warmSpecFileReader} data-testid="spec-file-btn">
             {t('파일 넣기')}
           </button>
           <input
@@ -264,7 +269,7 @@ export default function SpecFinder() {
                             </button>
                           </td>
                           <td>
-                            <span className={`cnt-spec__pill cnt-spec__pill--${it.verdict}`}>{VERDICT_TEXT[it.verdict]}</span>
+                            <span className={`cnt-spec__pill cnt-spec__pill--${it.verdict}`}>{verdictText(it.verdict)}</span>
                           </td>
                           <td className="cnt-spec__best">
                             {it.verdict === 'ok'
@@ -473,6 +478,10 @@ function SpecDetail({ s, verdict, own }: { s: SpecSearch; verdict: ItemVerdict; 
             .filter(Boolean)
             .join(' ')}
         />
+      ) : verdict === 'dev' && isCustomerView() ? (
+        <div className="cnt-spec__verdict cnt-spec__verdict--unknown" role="status" data-testid="spec-dev-needed">
+          <b>{t('카탈로그 대표 정격으로는 이 사양을 충족하는 LS ELECTRIC 제품을 찾지 못했습니다 — 담당자에게 문의하세요.')}</b>
+        </div>
       ) : verdict === 'dev' ? (
         <div className="cnt-spec__verdict cnt-spec__verdict--dev" role="status" data-testid="spec-dev-needed">
           <b>{t('현재 자사 라인업으로는 이 사양에 대응할 수 없습니다 — 개발이 필요합니다.')}</b>
@@ -564,7 +573,7 @@ function NotInLineupDetail({ s }: { s: SpecSearch }) {
         {s.requests.length > 0 && <> · {s.requests.map((r) => `${FIELD_LABEL[r.field]} ${r.text}`).join(' · ')}</>}
       </p>
       <div className="cnt-spec__verdict cnt-spec__verdict--dev" role="status" data-testid="spec-dev-needed">
-        <b>{t('{names}은(는) 자사 라인업에 없는 제품입니다 — 개발이 필요합니다.', { names })}</b>
+        <b>{isCustomerView() ? t('{names}은(는) LS ELECTRIC 제품맵에 없는 종류입니다 — 담당자에게 문의하세요.', { names }) : t('{names}은(는) 자사 라인업에 없는 제품입니다 — 개발이 필요합니다.', { names })}</b>
         <span>{t('같은 사양 숫자를 가진 다른 자사 제품이 있어도 기능이 다른 제품이라 대체할 수 없습니다.')}</span>
       </div>
       {s.equipment.length > 0 && (

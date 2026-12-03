@@ -4,7 +4,7 @@
  * 잘못 이은 곳·잘못 넣은 품목은 이유와 '제안대로 고치기'. 여러 장 저장, 되돌리기, 제품 목록·CSV.
  * 마우스 없이: 상자는 버튼(Tab), 방향키 이동, Delete 지우기, '연결하기' → 대상 상자 누르기.
  */
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
+import { memo, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getData, productImageUrl, type SpecsMap } from '../../data/load';
 import CoverageBadge from '../../components/common/CoverageBadge';
@@ -79,6 +79,8 @@ import { diagramSvgWithImages } from '../../lib/draw/exportSvg';
 import DiagramManager from './DiagramManager';
 import { isBreaker, simulate, type SimGraph, type SimNodeState } from '../../lib/diagram/sim';
 import { useFeature } from '../../lib/features';
+import { withShareParams } from '../../lib/share';
+import { useCustomerView } from '../../lib/audience';
 
 /** 반 안의 주 차단기 (사고 시뮬레이션에서 반을 차단기처럼 다룸) */
 const PANEL_MAIN_EQ = ['vcb', 'acb', 'mccb', 'lbs', 'alts'];
@@ -108,18 +110,17 @@ export default function DrawEditor() {
   // 검사는 한 박자 늦게 (끌어 옮기는 동안 매 프레임 전체 검사를 돌리지 않게, 2026-12-01 렉)
   const dv = useDeferredValue(d);
   const issues = useMemo(() => validateDiagram(dv, specs), [dv, specs]);
-  const summary = summarizeDiagram(d, issues);
+  const summary = useMemo(() => summarizeDiagram(d, issues), [d, issues]);
+  const customerView = useCustomerView();
   const [sel, setSel] = useState<Sel>(null);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [showBom, setShowBom] = useState(false);
   const [showReview, setShowReview] = useState(false);
   const [panelOpen, setPanelOpen] = useState<string | null>(null);
-  const [name, setName] = useState(d.name);
   const canvasRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setName(d.name), [d.id, d.name]);
   // 자동으로 붙은 빈 단선도 이름('단선도 1' / 'Diagram 1')은 지금 언어로 — 처음 단선도는 영어 사전을 받기 전에 만들어짐 (2026-12-02)
   useEffect(() => {
     const m = d.name.match(/^(?:단선도|Diagram) (\d+)$/);
@@ -412,7 +413,7 @@ export default function DrawEditor() {
 
   const apply = (f: DFix, say?: string) => commit(applyDFix(d, f), say);
   /** 캔버스 상자 아래 줄 메모 — 변압기 부하율, 아래쪽 합산 부하가 있는 반 */
-  const nodeNote = (n: DNode): string | undefined => {
+  const nodeNote = (n: DNode, d: Diagram): string | undefined => {
     if (n.kind === 'equipment' && isTransformer(n.eq)) {
       const pct = transformerLoadPct(d, n);
       return pct !== undefined ? t('부하율 {pct}%', { pct: Math.round(pct) }) : undefined;
@@ -424,14 +425,19 @@ export default function DrawEditor() {
     if (n.kind === 'equipment' && n.loadKW) return `${n.loadKW * (n.qty ?? 1)}kW`;
     return undefined;
   };
+  // 상자 아래 메모는 단선도가 바뀔 때 한 번만 (부하 합산은 그래프를 훑어 무거움 — 끌어 옮기는 동안 매 프레임 다시 계산하지 않게 한 박자 늦은 dv 기준, 성능 2026-12-03)
+  const notes = useMemo(() => new Map(dv.nodes.map((n) => [n.id, nodeNote(n, dv)])), [dv]);
   const issuesByNode = useMemo(() => {
     const m = new Map<string, DIssue[]>();
     for (const i of issues) if (i.node) m.set(i.node, [...(m.get(i.node) ?? []), i]);
     return m;
   }, [issues]);
   const nodeIssues = (id: string) => issuesByNode.get(id) ?? NO_ISSUES;
-  const edgeIssues = new Map<string, DIssue['severity']>();
-  for (const i of issues) if (i.edge && i.severity !== 'info') edgeIssues.set(i.edge, i.severity === 'error' || edgeIssues.get(i.edge) === 'error' ? 'error' : 'warn');
+  const edgeIssues = useMemo(() => {
+    const m = new Map<string, DIssue['severity']>();
+    for (const i of issues) if (i.edge && i.severity !== 'info') m.set(i.edge, i.severity === 'error' || m.get(i.edge) === 'error' ? 'error' : 'warn');
+    return m;
+  }, [issues]);
 
   const nodeById = useMemo(() => new Map(d.nodes.map((n) => [n.id, n])), [d.nodes]);
   const slots = useMemo(() => edgeSlots(d), [d]);
@@ -496,7 +502,8 @@ export default function DrawEditor() {
   }, [code, setParams]);
 
   const copyShare = async () => {
-    const url = diagramShareUrl(d);
+    // 언어·고객 보기를 함께 실음 — 받는 사람도 같은 언어로 열림 (2026-12-03)
+    const url = withShareParams(diagramShareUrl(d));
     try {
       await navigator.clipboard.writeText(url);
       setNote({ kind: 'copied' });
@@ -610,11 +617,86 @@ export default function DrawEditor() {
     }, 150);
   };
 
+  /* 파일·내보내기 메뉴 (<details>) — 항목을 누르거나 바깥을 누르거나 Esc 면 닫음 */
+  const menusRef = useRef<HTMLDivElement>(null);
+  const closeMenus = () => menusRef.current?.querySelectorAll('details[open]').forEach((m) => m.removeAttribute('open'));
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const host = menusRef.current;
+      if (!host) return;
+      host.querySelectorAll('details[open]').forEach((m) => {
+        if (!m.contains(e.target as Node)) m.removeAttribute('open');
+      });
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const open = menusRef.current?.querySelector('details[open]');
+      if (!open) return;
+      open.removeAttribute('open');
+      open.querySelector('summary')?.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+  /** 빈 단선도에서 꺼진 버튼의 이유 */
+  const emptyReason = d.nodes.length ? undefined : t('상자를 하나 이상 놓으면 쓸 수 있습니다');
+
   const exportCsv = () => {
     const rows = diagramBom(d, specs);
     downloadText(`${t('단선도@@filename')}_${d.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}.csv`, diagramBomCsv(d, rows, todayIso()), 'text/csv;charset=utf-8');
     announce(t('제품 목록 CSV를 내려받았습니다'));
   };
+
+  // 상자 이벤트 처리기 — 늘 같은 함수(최신 처리기를 ref 로 부름)를 넘겨 NodeBox 를 memo 로 건너뛸 수 있게 (성능 2026-12-03: 이름 한 글자·끌기 한 프레임마다 상자 전부 다시 그리던 문제)
+  const evRef = useRef<NodeEvents>(null!);
+  evRef.current = {
+    pointerDown: onNodePointerDown,
+    pointerMove: onNodePointerMove,
+    pointerUp: onNodePointerUp,
+    keyDown: onNodeKey,
+    click: (e, n) => {
+      // 키보드(Enter·Space)로 누른 경우만 — 마우스는 pointerup 에서 처리
+      if (e.detail === 0) onNodeClick(n);
+    },
+    doubleClick: (n) => {
+      if (n.kind === 'panel') setPanelOpen(n.id);
+    },
+    portDown: onPortDown,
+    portMove: onPortMove,
+    portUp: onPortUp,
+    resizeDown: onResizeDown,
+    resizeMove: onResizeMove,
+    resizeUp: onResizeUp,
+  };
+  const nodeEvents = useMemo<NodeEvents>(
+    () => ({
+      pointerDown: (e, n) => evRef.current.pointerDown(e, n),
+      pointerMove: (e) => evRef.current.pointerMove(e),
+      pointerUp: (n) => evRef.current.pointerUp(n),
+      keyDown: (e, n) => evRef.current.keyDown(e, n),
+      click: (e, n) => evRef.current.click(e, n),
+      doubleClick: (n) => evRef.current.doubleClick(n),
+      portDown: (e, n) => evRef.current.portDown(e, n),
+      portMove: (e) => evRef.current.portMove(e),
+      portUp: (e) => evRef.current.portUp(e),
+      resizeDown: (e, n) => evRef.current.resizeDown(e, n),
+      resizeMove: (e) => evRef.current.resizeMove(e),
+      resizeUp: () => evRef.current.resizeUp(),
+    }),
+    [],
+  );
+  const openPanel = useCallback((id: string | null) => setPanelOpen(id), []);
+  const closePanel = useCallback(() => setPanelOpen(null), []);
+  const closeReview = useCallback(() => setShowReview(false), []);
+  const paletteRef = useRef(addFromPalette);
+  paletteRef.current = addFromPalette;
+  const pickPalette = useCallback((c: string) => paletteRef.current(c), []);
+  // 검토는 열려 있을 때만, 단선도·사양이 바뀔 때만 다시 만듦. 화면 검사(issues)가 지금 단선도 기준이면 그대로 씀 (성능 2026-12-03)
+  const review = useMemo(() => (showReview ? buildReview(d, dv === d ? issues : validateDiagram(d, specs)) : null), [showReview, d, dv, issues, specs]);
 
   return (
     <div className="drw" data-testid="draw-editor">
@@ -630,10 +712,7 @@ export default function DrawEditor() {
             ))}
           </select>
         </label>
-        <label className="drw-bar__name">
-          <span className="visually-hidden">{t('단선도 이름')}</span>
-          <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} onBlur={() => st.rename(name)} onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()} data-testid="draw-name" />
-        </label>
+        <NameField key={d.id} name={d.name} onRename={st.rename} />
         <button type="button" className="btn btn--secondary btn--sm" onClick={() => (st.create(), announce(t('새 단선도를 만들었습니다')))} data-testid="draw-new">
           ＋ {t('새 단선도')}
         </button>
@@ -657,7 +736,7 @@ export default function DrawEditor() {
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => setManaging(true)} disabled={st.order.length < 2} title={t('쌓인 단선도를 한 번에 골라 지우기')} data-testid="draw-manage">
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => setManaging(true)} disabled={st.order.length < 2} title={st.order.length < 2 ? t('단선도가 2개 이상일 때 쓸 수 있습니다') : t('쌓인 단선도를 한 번에 골라 지우기')} data-testid="draw-manage">
           {t('목록 정리')}
         </button>
         {managing && (
@@ -703,10 +782,10 @@ export default function DrawEditor() {
           ⚠ {t('사고 시뮬레이션')}
         </button>
         )}
-        <button type="button" className="btn btn--secondary btn--sm" onClick={st.undo} disabled={!st.past.length} title="Ctrl+Z" data-testid="draw-undo">
+        <button type="button" className="btn btn--secondary btn--sm" onClick={st.undo} disabled={!st.past.length} title={st.past.length ? 'Ctrl+Z' : t('되돌릴 작업이 없습니다')} data-testid="draw-undo">
           ↶ {t('되돌리기')}
         </button>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={st.redo} disabled={!st.future.length} title="Ctrl+Shift+Z" data-testid="draw-redo">
+        <button type="button" className="btn btn--secondary btn--sm" onClick={st.redo} disabled={!st.future.length} title={st.future.length ? 'Ctrl+Shift+Z' : t('다시 할 작업이 없습니다')} data-testid="draw-redo">
           ↷ {t('다시')}
         </button>
         <button type="button" className="btn btn--secondary btn--sm" onClick={() => commit(fillProducts(d, specs), t('비어 있는 제품을 정격이 맞는 자사 제품으로 채웠습니다'))} disabled={!specs} data-testid="draw-fill">
@@ -725,54 +804,74 @@ export default function DrawEditor() {
           </button>
         </span>
       </div>
-      <div className="drw-bar drw-bar--out" role="toolbar" aria-label={t('내보내기')}>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={copyShare} disabled={!d.nodes.length} data-testid="draw-share">
-          {t('공유 링크 복사')}
-        </button>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={downloadPng} disabled={!d.nodes.length} data-testid="draw-png">
-          {t('그림 PNG')}
-        </button>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={downloadSvg} disabled={!d.nodes.length} data-testid="draw-svg">
-          {t('그림 SVG')}
-        </button>
-        <button
-          type="button"
-          className="btn btn--secondary btn--sm"
-          onClick={() => {
-            downloadText(`${fileBase}.json`, diagramFile(d), 'application/json;charset=utf-8');
-            announce(t('단선도 파일(.json)을 저장했습니다'));
-          }}
-          disabled={!d.nodes.length}
-          data-testid="draw-save-file"
-        >
-          {t('파일 저장')}
-        </button>
-        <label className="btn btn--secondary btn--sm drw-file">
-          {t('파일 불러오기')}
-          <input
-            type="file"
-            accept=".json,application/json"
-            className="visually-hidden"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (!f) return;
-              const loaded = f.size < 5_000_000 ? readDiagramFile(await f.text()) : null;
-              if (loaded) {
-                useDrawStore.getState().create(loaded);
-                setNote({ kind: 'file' });
-                announce(t('단선도 파일을 불러왔습니다'));
-              } else setNote({ kind: 'badfile' });
-            }}
-            data-testid="draw-load-file"
-          />
-        </label>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={printDiagram} disabled={!d.nodes.length} data-testid="draw-print">
-          {t('단선도 인쇄')}
-        </button>
-        <button type="button" className="btn btn--primary btn--sm" onClick={() => setShowReview(true)} disabled={!d.nodes.length} data-testid="draw-review">
-          {t('검토하기')}
-        </button>
+      {/* 파일·내보내기는 메뉴로 묶음 — 처음 화면에 꺼진 버튼이 줄줄이 보이지 않게 (2026-12-03 IA 검토). 꺼진 항목은 이유를 title 로 */}
+      <div className="drw-bar drw-bar--out" role="toolbar" aria-label={t('파일·내보내기·검토')} ref={menusRef}>
+        <details className="drw-menu" data-testid="draw-menu-file">
+          <summary className="btn btn--secondary btn--sm">{t('파일')}</summary>
+          <div className="drw-menu__list" role="group" aria-label={t('파일')}>
+            <button
+              type="button"
+              className="drw-menu__item"
+              onClick={() => {
+                closeMenus();
+                downloadText(`${fileBase}.json`, diagramFile(d), 'application/json;charset=utf-8');
+                announce(t('단선도 파일(.json)을 저장했습니다'));
+              }}
+              disabled={!d.nodes.length}
+              title={emptyReason}
+              data-testid="draw-save-file"
+            >
+              {t('파일 저장')}
+            </button>
+            <label className="drw-menu__item drw-file">
+              {t('파일 불러오기')}
+              <input
+                type="file"
+                accept=".json,application/json"
+                className="visually-hidden"
+                onChange={async (e) => {
+                  closeMenus();
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!f) return;
+                  const loaded = f.size < 5_000_000 ? readDiagramFile(await f.text()) : null;
+                  if (loaded) {
+                    useDrawStore.getState().create(loaded);
+                    setNote({ kind: 'file' });
+                    announce(t('단선도 파일을 불러왔습니다'));
+                  } else setNote({ kind: 'badfile' });
+                }}
+                data-testid="draw-load-file"
+              />
+            </label>
+            <button type="button" className="drw-menu__item" onClick={() => (closeMenus(), void copyShare())} disabled={!d.nodes.length} title={emptyReason} data-testid="draw-share">
+              {t('공유 링크 복사')}
+            </button>
+          </div>
+        </details>
+        <details className="drw-menu" data-testid="draw-menu-export">
+          <summary className="btn btn--secondary btn--sm">{t('내보내기')}</summary>
+          <div className="drw-menu__list" role="group" aria-label={t('내보내기')}>
+            <button type="button" className="drw-menu__item" onClick={() => (closeMenus(), void downloadPng())} disabled={!d.nodes.length} title={emptyReason} data-testid="draw-png">
+              {t('그림 PNG')}
+            </button>
+            <button type="button" className="drw-menu__item" onClick={() => (closeMenus(), void downloadSvg())} disabled={!d.nodes.length} title={emptyReason} data-testid="draw-svg">
+              {t('그림 SVG')}
+            </button>
+            <button type="button" className="drw-menu__item" onClick={() => (closeMenus(), void printDiagram())} disabled={!d.nodes.length} title={emptyReason} data-testid="draw-print">
+              {t('단선도 인쇄')}
+            </button>
+          </div>
+        </details>
+        <span className="drw-bar__sep" aria-hidden="true" />
+        <span className="drw-bar__group" role="group" aria-label={t('검토')}>
+          <button type="button" className="btn btn--primary btn--sm" onClick={() => startTransition(() => setShowReview(true))} disabled={!d.nodes.length} title={emptyReason} data-testid="draw-review">
+            {t('검토하기')}
+          </button>
+          <button type="button" className="btn btn--secondary btn--sm" aria-expanded={showBom} onClick={() => setShowBom((v) => !v)} data-testid="draw-bom-top">
+            {t('제품 목록')}
+          </button>
+        </span>
       </div>
       {note && (
         <div className={`bld-share-note${note.kind === 'bad' ? ' is-bad' : ''}`} role="status" data-testid="draw-share-note">
@@ -826,7 +925,7 @@ export default function DrawEditor() {
       )}
 
       <div className="drw-grid">
-        <Palette onPick={(c) => addFromPalette(c)} />
+        <Palette onPick={pickPalette} />
 
         <div
           ref={wrapRef}
@@ -895,35 +994,25 @@ export default function DrawEditor() {
                   return <path ref={wirePathRef} className="drw-wire" d={`M${s.x},${s.y} L${s.x},${s.y}`} />;
                 })()}
               </svg>
-              {d.nodes.map((n) => (
-                <NodeBox
-                  key={n.id}
-                  n={n}
-                  note={nodeNote(n)}
-                  onResizeDown={(e) => onResizeDown(e, n)}
-                  onResizeMove={onResizeMove}
-                  onResizeUp={onResizeUp}
-                  issues={nodeIssues(n.id)}
-                  selected={sel?.type === 'node' && sel.id === n.id}
-                  linked={linkedIds.has(n.id)}
-                  connectTarget={!!connectFrom && connectFrom !== n.id}
-                  guide={guide && guide.from !== n.id ? (guideOk.has(n.id) ? 'ok' : guideBlocked.has(n.id) ? 'blocked' : undefined) : undefined}
-                  guideReason={guideBlocked.get(n.id)}
-                  sim={simResult?.nodes.get(n.id)}
-                  onPointerDown={(e) => onNodePointerDown(e, n)}
-                  onPointerMove={onNodePointerMove}
-                  onPointerUp={() => onNodePointerUp(n)}
-                  onKeyDown={(e) => onNodeKey(e, n)}
-                  onClick={(e) => {
-                    // 키보드(Enter·Space)로 누른 경우만 — 마우스는 pointerup 에서 처리
-                    if (e.detail === 0) onNodeClick(n);
-                  }}
-                  onDoubleClick={() => n.kind === 'panel' && setPanelOpen(n.id)}
-                  onPortDown={(e) => onPortDown(e, n)}
-                  onPortMove={onPortMove}
-                  onPortUp={onPortUp}
-                />
-              ))}
+              {d.nodes.map((n) => {
+                const own = nodeIssues(n.id);
+                return (
+                  <NodeBox
+                    key={n.id}
+                    n={n}
+                    note={notes.get(n.id)}
+                    errors={countSeverity(own, 'error')}
+                    warns={countSeverity(own, 'warn')}
+                    selected={sel?.type === 'node' && sel.id === n.id}
+                    linked={linkedIds.has(n.id)}
+                    connectTarget={!!connectFrom && connectFrom !== n.id}
+                    guide={guide && guide.from !== n.id ? (guideOk.has(n.id) ? 'ok' : guideBlocked.has(n.id) ? 'blocked' : undefined) : undefined}
+                    guideReason={guideBlocked.get(n.id)}
+                    sim={simResult?.nodes.get(n.id)}
+                    ev={nodeEvents}
+                  />
+                );
+              })}
               {/* 접점 — 선이 상자에 붙는 자리를 상자 위에 점으로 (2026-12-01: 움직여 봐야 어디 연결됐는지 보이던 문제) */}
               <svg className="drw-joints" width={CANVAS_W} height={CANVAS_H} aria-hidden="true">
                 {d.edges.map((e) => {
@@ -981,7 +1070,7 @@ export default function DrawEditor() {
           onApply={apply}
           onSelect={setSel}
           onConnect={(id) => (setConnectFrom(id), announce(t('이을 상자를 누르세요')))}
-          onOpenPanel={setPanelOpen}
+          onOpenPanel={openPanel}
           onDone={() => (setConnectFrom(null), setSel(null), announce(t('편집을 마쳤습니다')))}
           guide={guide}
         />
@@ -997,40 +1086,78 @@ export default function DrawEditor() {
         <span className={summary.attention ? 'is-warn' : undefined}>
           {t('확인할 점')} <b>{summary.attention}</b>
         </span>
-        <span>
-          {t('자사 보유 아님')} <b>{summary.notOwned}</b>
-        </span>
+        {/* 고객 보기에서는 라인업 밖 품목 수를 보이지 않음 (2026-12-03 영업 검토) */}
+        {!customerView && (
+          <span>
+            {t('자사 보유 아님')} <b>{summary.notOwned}</b>
+          </span>
+        )}
         <button type="button" className="bld-summary__btn" aria-expanded={showBom} onClick={() => setShowBom((v) => !v)} data-testid="draw-bom-toggle">
           {t('제품 목록')} {showBom ? `${t('접기')} ▴` : `${t('보기')} ▾`}
         </button>
       </div>
       {showBom && <Bom d={d} specs={specs} onCsv={exportCsv} />}
-      {showReview && (
+      {review && (
         <ReviewPanel
-          review={buildReview(d, validateDiagram(d, specs))}
-          onClose={() => setShowReview(false)}
+          review={review}
+          onClose={closeReview}
           onApply={apply}
           onGo={(id) => (setShowReview(false), setSel({ type: 'node', id }))}
           onPrint={printReview}
         />
       )}
       {panelOpen && d.nodes.some((x) => x.id === panelOpen && x.kind === 'panel') && (
-        <PanelEditor d={d} n={d.nodes.find((x) => x.id === panelOpen)!} specs={specs} issues={issues} onCommit={commit} onApply={apply} onClose={() => setPanelOpen(null)} />
+        <PanelEditor d={d} n={d.nodes.find((x) => x.id === panelOpen)!} specs={specs} issues={issues} onCommit={commit} onApply={apply} onClose={closePanel} />
       )}
     </div>
   );
 }
 
+/**
+ * 단선도 이름 — 입력하는 동안은 이 칸만 다시 그림, 저장은 칸을 떠날 때·Enter (성능 2026-12-03: 한 글자마다 편집기 전체를 다시 그리던 문제)
+ */
+const NameField = memo(function NameField({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const [v, setV] = useState(name);
+  useEffect(() => setV(name), [name]);
+  return (
+    <label className="drw-bar__name">
+      <span className="visually-hidden">{t('단선도 이름')}</span>
+      <input value={v} maxLength={40} onChange={(e) => setV(e.target.value)} onBlur={() => v !== name && onRename(v)} onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()} data-testid="draw-name" />
+    </label>
+  );
+});
+
 /* ── 상자 ── */
+/** 상자 이벤트 — DrawEditor 가 한 번 만든 같은 객체를 모든 상자에 넘김 */
+interface NodeEvents {
+  pointerDown: (e: RPointerEvent, n: DNode) => void;
+  pointerMove: (e: RPointerEvent) => void;
+  pointerUp: (n: DNode) => void;
+  keyDown: (e: React.KeyboardEvent, n: DNode) => void;
+  click: (e: React.MouseEvent, n: DNode) => void;
+  doubleClick: (n: DNode) => void;
+  portDown: (e: RPointerEvent, n: DNode) => void;
+  portMove: (e: RPointerEvent) => void;
+  portUp: (e: RPointerEvent) => void;
+  resizeDown: (e: RPointerEvent, n: DNode) => void;
+  resizeMove: (e: RPointerEvent) => void;
+  resizeUp: () => void;
+}
+
+const countSeverity = (list: DIssue[], sev: DIssue['severity']) => {
+  let c = 0;
+  for (const i of list) if (i.severity === sev) c++;
+  return c;
+};
+
 interface NodeBoxProps {
   n: DNode;
   note?: string;
   /** 사고 시뮬레이션 상태 */
   sim?: SimNodeState;
-  onResizeDown: (e: RPointerEvent) => void;
-  onResizeMove: (e: RPointerEvent) => void;
-  onResizeUp: () => void;
-  issues: DIssue[];
+  /** 이 상자의 오류·주의 수 (배지·테두리) */
+  errors: number;
+  warns: number;
   selected: boolean;
   /** 고른 상자와 선으로 이어진 상자 */
   linked?: boolean;
@@ -1038,21 +1165,12 @@ interface NodeBoxProps {
   /** 연결 안내: 이을 수 있음 / 없음 */
   guide?: 'ok' | 'blocked';
   guideReason?: string;
-  onPointerDown: (e: RPointerEvent) => void;
-  onPointerMove: (e: RPointerEvent) => void;
-  onPointerUp: () => void;
-  onKeyDown: (e: React.KeyboardEvent) => void;
-  onClick: (e: React.MouseEvent) => void;
-  onDoubleClick: () => void;
-  onPortDown: (e: RPointerEvent) => void;
-  onPortMove: (e: RPointerEvent) => void;
-  onPortUp: (e: RPointerEvent) => void;
+  ev: NodeEvents;
 }
 
-function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues, selected, linked, connectTarget, guide, guideReason, onPointerDown, onPointerMove, onPointerUp, onKeyDown, onClick, onDoubleClick, onPortDown, onPortMove, onPortUp }: NodeBoxProps) {
+/** 상자 — props 가 같으면 다시 그리지 않음 (끌어 옮기는 상자만 다시 그림) */
+const NodeBox = memo(function NodeBox({ n, note, sim, errors, warns, selected, linked, connectTarget, guide, guideReason, ev }: NodeBoxProps) {
   const s = nodeSize(n);
-  const errors = issues.filter((i) => i.severity === 'error').length;
-  const warns = issues.filter((i) => i.severity === 'warn').length;
   const state = errors ? 'error' : warns ? 'warn' : 'ok';
   const title = nodeTitle(n);
   const p = n.product ? getData().productById.get(n.product) : undefined;
@@ -1082,12 +1200,12 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
         data-node={n.id}
         title={[title, sub, p?.name, note, guide === 'blocked' && guideReason ? `${t('이을 수 없음')}: ${guideReason}` : guide === 'ok' ? t('이을 수 있음') : ''].filter(Boolean).join(' · ')}
         aria-pressed={selected}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onKeyDown={onKeyDown}
-        onClick={onClick}
-        onDoubleClick={onDoubleClick}
+        onPointerDown={(e) => ev.pointerDown(e, n)}
+        onPointerMove={ev.pointerMove}
+        onPointerUp={() => ev.pointerUp(n)}
+        onKeyDown={(e) => ev.keyDown(e, n)}
+        onClick={(e) => ev.click(e, n)}
+        onDoubleClick={() => ev.doubleClick(n)}
         data-testid={`draw-node-${n.id}`}
         data-kind={n.kind}
         data-eq={n.eq}
@@ -1135,25 +1253,25 @@ function NodeBox({ n, note, sim, onResizeDown, onResizeMove, onResizeUp, issues,
         </span>
       )}
       {!(n.kind === 'equipment' && isOffLine(n.eq)) && (
-        <span className="drw-port" title={t('끌어서 다른 상자에 놓으면 선이 이어집니다')} onPointerDown={onPortDown} onPointerMove={onPortMove} onPointerUp={onPortUp} data-testid={`draw-port-${n.id}`} aria-hidden="true" />
+        <span className="drw-port" title={t('끌어서 다른 상자에 놓으면 선이 이어집니다')} onPointerDown={(e) => ev.portDown(e, n)} onPointerMove={ev.portMove} onPointerUp={ev.portUp} data-testid={`draw-port-${n.id}`} aria-hidden="true" />
       )}
       {selected && (
         <span
           className={`drw-resize${n.kind === 'bus' ? ' drw-resize--bus' : ''}`}
           title={t('끌어서 상자 크기 조정')}
-          onPointerDown={onResizeDown}
-          onPointerMove={onResizeMove}
-          onPointerUp={onResizeUp}
+          onPointerDown={(e) => ev.resizeDown(e, n)}
+          onPointerMove={ev.resizeMove}
+          onPointerUp={ev.resizeUp}
           data-testid={`draw-resize-${n.id}`}
           aria-hidden="true"
         />
       )}
     </div>
   );
-}
+});
 
 /* ── 왼쪽 목록 ── */
-function Palette({ onPick }: { onPick: (code: string) => void }) {
+const Palette = memo(function Palette({ onPick }: { onPick: (code: string) => void }) {
   const [q, setQ] = useState('');
   const groups = useMemo(() => {
     const all = [...getData().equipmentTypeById.values()].filter((e) => !PALETTE_SKIP.has(e.id) && e.coverage !== undefined);
@@ -1205,7 +1323,7 @@ function Palette({ onPick }: { onPick: (code: string) => void }) {
       ))}
     </aside>
   );
-}
+});
 
 /* ── 오른쪽 패널 ── */
 interface InspectorProps {
@@ -1682,6 +1800,25 @@ function PanelItems({ d, n, specs, issues, onCommit, onApply, onOpen }: { d: Dia
   );
 }
 
+/**
+ * 라인업 밖 품목을 고객에게 보여도 되는 말로 묶음 (2026-12-03 영업 검토 — '자사 미보유·개발 필요' 같은 내부 표현 대신)
+ *  - 패널 구성품(sourced) → LS 수배전반에 포함해 공급
+ *  - 계열사(affiliate) → LS 계열사 공급
+ *  - 그 밖(미보유·개발 중) → 별도 사양(타사 공급)
+ */
+function supplyGroups(list: Review['products']['notOwned']) {
+  const groups: { id: string; label: string; items: Review['products']['notOwned'] }[] = [
+    { id: 'panel', label: t('LS 수배전반에 포함해 공급'), items: [] },
+    { id: 'affiliate', label: t('LS 계열사 공급'), items: [] },
+    { id: 'separate', label: t('별도 사양(타사 공급)'), items: [] },
+  ];
+  for (const x of list) {
+    const c = eqById(x.eq)?.coverage;
+    groups[c === 'sourced' ? 0 : c === 'affiliate' ? 1 : 2].items.push(x);
+  }
+  return groups.filter((g) => g.items.length);
+}
+
 /** 단선도 검토 (2026-12-01) — 종합 판정, 항목별 체크리스트, 계통 요약, 자사 제품 구성, 검토서 인쇄 */
 function ReviewPanel({ review: rv, onClose, onApply, onGo, onPrint }: { review: Review; onClose: () => void; onApply: (f: DFix, say?: string) => void; onGo: (id: string) => void; onPrint: (r: Review) => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -1713,9 +1850,10 @@ function ReviewPanel({ review: rv, onClose, onApply, onGo, onPrint }: { review: 
         </p>
         <ol className="drw-review__checks" data-testid="draw-review-checks">
           {rv.checks.map((c) => (
-            <li key={c.id} className={`drw-review__check is-${c.status}`} data-check={c.id} data-status={c.status}>
+            <li key={c.id} className={`drw-review__check is-${c.na ? 'na' : c.status}`} data-check={c.id} data-status={c.status} data-na={c.na ? 'true' : undefined}>
               <div className="drw-review__checkhead">
-                <span className={`drw-review__mark is-${c.status}`}>{mark[c.status]}</span>
+                {/* 확인할 입력이 없으면 '통과' 대신 '해당 없음' (2026-12-03 엔지니어 검토) */}
+                <span className={`drw-review__mark is-${c.na ? 'na' : c.status}`}>{c.na ? `– ${t('해당 없음')}` : mark[c.status]}</span>
                 <b>{c.title}</b>
                 <span className="drw-review__what">{c.what}</span>
               </div>
@@ -1747,11 +1885,13 @@ function ReviewPanel({ review: rv, onClose, onApply, onGo, onPrint }: { review: 
               {rv.products.filled < rv.products.slots && t(' — 위 도구줄 "제품 채우기"로 한 번에 채울 수 있습니다.')}
             </p>
             {rv.products.notOwned.length > 0 ? (
-              <p className="drw-review__miss">
-                {t('자사 미보유 (타사 조달 또는 개발 필요)')}: {rv.products.notOwned.map((x) => `${x.name}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')}
-              </p>
+              supplyGroups(rv.products.notOwned).map((g) => (
+                <p key={g.id} className="drw-review__miss" data-supply={g.id}>
+                  {g.label}: {g.items.map((x) => `${x.name}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')}
+                </p>
+              ))
             ) : (
-              <p>{t('자사 미보유 기기 없음')}</p>
+              <p>{t('별도 공급 품목 없음')}</p>
             )}
           </section>
         </div>

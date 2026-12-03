@@ -173,8 +173,9 @@
         {
           "key": "frame",
           "label": "프레임",
-          "value": "160/250/630/800/1600AF (5 Frame)",
-          "page": 5
+          "value": "160/250/630/800/1600 (5 Frame)",
+          "page": 5,
+          "unit": "AF"
         },
         {
           "key": "protection",
@@ -374,8 +375,8 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "690 (Ue)",
-          "unit": "V AC",
+          "value": "AC 690 (Ue)",
+          "unit": "V",
           "page": 56
         },
         {
@@ -2958,12 +2959,12 @@
       ],
       "source": {
         "title": "[UL SPD]UL SPD 카달로그_국문",
-        "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
+        "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
         "page": 33
       },
       "extractedAt": "2026-11-18",
       "reviewed": false,
-      "note": "USP Series (AC/Din Type) 제품정격 기준"
+      "note": "USP Series (AC/Din Type) 제품정격 기준 · 카탈로그 개정판(C01551-08-202610)으로 출처 교체 — 쪽 번호는 C01551-07 기준, 개정판 대조 전"
     },
     "P03083": {
       "items": [
@@ -3201,12 +3202,12 @@
       ],
       "source": {
         "title": "[UL SPD]UL SPD 카달로그_국문",
-        "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
+        "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
         "page": 39
       },
       "extractedAt": "2026-11-18",
       "reviewed": false,
-      "note": "USPV Series (DC/Din Type) 제품정격 기준"
+      "note": "USPV Series (DC/Din Type) 제품정격 기준 · 카탈로그 개정판(C01551-08-202610)으로 출처 교체 — 쪽 번호는 C01551-07 기준, 개정판 대조 전"
     },
     "P03084": {
       "items": [
@@ -3278,12 +3279,12 @@
       ],
       "source": {
         "title": "[UL SPD]UL SPD 카달로그_국문",
-        "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
+        "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
         "page": 42
       },
       "extractedAt": "2026-11-18",
       "reviewed": false,
-      "note": "USPE Series (Panel Type) 제품정격 기준"
+      "note": "USPE Series (Panel Type) 제품정격 기준 · 카탈로그 개정판(C01551-08-202610)으로 출처 교체 — 쪽 번호는 C01551-07 기준, 개정판 대조 전"
     },
     "P01260": {
       "items": [
@@ -3830,7 +3831,7 @@
               "key": "frame",
               "label": "프레임",
               "value": "6",
-              "unit": "A",
+              "unit": "AF",
               "page": 10
             },
             {
@@ -3851,7 +3852,7 @@
               "key": "frame",
               "label": "프레임",
               "value": "9",
-              "unit": "A",
+              "unit": "AF",
               "page": 10
             },
             {
@@ -4486,8 +4487,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 200~230",
-              "unit": "VAC",
+              "value": "AC 3상 200~230",
+              "unit": "V",
               "page": 13
             },
             {
@@ -4514,8 +4515,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 200~230",
-              "unit": "VAC",
+              "value": "AC 3상 200~230",
+              "unit": "V",
               "page": 13
             },
             {
@@ -4542,8 +4543,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 380~480",
-              "unit": "VAC",
+              "value": "AC 3상 380~480",
+              "unit": "V",
               "page": 13
             },
             {
@@ -4570,8 +4571,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 380~480",
-              "unit": "VAC",
+              "value": "AC 3상 380~480",
+              "unit": "V",
               "page": 14
             },
             {
@@ -4638,8 +4639,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "1상 200~240",
-              "unit": "VAC",
+              "value": "AC 1상 200~240",
+              "unit": "V",
               "page": 12
             },
             {
@@ -4666,8 +4667,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 200~240",
-              "unit": "VAC",
+              "value": "AC 3상 200~240",
+              "unit": "V",
               "page": 12
             },
             {
@@ -4694,8 +4695,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 380~480",
-              "unit": "VAC",
+              "value": "AC 3상 380~480",
+              "unit": "V",
               "page": 12
             },
             {
@@ -4768,8 +4769,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 200~240",
-              "unit": "VAC",
+              "value": "AC 3상 200~240",
+              "unit": "V",
               "page": 11
             },
             {
@@ -4796,8 +4797,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 380~480",
-              "unit": "VAC",
+              "value": "AC 3상 380~480",
+              "unit": "V",
               "page": 11
             },
             {
@@ -4858,8 +4859,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 200~240 / 단상 240",
-              "unit": "VAC",
+              "value": "AC 3상 200~240 / 단상 240",
+              "unit": "V",
               "page": 12
             },
             {
@@ -4886,8 +4887,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 380~480 / 단상 480",
-              "unit": "VAC",
+              "value": "AC 3상 380~480 / 단상 480",
+              "unit": "V",
               "page": 12
             },
             {
@@ -4914,8 +4915,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 380~480 / 단상 480",
-              "unit": "VAC",
+              "value": "AC 3상 380~480 / 단상 480",
+              "unit": "V",
               "page": 12
             },
             {
@@ -4942,8 +4943,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "3상 380~500",
-              "unit": "VAC",
+              "value": "AC 3상 380~500",
+              "unit": "V",
               "page": 13
             },
             {
@@ -5019,8 +5020,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "460 (E-type) / 690 (S-type)",
-              "unit": "V AC",
+              "value": "AC 460 (E-type) / 690 (S-type)",
+              "unit": "V",
               "page": 22
             },
             {
@@ -5054,8 +5055,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "690",
-              "unit": "V AC",
+              "value": "AC 690",
+              "unit": "V",
               "page": 22
             },
             {
@@ -5089,8 +5090,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "690",
-              "unit": "V AC",
+              "value": "AC 690",
+              "unit": "V",
               "page": 23
             },
             {
@@ -5124,8 +5125,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "690",
-              "unit": "V AC",
+              "value": "AC 690",
+              "unit": "V",
               "page": 23
             },
             {
@@ -5159,8 +5160,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "690",
-              "unit": "V AC",
+              "value": "AC 690",
+              "unit": "V",
               "page": 24
             },
             {
@@ -5194,8 +5195,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "690",
-              "unit": "V AC",
+              "value": "AC 690",
+              "unit": "V",
               "page": 24
             },
             {
@@ -5229,8 +5230,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "690",
-              "unit": "V AC",
+              "value": "AC 690",
+              "unit": "V",
               "page": 25
             },
             {
@@ -5264,8 +5265,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "600",
-              "unit": "V AC",
+              "value": "AC 600",
+              "unit": "V",
               "page": 25
             },
             {
@@ -5677,8 +5678,8 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "~ 800 (Ue)",
-              "unit": "Vac",
+              "value": "AC ~ 800 (Ue)",
+              "unit": "V",
               "page": 13
             }
           ]
@@ -6804,8 +6805,9 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "750V DC (3P), 1200V DC (4P) (Ue)",
-              "page": 9
+              "value": "DC 750 (3P), DC 1200 (4P) (Ue)",
+              "page": 9,
+              "unit": "V"
             },
             {
               "key": "poles",
@@ -6836,8 +6838,9 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "750V DC (2P) (Ue)",
-              "page": 9
+              "value": "DC 750 (2P) (Ue)",
+              "page": 9,
+              "unit": "V"
             },
             {
               "key": "poles",
@@ -6868,8 +6871,9 @@
             {
               "key": "ratedVoltage",
               "label": "정격전압",
-              "value": "1000V DC (3P), 1500V DC (4P) (Ue)",
-              "page": 9
+              "value": "DC 1000 (3P), DC 1500 (4P) (Ue)",
+              "page": 9,
+              "unit": "V"
             },
             {
               "key": "poles",
@@ -6907,8 +6911,9 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "DC 1000V (3P), DC 1500V (4P) (Ue)",
-          "page": 6
+          "value": "DC 1000 (3P), DC 1500 (4P) (Ue)",
+          "page": 6,
+          "unit": "V"
         },
         {
           "key": "insulationVoltage",
@@ -6979,14 +6984,16 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "DC 1250 V (4P) / DC 800 V (3P) (Rated nominal voltage), DC 1500 V (4P) / DC 1000 V (3P) (Rated maximum voltage)",
-          "page": 6
+          "value": "DC 1250 (4P) / DC 800 (3P) (rated nominal), DC 1500 (4P) / DC 1000 (3P) (rated maximum)",
+          "page": 6,
+          "unit": "V"
         },
         {
           "key": "poles",
           "label": "극수",
-          "value": "4P / 3P",
-          "page": 6
+          "value": "4, 3",
+          "page": 6,
+          "unit": "P"
         },
         {
           "key": "frame",
@@ -7476,8 +7483,9 @@
         {
           "key": "ratedCurrent",
           "label": "정격전류",
-          "value": "CT 5A, 1A / ZCT 1.5mA",
-          "page": 7
+          "value": "CT 5, 1 / ZCT 0.0015",
+          "page": 7,
+          "unit": "A"
         },
         {
           "key": "frequency",
@@ -7538,8 +7546,9 @@
         {
           "key": "ratedCurrent",
           "label": "정격전류",
-          "value": "CT 5A / ZCT 1.5mA",
-          "page": 5
+          "value": "CT 5 / ZCT 0.0015",
+          "page": 5,
+          "unit": "A"
         },
         {
           "key": "frequency",
@@ -7713,8 +7722,9 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "AC 20 ~ 452V, DC 20 ~ 264V",
-          "page": 5
+          "value": "AC 20~452, DC 20~264",
+          "page": 5,
+          "unit": "V"
         },
         {
           "key": "frequency",
@@ -7762,8 +7772,9 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "본체 AC 0...790V, DC 0...1000V / 커플러 AC 0...1000V, DC 0...1500V (계통 전압 Vn)",
-          "page": 10
+          "value": "본체 AC 0~790, DC 0~1000 / 커플러 AC 0~1000, DC 0~1500 (계통 전압 Vn)",
+          "page": 10,
+          "unit": "V"
         },
         {
           "key": "frequency",
@@ -7811,14 +7822,16 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "DC 10 ~ 1,000V (입력전압)",
-          "page": 1
+          "value": "DC 10~1000 (입력전압)",
+          "page": 1,
+          "unit": "V"
         },
         {
           "key": "ratedCurrent",
           "label": "정격전류",
-          "value": "DC 0 ~ 750A (Via Shunt)",
-          "page": 1
+          "value": "DC 0~750 (Via Shunt)",
+          "page": 1,
+          "unit": "A"
         },
         {
           "key": "accuracy",
@@ -7889,8 +7902,8 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "1상 200~240 (-15%~+10%)",
-          "unit": "Vac",
+          "value": "AC 1상 200~240 (-15%~+10%)",
+          "unit": "V",
           "page": 2
         },
         {
@@ -8714,14 +8727,16 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "최대 AC 480V",
-          "page": 6
+          "value": "AC 480 (최대)",
+          "page": 6,
+          "unit": "V"
         },
         {
           "key": "insulationVoltage",
           "label": "정격절연전압",
-          "value": "AC 600V",
-          "page": 6
+          "value": "AC 600",
+          "page": 6,
+          "unit": "V"
         },
         {
           "key": "frequency",
@@ -8733,14 +8748,16 @@
         {
           "key": "ratedCurrent",
           "label": "정격전류",
-          "value": "수평모선 600~2000A / 600~3500A / 600~4000A",
-          "page": 6
+          "value": "600~2000 / 600~3500 / 600~4000 (수평모선)",
+          "page": 6,
+          "unit": "A"
         },
         {
           "key": "shortTimeCurrent",
           "label": "정격 단시간 전류",
-          "value": "42kA/0.5sec, 65kA/1sec",
-          "page": 6
+          "value": "42 (0.5초), 65 (1초)",
+          "page": 6,
+          "unit": "kA"
         },
         {
           "key": "auxPower",
@@ -8911,14 +8928,16 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "AC 690V (정격사용전압)",
-          "page": 5
+          "value": "AC 690 (정격사용전압)",
+          "page": 5,
+          "unit": "V"
         },
         {
           "key": "insulationVoltage",
           "label": "정격절연전압",
-          "value": "AC 1000V",
-          "page": 5
+          "value": "AC 1000",
+          "page": 5,
+          "unit": "V"
         },
         {
           "key": "frequency",
@@ -8928,8 +8947,8 @@
           "page": 5
         },
         {
-          "key": "poles",
-          "label": "극수",
+          "key": "wiring",
+          "label": "결선방식",
           "value": "3상3선 / 3상4선",
           "page": 5
         },
@@ -8967,8 +8986,9 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "AC 1000V / DC 1500V 이하",
-          "page": 6
+          "value": "AC 1000 / DC 1500 이하",
+          "page": 6,
+          "unit": "V"
         },
         {
           "key": "frequency",
@@ -8987,8 +9007,9 @@
         {
           "key": "shortTimeCurrent",
           "label": "정격 단시간 전류",
-          "value": "Al 121 kA / 1 sec (2000A), 200 kA / 1 sec (4000A); Cu 135 kA / 1 sec (2000A), 220 kA / 1 sec (4000A)",
-          "page": 6
+          "value": "Al 121 (2000A), 200 (4000A) / Cu 135 (2000A), 220 (4000A) — 1초",
+          "page": 6,
+          "unit": "kA"
         },
         {
           "key": "wiring",
@@ -9023,14 +9044,16 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "AC 1000V 이하 / DC 1500V 이하",
-          "page": 6
+          "value": "AC 1000 이하 / DC 1500 이하",
+          "page": 6,
+          "unit": "V"
         },
         {
           "key": "ratedCurrent",
           "label": "정격전류",
-          "value": "알루미늄 도체(AL) 600A ~ 5000A, 동 도체(CU) 600A ~ 6500A",
-          "page": 6
+          "value": "Al 600~5000, Cu 600~6500",
+          "page": 6,
+          "unit": "A"
         },
         {
           "key": "frequency",
@@ -9072,8 +9095,9 @@
         {
           "key": "ratedVoltage",
           "label": "정격전압",
-          "value": "AC 1000V 이하 / DC 1500V 이하",
-          "page": 6
+          "value": "AC 1000 이하 / DC 1500 이하",
+          "page": 6,
+          "unit": "V"
         },
         {
           "key": "frequency",
@@ -9092,8 +9116,9 @@
         {
           "key": "shortTimeCurrent",
           "label": "정격 단시간 전류",
-          "value": "Up to 30 kA / 1 sec (Option : 40 kA / 1 sec)",
-          "page": 6
+          "value": "30 (1초), 옵션 40 (1초)",
+          "page": 6,
+          "unit": "kA"
         },
         {
           "key": "wiring",
@@ -9350,9 +9375,9 @@
               "page": 8
             },
             {
-              "key": "poles",
-              "label": "극수",
-              "value": "3phase",
+              "key": "phases",
+              "label": "상 및 선식",
+              "value": "3상",
               "page": 8
             }
           ]
@@ -9379,8 +9404,8 @@
             {
               "key": "breakingCapacity",
               "label": "정격차단전류",
-              "value": "900",
-              "unit": "A",
+              "value": "0.9",
+              "unit": "kA",
               "page": 9
             },
             {
@@ -9715,8 +9740,8 @@
               "page": 16
             },
             {
-              "key": "poles",
-              "label": "극수",
+              "key": "wiring",
+              "label": "결선방식",
               "value": "2W+G",
               "page": 16
             },
@@ -9756,8 +9781,8 @@
               "page": 17
             },
             {
-              "key": "poles",
-              "label": "극수",
+              "key": "wiring",
+              "label": "결선방식",
               "value": "3W+G",
               "page": 17
             },
@@ -9804,8 +9829,8 @@
               "page": 17
             },
             {
-              "key": "poles",
-              "label": "극수",
+              "key": "wiring",
+              "label": "결선방식",
               "value": "3W+G",
               "page": 17
             },
@@ -9852,8 +9877,8 @@
               "page": 18
             },
             {
-              "key": "poles",
-              "label": "극수",
+              "key": "wiring",
+              "label": "결선방식",
               "value": "3W+G",
               "page": 18
             },
@@ -9900,8 +9925,8 @@
               "page": 18
             },
             {
-              "key": "poles",
-              "label": "극수",
+              "key": "wiring",
+              "label": "결선방식",
               "value": "4W+G",
               "page": 18
             },
@@ -9948,8 +9973,8 @@
               "page": 19
             },
             {
-              "key": "poles",
-              "label": "극수",
+              "key": "wiring",
+              "label": "결선방식",
               "value": "4W+G",
               "page": 19
             },

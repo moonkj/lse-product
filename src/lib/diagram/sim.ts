@@ -15,6 +15,11 @@
  *  - 마이크로그리드: 태양광·ESS 가 PCS 를 통해 380V 모선을 자립 운전으로 공급 (단독운전 방지 해제)
  *  - 동작 순서(타임라인): 대표 동작 시간으로 사고 → 트립 → 무순단(UPS)·절체(ALTS)·발전기 기동(ATS) 순서
  *  - 정전 퍼짐: 막힌 지점에서 몇 단계 아래인지(step) — 화면이 사고 지점부터 차례로 꺼지는 연출에 씀
+ *
+ * 3차 (2026-12-03, 배전 설계 엔지니어 검토)
+ *  - 단락: 차단 능력이 없는 개폐기·접촉기(MS·VC·LBS·자동화개폐기·ALTS·ATS)는 동작하지 않음 → 위쪽 차단기가 끊음
+ *  - 지락: TN 접지(국내 수용가 저압 기본) 기준 — MCCB·MMS 도 지락 고장전류로 끊음
+ *  - 절체(ALTS·ATS): 상용(우선) 입력을 잃고 예비 입력이 살아 있을 때만 절체
  */
 import { t, tTable } from '../i18n';
 import { useCallback } from 'react';
@@ -137,9 +142,17 @@ const PCS_OUT = 'ep-pcs-out';
 const MICROGRID_SOURCE = new Set(['pv', 'ess']);
 /** 사고 종류별로 '동작하지 않는' 기기 — 그 기기는 건너뛰고 더 위의 보호기기가 맡는다 */
 const NOT_FOR: Record<FaultType, Set<string>> = {
-  short: new Set(),
-  // 지락: 누전·지락 보호가 없는 배선용·전동기용·개폐기·퓨즈는 동작하지 않음 (VCB·ACB 는 OCGR·지락 계전으로 동작한다고 봄)
-  ground: new Set(['mccb', 'branch-mccb', 'mms', 'ms', 'pf', 'lbs', 'auto-switch', 'alts', 'lv-ats', 'dc-devices']),
+  // 단락: 단락전류를 끊을 능력(정격차단전류)이 없는 개폐기·접촉기는 동작하지 않음 (2026-12-03 배전 설계 검토)
+  //  - MS(전자개폐기)·VC(진공접촉기): 접촉기는 정격 투입·개방 전류(수~10배)까지만 → 단락은 앞단 MMS·MCCB·PF 가 끊음
+  //  - LBS·자동화개폐기(auto-switch)·ALTS·저압 ATS: 부하전류 개폐용 (단락 차단 불가)
+  //    · 배전선로 ASS(고장구간자동개폐기)는 리클로저 무전압 시간에 열어 구간을 떼는 방식이라, 단락 자체는 리클로저·피더 차단기가 끊는 것으로 본다
+  //  → 전동기 단락은 MMS·MCCB, MOF·주상변압기 단락은 리클로저·상위 차단기(변전소 피더 차단기)가 동작
+  short: new Set(['ms', 'lbs', 'auto-switch', 'alts', 'lv-ats', 'vc-vi']),
+  // 지락: 접지 방식은 TN(TN-C-S, 국내 수용가 저압 일반)을 기본으로 본다 — TN 에서 지락은 보호도체로 큰 고장전류가 흘러
+  //   MCCB·MMS 의 과전류(순시) 요소가 끊는다 (KEC 211.2.4 / IEC 60364-4-41 자동 차단). 그래서 MCCB·MMS 는 지락에도 동작.
+  //   (TT 계통이면 고장전류가 작아 누전차단기가 필요 — 이 시뮬레이션은 TN 기준)
+  //   저압 접촉기(MS)·개폐기·퓨즈(고압 PF)·DC 기기는 지락에 동작하지 않음 (VCB·ACB 는 OCGR·지락 계전, 고압 VC 는 지락 계전 + 작은 지락전류라 동작한다고 봄)
+  ground: new Set(['ms', 'pf', 'lbs', 'auto-switch', 'alts', 'lv-ats', 'dc-devices']),
   // 과부하: 퓨즈·개폐기·GIS 는 과부하로 끊지 않음 (열동·과전류 보호 기기만)
   // (ELCB 는 과전류 겸용이 일반적이라 과부하에도 동작 — 2026-11-27 전수 검증에서 수정)
   overload: new Set(['pf', 'lbs', 'auto-switch', 'alts', 'lv-ats', 'ehv-gis', 'gis-154', 'recloser']),
@@ -316,12 +329,15 @@ export function simulate(g0: SimGraph, opened: ReadonlySet<string>, faults: Read
   }
   const transferred = [...allNodes].filter((id) => {
     if (!TRANSFER.has(g.eqOf(id)?.id ?? '') || blocked.has(id) || !allAlive.has(id)) return false;
-    // 평소 주 전원으로 받던 입력을 잃었고(끊김·막힘), 다른 입력으로 지금 살아 있을 때만 '절체'
-    // (비상발전기 자체 고장처럼 대기 입력만 잃은 경우는 절체가 아님 — 2026-11-27 전수 검증)
+    // 상용(우선) 입력을 잃었고, 예비 입력으로 지금 살아 있을 때만 '절체' (2026-12-03 배전 설계 검토: 예비 쪽만 끊겨도 절체로 보던 문제)
+    //  - 우선 입력 = 평소 주 전원으로 받던 입력 중 데이터 순서상 첫 번째 (ATS: 상용 모선 / ALTS: '22.9kV 상용' 회선 e020)
+    //  - 비상발전기 자체 고장·ALTS 예비 회선 정전처럼 대기 입력만 잃은 경우는 절체가 아님
     const ins = inn.get(id) ?? [];
-    const lostMain = ins.some((a) => baselineMain.has(a.next) && (!allAlive.has(a.next) || blocked.has(a.next)));
-    const stillFed = ins.some((a) => allAlive.has(a.next) && !blocked.has(a.next));
-    return lostMain && stillFed;
+    const preferred = ins.find((a) => baselineMain.has(a.next));
+    if (!preferred) return false;
+    const lostPreferred = !allAlive.has(preferred.next) || blocked.has(preferred.next);
+    const standbyFed = ins.some((a) => a !== preferred && allAlive.has(a.next) && !blocked.has(a.next));
+    return lostPreferred && standbyFed;
   });
 
   // 정전 퍼짐 단계: 막힌 지점에서 out 방향으로 몇 단계
@@ -362,7 +378,7 @@ export function simulate(g0: SimGraph, opened: ReadonlySet<string>, faults: Read
   if (reclose.length) restore.push(t('차단기 재투입 — 전원 쪽부터: {names}', { names: reclose.map(name).join(' → ') }));
   if (opened.size) restore.push(t('수동 개방한 차단기 재투입: {names}', { names: [...opened].map(name).join(', ') }));
   if (transferred.some((id) => g.eqOf(id)?.id === 'lv-ats')) restore.push(t('상용 전원 복귀 확인 → ATS 상용 쪽으로 재절체 → 비상발전기 냉각 운전 후 정지'));
-  if (transferred.some((id) => g.eqOf(id)?.id === 'alts')) restore.push(t('ALTS 원래 회선으로 복귀 (자동 복귀 설정 시 자동)'));
+  if (transferred.some((id) => g.eqOf(id)?.id === 'alts')) restore.push(t('ALTS 상용 회선으로 복귀 (자동 복귀 설정 시 자동)'));
   if (backup.some((id) => g.eqOf(id)?.id === 'ups')) restore.push(t('UPS 상용 전원 복귀 · 배터리 재충전 확인'));
   if (opts.microgrid && backup.some((id) => ['pcs', 'ess'].includes(g.eqOf(id)?.id ?? ''))) restore.push(t('계통 복귀 시 PCS 동기 투입 → 자립 운전 종료'));
   return { nodes, edges, tripped: [...tripped], baseline, dead, backup, transferred, failed: [...failed], step, timeline, depth, important, restore };
@@ -409,7 +425,7 @@ function buildTimeline(x: {
   const ups = x.backup.filter((id) => eqId(id) === 'ups');
   if (ups.length) steps.push({ t: base, kind: 'ups', ids: ups, text: t('UPS 무순단 배터리 공급 (끊김 없음)') });
   const alts = x.transferred.filter((id) => eqId(id) === 'alts');
-  if (alts.length) steps.push({ t: base + 0.5, kind: 'transfer', ids: alts, text: t('ALTS 다른 회선으로 자동 절체') });
+  if (alts.length) steps.push({ t: base + 0.5, kind: 'transfer', ids: alts, text: t('ALTS 예비 회선으로 자동 절체') });
   const ats = x.transferred.filter((id) => eqId(id) === 'lv-ats');
   const egens = x.backup.filter((id) => eqId(id) === 'emergency-gen');
   if (ats.length || egens.length) steps.push({ t: base + 10, kind: 'genstart', ids: [...egens, ...ats], text: t('비상발전기 기동 → ATS 절체, 비상 부하 재공급 (약 10초 정전)') });
@@ -452,11 +468,11 @@ export interface SimScenario {
   alt?: string[];
 }
 export const SIM_SCENARIOS: SimScenario[] = [
-  { id: 'grid-loss', label: '수전 정전', desc: '배전선로 사고로 수전이 끊김 — 비상발전기·UPS 가 무엇을 지키는지', fault: ['n-dline'] },
+  { id: 'grid-loss', label: '수전 정전', desc: '배전선로 사고로 변전소 피더 차단기가 끊겨 수전 정전 — 비상발전기·UPS 가 무엇을 지키는지', fault: ['n-dline'] },
   { id: 'tr-fault', label: '변압기 고장', desc: '몰드변압기 단락 — 상위 VCB 가 끊고 다른 변압기는?', fault: ['n-cast-tr'] },
   { id: 'leak', label: '분기 누전', desc: '조명 회로 지락 — 누전차단기만 끊겨 나머지는 그대로', fault: ['n-light'], ftype: 'ground' },
   { id: 'fail', label: '차단 실패(후비 보호)', desc: '분기 사고에서 MCCB 가 안 끊기면 ACB 가 대신 — 정전 범위 비교', fault: ['n-panel'], fail: true },
-  { id: 'alts', label: '2회선 수전(ALTS)', desc: '2회선 ALTS 로 수전 — 리클로저 쪽 회선이 끊겨도 다른 회선으로 자동 절체', open: ['n-recloser'], alt: ['n-alts'] },
+  { id: 'alts', label: '2회선 수전(ALTS)', desc: '2회선 ALTS 로 수전 — 상용 피더(변전소 피더 차단기)가 끊기면 예비 피더로 자동 절체 (예비 쪽만 끊기면 절체 없음)', open: ['n-feeder-cb'], alt: ['n-alts'] },
   { id: 'microgrid', label: '마이크로그리드', desc: '수전 차단 시 ESS·태양광이 380V 모선을 자립 운전으로 공급', open: ['n-vcb'], mg: true },
 ];
 

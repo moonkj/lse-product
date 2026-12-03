@@ -1,3 +1,4 @@
+import MgmtSection from '../mgmt/MgmtSection';
 import { t, tTable } from '../../lib/i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
@@ -36,6 +37,8 @@ import PanelHero from './PanelHero';
 import EquipmentOverview from '../common/EquipmentOverview';
 import MarketCard from '../market/MarketCard';
 import ProductVisual, { hasProductPhoto } from '../pages/ProductVisual';
+import { useCustomerView } from '../../lib/audience';
+import { customerCoverageCaption, isCustomerNeutral } from '../../lib/audienceLabels';
 import './DetailPanel.css';
 
 const MAX_PRODUCTS = 8;
@@ -50,6 +53,15 @@ function pillText(coverage: Coverage, productCount: number, confirmed: boolean, 
   return relatedCount > 0 ? `${base} · ${t('관련 제품 {n}개', { n: relatedCount })}` : base;
 }
 
+/** 고객 보기 머리글 문구 (2026-12-03) — 미보유·개발 중 = '별도 공급', 패널 구성품 = 'LS 수배전반에 포함', 일부 보유 = 제품 수만 */
+function customerPillText(coverage: Coverage, productCount: number, relatedCount = 0): string {
+  const cap = customerCoverageCaption(coverage);
+  if (cap) return cap;
+  const n = productCount > 0 ? t('제품 {n}개', { n: productCount }) : relatedCount > 0 ? t('관련 제품 {n}개', { n: relatedCount }) : '';
+  if (coverage === 'partial') return n || t('LS ELECTRIC 제품');
+  if (coverage !== 'owned') return COVERAGE_LABELS[coverage];
+  return n ? `${COVERAGE_LABELS[coverage]} · ${n}` : COVERAGE_LABELS[coverage];
+}
 
 /** 기록 항목(location.key)별 패널 스크롤 위치 — 제품 페이지 등에서 뒤로가기로 돌아오면 복원 (B5). 최근 100개만 (리뷰 S7) */
 const panelScroll = new Map<string, number>();
@@ -210,6 +222,8 @@ export default function DetailPanel() {
   const selectedId = useSelectedNodeId();
   const selectNode = useSelectNode();
   const mode = useViewMode();
+  // 고객 보기 (2026-12-03): 공백 판정·Gap 섹션·시장 동향(입찰) 숨김, 머리글은 고객용 문구
+  const cv = useCustomerView();
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const location = useLocation();
   const navigate = useNavigate();
@@ -331,7 +345,8 @@ export default function DetailPanel() {
   const relatedCount = family?.products.length ?? 0;
   const anyPhoto = products.slice(0, MAX_PRODUCTS).some((p) => hasProductPhoto(p.id));
   const rep = representative(products);
-  const gapView = mode === 'gap' && isGapCoverage(eq.coverage);
+  const gapView = !cv && mode === 'gap' && isGapCoverage(eq.coverage);
+  const neutral = cv && isCustomerNeutral(eq.coverage);
   const variant = isMobile ? 'sheet' : 'side';
   const compact = isMobile && !expanded;
 
@@ -375,12 +390,18 @@ export default function DetailPanel() {
             {eq.name}
             {abbrShown(eq) && <span className="dp-abbr"> {eq.abbr}</span>}
           </h2>
-          <CoverageBadge
-            coverage={eq.coverage}
-            variant="pill"
-            label={pillText(eq.coverage, products.length, gapConfidence(eq) === 'confirmed', relatedCount)}
-            testId="detail-coverage-badge"
-          />
+          {neutral ? (
+            <span className="dp-cv-pill" data-testid="detail-coverage-badge" data-cv="neutral">
+              {customerPillText(eq.coverage, products.length, relatedCount)}
+            </span>
+          ) : (
+            <CoverageBadge
+              coverage={eq.coverage}
+              variant="pill"
+              label={cv ? customerPillText(eq.coverage, products.length, relatedCount) : pillText(eq.coverage, products.length, gapConfidence(eq) === 'confirmed', relatedCount)}
+              testId="detail-coverage-badge"
+            />
+          )}
         </div>
         <button type="button" className="dp-close" aria-label={t('상세 정보 닫기')} title={t('닫기 (Esc)')} data-testid="detail-panel-close" onClick={close}>
           ×
@@ -423,6 +444,8 @@ export default function DetailPanel() {
           )}
 
           {/* ③ 자사 제품 목록 */}
+          {/* 담당·일정 (사내 정보, 2026-12-03) — 고객 보기에선 숨김 */}
+          <MgmtSection equipmentId={eq.id} />
           <section className="dp-section" aria-labelledby="dp-products-title">
             <h3 id="dp-products-title" className="dp-label">
               {products.length > 0 ? t('자사 제품 · {n}개', { n: products.length }) : relatedCount > 0 ? t('관련 제품 · {n}개', { n: relatedCount }) : t('자사 제품')}
@@ -454,6 +477,10 @@ export default function DetailPanel() {
                   </Link>
                 )}
               </>
+            ) : neutral && eq.coverage !== 'partial' ? (
+              <div className="dp-empty" data-testid="detail-empty-cv">
+                <p>{t('별도 공급 기기입니다 — 다른 공급사 제품과 함께 구성합니다.')}</p>
+              </div>
             ) : (
               <EmptyProducts eq={eq} testIdPrefix="detail" className="dp-empty" listClassName="dp-links" />
             )}

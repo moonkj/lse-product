@@ -44,9 +44,13 @@ title={t('{name} 기기 설명 보기', { name: e.name })}
 |---|---|
 | 계통도 | Grid map |
 | 제품 조회 | Products |
-| 라인업 현황 | Lineup status |
-| 계통 구성 | System builder |
-| 경쟁 대응 | Competitive response |
+| 라인업 현황 | Lineup (메뉴·화면 제목·문서 제목 모두 같은 이름, "Lineup status" 쓰지 않음) |
+| 단선도 그리기 (메뉴·화면, 예전 '계통 구성') | SLD builder (`단선도 그리기@@nav`; 빌더 안 '직접 그리기' 탭 = Draw) |
+| 계통 구성 (단선도 검토 항목) | System configuration |
+| 경쟁 대응 | Competitive response (메뉴도 같은 이름, "Competitors" 쓰지 않음) |
+| 제품·기기 비교 (비교 화면 제목) | Compare |
+| 보기 전환 계통맵 / 단계별 (2026-12-03 사용자: 한국어는 그대로 유지) | Diagram / By stage |
+| 계통 예시 (계통 선택, 예전 '계통') | Grid example |
 | 시장 지표 / 시장 신호 | Market indicators / Market signals |
 | 보유 | In lineup |
 | 일부 / 일부 보유 | Partial |
@@ -58,7 +62,8 @@ title={t('{name} 기기 설명 보기', { name: e.name })}
 | 보유율 | Lineup coverage |
 | 보유 상태 / 보유 현황 | Coverage ("Ownership…" 표현 쓰지 않음) |
 | 보완 필요 | Not covered (계통도 타일 `보완 필요@@node` 만 Gap) |
-| 보완 {n} | {n} {n\|gap\|gaps} |
+| 보완 {n} / 보완 필요 {n} (개수 배지) | Not in lineup {n} (영어에서 "gap(s)" 쓰지 않음, 2026-12-03) |
+| 보완 없음 | All in lineup |
 | 자사 제품 없음 | Not in lineup (조달품 라벨이 필요하면 `자사 제품 없음@@sourced` = Third-party supply) |
 | 자사 | LS ELECTRIC (문맥상 our) |
 | 대응 가능 / 확인 필요 / 개발 필요 / (사양) 미충족 | Available / Needs review / Development needed / Not met |
@@ -66,7 +71,7 @@ title={t('{name} 기기 설명 보기', { name: e.name })}
 | 경쟁 n | Competitor n |
 | 단선도 검토 판정 통과 / 확인 / 고칠 점 | Pass / Review (`확인@@review`) / Fix · 규칙에 맞지 않음 = Fix needed |
 | 택1 (연결·구성) | Either-or ("Either-or: {name}", "Either-or connection (one of them)", "Either-or configuration") |
-| 수요처 | Market |
+| 수요처 | Application (2026-12-03 — "Market" 은 시장 지표와 헷갈려 바꿈) |
 | 판매 중 | Available |
 | 매뉴얼 / 데이터시트 / 카탈로그 | Manuals / Datasheets / Catalogs (목록·개수 라벨) |
 | 전원 (한전 수전) / 한전 수전 | Source (utility incoming) / Utility incoming |
@@ -109,6 +114,8 @@ title={t('{name} 기기 설명 보기', { name: e.name })}
 계층 이름: L1 초고압 발전·송전 = HV generation & transmission · L2 송변전 = Transmission substation · L3 특고압 배전 = MV distribution · L4 수전설비 = Incoming substation · L5 변압 = Transformation · L6 저압 배전 = LV distribution · L7 분전반 및 부하 = Panelboards & loads · MON 감시·제어 = Monitoring & control · REN 신재생·저장 연계 = Renewables & storage
 
 기기 범주: 개폐 Switching · 보호 Protection · 변성 Transformation · 계측 Metering · 제어 Control · 감시 Monitoring · 발전 Generation · 선로 Lines · 부하 Loads · 시스템 Systems
+
+메뉴 이름 규칙 (2026-12-03 정보 구조 정리): 헤더 메뉴 = ☰ 메뉴 = 화면 제목(h1) = 문서 제목(`<title>`) 은 한 이름. 헤더 메뉴는 `'<이름>@@nav'` 키(`fix.json`), 이름을 바꿀 때는 `_overrides.json` 에서 꼬리표 없는 키도 함께 바꾼다(다른 묶음 사전의 옛 값을 덮어씀).
 
 ## 5. 범위 밖 (원문 유지)
 

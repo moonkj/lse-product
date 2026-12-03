@@ -38,9 +38,16 @@
       "Higher voltage means less current for the same power, reducing line losses (I²R)",
       "Check the maximum voltage class in each product's specifications"
     ],
+    "gapNote": "Covers 345 kV (oil-immersed transformers up to 550 kV, 800 MVA three-phase); 765 kV not covered",
     "gapAssessment": {
-      "evidence": [{ "note": "Listed in the product menu, but the maximum voltage class needs review" }],
-      "ratingScope": { "offered": "Needs review" }
+      "evidence": [
+        {
+          "ref": "Oil-immersed transformer (HV + distribution) catalog C84021-06-202504",
+          "note": "p. 4: built to IEC, ANSI (IEEE), and KEPCO standards up to 550 kV, 800 MVA three-phase and 500 MVA single-phase — covers the 345 kV class; the 765 kV class is outside the product range"
+        },
+        { "note": "Power Transformer category — no 765 kV class product listed" }
+      ],
+      "ratingScope": { "offered": "345 kV class (up to 550 kV, 800 MVA three-phase); 765 kV not covered" }
     }
   },
   "ehv-gis": {
@@ -61,9 +68,14 @@
       "Requires much less installation space than air-insulated switchgear (AIS)",
       "The circuit breaker (GCB) interrupts fault current, while the disconnector isolates the circuit under no-load conditions"
     ],
+    "gapNote": "Covers 345 kV (GIS 25.8–420 kV); 765 kV not covered",
     "gapAssessment": {
-      "evidence": [{ "note": "Listed in the product menu, but the maximum voltage class needs review" }],
-      "ratingScope": { "offered": "Needs review" }
+      "evidence": [
+        {
+          "note": "GIS category description table: rated voltage 25.8–420 kV, rated breaking current up to 63 kA — covers the 362 kV class; no 765 kV (800 kV) class listed"
+        }
+      ],
+      "ratingScope": { "offered": "25.8–420 kV (362 kV class at 4000–6300 A and 50/63 kA); 765 kV not covered" }
     }
   },
   "la-ehv": {
@@ -406,13 +418,13 @@
     "overview": {
       "summary": "A device installed at the service entrance of the incoming substation that diverts lightning and switching surges arriving over the distribution line to earth, protecting the insulation of substation equipment.",
       "points": [
-        { "label": "Role", "text": "Usually installed just ahead of the LBS or ASS to prevent insulation breakdown in the downstream transformers, circuit breakers, and switchgear equipment." },
+        { "label": "Role", "text": "Usually installed right after the incoming switch (LBS or ASS), on its load side, so the arrester can be isolated by the switch for inspection; it prevents insulation breakdown in the downstream transformers, circuit breakers, and switchgear equipment." },
         { "label": "How it works", "text": "Gapless zinc oxide (ZnO) types are mainstream; they conduct only under overvoltage to discharge the surge and return to the insulating state as soon as the overvoltage disappears." },
         { "label": "Selection points", "text": "Check rated voltage suited to the system, nominal discharge current, residual voltage, indoor or outdoor installation, and whether a disconnector is included. Earth resistance and earth lead length also affect protection performance." },
-        { "label": "Panel configuration", "text": "When LS ELECTRIC builds MV switchgear, it is installed ahead of the incoming LBS/ASS as a third-party sourced component." }
+        { "label": "Panel configuration", "text": "When LS ELECTRIC builds MV switchgear, it is installed on the load side of the incoming LBS/ASS as a third-party sourced component." }
       ]
     },
-    "learnPoints": ["Usually installed right after the incoming switch"],
+    "learnPoints": ["Usually installed right after the incoming switch (load side) so it can be isolated for inspection"],
     "gapAssessment": {
       "evidence": [
         { "note": "Based on the official website product menu (collected 2026-11-18)" },
@@ -834,7 +846,7 @@
       "summary": "An LV transfer device that automatically moves the load supply between the utility source and the emergency generator when utility power fails or is restored.",
       "points": [
         { "label": "Role", "text": "Automatically transfers the source ahead of the emergency load bus in LV switchgear to maintain supply to critical loads." },
-        { "label": "How it works", "text": "When the two sources are synchronized, it briefly runs them in parallel and performs a closed-transition transfer (CTTS) without momentary interruption; interlocks prevent both breakers from closing at the same time." },
+        { "label": "How it works", "text": "On a utility outage, the emergency generator starts and, once its voltage is established, the switch opens the utility breaker and transfers to the generator (open transition, OTTS). Closed-transition transfer (CTTS) — a brief synchronized parallel with no momentary interruption — is used only for retransfer after utility restoration or for testing, when both sources are live. Interlocks prevent both breakers from closing at the same time." },
         { "label": "Selection points", "text": "Check rated current and short-time current, transfer method (CTTS, OTTS, DTTS), communication method, and coordination with emergency generator capacity." },
         { "label": "LS ELECTRIC lineup", "text": "Supplies LV CTTS (690 V, 630–3200 A, built with two draw-out Susol ACBs) and ATS based on Susol and Metasol ACBs." }
       ],

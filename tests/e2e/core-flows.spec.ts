@@ -539,7 +539,8 @@ test.describe('E2E-5 접근성·반응형', () => {
     await expect(tileImg).toBeAttached();
     const tileSrc = (await tileImg.getAttribute('data-src')) ?? (await tileImg.getAttribute('src')) ?? '';
     expect(tileSrc).toContain('images/equipment/thumb/');
-    expect(tileSrc).toMatch(new RegExp(`${equipmentImages[eq.id].thumb.split('/').pop()!.replace('.', '\\.')}$`));
+    // 2026-12-03 성능: 기기 썸네일은 같은 이름의 WebP 로 내려보냄 (PNG 는 데이터 경로용으로 남김)
+    expect(tileSrc).toMatch(new RegExp(`${equipmentImages[eq.id].thumb.split('/').pop()!.replace(/\.png$/, '')}\\.webp$`));
 
     await page.goto(`./#/?node=${node.id}`);
     await expect(panel(page)).toBeVisible();

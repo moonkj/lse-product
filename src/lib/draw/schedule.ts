@@ -9,8 +9,9 @@ import { DISCLAIMER } from '../builder/validate';
 import { eqName, nodeTitle, panelTypeById, voltageLabel, type DNode, type Diagram } from './model';
 import { RATED_EQ, itemKA, variantLabel } from './ratings';
 import { circuitAmps, isThreePhase, phaseSummary } from './load';
-import { recommendCable, voltageDrop } from './cable';
-import { shortCircuitKA } from './sc';
+import { cableTableBasis, recommendCable, voltageDrop } from './cable';
+import { vdLimitLabel } from './feeder';
+import { scBasisText, shortCircuitKA } from './sc';
 
 export const SCHEDULE_HEAD = ['No', '회로명', '기기', '제품', '프레임·형식', '정격전류(A)', '극수', '부하(kW)', '상', '부하전류(A)', '차단용량(kA)', '전선(SQ)', '길이(m)', '전압강하(%)', '수량'];
 
@@ -67,7 +68,7 @@ function panelHeader(d: Diagram, n: DNode): string[] {
 /** 회로표 CSV — panels 를 주면 그 반만, 없으면 단선도의 모든 반 */
 export function scheduleCsv(d: Diagram, specs: SpecsMap | undefined, today: string, panels?: DNode[]): string {
   const list = panels ?? d.nodes.filter((n) => n.kind === 'panel').sort((a, b) => a.y - b.y || a.x - b.x);
-  const out: string[][] = [[t('회로표 — {name}', { name: d.name })], [t('기준일 {date}', { date: today })], [t(DISCLAIMER)]];
+  const out: string[][] = [[t('회로표 — {name}', { name: d.name })], [t('기준일 {date}', { date: today })], [t(DISCLAIMER)], [calcBasis(d)]];
   for (const n of list) {
     const [title, sum] = panelHeader(d, n);
     out.push([], [title], ...(sum ? [[sum]] : []), SCHEDULE_HEAD.map((h) => t(h)), ...scheduleRows(n, specs));
@@ -94,7 +95,12 @@ table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid 
 tr.main td{background:#eef4ff;font-weight:700}.foot{margin-top:6px;font-size:9px;color:#667085}`;
   return `<!doctype html><html lang="${currentLang()}"><head><meta charset="utf-8"><title>${esc(t('회로표 {name}', { name: nodeTitle(n) }))}</title><style>${css}</style></head><body>
 <h1>${esc(title)}</h1><p>${esc(`${d.name} · ${today}${sum ? ` · ${sum}` : ''}`)}</p>
-${innerSvg ? `<div class="sld">${innerSvg}</div>` : ''}${table}<p class="foot">${esc(t(DISCLAIMER))}</p></body></html>`;
+${innerSvg ? `<div class="sld">${innerSvg}</div>` : ''}${table}<p class="foot">${esc(t(DISCLAIMER))}<br>${esc(calcBasis(d))}</p></body></html>`;
+}
+
+/** 계산 근거 한 줄 — 단락전류(IEC 60909 간이, 빠진 것), 전선 허용전류 표, 전압강하 기준 (2026-12-03 배전 설계 검토) */
+export function calcBasis(d: Diagram): string {
+  return [scBasisText(), cableTableBasis(), vdLimitLabel(d)].join(' · ');
 }
 
 /** 숨은 인쇄용 창에 HTML 을 넣어 인쇄 */

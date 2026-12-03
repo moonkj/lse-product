@@ -106,6 +106,12 @@ export default function CompareTray() {
             {t('{kind} 비교', { kind: t(KIND_LABEL[active]) })} <span className="cmp-tray__count">{items.length}/{COMPARE_MAX}</span>
           </strong>
         )}
+        {/* 기기·제품을 함께 담으면 따로 비교함을 알려 줌 (2026-12-03 정보 구조 검토) */}
+        {both && (
+          <span className="cmp-tray__hint" data-testid="compare-tray-mixed">
+            {t('기기와 제품은 따로 비교합니다')}
+          </span>
+        )}
       </div>
       <ul className="cmp-tray__items" aria-label={t('담긴 {kind}', { kind: t(KIND_LABEL[active]) })}>
         {items.map((it) => (

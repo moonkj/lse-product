@@ -91,7 +91,7 @@ function TemplateBuilder() {
   };
 
   useEffect(() => {
-    document.title = pageTitle(tr('계통 구성'));
+    document.title = pageTitle(tr('단선도 그리기@@nav'));
   }, []);
   useEffect(() => setSelected(null), [templateId]);
 
@@ -686,7 +686,7 @@ export default function BuilderPage() {
     if (params.get('d') || params.get('preset')) setMode('draw');
   }, [params]);
   useEffect(() => {
-    document.title = pageTitle(tr('계통 구성'));
+    document.title = pageTitle(tr('단선도 그리기@@nav'));
     try {
       localStorage.setItem(MODE_KEY, mode);
     } catch {
@@ -694,14 +694,14 @@ export default function BuilderPage() {
     }
   }, [mode]);
   const tabs: { id: Mode; label: string }[] = [
-    { id: 'draw', label: tr('단선도 그리기') },
-    { id: 'template', label: tr('템플릿 점검') },
+    { id: 'draw', label: tr('직접 그리기') },
+    { id: 'template', label: tr('예시 단선도 점검') },
   ];
   return (
     <div className={`pg pg--wide bld${mode === 'draw' ? ' bld--draw' : ''}`} data-testid="builder-page">
       <PageHeader
-        crumbs={[{ label: tr('계통도'), to: '/' }, { label: tr('계통 구성') }]}
-        title={tr('계통 구성')}
+        crumbs={[{ label: tr('계통도'), to: '/' }, { label: tr('단선도 그리기@@nav') }]}
+        title={tr('단선도 그리기@@nav')}
         lead={
           mode === 'draw'
             ? tr('전원·모선·반·기기 상자를 캔버스에 놓고 선으로 이어 단선도를 그립니다. 반을 누르면 안에 들어갈 차단기·계측기 등을 구성할 수 있고, 잘못 이은 곳은 이유와 함께 고치는 방법을 알려 줍니다.')
@@ -711,7 +711,7 @@ export default function BuilderPage() {
       <p className="bld-disclaimer" role="note">
         {tr(DISCLAIMER)}
       </p>
-      <div className="bld-modes" role="tablist" aria-label={tr('계통 구성 방식')}>
+      <div className="bld-modes" role="tablist" aria-label={tr('단선도 그리기 방식')}>
         {tabs.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={mode === t.id} aria-controls={`bld-mode-${t.id}`} id={`bld-tab-${t.id}`} onClick={() => setMode(t.id)} data-testid={`builder-mode-${t.id}`}>
             {t.label}

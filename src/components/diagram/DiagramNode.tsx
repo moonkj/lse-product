@@ -7,6 +7,8 @@ import type { ViewMode } from '../../lib/diagram/url';
 import type { SimNodeState } from '../../lib/diagram/sim';
 import CoverageBadge from '../common/CoverageBadge';
 import EquipmentSymbol from '../common/EquipmentSymbol';
+import { useCustomerView } from '../../lib/audience';
+import { customerCoverageCaption, isCustomerNeutral } from '../../lib/audienceLabels';
 
 interface Props {
   item: NodeItem;
@@ -33,7 +35,10 @@ const SIM_LABEL: Partial<Record<SimNodeState, string>> = tTable({ dead: '정전'
 
 function DiagramNode({ item, mode, selected, onActivate, sim, simStep }: Props) {
   const { id, eq, coverage } = item;
-  const gapMode = mode === 'gap';
+  // 고객 보기 (2026-12-03): 공백 표시(빨강 테두리·'자사 제품 없음'·Gap 모드 강조) 대신 중립 표시
+  const cv = useCustomerView();
+  const neutral = cv && isCustomerNeutral(coverage);
+  const gapMode = mode === 'gap' && !cv;
   const emphasized = gapMode && isGapCoverage(coverage);
   const dimmed = gapMode && isDimmedCoverage(coverage);
   const missing = coverage === 'missing';
@@ -45,20 +50,23 @@ function DiagramNode({ item, mode, selected, onActivate, sim, simStep }: Props) 
 
   let caption = item.subtitle;
   if (ref) caption = item.refLabel ? t('참조 · {label}', { label: item.refLabel }) : t('참조');
+  else if (cv) caption = customerCoverageCaption(coverage) ?? item.subtitle;
   else if (missing) caption = gapMode ? `${item.subtitle ? `${item.subtitle} · ` : ''}${t('보완 필요@@node')}` : t('자사 제품 없음');
+  const covLabel = ref ? undefined : cv ? (customerCoverageCaption(coverage) ?? (neutral ? undefined : COVERAGE_LABELS[coverage])) : COVERAGE_LABELS[coverage];
 
   return (
     <div
       role="button"
       tabIndex={0}
-      className={`dnode dnode--${coverage}${ref ? ' dnode--ref' : ''}${photo ? '' : ' dnode--symbol'}${caption ? '' : ' dnode--nocap'}${selected ? ' is-selected' : ''}`}
+      className={`dnode ${neutral ? 'dnode--neutral' : `dnode--${coverage}`}${ref ? ' dnode--ref' : ''}${photo ? '' : ' dnode--symbol'}${caption ? '' : ' dnode--nocap'}${selected ? ' is-selected' : ''}`}
       style={{ left: item.x - TILE_W / 2, top: item.y - TILE_H / 2, ...(simStep ? { ['--sim-step' as string]: simStep } : {}) }}
       data-testid={`diagram-node-${id}`}
       data-node-id={id}
-      aria-label={nodeLabel(item.title, caption, eq.name, ref ? undefined : COVERAGE_LABELS[coverage])}
+      aria-label={nodeLabel(item.title, caption, eq.name, covLabel)}
       aria-pressed={selected}
       data-coverage={coverage}
-      data-confidence={confidence}
+      data-confidence={cv ? undefined : confidence}
+      data-cv={neutral ? 'neutral' : undefined}
       data-ref={ref ? 'true' : undefined}
       data-dimmed={dimmed ? 'true' : 'false'}
       data-emphasized={emphasized ? 'true' : 'false'}
@@ -98,7 +106,7 @@ function DiagramNode({ item, mode, selected, onActivate, sim, simStep }: Props) 
           {caption}
         </span>
       )}{' '}
-      <CoverageBadge coverage={coverage} variant="icon" className="dnode__badge" />
+      {!neutral && <CoverageBadge coverage={coverage} variant="icon" className="dnode__badge" />}
       {ref && (
         // 참조 표시(점선 테두리 대신) — 의미는 캡션 "참조 · …"과 aria-label 이 전달
         <span className="dnode__ref" aria-hidden="true">

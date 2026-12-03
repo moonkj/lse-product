@@ -639,3 +639,48 @@
 :root:lang(en) .drw-node__title { font-size: 11.5px; line-height: 1.2; }
 :root:lang(en) .drw-node__product { -webkit-line-clamp: 1; }
 :root:lang(en) .drw-node--equipment .drw-node__body { padding-top: 5px; gap: 1px; }
+
+/* ── 파일·내보내기 메뉴 (2026-12-03 IA 검토: 처음 화면에 꺼진 버튼 10개 → 메뉴 2개 + 검토) ── */
+.drw-menu { position: relative; }
+.drw-menu > summary { list-style: none; cursor: pointer; user-select: none; }
+.drw-menu > summary::-webkit-details-marker { display: none; }
+.drw-menu > summary::after { content: '▾'; margin-left: 6px; font-size: 11px; }
+.drw-menu[open] > summary::after { content: '▴'; }
+.drw-menu__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+.drw-menu__item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.drw-menu__item:hover:not(:disabled),
+.drw-menu__item:focus-visible { background: var(--color-surface-2); }
+.drw-menu__item:disabled { color: var(--color-text-muted, #667085); cursor: not-allowed; }
+.drw-bar__group { display: inline-flex; gap: 6px; align-items: center; }
+
+/* 아래 요약 줄: 오른쪽 아래 떠 있는 관리자 버튼에 '제품 목록' 버튼이 가리지 않게 (2026-12-03) */
+.drw .drw-summary { padding-right: 120px; }
+@media print {
+  .drw-menu__list { display: none !important; }
+}
+.drw-review__mark.is-na { color: var(--color-text-muted); }

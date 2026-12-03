@@ -77,7 +77,7 @@ export const AltBadges = memo(function AltBadges({
             key={b.id}
             className={`dalt${open ? ' is-open' : ''}`}
             style={{ left: b.x, top: b.y }}
-            title={b.label}
+            title={b.label === '택1' ? t('택1 — 둘 중 하나만 연결하는 구성') : `${b.label} — ${t('택1 — 둘 중 하나만 연결하는 구성')}`}
             role="note"
             aria-label={t('택1: {name}', { name: b.label === '택1' ? t('택1') : b.label })}
             data-testid={`diagram-alt-badge-${b.edgeIds[0]}`}

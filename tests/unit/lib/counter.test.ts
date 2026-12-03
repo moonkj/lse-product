@@ -79,3 +79,43 @@ describe('사전 원본·기준 예시 (counter-dict.json)', () => {
     }
   });
 });
+
+describe('사전 보완 (2026-12-03 검토)', () => {
+  it('스마트폰 Galaxy 는 UPS 가 아님, Schneider Galaxy VX·VS 는 UPS', () => {
+    expect(eqs('Samsung Galaxy S27 launch')).not.toContain('ups');
+    expect(eqs('Samsung Galaxy vs iPhone 18 review')).not.toContain('ups');
+    expect(eqs('Schneider Galaxy VX UPS for data center')).toContain('ups');
+    expect(eqs('Schneider Galaxy VS 20kVA')).toContain('ups');
+  });
+  it('공백 기기 시리즈·일반어: PEXLIM → 초고압 피뢰기, Fusesaver → 리클로저, 역률 콘덴서 → 콘덴서', () => {
+    expect(eqs('ABB PEXLIM surge arrester')[0]).toBe('la-ehv');
+    expect(eqs('Siemens Fusesaver recloser')[0]).toBe('recloser');
+    expect(eqs('고역률 콘덴서 뱅크 납품')[0]).toBe('capacitor');
+    expect(eqs('power factor correction panel')[0]).toBe('capacitor');
+    expect(eqs('22.9kV 주상변압기 단가 입찰')[0]).toBe('pole-tr');
+    expect(eqs('instrument transformer tender')[0]).toBe('ct-pt');
+  });
+  it('경쟁사 시리즈 추가: SION·VD4 → VCB, GEAFOL → 몰드변압기, ACS380 → 인버터, SIMOCODE → EMPR, TransferPact → ATS', () => {
+    expect(eqs('Siemens SION vacuum circuit breaker')[0]).toBe('vcb');
+    expect(eqs('ABB VD4 retrofit')[0]).toBe('vcb');
+    expect(eqs('Siemens GEAFOL cast resin transformer')[0]).toBe('cast-tr');
+    expect(eqs('ABB ACS380 drive')[0]).toBe('lv-drive');
+    expect(eqs('Siemens SIMOCODE pro')[0]).toBe('empr');
+    expect(eqs('Schneider TransferPact ATS')[0]).toBe('lv-ats');
+    expect(eqs('Vertiv Liebert EXL S1')[0]).toBe('ups');
+    expect(eqs('Eaton PowerPact H-frame')[0]).toBe('mccb');
+  });
+  it('짧은 시리즈명은 낱말로만: vision·fusion 의 "sion" 은 VCB 가 아님', () => {
+    expect(eqs('Machine vision system for inspection')).not.toContain('vcb');
+    expect(eqs('Fusion energy startup raises funds')).not.toContain('vcb');
+  });
+  it('SACE 는 ACB(Emax)·MCCB(Tmax) 공통 브랜드라 MCCB 로 단정하지 않음, Power Xpert 는 저압 배전반이 아님', () => {
+    expect(matchText('ABB SACE').hits.map((h) => h.eq)).not.toContain('mccb');
+    expect(eqs('Eaton Power Xpert switchgear')).not.toContain('lv-swgr');
+  });
+  it('발전기 연관 기기는 실제 기기 id (ATS → lv-ats·alts·mv-swgr)', () => {
+    const d = getData();
+    for (const id of ADJACENT.generator) expect(d.equipmentTypeById.has(id), id).toBe(true);
+    expect(ADJACENT.generator).toEqual(['lv-ats', 'alts', 'mv-swgr']);
+  });
+});

@@ -11,8 +11,9 @@ import { candidateProducts } from '../../lib/builder/validate';
 import { eqName, panelTypeById, voltageLabel, type DNode, type Diagram, type PanelItem } from '../../lib/draw/model';
 import { addItems, balanceNode, fillProducts, moveItem, removeItem, setItemQty, splitItem, updateItem, updateNode } from '../../lib/draw/ops';
 import { NO_LOAD_EQ, PHASES, UNBALANCE_LIMIT, circuitAmps, downstreamKW, isThreePhase, phaseSummary } from '../../lib/draw/load';
-import { CABLE_SIZES, VDROP_WARN, recommendCable, voltageDrop } from '../../lib/draw/cable';
-import { VDROP_LIMITS, cumulativeFeederDrop } from '../../lib/draw/feeder';
+import { CABLE_SIZES, cableTableBasis, recommendCable, voltageDrop } from '../../lib/draw/cable';
+import { scBasisText } from '../../lib/draw/sc';
+import { VDROP_LIMITS, cumulativeFeederDrop, vdLimitFor, vdLimitLabel } from '../../lib/draw/feeder';
 import { shortCircuitAt } from '../../lib/draw/sc';
 import { printHtml, scheduleCsv, scheduleHtml } from '../../lib/draw/schedule';
 import { downloadText } from '../../lib/pages/catalog';
@@ -49,7 +50,8 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
   const scInfo = lowV ? shortCircuitAt(d, n.id) : undefined;
   const isc = scInfo?.kind === 'ok' ? scInfo.ka : undefined;
   const feederVd = lowV ? cumulativeFeederDrop(d, n.id) : 0;
-  const vdLimit = d.vdLimit ?? VDROP_WARN;
+  // 직접 고른 값이 없으면 KEC 232.3.9 기본(고압 수전 8% · 저압 수전 5%) — 검토 규칙과 같은 기준 (2026-12-03)
+  const vdLimit = vdLimitFor(d);
   const sldRef = useRef<HTMLDivElement>(null);
   const fileBase = `${t('회로표')}_${(n.label ?? pt.label).replace(/[\\/:*?"<>|\s]+/g, '_')}_${todayIso()}`;
 
@@ -189,7 +191,8 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
             <div className="pnl__vd">
               <label>
                 {t('전압강하 기준 (단선도 전체)')}
-                <select value={vdLimit} onChange={(e) => onCommit({ ...d, vdLimit: Number(e.target.value), updatedAt: new Date().toISOString() })} data-testid="panel-vdlimit">
+                <select value={d.vdLimit ?? 0} onChange={(e) => onCommit({ ...d, vdLimit: Number(e.target.value) || undefined, updatedAt: new Date().toISOString() })} data-testid="panel-vdlimit">
+                  <option value={0}>{t('자동 (KEC 기본 {p}%)', { p: vdLimitFor({ ...d, vdLimit: undefined }) })}</option>
                   {VDROP_LIMITS.map((x) => (
                     <option key={x.pct} value={x.pct}>
                       {x.label}
@@ -197,6 +200,7 @@ export default function PanelEditor({ d, n, specs, issues, onCommit, onApply, on
                   ))}
                 </select>
               </label>
+              <span className="pnl__hint" data-testid="panel-calc-basis">{vdLimitLabel(d)} · {scBasisText()} · {cableTableBasis()}</span>
               <span data-testid="panel-feeder-vd">{feederVd ? t('이 반까지 간선 전압강하 약 {pct}% (회로표의 강하는 간선 포함)', { pct: feederVd.toFixed(1) }) : t('선(피더)에 전선 굵기·길이를 넣으면 간선 전압강하도 더해 계산합니다')}</span>
               <span className="pnl__hint">{t('* 표시는 부하를 적지 않아 차단기 정격 전류로 계산한 값입니다.')}</span>
             </div>

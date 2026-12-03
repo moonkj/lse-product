@@ -29,6 +29,7 @@ import {
 } from '../../lib/market/plans';
 import { koOriginal } from '../../lib/market/source';
 import { t, tTable } from '../../lib/i18n';
+import { useCustomerView } from '../../lib/audience';
 import SourceBadge from './SourceBadge';
 import './plan.css';
 
@@ -44,7 +45,9 @@ const LAYER_NAMES: Record<PlanLayerId, string> = tTable({ L1: 'L1 송전', L2: '
  */
 export default function PlanLayer({ model }: { model: DiagramModel }) {
   const on = usePlanStore((s) => s.on);
-  if (!on) return null;
+  // 고객 보기 (2026-12-03): 계획 겹쳐 보기는 자사 보유 상태를 함께 보여 내부용
+  const cv = useCustomerView();
+  if (!on || cv) return null;
   return (
     <>
       <PlanCards model={model} />

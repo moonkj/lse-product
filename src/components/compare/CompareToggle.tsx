@@ -26,6 +26,8 @@ interface Props {
  * 직접 지정한 글자(옵션 표 등)는 그대로 두고 아이콘만 ＋ → ✓. 상태는 늘 aria-pressed 로도 전달.
  */
 const DEFAULT_LABEL = '비교에 담기';
+/** 기본 글자 — 무엇을 비교하는지 분명히 (2026-12-03 정보 구조 검토: '비교에 담기'만으로는 기기 비교인지 제품 비교인지 모름) */
+const KIND_DEFAULT: Record<CompareKind, string> = { equipment: '기기 비교에 담기', product: '제품 비교에 담기' };
 
 export default function CompareToggle({ kind, id, name, variant = 'full', className, label = DEFAULT_LABEL, ariaLabel }: Props) {
   const list = useCompareStore((s) => s[kind]);
@@ -44,7 +46,9 @@ export default function CompareToggle({ kind, id, name, variant = 'full', classN
       : t('제품 비교 목록이 가득 찼습니다 (최대 {n}개)', { n: COMPARE_MAX })
     : pressed
       ? t('누르면 비교 목록에서 빼기')
-      : t('비교 목록에 담기');
+      : variant === 'icon'
+        ? t(kind === 'equipment' ? '기기 비교' : '제품 비교')
+        : t('비교 목록에 담기');
   return (
     <button
       type="button"
@@ -75,7 +79,7 @@ export default function CompareToggle({ kind, id, name, variant = 'full', classN
             {t('담김')} <span className="cmp-toggle__count">{count}/{COMPARE_MAX}</span>
           </span>
         ) : (
-          <span>{t(label)}</span>
+          <span>{t(label === DEFAULT_LABEL ? KIND_DEFAULT[kind] : label)}</span>
         ))}
     </button>
   );

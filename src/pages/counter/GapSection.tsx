@@ -3,6 +3,7 @@
  * 기기마다 대응 수준 · 이유 · 대응 방안 · 같은 계통의 자사 제품 · 개발·조달 시 확인할 사양 · 판정 근거.
  * 기사 속 제품은 펼쳐 두고, 프로젝트 구성 기기는 접어 둔다.
  */
+import { NextMilestoneFor } from '../../components/mgmt/MgmtSection';
 import { Link } from 'react-router-dom';
 import CoverageBadge from '../../components/common/CoverageBadge';
 import { GAP_LEVEL_LABEL, type GapDetail } from '../../lib/counter/gap';
@@ -53,6 +54,14 @@ export default function GapSection({ gaps }: { gaps: GapItem[] }) {
               <dl className="cnt-gap__dl">
                 <dt>{t('이유')}</dt>
                 <dd data-testid="counter-gap-reason">{g.reason}</dd>
+                {g.level === 'developing' && (
+                  <>
+                    <dt className="internal-only">{t('개발 일정')}</dt>
+                    <dd className="internal-only">
+                      <NextMilestoneFor equipmentId={g.eq} />
+                    </dd>
+                  </>
+                )}
                 <dt>{t('대응 방안')}</dt>
                 <dd>
                   <ul className="cnt-gap__opts">

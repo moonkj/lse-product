@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, cleanup, act, fireEvent, waitFor } from '@testing-library/react';
-import SupplyPill from '../../../src/components/diagram/SupplyPill';
+import SupplyPill, { supplyUrls } from '../../../src/components/diagram/SupplyPill';
 import { subscribeAnnounce } from '../../../src/lib/announce';
 import type { SupplyData } from '../../../src/lib/supply';
 
@@ -29,6 +29,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('supplyUrls', () => {
+  it('GitHub Pages 는 운영 API, Cloudflare·localhost 는 같은 origin', () => {
+    expect(supplyUrls('someone.github.io')[0]).toBe('https://lse-grid-map.pages.dev/api/supply');
+    expect(supplyUrls('lse-grid-map.pages.dev')[0]).toBe('/api/supply');
+    expect(supplyUrls('localhost')[0]).toBe('/api/supply');
+    expect(supplyUrls('localhost')[1]).toMatch(/data\/supply\.json$/);
+  });
+});
+
 describe('SupplyPill', () => {
   it('JSON 이 없으면(404) 아무것도 그리지 않음', async () => {
     fetchMock.mockResolvedValue(new Response('', { status: 404 }));
@@ -36,7 +45,9 @@ describe('SupplyPill', () => {
     // API(/api/supply) → 대체 파일(data/supply.json) 순서로 둘 다 시도
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(container).toBeEmptyDOMElement();
-    expect(String(fetchMock.mock.calls[0][0])).toBe('https://lse-grid-map.pages.dev/api/supply');
+    // 테스트(localhost)에서는 같은 origin 의 /api/supply — 운영 API 를 부르지 않음 (2026-12-03)
+    expect(String(fetchMock.mock.calls[0][0])).toBe('/api/supply');
+    expect(fetchMock.mock.calls[0][1]?.signal).toBeDefined();
     expect(String(fetchMock.mock.calls[1][0])).toMatch(/data\/supply\.json$/);
   });
 

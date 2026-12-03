@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { buildOptionIndex, productNameExact } from '../../../src/lib/search';
+import { buildOptionIndex, productNameExact, splitRatingQuery } from '../../../src/lib/search';
 import { buildSearchIndexes, rankSearch, type SearchResult } from '../../../src/lib/searchRank';
 import { getData } from '../../../src/data/load';
 import type { ProductSpecs } from '../../../src/lib/schema';
@@ -118,5 +118,79 @@ describe('제품 출처 (국문·영문·SSQ)', () => {
   it('일람표(비제품)는 제품에서 제외, 사이트 단종 제품(iV5·iG5A·iP5A·XP 시리즈·GIMAC-i)은 삭제됨 (2026-11-23 재검수)', () => {
     expect(ps.some((p) => p.name.includes('일람표'))).toBe(false);
     for (const id of ['P01190', 'P01187', 'P01189', 'P01173', 'EN-P00062']) expect(getData().productById.has(id), id).toBe(false);
+  });
+});
+
+describe('검색 별칭 보완 (2026-12-03) — 일반어·업계 약어, 한국어 화면에서도 영어 별칭', () => {
+  const specsMap = new Map(Object.entries(specsFile.products));
+  const top = (q: string) => label(rankSearch(q, idx, optIndex, specsMap)[0]);
+  it.each([
+    ['MV switchgear', 'mv-swgr'],
+    ['switchgear', 'mv-swgr'],
+    ['switchboard', 'lv-swgr'],
+    ['circuit breaker', 'mccb'],
+    ['motor control center', 'mcc'],
+    ['inverter', 'lv-drive'],
+    ['VSD', 'lv-drive'],
+    ['capacitor', 'capacitor'],
+    ['APFC', 'capacitor'],
+    ['solar inverter', 'pcs'],
+    ['gear reducer', 'gearbox'],
+    ['EOCR', 'empr'],
+    ['DC breaker', 'dc-devices'],
+    ['multi meter', 'power-meter'],
+    ['CT', 'ct-pt'],
+    ['VT', 'ct-pt'],
+    ['oil-immersed transformer', 'oil-tr'],
+    ['MC', 'ms'],
+    ['magnetic contactor', 'ms'],
+    ['열동계전기', 'ms'],
+  ])('"%s" → 1위 기기 %s', (q, eq) => {
+    expect(top(q)).toBe(`eq:${eq}`);
+  });
+  it('surge arrester → 피뢰기(특고압·초고압) 둘 다', () => {
+    const ids = rankSearch('surge arrester', idx, optIndex).filter((r) => r.kind === 'equipment').map(label);
+    expect(ids).toEqual(expect.arrayContaining(['eq:la', 'eq:la-ehv']));
+  });
+});
+
+describe('정격 검색 (2026-12-03 P0) — 정격 토큰은 사양으로 비교, 나머지 낱말로 기기를 찾음', () => {
+  const specsMap = new Map(Object.entries(specsFile.products));
+  const rs = (q: string) => rankSearch(q, idx, optIndex, specsMap);
+  const rated = (q: string) => rs(q).filter((r) => (r.kind === 'product' || r.kind === 'option') && r.rating);
+  const pid = (r: SearchResult) => (r.kind === 'option' ? r.doc.productId : r.kind === 'product' ? r.id : '');
+  it.each([
+    ['ACB 4000A', 'acb'],
+    ['VFD 37kW', 'lv-drive'],
+    ['인버터 37kW', 'lv-drive'],
+    ['몰드변압기 1000kVA', 'cast-tr'],
+    ['VCB 25.8kV', 'vcb'],
+    ['busway 4000A', 'busway'],
+    ['50kA 차단기', 'mccb'],
+  ])('"%s" → 결과 있음, 정격 충족 제품이 맨 위, 기기 %s 줄도 있음', (q, eq) => {
+    const r = rs(q);
+    expect(r.length, q).toBeGreaterThan(0);
+    expect(rated(q).length, q).toBeGreaterThan(0);
+    expect(r[0].kind === 'equipment', q).toBe(false);
+    expect((r[0] as { rating?: string }).rating, q).toBeTruthy();
+    expect(r.map(label), q).toContain(`eq:${eq}`);
+  });
+  it('충족 판정이 사양과 맞음: ACB 4000A → Susol ACB(최대 6300A) 포함, 몰드변압기 1000kVA → P01110', () => {
+    expect(rated('ACB 4000A').map(pid)).toContain('P00206');
+    expect(rated('몰드변압기 1000kVA').map(pid)).toEqual(['P01110']);
+  });
+  it('사양을 아직 못 불렀으면 낱말 결과만 (0건이 아님)', () => {
+    const r = rankSearch('ACB 4000A', idx, [], undefined);
+    expect(label(r[0])).toBe('eq:acb');
+  });
+  it('정격 토큰 분리: 형식명(TS250·AH-06D)은 정격이 아님', () => {
+    expect(splitRatingQuery('ACB 4000A')).toEqual({ words: 'ACB', ratings: ['4000A'] });
+    expect(splitRatingQuery('50kA 차단기')).toEqual({ words: '차단기', ratings: ['50kA'] });
+    expect(splitRatingQuery('VCB 25.8kV 630A')).toEqual({ words: 'VCB', ratings: ['25.8kV', '630A'] });
+    expect(splitRatingQuery('TS250').ratings).toEqual([]);
+    expect(splitRatingQuery('AH-06D').ratings).toEqual([]);
+  });
+  it('형식명 질의는 그대로 (TS250 → 옵션 1위)', () => {
+    expect(label(rs('TS250')[0])).toBe('o:P01900:ts250');
   });
 });

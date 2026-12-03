@@ -712,3 +712,60 @@ describe('정격 사양 specs.json (DI-90 ~)', () => {
     softWarn('DI-99c', Object.keys(specs.products).filter((id) => !linked.has(id)));
   });
 });
+
+// ─────────────────────────────────────────────────────────────
+// 2026-12-03 데이터 품질 정리 회귀 (전문가 5명 검토 후속)
+// ─────────────────────────────────────────────────────────────
+describe('데이터 품질 정리 회귀 (2026-12-03)', () => {
+  const eq = (id: string) => equipment.find((e) => e.id === id)!;
+  const SPD07 = 'C01551-07-202510';
+
+  it('초고압 승압 변압기·GIS: 345kV 대응·765kV 미대응 → 일부 보유, 정격 범위·재확인 기한', () => {
+    for (const id of ['step-up-tr', 'ehv-gis']) {
+      const e = eq(id);
+      expect(e.coverage, id).toBe('partial');
+      expect(e.gapNote, id).toMatch(/345kV 대응.*765kV 미대응/);
+      expect(e.gapAssessment?.ratingScope?.offered, id).toMatch(/765kV 미대응/);
+      expect(e.gapAssessment?.reviewDue, id).toBe('2027-06-03');
+    }
+    expect(eq('step-up-tr').gapNote).toContain('550kV');
+    expect(eq('ehv-gis').gapNote).toContain('25.8~420kV');
+  });
+
+  it('재확인 기한 보완 (승압 변압기·GIS·분전반·UPS·PCS), PCS 에서 PV 시스템 제외', () => {
+    for (const id of ['step-up-tr', 'ehv-gis', 'panelboard', 'ups', 'pcs']) expect(eq(id).gapAssessment?.reviewDue, id).toBeTruthy();
+    expect(eq('pcs').excludeProductIds).toContain('AAA012');
+  });
+
+  it('스마트시스템 제품(EdgeHub·머신 비전·스마트워크벤치)은 PLC 가 아님', () => {
+    const plc = eq('plc').productIds ?? [];
+    for (const id of ['SSQ-420', 'SSQ-679', 'SSQ-423']) expect(plc, id).not.toContain(id);
+    expect(eq('smart-device').productIds).toContain('SSQ-420');
+    expect(eq('care').productIds).toEqual(expect.arrayContaining(['SSQ-679', 'SSQ-423']));
+  });
+
+  it('SPD 카탈로그 개정(C01551-07 → 08): 옛 판 주소가 남아 있지 않음', () => {
+    for (const f of ['docs.json', 'specs.json', 'product-images.json', 'equipment-types.json'])
+      expect(readFileSync(DATA_DIR + f, 'utf8').includes(SPD07), f).toBe(false);
+  });
+
+  it('Safety PLC 카탈로그가 XGS CPU·I/O 제품 자료에 있음', () => {
+    const docs = DocsFileSchema.parse(readJson('docs.json'));
+    for (const id of ['P01161', 'P02035', 'P02040'])
+      expect(docs.products[id].docs.some((d) => d.type === 'catalog' && d.url.includes('Safety%20PLC')), id).toBe(true);
+  });
+
+  it('사양 단위 정리: 정격전압 단위는 V(교류·직류는 값에), 극수에 결선·상 표기 없음, 값 끝에 단위가 붙지 않음', () => {
+    const specs = SpecsFileSchema.parse(readJson('specs.json'));
+    const bad: string[] = [];
+    for (const [id, s] of Object.entries(specs.products))
+      for (const it of [...s.items, ...(s.variants ?? []).flatMap((v) => v.items)]) {
+        if (it.key === 'ratedVoltage' && it.unit && /ac|dc/i.test(it.unit)) bad.push(`${id} ratedVoltage unit ${it.unit}`);
+        if (it.key === 'poles' && /상|선|W\+G/.test(it.value)) bad.push(`${id} poles ${it.value}`);
+        if (it.key === 'frame' && /\dAF\b/.test(it.value) && !it.unit) bad.push(`${id} frame ${it.value}`);
+      }
+    expect(bad).toEqual([]);
+    const ass = specs.products['P03077'].variants!.find((v) => v.id === 'ass')!.items.find((i) => i.key === 'breakingCapacity')!;
+    expect([ass.value, ass.unit]).toEqual(['0.9', 'kA']);
+  });
+});

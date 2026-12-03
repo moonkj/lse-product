@@ -7,6 +7,8 @@ import { MOBILE_QUERY, useMediaQuery, type ViewMode } from '../../lib/diagram/ur
 import { useCompactState } from '../layout/shellLayout';
 import { announce } from '../../lib/announce';
 import CoverageBadge from '../common/CoverageBadge';
+import { useCustomerView } from '../../lib/audience';
+import { customerCoverageCaption, isCustomerNeutral } from '../../lib/audienceLabels';
 
 /** 데스크톱에서 사용자가 직접 접었을 때만 기억 (디자인 토론 P0-2 — 데스크톱 기본 펼침) */
 const COLLAPSE_KEY = 'lse-legend-collapsed-v1';
@@ -40,7 +42,11 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
   const collapsedByDefault = isMobile || compact;
   const model = getDiagramModel();
   const counts = model.coverageCounts;
-  const gap = mode === 'gap';
+  // 고객 보기 (2026-12-03): 미보유·개발 중·일부 보유 항목과 개수를 빼고, 패널 구성품은 'LS 수배전반에 포함'
+  const cv = useCustomerView();
+  const gap = mode === 'gap' && !cv;
+  const shown = cv ? COVERAGES.filter((c) => !isCustomerNeutral(c)) : COVERAGES;
+  const label = (c: Coverage) => (cv ? (customerCoverageCaption(c) ?? COVERAGE_LABELS[c]) : COVERAGE_LABELS[c]);
   const linesId = useId();
 
   // null = 사용자 조작 없음 → 화면 크기 기본값을 따름. 데스크톱 접힘만 저장값을 씀
@@ -58,7 +64,7 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
   const toggleFocus = (c: Coverage) => {
     const next = focus === c ? null : c;
     setFocus(next);
-    announce(next ? t('{label} 기기 강조', { label: COVERAGE_LABELS[c] }) : t('강조 해제'));
+    announce(next ? t('{label} 기기 강조', { label: cv ? (customerCoverageCaption(c) ?? COVERAGE_LABELS[c]) : COVERAGE_LABELS[c] }) : t('강조 해제'));
   };
 
   if (collapsed) {
@@ -88,7 +94,7 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
     >
       <div className="dlegend__row">
         <ul className="dlegend__list" aria-label={t('보유 상태 범례')} data-testid="legend">
-          {COVERAGES.map((c) => {
+          {shown.map((c) => {
             const faded = gap && isDimmedCoverage(c);
             return (
               <li
@@ -100,13 +106,17 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
                   type="button"
                   className="dlegend__btn"
                   aria-pressed={focus === c}
-                  title={focus === c ? t('강조 해제') : t('{label} 기기만 강조', { label: COVERAGE_LABELS[c] })}
+                  title={focus === c ? t('강조 해제') : t('{label} 기기만 강조', { label: label(c) })}
                   onClick={() => toggleFocus(c)}
                 >
                   <CoverageBadge coverage={c} variant="icon" />
-                  <span className="dlegend__label">{COVERAGE_LABELS[c]}</span>
-                  <span className="visually-hidden">&nbsp;</span>
-                  <span className="dlegend__count">{counts[c]}</span>
+                  <span className="dlegend__label">{label(c)}</span>
+                  {!cv && (
+                    <>
+                      <span className="visually-hidden">&nbsp;</span>
+                      <span className="dlegend__count">{counts[c]}</span>
+                    </>
+                  )}
                 </button>
               </li>
             );

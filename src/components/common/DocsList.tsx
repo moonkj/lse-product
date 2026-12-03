@@ -1,7 +1,7 @@
 import { DOC_TYPE_LABELS, type Product } from '../../lib/schema';
 import { docsByProductId } from '../../data/load';
 import ExternalLink from './ExternalLink';
-import { langOf, t } from '../../lib/i18n';
+import { currentLang, langOf, t } from '../../lib/i18n';
 import './DocsList.css';
 
 interface Props {
@@ -47,6 +47,8 @@ export default function DocsList({ product, max, testIdPrefix = 'doc', fallbackL
               <span className={`doc-type-badge doc-type-badge--${d.type}`}>{DOC_TYPE_LABELS[d.type]}</span>
               <span className="docs-list__title" data-i18n-keep lang={langOf(d.title)}>{d.title}</span>
               {d.lang && d.lang !== 'ko' && <span className="docs-list__meta">{d.lang.toUpperCase()}</span>}
+              {/* 영어 화면에서 한국어 문서임을 표시 (2026-12-03 전문가 검토) */}
+              {currentLang() === 'en' && (d.lang === 'ko' || (!d.lang && langOf(d.title))) && <span className="docs-list__meta">{t('한국어 문서')}</span>}
               {d.updatedAt && <span className="docs-list__meta">{d.updatedAt}</span>}
             </ExternalLink>
           </li>

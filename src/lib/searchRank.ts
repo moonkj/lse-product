@@ -13,15 +13,17 @@
  *    질의가 기기 약어·이름과 정확히 같으면(VCB·ACB·MCCB) 토큰 일치는 보지 않는다 — 그 기기 1위를 흔들지 않기 위함.
  */
 import Fuse from 'fuse.js';
-import { getData, getSourceData } from '../data/load';
+import { getData, getSourceData, peekSpecs, type SpecsMap } from '../data/load';
 import { getDiagramModel, type NodeItem } from './diagram/model';
 import { equipmentForProduct, productsForEquipment } from './pages/catalog';
-import { modelTokens, normalizeModel, productNameExact, searchOptions, OPTION_SCORE, type OptionDoc } from './search';
+import { modelTokens, normalizeModel, productNameExact, searchOptions, splitRatingQuery, OPTION_SCORE, type OptionDoc } from './search';
+import { parseSpecs, searchBySpec } from './counter/spec';
+import { t } from './i18n';
 
 export type SearchResult = { score: number } & (
   | { kind: 'equipment'; key: string; node: NodeItem }
-  | { kind: 'product'; key: string; id: string; name: string; path: string }
-  | { kind: 'option'; key: string; doc: OptionDoc }
+  | { kind: 'product'; key: string; id: string; name: string; path: string; rating?: string }
+  | { kind: 'option'; key: string; doc: OptionDoc; rating?: string }
 );
 
 const KIND_ORDER: Record<SearchResult['kind'], number> = { equipment: 0, product: 1, option: 2 };
@@ -38,6 +40,8 @@ export const ALIAS_SCORE = { exact: 0.005, token: 0.04 } as const;
 export const MAX_ALIAS_EQ = 2;
 /** 별칭 매칭 최소 글자 수 (정규화 후) */
 const ALIAS_MIN_QUERY = 3;
+/** 별칭 전체 일치 최소 글자 수 */
+const ALIAS_EXACT_MIN_QUERY = 2;
 
 interface AliasDoc {
   node: NodeItem;
@@ -140,10 +144,12 @@ export function buildSearchIndexes(): SearchIndexes {
 
 /** 별칭으로 맞은 기기 (정확 일치 먼저, 같으면 데이터 순서) */
 export function aliasMatches(qn: string, idx: Pick<SearchIndexes, 'aliases'>, allowToken: boolean): { node: NodeItem; score: number }[] {
-  if (qn.length < ALIAS_MIN_QUERY) return [];
+  // 별칭 전체 일치는 2글자부터 (CT·PT·VT·MC 같은 업계 약어), 토큰 일치는 3글자부터
+  if (qn.length < ALIAS_EXACT_MIN_QUERY) return [];
   const out: { node: NodeItem; score: number }[] = [];
   for (const a of idx.aliases) {
     if (a.norms.has(qn)) out.push({ node: a.node, score: ALIAS_SCORE.exact });
+    else if (qn.length < ALIAS_MIN_QUERY) continue;
     else if (allowToken && a.tokens.has(qn)) out.push({ node: a.node, score: ALIAS_SCORE.token });
   }
   return out.sort((x, y) => x.score - y.score);
@@ -172,8 +178,59 @@ function withEquipmentRow(merged: SearchResult[], eqs: SearchResult[], nodeByEq:
   return [...rest.slice(0, slot), eqRow, ...rest.slice(slot)];
 }
 
-/** 질의 → 검색 결과 (0번 = Enter 대상). optionIndex 는 specs 지연 로딩 전이면 빈 배열 */
-export function rankSearch(query: string, idx: SearchIndexes, optionIndex: readonly OptionDoc[]): SearchResult[] {
+/**
+ * 질의 → 검색 결과 (0번 = Enter 대상). optionIndex 는 specs 지연 로딩 전이면 빈 배열.
+ *
+ * 정격 검색 (2026-12-03 P0 — "ACB 4000A"·"VFD 37kW"·"몰드변압기 1000kVA"·"50kA 차단기" 가 0건):
+ *  질의에 정격 토큰(숫자+A·AF·kA·kV·V·kW·kVA·MVA·P)과 다른 낱말이 함께 있고 질의 전체로는 정확 일치가 없으면,
+ *  정격 토큰을 뺀 낱말로 기기·별칭·제품을 찾은 뒤, 그 기기의 자사 제품 중 정격 사양(specs.json)을 충족하는 제품·옵션을
+ *  맨 위에 둔다 (경쟁 대응 사양 검색 searchBySpec 과 같은 판정). specs 를 생략하면 이미 불러온 사양(peekSpecs),
+ *  아직 없으면 낱말 결과만.
+ */
+export function rankSearch(query: string, idx: SearchIndexes, optionIndex: readonly OptionDoc[], specs: SpecsMap | undefined = peekSpecs()): SearchResult[] {
+  const q = query.trim();
+  if (!q) return [];
+  const { words, ratings } = splitRatingQuery(q);
+  if (ratings.length === 0 || !words) return rankCore(q, idx, optionIndex);
+  const full = rankCore(q, idx, optionIndex);
+  // 질의 전체가 제품·옵션 이름과 정확히 맞으면 (예: 형식명에 단위가 붙은 경우) 그대로
+  if (full.some((r) => r.kind !== 'equipment' && r.score <= EXACT_MAX_SCORE)) return full;
+  const base = rankCore(words, idx, optionIndex);
+  const requests = parseSpecs(ratings.join(' '));
+  const data = getData();
+  const equipment = base
+    .filter((r): r is Extract<SearchResult, { kind: 'equipment' }> => r.kind === 'equipment')
+    .map((r) => data.equipmentTypeById.get(r.node.eq.id))
+    .filter((e): e is NonNullable<typeof e> => !!e);
+  if (!specs || requests.length === 0 || equipment.length === 0) return base.length ? base : full;
+  const found = searchBySpec('', specs, data, { equipment, requests, found: {}, notInLineup: [] });
+  const specText = requests.map((r) => r.text).join(' ');
+  const note = t('{spec} 충족', { spec: specText });
+  const top: SearchResult[] = [];
+  const seenIds = new Set<string>();
+  for (const r of found.results) {
+    if (r.verdict !== 'ok' || seenIds.has(r.product.id)) continue;
+    if (top.length >= MAX_EACH) break;
+    seenIds.add(r.product.id);
+    const o = r.options[0];
+    const doc = o?.variantId ? optionIndex.find((d) => d.productId === r.product.id && d.variantId === o.variantId) : undefined;
+    if (doc) top.push({ kind: 'option', key: `o-${doc.productId}-${doc.variantId}`, doc: { ...doc, label: `${t(doc.label)} · ${note}` }, score: 0, rating: specText });
+    else
+      top.push({
+        kind: 'product',
+        key: `p-${r.product.id}`,
+        id: r.product.id,
+        name: r.product.name,
+        path: `${r.product.categoryPath.join(' › ')} · ${note}`,
+        score: 0,
+        rating: specText,
+      });
+  }
+  const rest = base.filter((r) => !(r.kind === 'product' && seenIds.has(r.id)) && !(r.kind === 'option' && seenIds.has(r.doc.productId)));
+  return [...top, ...rest].slice(0, MAX_TOTAL);
+}
+
+function rankCore(query: string, idx: SearchIndexes, optionIndex: readonly OptionDoc[]): SearchResult[] {
   const q = query.trim();
   if (!q) return [];
   const ascii = /^[\x20-\x7e]+$/.test(q);

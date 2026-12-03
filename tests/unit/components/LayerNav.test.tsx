@@ -54,7 +54,7 @@ describe('LayerNav', () => {
     const s = model.layerStats.get('L1')!;
     expect(l1).toHaveAccessibleName(new RegExp(`보유 ${s.owned} / 전체 ${s.total}, 보완 필요 ${s.gaps}`));
     expect(l1.textContent).toContain('765/345kV');
-    if (s.gaps > 0) expect(l1.querySelector('.layer-nav__gap.has-gap')?.textContent).toBe(`보완 ${s.gaps}`);
+    if (s.gaps > 0) expect(l1.querySelector('.layer-nav__gap.has-gap')?.textContent).toBe(`보완 필요 ${s.gaps}`);
     // 연계 묶음
     const side = screen.getByRole('heading', { name: '연계' }).parentElement!;
     expect(side.querySelector('[data-testid="layer-nav-MON"]')).not.toBeNull();

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import LayerNav from './LayerNav';
@@ -16,6 +16,7 @@ import { setActiveGrid, useGrid } from '../../lib/diagram/grid';
 import FirstGuide from '../guide/FirstGuide';
 import { useUiStore } from '../../store/useUiStore';
 import { t } from '../../lib/i18n';
+import { useCustomerView } from '../../lib/audience';
 
 /** 지연 로딩되는 페이지 청크를 받는 동안 */
 function PageLoading() {
@@ -23,6 +24,48 @@ function PageLoading() {
     <p className="app-main__loading" role="status">
       {t('화면을 불러오는 중…')}
     </p>
+  );
+}
+
+const ADMIN_KEY = 'lse-admin-visible';
+const ADMIN_UNLOCK_KEY = 'lse-admin-unlocked';
+const INTRO_KEY = 'lse-mobile-intro-dismissed';
+
+/**
+ * 관리자 버튼을 보일지 (2026-12-03 전문가 검토: 고객·일반 사용자에게 '관리자'가 늘 보여 혼란) —
+ * 이 탭에서 주소에 ?admin=1 을 쓴 적이 있거나, 관리자 화면에 들어갔거나(잠금 해제 포함) 할 때만. 탭을 닫으면 다시 숨김.
+ */
+export function adminButtonVisible(pathname: string): boolean {
+  try {
+    const qs = new URLSearchParams(window.location.search).get('admin');
+    const hs = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('admin');
+    if (qs === '1' || hs === '1' || pathname.startsWith('/admin')) sessionStorage.setItem(ADMIN_KEY, '1');
+    return sessionStorage.getItem(ADMIN_KEY) === '1' || !!sessionStorage.getItem(ADMIN_UNLOCK_KEY);
+  } catch {
+    return pathname.startsWith('/admin');
+  }
+}
+
+function readFlag(key: string): boolean {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 휴대폰 첫 방문 한 줄 소개 (2026-12-03) — 데스크톱 말풍선 길잡이는 계통맵 사이드바가 있을 때만 떠서
+ * 휴대폰(카드 보기가 기본)에서는 아무 안내가 없었다. 닫으면 이 브라우저에 기억.
+ */
+function MobileIntro({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="mintro" role="note" data-testid="mobile-intro">
+      <p className="mintro__text">{t('LS ELECTRIC 전력기기를 전압 계층별로 찾아보는 도구입니다. 카드를 눌러 자사 제품을 보세요.')}</p>
+      <button type="button" className="mintro__close" onClick={onClose} aria-label={t('소개 닫기')} data-testid="mobile-intro-close">
+        ×
+      </button>
+    </div>
   );
 }
 
@@ -89,6 +132,21 @@ export default function AppLayout() {
     return () => window.clearTimeout(t);
   }, [showNav, guideSeen, entryClean, openGuide]);
 
+  // 휴대폰 첫 방문 소개 — 계통도(카드·도면 보기)에서만. 길잡이를 이미 닫은(본) 사람에게는 띄우지 않음
+  const [introDismissed, setIntroDismissed] = useState(() => readFlag(INTRO_KEY));
+  const showIntro = isMobile && onHome && !introDismissed && !guideSeen;
+  const dismissIntro = () => {
+    try {
+      localStorage.setItem(INTRO_KEY, '1');
+    } catch {
+      /* 저장 불가 — 이번만 닫힘 */
+    }
+    setIntroDismissed(true);
+  };
+
+  const customer = useCustomerView();
+  const showAdmin = !customer && adminButtonVisible(pathname);
+
   const skipToMain = (e: React.MouseEvent) => {
     // HashRouter 에서 href="#main" 은 라우트로 해석되므로 기본 동작을 막고 포커스만 이동
     e.preventDefault();
@@ -108,7 +166,8 @@ export default function AppLayout() {
       </a>
       <Header />
       {showNav && <LayerNav />}
-      <main className="app-main" id="main" tabIndex={-1}>
+      <main className={`app-main${showIntro ? ' app-main--intro' : ''}`} id="main" tabIndex={-1}>
+        {showIntro && <MobileIntro onClose={dismissIntro} />}
         <PageErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoading />}>
             <Outlet />
@@ -118,15 +177,19 @@ export default function AppLayout() {
       {showPanel && <DetailPanel />}
       {panelCol && !panelRail && <PanelResizer />}
       <CompareTray />
-      {showNav && <FirstGuide />}
-      {/* 관리자 = 화면 오른쪽 맨 아래 작은 버튼 (2026-11-23 사용자: 헤더 메뉴에서 이동). 휴대폰은 ☰ 메뉴 안 */}
-      <Link to="/admin" className="admin-corner" data-testid="admin-link" title={t('관리자 — 제품맵 편집')}>
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z" />
-          <path d="M13.5 6.5l4 4" />
-        </svg>
-        {t('관리자')}
-      </Link>
+      {/* 길잡이는 모든 화면 — 헤더 '사용법'이 지금 화면의 단계를 연다. 자동으로 여는 것은 첫 계통맵만(위 효과) */}
+      <FirstGuide />
+      {/* 관리자 = 화면 오른쪽 맨 아래 작은 버튼 (2026-11-23 사용자: 헤더 메뉴에서 이동).
+          2026-12-03: ?admin=1 로 연 탭·관리자 화면을 다녀온 탭에서만 보임, 고객 보기에서는 숨김. 휴대폰은 ☰ 메뉴 맨 아래 */}
+      {showAdmin && (
+        <Link to="/admin" className="admin-corner" data-testid="admin-link" title={t('관리자 — 제품맵 편집')}>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z" />
+            <path d="M13.5 6.5l4 4" />
+          </svg>
+          {t('관리자')}
+        </Link>
+      )}
       <LiveRegion />
     </div>
   );

@@ -1,3 +1,4 @@
+import { isCustomerView, useCustomerView } from '../../lib/audience';
 import { currentLang, t } from '../../lib/i18n';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
@@ -38,6 +39,7 @@ import { isBreaker, useSimActions, useSimState } from '../../lib/diagram/sim';
 import PlanLayer from '../market/PlanLayer';
 import './DiagramCanvas.css';
 import './sheet.css';
+import './perf.css';
 import { diagramOf, getActiveGrid } from '../../lib/diagram/grid';
 
 /** 다른 페이지에서 계층 점프 시 navigate state 로 넘기는 값 */
@@ -116,6 +118,8 @@ const LAYER_MIN_SCALE = 0.64;
 const MID_SCALE = 0.6;
 export const OVERVIEW_SCALE = 0.45; // 디자이너 4·5라운드: 35→45% (1440 폭 맞춤 37%에서 글자 5px 문제) // 2026-11-19 사용자: 35% 아래에서만 점+약칭
 
+const labelMaxCache = new WeakMap<DiagramModel, Map<string, number>>();
+
 export const Bands = memo(function Bands({
   model,
   mode,
@@ -127,6 +131,7 @@ export const Bands = memo(function Bands({
   highlight?: boolean;
 }) {
   const focus = useView((s) => s.focus);
+  useCustomerView(); // 고객 보기 전환 시 이름표의 보유 수를 다시 그림
   const active = highlight ? focus : null;
   // 계통도 안 빈 영역을 누르면(끌기 아님) 그 계층을 선택 영역으로 — 왼쪽 계층을 고른 것과 같은 표시
   const downRef = useRef<{ x: number; y: number } | null>(null);
@@ -154,6 +159,9 @@ export const Bands = memo(function Bands({
   const probeRef = useRef<HTMLSpanElement>(null);
   // 이름표가 쓸 수 있는 최대 폭: 이름표 줄(밴드 위쪽 ~84px)에 걸린 가장 왼쪽 타일 앞까지 (2026-11-19 사용자: 이름표·타일 겹침)
   const labelMax = useMemo(() => {
+    // 계통도로 돌아올 때마다 다시 계산하지 않게 모델별로 기억 (성능 2026-12-03)
+    const hit = labelMaxCache.get(model);
+    if (hit) return hit;
     const m = new Map<string, number>();
     const tiles = [...model.nodes, ...model.refs];
     for (const l of model.layers) {
@@ -169,6 +177,7 @@ export const Bands = memo(function Bands({
       }
       m.set(l.id, Math.max(120, max));
     }
+    labelMaxCache.set(model, m);
     return m;
   }, [model]);
   useLayoutEffect(() => {
@@ -186,7 +195,9 @@ export const Bands = memo(function Bands({
         const main = isMainLayer(l.id);
         const name = main ? `${l.id} ${l.label}` : l.label;
         // 이름표 "L4 수전설비 · 22.9kV · 10/13" (보유/전체). Gap 보기는 공백 수를 덧붙인다
-        const meta = [l.voltage, s && s.total > 0 ? `${s.owned}/${s.total}` : undefined, mode === 'gap' ? (gaps > 0 ? t('보완 {n}', { n: gaps }) : t('보완 없음')) : undefined]
+        // 고객 보기: 보유/전체·보완 수를 빼고 전압만 (2026-12-03)
+        const cust = isCustomerView();
+        const meta = [l.voltage, !cust && s && s.total > 0 ? `${s.owned}/${s.total}` : undefined, !cust && mode === 'gap' ? (gaps > 0 ? t('보완 필요 {n}', { n: gaps }) : t('보완 없음')) : undefined]
           .filter(Boolean)
           .join(' · ');
         // 2톤 교차: 주 계층 L1~L7 은 홀수 a · 짝수 b, 감시·신재생(사이드)은 옅은 블루 1톤
@@ -360,6 +371,17 @@ export default function DiagramCanvas() {
     if (!vp || !sizer || !inner || !sheet) return;
     // 보이는 영역은 덮개 크기가 바뀔 때만 다시 잰다 (onView 는 팬·핀치 프레임마다 불림 — 리뷰 R3)
     const visible = createVisibleAreaCache(vp);
+    // 현재 계층 판정용 '보이는 영역' 가운데 — 팬 프레임마다 DOM 을 재지 않게 200ms 에 한 번만 갱신 (성능 2026-12-03)
+    let freeCenter: { x: number; y: number } | null = null;
+    let freeAt = 0;
+    const visibleCenter = () => {
+      const now = performance.now();
+      if (!freeCenter || now - freeAt > 200) {
+        freeCenter = centerOf(visible.get().free);
+        freeAt = now;
+      }
+      return freeCenter;
+    };
     const pz = new PanZoom(vp, sizer, inner, {
       width: model.width,
       height: model.height,
@@ -379,7 +401,7 @@ export default function DiagramCanvas() {
         if (pinRef.current) layer = pinRef.current.layer;
         else {
           // 패널·시트·비교 바가 가린 부분을 뺀 "보이는 영역"의 가운데로 현재 계층을 판정
-          const c = centerOf(visible.get().free);
+          const c = visibleCenter();
           layer = layerAt(model, v.x + c.x / v.scale, v.y + c.y / v.scale);
         }
         viewStore.set({ ...v, layer, ready: true });
@@ -631,7 +653,7 @@ export default function DiagramCanvas() {
       data-view-mode={mode}
     >
       <h1 id="diagram-title" className="visually-hidden">
-        {t('전력계통 단선결선도')} {mode === 'gap' ? t('(Gap 보기)') : ''}
+        {t('계통도@@nav')} {mode === 'gap' ? t('(Gap 보기)') : ''}
       </h1>
       <div className="dprint-head" aria-hidden="true">
         <strong>

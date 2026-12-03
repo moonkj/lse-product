@@ -106,10 +106,43 @@ async function docxText(buf: ArrayBuffer): Promise<string> {
     .join('\n');
 }
 
+// pdf.js 와 작업 스레드(worker)는 한 번만 만들어 다시 쓴다 (성능 2026-12-03: 파일마다 worker 를 새로 띄우던 지연·메모리)
+type PdfLib = typeof import('pdfjs-dist');
+let pdfReady: Promise<{ pdfjs: PdfLib; worker: InstanceType<PdfLib['PDFWorker']> }> | undefined;
+
+function loadPdf() {
+  pdfReady ??= import('pdfjs-dist')
+    .then((pdfjs) => {
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+      return { pdfjs, worker: new pdfjs.PDFWorker() };
+    })
+    .catch((e: unknown) => {
+      pdfReady = undefined;
+      throw e;
+    });
+  return pdfReady;
+}
+
+/**
+ * PDF 읽기 준비를 미리 (pdf.js 조각·작업 스레드) — 파일 입력에 초점이 가거나 파일을 끌어 올 때 부르면
+ * 실제로 파일을 놓았을 때 바로 읽기 시작한다. 실패는 무시(읽을 때 다시 시도).
+ */
+export function warmSpecFileReader(): void {
+  loadPdf().catch(() => undefined);
+}
+
 async function pdfText(buf: ArrayBuffer): Promise<FileText> {
-  const pdfjs = await import('pdfjs-dist');
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+  const { pdfjs, worker } = await loadPdf();
+  const task = pdfjs.getDocument({ data: new Uint8Array(buf), worker });
+  try {
+    return await pdfDocText(await task.promise);
+  } finally {
+    // 문서가 잡은 메모리만 놓는다 (넘겨준 worker 는 그대로 — 다음 파일에 다시 씀)
+    void task.destroy().catch(() => undefined);
+  }
+}
+
+async function pdfDocText(doc: Awaited<ReturnType<PdfLib['getDocument']>['promise']>): Promise<FileText> {
   const lines: string[] = [];
   const readPages = Math.min(doc.numPages, 40);
   for (let i = 1; i <= readPages; i++) {

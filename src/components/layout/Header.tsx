@@ -1,17 +1,43 @@
 import { useRef, type ReactNode } from 'react';
 import { useLiquidPill } from '../../lib/useLiquidPill';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import SearchBox from './SearchBox';
 import BrandLogo from '../common/BrandLogo';
 import { useUiStore } from '../../store/useUiStore';
 import ThemeToggle from './ThemeToggle';
 import LangToggle from './LangToggle';
+import CustomerToggle from './CustomerToggle';
 import QrButton from './QrButton';
 import MobileMenu from './MobileMenu';
 import { t } from '../../lib/i18n';
+import { useCustomerView } from '../../lib/audience';
 
-/** 화면 메뉴 — 순서 = 업무 흐름 (계통 이해 → 제품 찾기 → 보유 현황 → 구성 설계 → 경쟁 대응) */
-const NAV: { to: string; label: string; desc: string; testId?: string; icon: ReactNode }[] = [
+/**
+ * 지금 화면이 어느 메뉴에 속하는가 (2026-12-03 정보 구조 검토) — 기기 상세·전력시장 지표는 계통도에서 들어가므로 계통도,
+ * 제품 상세·비교는 제품 조회. 헤더 메뉴·☰ 메뉴가 같이 쓴다.
+ */
+export function navSection(pathname: string): string | null {
+  if (pathname === '/' || pathname.startsWith('/equipment') || pathname.startsWith('/market')) return '/';
+  if (pathname.startsWith('/product') || pathname.startsWith('/compare')) return '/products';
+  for (const to of ['/gap', '/builder', '/counter', '/admin']) if (pathname.startsWith(to)) return to;
+  return null;
+}
+
+/** 화면 메뉴 항목 — internal = 고객 보기에서 숨김 (라인업 공백·경쟁 비교는 내부 정보) */
+export interface NavItem {
+  to: string;
+  label: string;
+  desc: string;
+  testId?: string;
+  internal?: boolean;
+  icon: ReactNode;
+}
+
+/**
+ * 화면 메뉴 — 순서 = 업무 흐름 (계통 이해 → 제품 찾기 → 보유 현황 → 구성 설계 → 경쟁 대응).
+ * 이름 = 화면 제목 = ☰ 메뉴 = 문서 제목 (2026-12-03 사용자 승인: '계통 구성' → '단선도 그리기')
+ */
+export const NAV: NavItem[] = [
   {
     to: '/',
     label: '계통도',
@@ -40,13 +66,14 @@ const NAV: { to: string; label: string; desc: string; testId?: string; icon: Rea
     label: '라인업 현황',
     desc: '라인업 현황 — 기기별 보유·미보유 공백을 한 표로',
     testId: 'gap-table-link',
+    internal: true,
     // 현황 = 막대
     icon: <path d="M3.5 20.5h17M6.5 20.5V12M11.5 20.5V6M16.5 20.5v-5.5M20 4.5l-3.5 3.5-2-2" />,
   },
   {
     to: '/builder',
-    label: '계통 구성',
-    desc: '계통 구성 — 단선도를 직접 그리고 자사 제품으로 구성·점검',
+    label: '단선도 그리기',
+    desc: '단선도 그리기 — 단선도를 직접 그리고 자사 제품으로 구성·점검',
     testId: 'builder-link',
     // 구성 = 상자 둘을 잇고 그리기
     icon: (
@@ -62,6 +89,7 @@ const NAV: { to: string; label: string; desc: string; testId?: string; icon: Rea
     label: '경쟁 대응',
     desc: '경쟁 대응 — 경쟁사 기사·제품에 대응하는 자사 제품 찾기',
     testId: 'counter-link',
+    internal: true,
     // 대응 = 과녁
     icon: (
       <>
@@ -78,10 +106,12 @@ export default function Header() {
   const present = useUiStore((s) => s.present);
   const togglePresent = useUiStore((s) => s.togglePresent);
   const openGuide = useUiStore((s) => s.openGuide);
-  const navigate = useNavigate();
+  const customer = useCustomerView();
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
-  useLiquidPill(navRef, pillRef, pathname);
+  useLiquidPill(navRef, pillRef, `${pathname}|${customer}`);
+  const section = navSection(pathname);
+  const items = customer ? NAV.filter((m) => !m.internal) : NAV;
 
   return (
     <header className="app-header">
@@ -99,8 +129,8 @@ export default function Header() {
       <nav className="app-nav app-nav--pill" aria-label={t('화면')} ref={navRef}>
         {/* 리퀴드 알약 (useLiquidPill): 현재 화면 뒤 흰 알약이 메뉴를 옮길 때 물방울처럼 늘었다 줄며 이동 */}
         <span className="app-nav__pill" ref={pillRef} aria-hidden="true" />
-        {NAV.map((m) => {
-          const current = m.to === '/' ? pathname === '/' : pathname.startsWith(m.to);
+        {items.map((m) => {
+          const current = section === m.to;
           return (
             <Link key={m.to} to={m.to} className="app-nav__link" data-testid={m.testId} aria-current={current ? 'page' : undefined} title={t(m.desc)}>
               <svg className="app-nav__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -132,18 +162,17 @@ export default function Header() {
 
       <LangToggle className="lang-toggle--hdr" />
 
+      <CustomerToggle className="cust-toggle--hdr" />
+
       <ThemeToggle />
 
-      {/* 사용법 = 첫 화면 길잡이 다시 보기 (2026-11-23). 계통맵이 아니면 계통맵으로 간 뒤 연다 */}
+      {/* 사용법 = 지금 화면의 길잡이 (2026-12-03: 화면을 옮기지 않음 — 예전엔 계통도로 이동한 뒤 열어 하던 일을 잃었음) */}
       <button
         type="button"
         className="theme-toggle help-toggle"
         data-testid="help-toggle"
-        title={t('사용법 보기')}
-        onClick={() => {
-          if (pathname !== '/' || window.location.hash.includes('view=stage')) navigate('/');
-          window.setTimeout(openGuide, pathname === '/' ? 0 : 400);
-        }}
+        title={t('이 화면 사용법 보기')}
+        onClick={openGuide}
       >
         <svg className="theme-toggle__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />

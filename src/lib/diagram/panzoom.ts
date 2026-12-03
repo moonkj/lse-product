@@ -33,6 +33,24 @@ export interface PanZoomOptions {
 }
 
 const DRAG_THRESHOLD = 4;
+let pzSeq = 0;
+/** --label-k·--inv-k 를 읽는 요소 (DiagramCanvas.css·viz.css·plan.css) */
+const VAR_TARGETS = '.dband__label, .dnode__title, .dnode__badge .cov-badge__icon, .mplan, .dmarket__chips';
+
+/** --label-k: 0.8/배율 (1~3.5). 배율 0.8 이상은 1 고정, 그 아래는 약 3% 단계로 끊어 같은 값이면 다시 쓰지 않게 */
+export function labelK(scale: number): string {
+  const raw = Math.max(1, Math.min(3.5, 0.8 / scale));
+  if (raw <= 1) return '1';
+  // 로그 눈금 3% 단계
+  const step = Math.log(1.03);
+  return Math.min(3.5, Math.max(1, Math.exp(Math.round(Math.log(raw) / step) * step))).toFixed(3);
+}
+
+/** --inv-k: 1/배율 (0.25~4), 0.05 단위 */
+export function invK(scale: number): string {
+  const raw = Math.max(0.25, Math.min(4, 1 / scale));
+  return String(Math.round(raw * 20) / 20);
+}
 
 export class PanZoom {
   scale = 1;
@@ -50,6 +68,23 @@ export class PanZoom {
   /** 오른쪽·아래 덮개(비교 바·하단 시트 등) 몫의 추가 스크롤 여백 — 끝자락 타일도 덮개 위로 올릴 수 있게 */
   private inset = { r: 0, b: 0 };
   private readonly cleanups: (() => void)[] = [];
+  /**
+   * viewport 크기 캐시 (성능 2026-12-03) — 스타일을 쓴 뒤 clientWidth 를 읽으면 강제 레이아웃이 생긴다.
+   * 공개 메서드 시작(아직 아무것도 쓰기 전)에 한 번 재고, 그 안에서는 이 값을 쓴다.
+   */
+  private size = { w: 1, h: 1 };
+  /** 휠 줌 누적 — 이벤트마다 그리지 않고 한 프레임에 한 번 (휠 이벤트가 프레임보다 잦음) */
+  private wheel: { f: number; cx: number; cy: number } | null = null;
+  private wheelRaf = 0;
+  /** 마지막으로 쓴 CSS 변수 값 — 같으면 다시 쓰지 않음 (상속 변수를 바꾸면 계통도 안 요소 ~1700개 스타일을 다시 계산) */
+  private lastVars = { labelK: '', invK: '', sheetLeft: '' };
+  /**
+   * --label-k·--inv-k 를 쓰는 요소에만 거는 스타일 규칙 (성능 2026-12-03). 상속 변수를 .diagram__inner 에 쓰면
+   * 안쪽 요소 ~1700개 스타일을 매번 다시 계산했다(4x 스로틀 휠 한 번 270 ms). 이 규칙만 바꾸면 해당 요소만 다시 계산.
+   * 새로 이 변수를 쓰는 요소는 VAR_TARGETS 에 선택자를 더할 것.
+   */
+  private varRule?: CSSStyleRule;
+  private varStyle?: HTMLStyleElement;
 
   constructor(
     private readonly vp: HTMLElement,
@@ -60,6 +95,8 @@ export class PanZoom {
     this.pad = opts.pad ?? 32;
     this.maxScale = opts.maxScale ?? 2;
     this.lastSize = { w: vp.clientWidth, h: vp.clientHeight };
+    this.measure();
+    this.setupVarRule();
     this.listen(vp, 'wheel', this.onWheel as EventListener, { passive: false });
     this.listen(vp, 'pointerdown', this.onPointerDown as EventListener);
     this.listen(window, 'pointermove', this.onPointerMove as EventListener);
@@ -82,6 +119,36 @@ export class PanZoom {
     this.cleanups.forEach((c) => c());
     this.ro?.disconnect();
     cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.wheelRaf);
+    this.varStyle?.remove();
+  }
+
+  private setupVarRule() {
+    if (typeof document === 'undefined') return;
+    try {
+      const id = `pz${++pzSeq}`;
+      this.inner.dataset.pz = id;
+      const el = document.createElement('style');
+      el.dataset.panzoom = id;
+      document.head.appendChild(el);
+      const sheet = el.sheet;
+      if (!sheet) return el.remove();
+      sheet.insertRule(`[data-pz='${id}'] :is(${VAR_TARGETS}) {}`, 0);
+      this.varStyle = el;
+      this.varRule = sheet.cssRules[0] as CSSStyleRule;
+    } catch {
+      this.varRule = undefined; // 못 쓰면 예전처럼 inner 에 씀
+    }
+  }
+
+  private setVar(name: string, v: string) {
+    if (this.varRule) this.varRule.style.setProperty(name, v);
+    else this.inner.style.setProperty(name, v);
+  }
+
+  /** viewport 크기를 다시 잼 — 스타일을 쓰기 전(레이아웃이 깨끗할 때)에만 부른다 */
+  private measure() {
+    this.size = { w: this.vp.clientWidth || 1, h: this.vp.clientHeight || 1 };
   }
 
   private listen(
@@ -95,15 +162,16 @@ export class PanZoom {
   }
 
   private get vw() {
-    return this.vp.clientWidth || 1;
+    return this.size.w;
   }
 
   private get vh() {
-    return this.vp.clientHeight || 1;
+    return this.size.h;
   }
 
   /** 전체가 들어오는 배율의 80% 까지 축소 허용 */
   minScale() {
+    this.measure();
     const fit = Math.min((this.vw - 2 * this.pad) / this.opts.width, (this.vh - 2 * this.pad) / this.opts.height);
     return Math.max(0.05, Math.min(fit * 0.8, 0.5));
   }
@@ -136,12 +204,25 @@ export class PanZoom {
       st.height = `${ch + 2 * f.pad}px`;
       // 시트가 화면 안에 다 들어가면(가운데 정렬) 범례를 시트 왼쪽에 맞추도록 화면 기준 시트 왼쪽을 알림
       const fits = cw + 2 * f.pad <= this.vw;
-      this.vp.parentElement?.style.setProperty('--sheet-left', fits ? `${Math.max(0, this.ox - f.pad)}px` : '0px');
+      // 바뀔 때만 쓴다 — viewport 밖(부모) style 을 바꾸면 보이는 영역 캐시(MutationObserver)가 매번 다시 잼
+      const sl = fits ? `${Math.round(Math.max(0, this.ox - f.pad))}px` : '0px';
+      if (sl !== this.lastVars.sheetLeft) {
+        this.lastVars.sheetLeft = sl;
+        this.vp.parentElement?.style.setProperty('--sheet-left', sl);
+      }
     }
-    // 많이 축소했을 때 밴드 라벨이 읽히도록 글자 배율 보정
-    this.inner.style.setProperty('--label-k', String(Math.max(1, Math.min(3.5, 0.8 / this.scale))));
-    // 배율 역수 — 화면에서 늘 같은 크기로 보여야 하는 표시(시장 신호 배지)용
-    this.inner.style.setProperty('--inv-k', String(Math.max(0.25, Math.min(4, 1 / this.scale))));
+    // 많이 축소했을 때 밴드 라벨이 읽히도록 글자 배율 보정 (배율 0.8 이상이면 늘 1)
+    const lk = labelK(this.scale);
+    if (lk !== this.lastVars.labelK) {
+      this.lastVars.labelK = lk;
+      this.setVar('--label-k', lk);
+    }
+    // 배율 역수 — 화면에서 늘 같은 크기로 보여야 하는 표시(시장 신호 배지)용, 0.05 단위
+    const ik = invK(this.scale);
+    if (ik !== this.lastVars.invK) {
+      this.lastVars.invK = ik;
+      this.setVar('--inv-k', ik);
+    }
   }
 
   /** 현재 보이는 영역 (diagram 좌표) */
@@ -167,6 +248,7 @@ export class PanZoom {
 
   /** 화면 지점(px, py: viewport 기준)을 고정한 채 배율 변경 */
   zoomAt(s: number, px: number, py: number) {
+    this.measure();
     const dx = (this.vp.scrollLeft + px - this.ox) / this.scale;
     const dy = (this.vp.scrollTop + py - this.oy) / this.scale;
     this.apply(s);
@@ -181,6 +263,7 @@ export class PanZoom {
 
   /** diagram 좌표 (x, y) 를 화면 가운데로 */
   centerOn(x: number, y: number, s?: number) {
+    this.measure();
     if (s !== undefined) this.apply(s);
     this.vp.scrollLeft = this.ox + x * this.scale - this.vw / 2;
     this.vp.scrollTop = this.oy + y * this.scale - this.vh / 2;
@@ -189,6 +272,7 @@ export class PanZoom {
 
   /** diagram 좌표 (x, y) 를 viewport 안의 화면 지점 (px, py) 에 (s 를 주면 그 배율로) */
   placeAt(x: number, y: number, px: number, py: number, s?: number) {
+    this.measure();
     if (s !== undefined) this.apply(s);
     this.vp.scrollLeft = this.ox + x * this.scale - px;
     this.vp.scrollTop = this.oy + y * this.scale - py;
@@ -200,6 +284,7 @@ export class PanZoom {
     r = Math.max(0, Math.round(r));
     b = Math.max(0, Math.round(b));
     if (r === this.inset.r && b === this.inset.b) return;
+    this.measure();
     const v = this.view();
     this.inset = { r, b };
     this.apply(this.scale);
@@ -209,6 +294,7 @@ export class PanZoom {
 
   /** 저장해 둔 보기(view())를 그대로 복원 — 뒤로가기 시 위치 복원용 */
   restore(v: ViewInfo) {
+    this.measure();
     this.apply(v.scale);
     this.vp.scrollLeft = this.ox + v.x * this.scale;
     this.vp.scrollTop = this.oy + v.y * this.scale;
@@ -228,12 +314,14 @@ export class PanZoom {
 
   /** 영역이 화면에 꽉 차게 (maxScale 이하) */
   fitRect(r: Rect, maxScale = 1, margin = 16) {
+    this.measure();
     const s = Math.min((this.vw - 2 * margin) / r.w, (this.vh - 2 * margin) / r.h, maxScale);
     this.centerOn(r.x + r.w / 2, r.y + r.h / 2, s);
   }
 
   /** 전체 보기 — 아래 범례 카드(약 56px)에 가리지 않게 아래 여백을 더 둔다 (디자이너 3라운드 E2·E5) */
   fitAll(bottomReserve = 64) {
+    this.measure();
     const m = 16;
     const W = this.opts.width;
     const H = this.opts.height;
@@ -243,6 +331,7 @@ export class PanZoom {
 
   /** 폭 맞춤 배율 — 계통도 폭(+ 양옆 여백 pad)이 화면 폭에 맞는 배율 (maxScale 이하) */
   fitWidthScale(maxScale = 1) {
+    this.measure();
     return Math.min((this.vw - 2 * this.pad) / this.opts.width, maxScale);
   }
 
@@ -266,6 +355,7 @@ export class PanZoom {
   private onResize = () => {
     const w = this.vp.clientWidth;
     const h = this.vp.clientHeight;
+    this.size = { w: w || 1, h: h || 1 };
     if (w === this.lastSize.w && h === this.lastSize.h) return;
     // 왼쪽 위를 고정한다 — 상세 패널이 열리고 닫혀 폭이 바뀔 때 가운데 기준으로 다시 맞추면
     // 내용이 한 번 튀고, 이어서 선택 기기로 이동해 화면이 두 번 흔들림 (2026-11-19 사용자)
@@ -274,13 +364,31 @@ export class PanZoom {
     this.centerOn(v.x + w / this.scale / 2, v.y + h / this.scale / 2, this.scale);
   };
 
+  /**
+   * 휠 = 커서 기준 확대·축소. 이벤트마다 그리면 한 프레임에 여러 번 레이아웃·스타일 계산이 생겨(4x 스로틀 9fps)
+   * 배율만 곱해 두고 다음 프레임에 한 번 적용한다 (성능 2026-12-03).
+   */
   private onWheel = (e: WheelEvent) => {
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.vh : 1;
     const k = e.ctrlKey ? 0.01 : 0.0015; // ctrl+휠 = 트랙패드 핀치
     const f = Math.exp(-e.deltaY * unit * k);
+    if (this.wheel) {
+      this.wheel.f *= f;
+      this.wheel.cx = e.clientX;
+      this.wheel.cy = e.clientY;
+    } else this.wheel = { f, cx: e.clientX, cy: e.clientY };
+    if (typeof requestAnimationFrame === 'undefined') this.flushWheel();
+    else if (!this.wheelRaf) this.wheelRaf = requestAnimationFrame(this.flushWheel);
+  };
+
+  private flushWheel = () => {
+    this.wheelRaf = 0;
+    const w = this.wheel;
+    this.wheel = null;
+    if (!w) return;
     const rect = this.vp.getBoundingClientRect();
-    this.zoomAt(this.scale * f, e.clientX - rect.left, e.clientY - rect.top);
+    this.zoomAt(this.scale * w.f, w.cx - rect.left, w.cy - rect.top);
   };
 
   private onPointerDown = (e: PointerEvent) => {

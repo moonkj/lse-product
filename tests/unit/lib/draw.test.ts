@@ -6,14 +6,14 @@ import type { ProductSpecs } from '../../../src/lib/schema';
 import { PANEL_TYPES, emptyDiagram, makeNode, sideVoltage, type Diagram } from '../../../src/lib/draw/model';
 import { validateDiagram, summarizeDiagram, pickTransformer } from '../../../src/lib/draw/validate';
 import { addItem, addItems, addNode, applyDFix, connect, diagramBom, fillProducts, insertBetween, removeNode, updateItem } from '../../../src/lib/draw/ops';
-import { ampsOptions, variantFor } from '../../../src/lib/draw/ratings';
+import { ampsOptions, itemKA, variantFor } from '../../../src/lib/draw/ratings';
 import { balancePhases, circuitAmps, phaseSummary } from '../../../src/lib/draw/load';
-import { recommendCable, voltageDrop } from '../../../src/lib/draw/cable';
+import { dropPct, recommendCable, shortCircuitMinMM2, voltageDrop } from '../../../src/lib/draw/cable';
 import { panelShortCircuitKA } from '../../../src/lib/draw/validate';
-import { shortCircuitAt } from '../../../src/lib/draw/sc';
+import { ikKA, shortCircuitAt, transformerZ, trTerminalKA } from '../../../src/lib/draw/sc';
 import { scheduleCsv, SCHEDULE_HEAD } from '../../../src/lib/draw/schedule';
 import { updateEdge, bomByFormat, updateNode } from '../../../src/lib/draw/ops';
-import { feederMap, feederPlan, feederVoltageDrop, cumulativeFeederDrop, pinFeederFixes } from '../../../src/lib/draw/feeder';
+import { feederMap, feederPlan, feederVoltageDrop, cumulativeFeederDrop, pinFeederFixes, vdLimitFor } from '../../../src/lib/draw/feeder';
 import { downstreamKW, transformerLoadPct } from '../../../src/lib/draw/load';
 import { diagramFile, readDiagramFile } from '../../../src/lib/draw/share';
 import { splitItem } from '../../../src/lib/draw/ops';
@@ -323,9 +323,10 @@ describe('회로 부하·상 배분', () => {
 
 describe('차단용량·전선·전압강하', () => {
   const trLv = () => fillProducts(chain({ ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 1000 }, makeNode('panel', 0, 160, 'lv-swgr'), makeNode('panel', 0, 360, 'panelboard')), specs);
-  it('예상 단락전류는 변압기 바로 아래 반만 (1,000kVA·%Z 6% → 약 25.3kA), 그 아래 분전반은 계산 안 함', () => {
+  // 2026-12-03 배전 설계 검토: IEC 60909 간이식(c = 1.05, %R 1%, KT 보정)으로 바꿔 25.3kA(= I₂/%Z) → 약 27.6kA
+  it('예상 단락전류는 변압기 바로 아래 반만 (1,000kVA·%Z 6% → 약 27.6kA, IEC 60909 c = 1.05), 그 아래 분전반은 계산 안 함', () => {
     const d = trLv();
-    expect(panelShortCircuitKA(d, d.nodes[1].id)).toBeCloseTo(25.3, 1);
+    expect(panelShortCircuitKA(d, d.nodes[1].id)).toBeCloseTo(27.6, 1);
     expect(panelShortCircuitKA(d, d.nodes[2].id)).toBeUndefined();
   });
   it('변압기 아래 저압반 분기 MCCB 차단용량이 단락전류보다 작으면 경고 → 맞는 프레임', () => {
@@ -336,7 +337,7 @@ describe('차단용량·전선·전압강하', () => {
     const mm = productRatingsVariant('Metasol MCCB', '30AF');
     d = updateItem(d, lv.id, mccb.id, { variant: mm });
     const w = rules(d).find((i) => i.rule === 'DRW-16')!;
-    expect(w.message).toContain('25.3kA');
+    expect(w.message).toContain('27.6kA'); // (IEC 60909 간이식, 예전 25.3kA)
     expect(w.fix).toBeDefined();
     expect(rules(applyDFix(d, w.fix!.fix)).find((i) => i.rule === 'DRW-16' && i.item === mccb.id)).toBeUndefined();
   });
@@ -353,9 +354,12 @@ describe('차단용량·전선·전압강하', () => {
     const w17 = rules(d).find((i) => i.rule === 'DRW-17')!;
     expect(w17.fix?.label).toBe('4SQ로');
     d = applyDFix(d, w17.fix!.fix);
-    d = updateItem(d, pb.id, elcb.id, { lengthM: 100, loadKW: 4 }); // 4kW 단상 ≈ 20.2A, 100m, 4mm² → ≈ 8.2%
+    // 4kW 단상 ≈ 20.2A, 100m, 4mm² → ΔU = 2·I·L·(R90·cosφ + X·sinφ) ≈ 9.8% (예전 간이식 35.6·L·I/1000A 는 8.2% — 리액턴스·운전 온도 빠짐)
+    d = updateItem(d, pb.id, elcb.id, { lengthM: 100, loadKW: 4 });
     const it = d.nodes[2].items!.find((i) => i.id === elcb.id)!;
-    expect(voltageDrop(it)).toBeCloseTo((35.6 * 100 * circuitAmps(it)) / (1000 * 4) / 220 * 100, 5);
+    expect(voltageDrop(it)).toBeCloseTo(dropPct(circuitAmps(it), 100, 4, false), 5);
+    expect(voltageDrop(it)).toBeCloseTo(9.8, 1);
+    // 수용가 변압기가 있으니(고압 수전) 기본 기준은 기타 8% (KEC 232.3.9) — 9.8% 라 여전히 경고
     const w18 = rules(d).find((i) => i.rule === 'DRW-18')!;
     d = applyDFix(d, w18.fix!.fix);
     expect(rules(d).find((i) => i.rule === 'DRW-18')).toBeUndefined();
@@ -386,12 +390,12 @@ describe('피더·보호협조·회로표', () => {
     const sc = shortCircuitAt(d, pb.id);
     expect(sc.kind).toBe('ok');
     const ka = sc.kind === 'ok' ? sc.ka : 0;
-    // Zt=0.00866Ω, Rc=0.0225·50/35=0.0321Ω, Xc=0.004Ω → |Z|≈0.0345Ω → ≈6.4kA
-    expect(ka).toBeGreaterThan(5.5);
-    expect(ka).toBeLessThan(7.5);
-    expect(panelShortCircuitKA(d, d.nodes[1].id)).toBeCloseTo(25.3, 1);
+    // 2026-12-03 IEC 60909 간이식: Zt(KT 보정) R 0.00139 · X 0.00823Ω, 전선 R = 0.0178·50/35 = 0.0254Ω(20℃), X = 0.004Ω
+    //   → |Z| ≈ 0.0295Ω → Ik = 1.05·380/(√3·|Z|) ≈ 7.8kA (≈ 8kA, 예전 0.0225Ω·mm²/m·c = 1 식은 6.4kA)
+    expect(ka).toBeCloseTo(7.8, 1);
+    expect(panelShortCircuitKA(d, d.nodes[1].id)).toBeCloseTo(27.6, 1);
   });
-  it('보호협조: 하위 주차단기가 보내는 회로보다 크면 경고 → 하위를 1.6배 이하로, 비가 작으면 참고', () => {
+  it('보호협조: 하위 주차단기가 보내는 회로보다 크면 경고 → 보내는 회로를 하위 이상(1.0배)으로, 비가 작으면 참고', () => {
     let d = build();
     const lv = d.nodes[1];
     const pb = d.nodes[3];
@@ -402,11 +406,12 @@ describe('피더·보호협조·회로표', () => {
     d = updateItem(d, pb.id, pbMain.id, { amps: 125 });
     const w = rules(d).find((i) => i.key.endsWith(':19a'))!;
     expect(w.message).toContain('125A가 위쪽');
-    // 하위를 낮추면 하위 과부하와 부딪치므로 위쪽 보내는 회로를 125×1.6 → 200A로 올리는 제안
-    expect(w.fix?.label).toBe('위쪽 회로 1를 200A로 (이 선에 고정)');
+    // 하위를 낮추면 하위 과부하와 부딪치므로 위쪽 보내는 회로를 하위 주차단기 이상(125×1.0 → 125A)으로 올리는 제안
+    // (2026-12-03 배전 설계 검토: 예전 1.6배(→ 200A)는 퓨즈 선택차단 규칙이라 피더·전선을 과하게 키웠다)
+    expect(w.fix?.label).toBe('위쪽 회로 1를 125A로 (이 선에 고정)');
     d = applyDFix(d, w.fix!.fix);
     expect(rules(d).find((i) => i.key.endsWith(':19a'))).toBeUndefined();
-    // 수량 4 회로였으므로 고치기는 1개를 떼어 200A 로 고정 → 그 고정된 회로를 100A 로 낮춰 비를 줄임
+    // 수량 4 회로였으므로 고치기는 1개를 떼어 125A 로 고정 → 그 고정된 회로를 100A 로 낮춰 비를 줄임 (1.6배 미만은 참고)
     d = updateItem(d, lv.id, d.edges[2].feeder!, { amps: 100 });
     d = updateItem(d, pb.id, pbMain.id, { amps: 75 });
     expect(rules(d).find((i) => i.key.endsWith(':19b'))?.severity).toBe('info');
@@ -434,7 +439,8 @@ describe('피더·보호협조·회로표', () => {
     const csv = scheduleCsv(d, specs, '2026-11-26');
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv).toContain('저압 배전반 (저압 배전반 · 380V');
-    expect(csv).toContain('예상 단락전류 약 25.3kA');
+    expect(csv).toContain('예상 단락전류 약 27.6kA'); // IEC 60909 간이식 (예전 25.3kA)
+    expect(csv).toContain('IEC 60909'); // 계산 근거·빠진 것(전동기 기여) 한 줄
     expect(csv.split(SCHEDULE_HEAD.join(',')).length - 1).toBe(2);
     expect(csv).toContain('주,주차단기,ACB 기중차단기');
   });
@@ -582,7 +588,9 @@ describe('3회차 수정: 피더 후보·단상 피더·가장 나쁜 경로·�
     let d = fillProducts(chain(makeNode('panel', 0, 0, 'lv-swgr'), { ...makeNode('equipment', 0, 200, 'lighting-outlet'), loadKW: 4 }), specs);
     d = updateEdge(d, d.edges[0].id, { cable: 4, lengthM: 50 });
     const i = (4000 / (220 * 0.9));
-    expect(feederVoltageDrop(d, d.edges[0])).toBeCloseTo(((35.6 * 50 * i) / (1000 * 4) / 220) * 100, 5);
+    // 단상 k = 2, R(90℃)·cosφ + X·sinφ (2026-12-03: 예전 간이식 35.6·L·I/1000A 대신)
+    expect(feederVoltageDrop(d, d.edges[0])).toBeCloseTo(dropPct(i, 50, 4, false), 5);
+    expect(feederVoltageDrop(d, d.edges[0])).toBeCloseTo(4.9, 1);
   });
   it('들어오는 선이 둘이면 간선 강하는 가장 나쁜 경로', () => {
     const a = makeNode('panel', 0, 0, 'lv-swgr');
@@ -596,13 +604,14 @@ describe('3회차 수정: 피더 후보·단상 피더·가장 나쁜 경로·�
     const worst = Math.max(feederVoltageDrop(d, d.edges[0])!, feederVoltageDrop(d, d.edges[1])!);
     expect(cumulativeFeederDrop(d, pb.id)).toBeCloseTo(worst, 6);
   });
-  it('피더 일괄 제안: 분전반 주차단기 100A → 보내는 회로 160A·피더 전선, 적용하면 그 회로가 이 선에 고정', () => {
+  // 2026-12-03 배전 설계 검토: 보내는 회로 = 아래 반 주차단기 이상(1.0배) — 예전 1.6배(160A·70SQ)는 퓨즈 규칙이라 과대
+  it('피더 일괄 제안: 분전반 주차단기 100A → 보내는 회로 100A·피더 전선 25SQ, 적용하면 그 회로가 이 선에 고정', () => {
     const tr = { ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 1000 };
     let d = fillProducts(chain(tr, makeNode('panel', 0, 160, 'lv-swgr'), makeNode('bus', 0, 340), makeNode('panel', 0, 420, 'panelboard')), specs);
     const e = d.edges[2];
     const plan = feederPlan(d, e)!;
-    expect(plan.amps).toBe(160);
-    expect(plan.cable).toBe(70); // 160A → 70SQ(허용 192A)
+    expect(plan.amps).toBe(100);
+    expect(plan.cable).toBe(25); // 100A → 25SQ(허용 101A)
     const fixes = plan.item
       ? [
           { type: 'setItem' as const, node: plan.src.id, item: plan.item.id, patch: { amps: plan.amps } },
@@ -612,8 +621,8 @@ describe('3회차 수정: 피더 후보·단상 피더·가장 나쁜 경로·�
     d = applyDFix(d, { type: 'multi', fixes });
     const f = feederMap(d).get(e.id)!;
     expect(f.auto).toBe(false);
-    expect(f.item.amps).toBe(160);
-    expect(d.edges[2].cable).toBe(70);
+    expect(f.item.amps).toBe(100);
+    expect(d.edges[2].cable).toBe(25);
   });
   it('보내는 반에 피더 회로가 없으면 보호협조 고치기는 새 피더 회로 넣기', () => {
     const tr = { ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 1000 };
@@ -624,7 +633,7 @@ describe('3회차 수정: 피더 후보·단상 피더·가장 나쁜 경로·�
     const mcc = d.nodes[2];
     d = updateItem(d, mcc.id, mcc.items![0].id, { amps: 400 });
     const w = rules(d).find((i) => i.key.endsWith(':19a'))!;
-    expect(w.fix?.label).toContain('700A 피더 회로 넣기'); // 400A × 1.6 = 640 → 표준 700A
+    expect(w.fix?.label).toContain('400A 피더 회로 넣기'); // 아래 MCC 주차단기 400A × 1.0 (예전 1.6배 → 700A)
     const fixed = applyDFix(d, w.fix!.fix);
     expect(fixed.edges[1].feeder).toBeDefined();
     expect(rules(fixed).find((i) => i.key.endsWith(':19a'))).toBeUndefined();
@@ -794,5 +803,151 @@ describe('연결 규칙 전수 검토 (2026-12-01): 끝단 기기·전원 기기
     const d2 = conn({ ...d, nodes: [...d.nodes, gen] }, ats.id, gen.id);
     expect(d2.edges[d2.edges.length - 1]).toMatchObject({ from: gen.id, to: ats.id });
     expect(validateDiagram(d2).some((i) => i.rule === 'DRW-26')).toBe(false);
+  });
+});
+
+describe('배전 설계 검토 반영 (2026-12-03)', async () => {
+  const { buildReview, reviewHtml } = await import('../../../src/lib/draw/review');
+  const { diagramBomCsv } = await import('../../../src/lib/draw/ops');
+  const { useAudience } = await import('../../../src/lib/audience');
+
+  it('단락전류 IEC 60909 간이식: 1,000kVA %Z 6% 단자 ≈ 27.6kA, 50m·35mm² 아래 ≈ 7.8kA (≈ 8kA)', () => {
+    expect(trTerminalKA(1000, 0.38, 6)).toBeCloseTo(27.6, 1);
+    const zt = transformerZ(1000, 0.38, 6);
+    const ik = ikKA(0.38, { r: zt.r + (0.0178 * 50) / 35, x: zt.x + 0.00008 * 50 });
+    expect(ik).toBeCloseTo(7.8, 1);
+    expect(ik).toBeGreaterThan(7.5); // 예전 식 6.4kA 보다 큼 (c = 1.05, 20℃ 저항)
+  });
+
+  it('전압강하 R·X 식: 400A·100m·240mm² ≈ 2.2%, 100A·50m·35mm² ≈ 1.4% (삼상 380V, cosφ 0.9)', () => {
+    expect(dropPct(400, 100, 240, true)).toBeCloseTo(2.2, 1);
+    expect(dropPct(100, 50, 35, true)).toBeCloseTo(1.45, 1);
+    // 단상은 k = 2, 220V 기준
+    expect(dropPct(100, 50, 35, false) / dropPct(100, 50, 35, true)).toBeCloseTo((2 / 220) / (Math.sqrt(3) / 380), 5);
+  });
+
+  it('단락 열적 강도(단열): 25kA·0.1초 → 약 55SQ 필요, 피더 전선이 가늘면 DRW-28 경고 → 굵은 전선', () => {
+    expect(shortCircuitMinMM2(25)).toBeCloseTo((25000 * Math.sqrt(0.1)) / 143, 6);
+    const tr = { ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 1000 };
+    let d = fillProducts(chain(tr, makeNode('panel', 0, 160, 'lv-swgr'), makeNode('bus', 0, 340), makeNode('panel', 0, 420, 'panelboard')), specs);
+    d = updateEdge(d, d.edges[2].id, { cable: 35, lengthM: 20 });
+    const w = rules(d).find((i) => i.rule === 'DRW-28')!;
+    expect(w.severity).toBe('warn');
+    expect(w.fix?.label).toBe('피더 전선 70SQ로'); // 27.6kA → 61SQ 이상 → 70SQ
+    expect(rules(applyDFix(d, w.fix!.fix)).find((i) => i.rule === 'DRW-28')).toBeUndefined();
+  });
+
+  it('전압강하 기본 기준 (KEC 232.3.9): 수용가 변압기 있으면 조명 6%·기타 8%, 없으면 3%·5%, 100m 넘는 부분 +0.005%/m (최대 +0.5%), 직접 고르면 그 값', () => {
+    const hv = chain({ ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 500 }, makeNode('panel', 0, 160, 'lv-swgr'));
+    const lv = chain(makeNode('source', 0, 0), makeNode('panel', 0, 160, 'lv-swgr'));
+    expect(vdLimitFor(hv)).toBe(8);
+    expect(vdLimitFor(hv, { lighting: true })).toBe(6);
+    expect(vdLimitFor(lv)).toBe(5);
+    expect(vdLimitFor(lv, { lighting: true })).toBe(3);
+    expect(vdLimitFor(lv, { lengthM: 160 })).toBeCloseTo(5.3, 6);
+    expect(vdLimitFor(lv, { lengthM: 500 })).toBeCloseTo(5.5, 6);
+    expect(vdLimitFor({ ...hv, vdLimit: 3 })).toBe(3);
+  });
+
+  it('피더 제안: 위쪽이 ACB 면 단한시 지연 0.1초 안내', () => {
+    const tr = { ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 2000 };
+    let d = fillProducts(chain(tr, makeNode('panel', 0, 160, 'lv-swgr'), makeNode('bus', 0, 340), makeNode('panel', 0, 420, 'lv-swgr')), specs);
+    const down = d.nodes[3];
+    d = updateItem(d, down.id, down.items!.find((i) => i.eq === 'acb')!.id, { amps: 1000 });
+    const plan = feederPlan(d, d.edges[2])!;
+    expect(plan.amps).toBe(1000);
+    expect(plan.stDelay).toBe(0.1);
+  });
+
+  it('제품 채우기: 반 안 모든 차단기를 예상 단락전류 이상 차단용량 제품·프레임으로 (주차단기만이 아님)', () => {
+    const d = fillProducts(chain({ ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 1000 }, makeNode('panel', 0, 160, 'lv-swgr')), specs);
+    const lv = d.nodes[1];
+    const isc = panelShortCircuitKA(d, lv.id)!;
+    const breakers = lv.items!.filter((i) => ['acb', 'mccb'].includes(i.eq) && i.product);
+    expect(breakers.length).toBeGreaterThan(1);
+    expect(rules(d).filter((i) => i.rule === 'DRW-16')).toEqual([]);
+    for (const b of breakers) expect(itemKA(b, specs)!, b.eq).toBeGreaterThanOrEqual(isc);
+  });
+
+  it('DRW-24: ATS 를 저압반의 두 번째 전원으로 이으면 경고 → 상용 선을 ATS 로 옮기기, 절체기 자신은 정상 · DRW-27 절체기 입력은 2개', () => {
+    const src = makeNode('source', 0, 0);
+    const tr = { ...makeNode('equipment', 0, 120, 'cast-tr'), kVA: 500 };
+    const gen = makeNode('equipment', 400, 120, 'emergency-gen');
+    const ats = makeNode('equipment', 400, 320, 'lv-ats');
+    const lv = makeNode('panel', 0, 520, 'lv-swgr');
+    let d: Diagram = { ...emptyDiagram('t'), nodes: [src, tr, gen, ats, lv] };
+    d = connect(connect(connect(connect(d, src.id, tr.id), tr.id, lv.id), gen.id, ats.id), ats.id, lv.id);
+    const w = rules(d).find((i) => i.rule === 'DRW-24')!;
+    expect(w.severity).toBe('warn');
+    expect(w.node).toBe(lv.id);
+    // 절체기는 입력이 하나뿐이라 DRW-27
+    expect(rules(d).some((i) => i.rule === 'DRW-27' && i.node === ats.id)).toBe(true);
+    const fixed = applyDFix(d, w.fix!.fix);
+    expect(fixed.edges.filter((e) => e.to === lv.id).map((e) => e.from)).toEqual([ats.id]);
+    expect(fixed.edges.filter((e) => e.to === ats.id).map((e) => e.from).sort()).toEqual([gen.id, tr.id].sort());
+    expect(rules(fixed).find((i) => i.rule === 'DRW-24' && i.severity !== 'info')).toBeUndefined();
+    expect(rules(fixed).find((i) => i.rule === 'DRW-27')).toBeUndefined();
+    expect(rules(fixed).find((i) => i.rule === 'DRW-24' && i.node === ats.id)?.severity).toBe('info');
+  });
+
+  it('DRW-05: 상용 전원도 받는 반에 발전기를 바로 이으면 고치기는 새 ATS 로 두 전원을 함께 받게', () => {
+    const tr = { ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 500 };
+    const gen = makeNode('equipment', 400, 0, 'emergency-gen');
+    const lv = makeNode('panel', 0, 200, 'lv-swgr');
+    let d: Diagram = { ...emptyDiagram('t'), nodes: [tr, gen, lv] };
+    d = connect(connect(d, tr.id, lv.id), gen.id, lv.id);
+    const w = rules(d).find((i) => i.rule === 'DRW-05')!;
+    const fixed = applyDFix(d, w.fix!.fix);
+    const ats = fixed.nodes.find((n) => n.eq === 'lv-ats')!;
+    expect(fixed.edges.filter((e) => e.to === lv.id).map((e) => e.from)).toEqual([ats.id]);
+    expect(fixed.edges.filter((e) => e.to === ats.id)).toHaveLength(2);
+    expect(rules(fixed).filter((i) => ['DRW-05', 'DRW-27'].includes(i.rule) || (i.rule === 'DRW-24' && i.severity !== 'info'))).toEqual([]);
+  });
+
+  it('데이터센터 예시: 변압기·비상발전기 → ATS → 저압반 (ATS 가 두 전원을 받음)', () => {
+    const d = PRESETS.find((p) => p.id === 'datacenter')!.make();
+    const ats = d.nodes.find((n) => n.eq === 'lv-ats')!;
+    const lv = d.nodes.find((n) => n.eq === 'lv-swgr')!;
+    const name = (id: string) => d.nodes.find((n) => n.id === id)!.eq;
+    expect(d.edges.filter((e) => e.to === ats.id).map((e) => name(e.from)).sort()).toEqual(['cast-tr', 'emergency-gen']);
+    expect(d.edges.filter((e) => e.to === lv.id).map((e) => e.from)).toEqual([ats.id]);
+  });
+
+  it('검토: 부하·전선을 안 넣은 항목은 "해당 없음", 부하 합계는 피더 회로와 아래 부하를 이중으로 더하지 않음', () => {
+    const d = fillProducts(PRESETS.find((p) => p.id === 'substation')!.make(), specs);
+    const r = buildReview(d, rules(d));
+    expect(r.verdict).toBe('pass');
+    expect(r.checks.find((c) => c.id === 'load')!.na).toContain('해당 없음');
+    expect(r.verdictText).toContain('해당 없음');
+    expect(r.checks.find((c) => c.id === 'connect')!.na).toBeUndefined();
+    // 피더 회로(부하 10kW 적음) → 아래 전동기 10kW: 합계는 10kW (예전엔 20kW)
+    const tr = { ...makeNode('equipment', 0, 0, 'cast-tr'), kVA: 500 };
+    const mcc = makeNode('panel', 0, 160, 'mcc');
+    const motor = { ...makeNode('equipment', 0, 360, 'motor'), loadKW: 10 };
+    let m = fillProducts(chain(tr, mcc, motor), specs);
+    const f = feederMap(m).get(m.edges[1].id)!;
+    m = updateItem(m, mcc.id, f.item.id, { loadKW: 10, qty: undefined });
+    m = updateEdge(m, m.edges[1].id, { feeder: f.item.id });
+    expect(buildReview(m, rules(m)).system.loadKW).toBe(10);
+  });
+
+  it('검토서·제품 목록 CSV: 라인업 밖 기기는 중립 문구, 고객 보기면 공급 구분 줄·보유 상태 열을 뺌', () => {
+    const d = { ...emptyDiagram('t'), nodes: [makeNode('equipment', 0, 0, 'la'), makeNode('equipment', 0, 200, 'mof')] };
+    const internal = reviewHtml(d, buildReview(d, rules(d)), '', '2026-12-03');
+    expect(internal).not.toContain('자사 미보유');
+    expect(internal).toContain('LS 수배전반에 포함해 공급');
+    const csvIn = diagramBomCsv(d, diagramBom(d, specs), '2026-12-03');
+    expect(csvIn).toContain('보유 상태');
+    useAudience.getState().setCustomer(true);
+    try {
+      const html = reviewHtml(d, buildReview(d, rules(d)), '', '2026-12-03');
+      expect(html).not.toContain('LS 수배전반에 포함해 공급');
+      expect(html).not.toContain('별도 사양');
+      const csv = diagramBomCsv(d, diagramBom(d, specs), '2026-12-03');
+      expect(csv).not.toContain('보유 상태');
+      expect(csv.split('\r\n').find((l) => l.startsWith('위치'))!.split(',')).toHaveLength(6);
+    } finally {
+      useAudience.getState().setCustomer(false);
+    }
   });
 });

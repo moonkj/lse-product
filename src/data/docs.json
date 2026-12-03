@@ -3134,7 +3134,14 @@
     "P01161": {
       "source": "ssq",
       "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/62",
-      "docs": []
+      "docs": [
+        {
+          "type": "catalog",
+          "title": "Safety PLC 카탈로그",
+          "url": "https://ssq.ls-electric.com/uploads/document/17645462469540/Safety%20PLC_K_202511.pdf",
+          "lang": "ko"
+        }
+      ]
     },
     "P01165": {
       "source": "ssq",
@@ -5923,7 +5930,14 @@
     "P02035": {
       "source": "ssq",
       "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/65",
-      "docs": []
+      "docs": [
+        {
+          "type": "catalog",
+          "title": "Safety PLC 카탈로그",
+          "url": "https://ssq.ls-electric.com/uploads/document/17645462469540/Safety%20PLC_K_202511.pdf",
+          "lang": "ko"
+        }
+      ]
     },
     "P02036": {
       "source": "ssq",
@@ -6072,7 +6086,14 @@
     "P02040": {
       "source": "ssq",
       "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/64",
-      "docs": []
+      "docs": [
+        {
+          "type": "catalog",
+          "title": "Safety PLC 카탈로그",
+          "url": "https://ssq.ls-electric.com/uploads/document/17645462469540/Safety%20PLC_K_202511.pdf",
+          "lang": "ko"
+        }
+      ]
     },
     "P02041": {
       "source": "ssq",
@@ -7188,10 +7209,9 @@
         },
         {
           "type": "catalog",
-          "title": "[UL SPD]UL SPD 카달로그_국문",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-01-02"
+          "title": "[SPD] 카탈로그 (C01551-08, UL SPD 포함)",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
+          "lang": "ko"
         }
       ]
     },
@@ -7222,10 +7242,9 @@
         },
         {
           "type": "catalog",
-          "title": "[UL SPD]UL SPD 카달로그_국문",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-01-02"
+          "title": "[SPD] 카탈로그 (C01551-08, UL SPD 포함)",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
+          "lang": "ko"
         }
       ]
     },
@@ -7242,10 +7261,9 @@
         },
         {
           "type": "catalog",
-          "title": "[UL SPD]UL SPD 카달로그_국문",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-01-02"
+          "title": "[SPD] 카탈로그 (C01551-08, UL SPD 포함)",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-08-202610.pdf",
+          "lang": "ko"
         }
       ]
     },
@@ -7259,13 +7277,6 @@
           "url": "https://www.ls-electric.com/ko/cat/HPDT/%5BUL%20SPD%5DUSPB%20Series%20Manual_Manual_EN_202512.pdf",
           "lang": "en",
           "updatedAt": "2026-04-21"
-        },
-        {
-          "type": "catalog",
-          "title": "[UL SPD]UL SPD 카달로그_국문",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-01-02"
         },
         {
           "type": "catalog",
@@ -7285,13 +7296,6 @@
           "url": "https://www.ls-electric.com/ko/cat/HPDT/%5BUL%20SPD%5DUSPC%20Series%20Manual_Manual_EN_202512.pdf",
           "lang": "en",
           "updatedAt": "2026-04-20"
-        },
-        {
-          "type": "catalog",
-          "title": "[UL SPD]UL SPD 카달로그_국문",
-          "url": "https://www.ls-electric.com/ko/cat/%5BSPD%5D_KO_C01551-07-202510.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-01-02"
         },
         {
           "type": "catalog",

@@ -6,6 +6,7 @@ import { koOriginal } from '../../lib/market/source';
 import { currentLang, t } from '../../lib/i18n';
 import SourceBadge from './SourceBadge';
 import EquipmentSignals from './EquipmentSignals';
+import { useCustomerView } from '../../lib/audience';
 import './MarketCard.css';
 
 /**
@@ -46,7 +47,14 @@ export interface MarketCardProps {
   now?: Date;
 }
 
-export default function MarketCard({ equipmentId, variant = 'panel', now }: MarketCardProps) {
+/** 고객 보기(2026-12-03)에서는 입찰·뉴스 시장 동향 카드를 숨김 — 내부 영업 정보 */
+export default function MarketCard(props: MarketCardProps) {
+  const cv = useCustomerView();
+  if (cv) return null;
+  return <MarketCardBody {...props} />;
+}
+
+function MarketCardBody({ equipmentId, variant = 'panel', now }: MarketCardProps) {
   const headingId = useId();
   const layer = useData().equipmentTypeById.get(equipmentId)?.layer ?? '';
   const nowMs = now?.getTime();

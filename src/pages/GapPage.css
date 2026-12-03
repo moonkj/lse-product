@@ -208,3 +208,6 @@ button.gx-kpi:hover { box-shadow: var(--shadow-md); }
 /* 영어 배지(In development · In LS switchgear …)가 128px 칸을 넘어 이름과 겹침 → 영어는 칸을 넓힘 (2026-12-02) */
 :root:lang(en) .gx-item { grid-template-columns: 172px minmax(0, 1fr) auto; }
 .gx-item > .cov-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* 히트맵 상세 → 다른 메뉴로 이어 보기 (2026-12-03) */
+.gx-heat__links { margin: 10px 0 0; font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.gx-heat__go { white-space: nowrap; font-weight: var(--fw-bold); }

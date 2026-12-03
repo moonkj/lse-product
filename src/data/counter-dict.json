@@ -1401,6 +1401,91 @@
       "지명원",
       "substation",
       3
+    ],
+    [
+      "capacitor",
+      "capacitor",
+      3
+    ],
+    [
+      "power factor correction",
+      "capacitor",
+      4
+    ],
+    [
+      "역률",
+      "capacitor",
+      3
+    ],
+    [
+      "콘덴서",
+      "capacitor",
+      3
+    ],
+    [
+      "recloser",
+      "recloser",
+      4
+    ],
+    [
+      "리클로저",
+      "recloser",
+      4
+    ],
+    [
+      "surge arrester",
+      "la",
+      4
+    ],
+    [
+      "lightning arrester",
+      "la",
+      4
+    ],
+    [
+      "피뢰기",
+      "la",
+      4
+    ],
+    [
+      "주상변압기",
+      "pole-tr",
+      4
+    ],
+    [
+      "pole-mounted transformer",
+      "pole-tr",
+      4
+    ],
+    [
+      "instrument transformer",
+      "ct-pt",
+      4
+    ],
+    [
+      "계기용 변성기",
+      "ct-pt",
+      4
+    ],
+    [
+      "solid-state breaker",
+      "sscb",
+      3
+    ],
+    [
+      "solid state breaker",
+      "sscb",
+      3
+    ],
+    [
+      "vacuum breaker",
+      "vcb",
+      3
+    ],
+    [
+      "dry transformer",
+      "cast-tr",
+      3
     ]
   ],
   "series": [
@@ -1410,10 +1495,6 @@
     ],
     [
       "tmax",
-      "mccb"
-    ],
-    [
-      "sace",
       "mccb"
     ],
     [
@@ -1503,10 +1584,6 @@
     [
       "ecostruxure",
       "ems"
-    ],
-    [
-      "galaxy",
-      "ups"
     ],
     [
       "easy ups",
@@ -1605,14 +1682,6 @@
       "auto-switch"
     ],
     [
-      "power xpert",
-      "lv-swgr"
-    ],
-    [
-      "powerxpert",
-      "lv-swgr"
-    ],
-    [
       "93pm",
       "ups"
     ],
@@ -1703,6 +1772,150 @@
     [
       "sysmac",
       "plc"
+    ],
+    [
+      "galaxy vs",
+      "ups"
+    ],
+    [
+      "galaxy vx",
+      "ups"
+    ],
+    [
+      "galaxy vl",
+      "ups"
+    ],
+    [
+      "galaxy vm",
+      "ups"
+    ],
+    [
+      "dynacomp",
+      "capacitor"
+    ],
+    [
+      "varset",
+      "capacitor"
+    ],
+    [
+      "alpivar",
+      "capacitor"
+    ],
+    [
+      "gridshield",
+      "recloser"
+    ],
+    [
+      "fusesaver",
+      "recloser"
+    ],
+    [
+      "pexlim",
+      "la-ehv"
+    ],
+    [
+      "tranquell",
+      "la-ehv"
+    ],
+    [
+      "liebert",
+      "ups"
+    ],
+    [
+      "modulon",
+      "ups"
+    ],
+    [
+      "keor",
+      "ups"
+    ],
+    [
+      "megaflex",
+      "ups"
+    ],
+    [
+      "micom",
+      "relay-tx"
+    ],
+    [
+      "infinitus",
+      "sscb"
+    ],
+    [
+      "vd4",
+      "vcb"
+    ],
+    [
+      "vm1",
+      "vcb"
+    ],
+    [
+      "evolis",
+      "vcb"
+    ],
+    [
+      "evopact",
+      "vcb"
+    ],
+    [
+      "3ae",
+      "vcb"
+    ],
+    [
+      "3ah",
+      "vcb"
+    ],
+    [
+      "sion",
+      "vcb"
+    ],
+    [
+      "geafol",
+      "cast-tr"
+    ],
+    [
+      "resibloc",
+      "cast-tr"
+    ],
+    [
+      "trihal",
+      "cast-tr"
+    ],
+    [
+      "acs380",
+      "lv-drive"
+    ],
+    [
+      "acs480",
+      "lv-drive"
+    ],
+    [
+      "ach580",
+      "lv-drive"
+    ],
+    [
+      "powerxl",
+      "lv-drive"
+    ],
+    [
+      "simocode",
+      "empr"
+    ],
+    [
+      "pstx",
+      "soft-starter"
+    ],
+    [
+      "truone",
+      "lv-ats"
+    ],
+    [
+      "transferpact",
+      "lv-ats"
+    ],
+    [
+      "powerpact",
+      "mccb"
     ]
   ],
   "projects": [
@@ -1864,8 +2077,8 @@
       "mv-drive"
     ],
     "generator": [
-      "ats",
       "lv-ats",
+      "alts",
       "mv-swgr"
     ],
     "it-rack": [
@@ -2036,6 +2249,13 @@
     ],
     "meter": [
       "원격검침"
+    ],
+    "ups": [
+      "samsung",
+      "삼성",
+      "smartphone",
+      "스마트폰",
+      "iphone"
     ]
   },
   "companion": {

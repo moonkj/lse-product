@@ -181,6 +181,8 @@ test.describe('첫 화면 길잡이 (말풍선 3단계, 2026-11-23)', () => {
     await tid(page, 'first-guide-next').click();
     await expect(g).toContainText('보는 방식을 바꿔 보세요');
     await page.screenshot({ path: 'C:/Users/kjmoon/AppData/Local/Temp/claude/692784dc4ab60723/d18e3653-3fd9-4f20-94d1-21c5c8f01a5e/scratchpad/guide3.png' });
+    // 2026-12-03: 4단계 — 다른 메뉴 안내
+    await tid(page, 'first-guide-next').click();
     await expect(tid(page, 'first-guide-next')).toHaveText('시작하기');
     await tid(page, 'first-guide-next').click();
     await expect(g).toHaveCount(0);
@@ -314,7 +316,8 @@ test.describe('UX 2차 묶음 (2026-11-23)', () => {
 test.describe('UX 3차 묶음 (2026-11-23)', () => {
   test('관리자 버튼은 헤더가 아니라 화면 오른쪽 맨 아래', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('./#/products');
+    // 2026-12-03: 관리자 버튼은 평소 숨김 — ?admin=1 로 연 탭에서만
+    await page.goto('./?admin=1#/products');
     await expect(page.getByRole('navigation', { name: '화면' }).getByText('관리자')).toHaveCount(0);
     const b = (await tid(page, 'admin-link').boundingBox())!;
     expect(b.x + b.width).toBeGreaterThan(1440 - 40);

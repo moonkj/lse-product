@@ -23,6 +23,22 @@ export const SUPPLY_POLL_MS = COLLECT_EVERY_MIN * 60_000;
  */
 export const SUPPLY_API_URL = 'https://lse-grid-map.pages.dev/api/supply';
 export const SUPPLY_FILE_URL = `${import.meta.env.BASE_URL}data/supply.json`;
+/** 같은 주소(origin)의 API — Cloudflare Pages(배포·미리보기 *.pages.dev, 연결한 도메인)와 로컬 wrangler 에서 Function 이 같은 곳에 있음 */
+export const SUPPLY_API_SAME_ORIGIN = '/api/supply';
+/** 한 번 읽기 제한 시간 — 응답이 없으면 다음 주소(대체 파일)로 (성능·신뢰성 2026-12-03) */
+export const SUPPLY_TIMEOUT_MS = 8000;
+
+/**
+ * 읽을 주소 순서 (성능·신뢰성 2026-12-03)
+ *  - GitHub Pages(*.github.io): Function 이 없으므로 운영 API 주소(다른 origin) → 대체 파일 (예전 동작 그대로)
+ *  - 그 밖(Cloudflare 배포·미리보기, localhost): 같은 origin 의 /api/supply → 대체 파일.
+ *    localhost 의 vite preview 는 Function 이 없어 곧바로 404 → 대체 파일 — 개발 중에 운영 API 를 부르지 않는다.
+ */
+export function supplyUrls(host: string = typeof location === 'undefined' ? '' : location.hostname): readonly string[] {
+  if (!host || host.endsWith('.github.io')) return [SUPPLY_API_URL, SUPPLY_FILE_URL];
+  return [SUPPLY_API_SAME_ORIGIN, SUPPLY_FILE_URL];
+}
+/** @deprecated 지금 주소에 맞는 목록은 supplyUrls() */
 export const SUPPLY_URLS: readonly string[] = [SUPPLY_API_URL, SUPPLY_FILE_URL];
 /** @deprecated 호환용 — 대체 파일 주소 */
 export const SUPPLY_URL = SUPPLY_FILE_URL;
@@ -36,7 +52,8 @@ interface SupplyState {
 }
 
 async function readSupply(url: string): Promise<SupplyData> {
-  const res = await fetch(url, { cache: 'no-store' });
+  const signal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(SUPPLY_TIMEOUT_MS) : undefined;
+  const res = await fetch(url, { cache: 'no-store', signal });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json: unknown = await res.json();
   if (!isSupplyData(json)) throw new Error('형식 오류');
@@ -48,7 +65,7 @@ async function readSupply(url: string): Promise<SupplyData> {
  * 탭이 숨겨지면 멈추고, 다시 보이면 기한이 지났을 때 바로 읽는다.
  * 처음부터 모두 없거나(404)·형식이 틀리면 data=null → 알약 숨김. 한 번 받은 뒤 모두 실패하면 마지막 값 + readFailed.
  */
-export function useSupply(urls: string | readonly string[] = SUPPLY_URLS, pollMs: number = SUPPLY_POLL_MS) {
+export function useSupply(urls: string | readonly string[] = supplyUrls(), pollMs: number = SUPPLY_POLL_MS) {
   const [state, setState] = useState<SupplyState>({ data: null, readFailed: false, checkedAt: 0 });
   const lastRead = useRef(0);
   const key = typeof urls === 'string' ? urls : urls.join(' ');

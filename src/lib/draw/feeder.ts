@@ -4,11 +4,16 @@
  *    아래쪽이 필요로 하는 전류(아래 반 주차단기 정격, 부하 기기면 부하 전류) 이상인 가장 작은 회로 (수량만큼만, 삼상 아래쪽엔 3·4P만)
  *    같은 정격이면 부하를 적지 않은 회로 → 부하가 아래쪽과 가까운 회로 순 (현장 부하 회로를 피더로 잘못 잡지 않게)
  *  · 반 → 모선 선은 모선 연결(부스바)로 보고 피더로 치지 않는다 — 모선에서 나가는 선이 피더
- *  · 간선 전압강하: 아래쪽이 380V면 삼상(30.8·L·I/1000A, 380V 기준), 220V면 단상(35.6, 220V 기준), I = 아래쪽 합산 부하 전류
+ *  · 간선 전압강하: ΔU = k·I·L·(R·cosφ + X·sinφ) (cable.ts dropPct) — 아래쪽이 380V면 삼상(√3, 380V 기준), 220V면 단상(2, 220V 기준),
+ *    I = 아래쪽 합산 부하 전류 (2026-12-03: 예전 간이식은 리액턴스·운전 온도를 빼 작게 나옴)
+ *  · 피더 차단기 제안 (2026-12-03 배전 설계 검토): 보내는 차단기 ≥ 아래 반 주차단기 (1.0배). 1.6배 규칙은 퓨즈끼리의 선택차단 기준이라
+ *    차단기에 쓰면 피더·전선이 커짐 → 참고로만. 위쪽이 ACB 면 단한시 지연 ≥ 0.1초 설정으로 선택 차단
+ *  · 전압강하 기준 기본값 (KEC 232.3.9): 수용가 변압기가 있으면(고압 수전) 조명 6% · 기타 8%, 저압 수전이면 3% · 5%
+ *    (배선 100m 넘는 부분은 1m 당 0.005%, 최대 +0.5%) — vdLimitFor
  */
 import { feederSource, isTransformer, panelTypeById, voltageOf, type DEdge, type DNode, type Diagram, type PanelItem } from './model';
 import { PF, downstreamKW, isThreePhase } from './load';
-import { recommendCable } from './cable';
+import { dropPct, recommendCable } from './cable';
 import { t } from '../i18n';
 import { stdAtLeast } from './ratings';
 
@@ -143,7 +148,7 @@ export function feederVoltageDrop(d: Diagram, e: DEdge, cable = e.cable): number
   const i = downstreamAmps(d, e.to);
   if (!i) return undefined;
   const single = singlePhaseAt(d.nodes.find((n) => n.id === e.to));
-  return (((single ? 35.6 : 30.8) * e.lengthM * i) / (1000 * cable) / (single ? 220 : 380)) * 100;
+  return dropPct(i, e.lengthM, cable, !single);
 }
 
 /** 상자까지 위쪽 간선 전압강하 누적 (%) — 들어오는 선이 여럿이면 가장 나쁜 경로 */
@@ -190,8 +195,15 @@ const CABLES = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 
 
 /**
  * 피더 일괄 제안 — 아래 반 주차단기(또는 부하 전류) 기준으로
- * 보내는 회로 정격 = 1.6배 이상 표준값, 피더 전선 = 그 정격에 맞는 굵기(길이가 있으면 간선 강하 기준의 절반 이하가 되게)
+ * 보내는 회로 정격 = 아래 반 주차단기 이상(1.0배) 표준값, 부하 기기면 부하 전류 × 1.25,
+ * 피더 전선 = 그 정격에 맞는 굵기(길이가 있으면 간선 강하 기준의 절반 이하가 되게).
+ * (2026-12-03: 예전 1.6배는 퓨즈 선택차단 규칙 — 차단기 사이 선택 차단은 단한시 지연·제조사 선택차단표로 확인. FEEDER_RATIO_INFO 는 참고 문구용)
  */
+export const FEEDER_RATIO = 1.0;
+/** 퓨즈 선택차단 1.6배 규칙 (참고 안내용) */
+export const FEEDER_RATIO_INFO = 1.6;
+/** 위쪽이 ACB 일 때 권하는 단한시(ST) 지연 (초) */
+export const ACB_ST_DELAY = 0.1;
 export interface FeederPlan {
   amps: number;
   cable?: number;
@@ -200,8 +212,10 @@ export interface FeederPlan {
   src: DNode;
   /** 지금 보내는 회로가 이미 제안 정격 이상 */
   enough: boolean;
+  /** 위쪽(보내는) 차단기가 ACB 면 단한시 지연 설정 안내 */
+  stDelay?: number;
 }
-export function feederPlan(d: Diagram, e: DEdge, ratio = 1.6): FeederPlan | undefined {
+export function feederPlan(d: Diagram, e: DEdge, ratio = FEEDER_RATIO): FeederPlan | undefined {
   const src = feederSource(d, e);
   if (!src || !(src.v === '0.38' || src.v === '0.22')) return undefined;
   const need = neededAmps(d, e);
@@ -209,10 +223,11 @@ export function feederPlan(d: Diagram, e: DEdge, ratio = 1.6): FeederPlan | unde
   const to = d.nodes.find((n) => n.id === e.to);
   const amps = stdAtLeast(to?.kind === 'panel' ? need * ratio : need * 1.25);
   const current = feederMap(d).get(e.id)?.item;
-  const limit = (d.vdLimit ?? 5) / 2;
+  const limit = vdLimitFor(d) / 2;
   const byAmps = recommendCable(amps);
   const cable = e.lengthM ? (feederCableFor(d, e, limit, amps) ?? byAmps) : byAmps;
-  return { amps, cable, item: current, src, enough: !!current?.amps && current.amps >= amps && (!cable || (e.cable ?? 0) >= cable) };
+  const acb = (current?.eq ?? (amps > 800 ? 'acb' : 'mccb')) === 'acb';
+  return { amps, cable, item: current, src, enough: !!current?.amps && current.amps >= amps && (!cable || (e.cable ?? 0) >= cable), ...(acb ? { stDelay: ACB_ST_DELAY } : {}) };
 }
 
 /**
@@ -254,12 +269,37 @@ export type DFixLike =
   | { type: 'setEdge'; edge: string; patch: Partial<DEdge> }
   | { type: 'addFeeder'; node: string; edge: string; eq: string; amps: number; poles?: 1 | 2 | 3 | 4; cable?: number; name?: string; product?: string; variant?: string };
 
-/** 전압강하 기준 (%) — 단선도 전체 설정 (KEC 수용가 설비 참고: 저압 수전 조명 3·기타 5, 고압 수전 조명 6·기타 8) */
+/** 전압강하 기준 (%) — 단선도 전체 설정 (KEC 232.3.9 수용가 설비: 저압 수전 조명 3·기타 5, 고압 수전(자가 변압기) 조명 6·기타 8) */
 export const VDROP_LIMITS: { pct: number; label: string }[] = [
   { pct: 3, get label() { return t('3% (저압 수전 · 조명)'); } },
   { pct: 5, get label() { return t('5% (저압 수전 · 기타)'); } },
   { pct: 6, get label() { return t('6% (고압 수전 · 조명)'); } },
   { pct: 8, get label() { return t('8% (고압 수전 · 기타)'); } },
 ];
+
+/** 단선도에 수용가 변압기(고압 → 저압)가 있는지 = 고압 수전 */
+export function hasCustomerTransformer(d: Diagram): boolean {
+  return d.nodes.some((n) => n.kind === 'equipment' && isTransformer(n.eq) && isLowVoltage(n.lv));
+}
+
+/**
+ * 전압강하 기준 (%) — 직접 고른 값(d.vdLimit)이 있으면 그 값, 없으면 KEC 232.3.9 기본값:
+ *  고압 수전(수용가 변압기 있음) 조명 6% · 기타 8%, 저압 수전 조명 3% · 기타 5%
+ *  배선 길이 100m 넘는 부분은 1m 당 0.005% 더함 (최대 +0.5%)
+ */
+export function vdLimitFor(d: Diagram, opts: { lighting?: boolean; lengthM?: number } = {}): number {
+  if (d.vdLimit) return d.vdLimit;
+  const hv = hasCustomerTransformer(d);
+  const base = opts.lighting ? (hv ? 6 : 3) : hv ? 8 : 5;
+  const extra = Math.min(0.5, Math.max(0, (opts.lengthM ?? 0) - 100) * 0.005);
+  return Math.round((base + extra) * 1000) / 1000;
+}
+/** 기준이 어디서 왔는지 한 줄 (화면 안내용) */
+export function vdLimitLabel(d: Diagram): string {
+  if (d.vdLimit) return t('전압강하 기준 {p}% (직접 설정)', { p: d.vdLimit });
+  return hasCustomerTransformer(d)
+    ? t('전압강하 기준: 고압 수전 — 조명 6% · 기타 8% (KEC 232.3.9, 100m 넘으면 1m 당 +0.005%, 최대 +0.5%)')
+    : t('전압강하 기준: 저압 수전 — 조명 3% · 기타 5% (KEC 232.3.9, 100m 넘으면 1m 당 +0.005%, 최대 +0.5%)');
+}
 
 export const isLowVoltage = (v?: string) => !!v && (voltageOf(v as never)?.kV ?? 99) < 1 && !voltageOf(v as never)?.dc;

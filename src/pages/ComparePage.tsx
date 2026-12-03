@@ -47,6 +47,7 @@ import {
 import { COMPARE_MAX, compareHref, compareIdInData, useCompareStore, type CompareKind } from '../store/useCompareStore';
 import { announce } from '../lib/announce';
 import { t, tTable } from '../lib/i18n';
+import { withShareParams } from '../lib/share';
 import './pages.css';
 import './ComparePage.css';
 
@@ -651,11 +652,16 @@ function EmptyState({ type }: { type: CompareKind | null }) {
       <h2>{t('비교하려면 2개 이상 담으세요')}</h2>
       <p className="pg-muted">
         {t('계통도 상세 패널이나 기기·제품 페이지의 ')}
-        <b>{t('비교에 담기')}</b>
-        {t(' 버튼으로 {what}을 최대 4개까지 담을 수 있습니다. 기기는 기기끼리, 제품은 제품끼리 비교합니다.', { what: type ? KIND_LABEL[type] : t('기기 또는 제품') })}
+        <b>{type === 'product' ? t('제품 비교에 담기') : type === 'equipment' ? t('기기 비교에 담기') : t('비교에 담기')}</b>
+        {t(' 버튼으로 {what}을 최대 4개까지 담을 수 있습니다. 기기는 기기끼리, 제품은 제품끼리 비교합니다.', {
+          what: type === 'product' ? t('제품@@what') : type === 'equipment' ? t('기기@@what') : t('기기 또는 제품'),
+        })}
       </p>
       <div className="pg-actions">
-        <ButtonLink variant="primary" to="/">
+        <ButtonLink variant="primary" to="/products" testId="compare-empty-products">
+          {t('제품 조회에서 담기')}
+        </ButtonLink>
+        <ButtonLink variant="secondary" to="/">
           {t('계통도로 가기')}
         </ButtonLink>
         {ready.map((k) => (
@@ -706,8 +712,8 @@ export default function ComparePage() {
   const setDiffOnly = (on: boolean) => navigate({ search: withDiffParam(location.search, on) }, { replace: true });
 
   useEffect(() => {
-    document.title = pageTitle(type ? t('{kind} 비교', { kind: KIND_LABEL[type] }) : t('비교'));
-  }, [type]);
+    document.title = pageTitle(t('제품·기기 비교'));
+  }, []);
 
   // ───── 제품 열 옵션 해석 (사양을 불러온 뒤 URL 의 옵션 id 검증 — 틀리면 시리즈 전체로 되돌리고 안내) ─────
   const specsMap = specsState.status === 'ready' ? specsState.map : undefined;
@@ -812,7 +818,12 @@ export default function ComparePage() {
     announce(diffOnly ? t('모든 행을 표시합니다') : `${t('차이만 보기')} — ${diffText(sameCount)}`);
   };
   const noticeText = notices.join(' ');
-  const title = type ? t('{kind} 비교', { kind: KIND_LABEL[type] }) : t('비교');
+  // 화면 이름 하나로 (2026-12-03 정보 구조 검토: '기기 비교'·'제품 비교'·'비교'가 섞여 메뉴와 맞지 않았음). 종류는 아래 설명줄에
+  const title = t('제품·기기 비교');
+  const kindTitle = type ? t('{kind} 비교', { kind: KIND_LABEL[type] }) : title;
+  // 제품 비교 중이면 같은 기기의 제품을 더 고르러 제품 조회로 (검색어 = 공통 기기 약어·이름)
+  const moreEq = type === 'product' ? columns.find((c) => c.eq)?.eq : undefined;
+  const moreHref = type === 'product' ? (moreEq ? `/products?${new URLSearchParams({ q: moreEq.abbr ?? moreEq.name })}` : '/products') : undefined;
 
   return (
     <>
@@ -820,7 +831,7 @@ export default function ComparePage() {
     <div className="pg pg--wide cmp" data-testid="compare-page">
       <PageHeader
         className="cmp-head"
-        crumbs={[{ label: t('계통도'), to: '/' }, { label: title }]}
+        crumbs={[{ label: t('제품 조회'), to: '/products' }, { label: title }]}
         title={title}
         lead={
           columns.length >= 2 &&
@@ -829,6 +840,14 @@ export default function ComparePage() {
               {type === 'equipment'
                 ? t('기기 {n}종 · 링크를 복사해 보내면 같은 비교 화면이 열립니다.', { n: columns.length })
                 : t('제품 {n}개 · 링크를 복사해 보내면 같은 비교 화면이 열립니다.', { n: columns.length })}
+              {moreHref && columns.length < COMPARE_MAX && (
+                <>
+                  {' '}
+                  <Link to={moreHref} className="cmp-more" data-testid="compare-add-more">
+                    {t('＋ 제품 더 담기')}
+                  </Link>
+                </>
+              )}
             </p>
           )
         }
@@ -879,7 +898,7 @@ export default function ComparePage() {
           >
             <table className="cmp-table" data-testid="compare-table" style={{ ['--cmp-cols' as string]: columns.length }}>
               <caption id="cmp-caption" className="visually-hidden">
-                {t('{title} 표 — 열은 비교 항목, 행은 속성', { title })}
+                {t('{title} 표 — 열은 비교 항목, 행은 속성', { title: kindTitle })}
               </caption>
               <thead>
                 <tr>
@@ -966,7 +985,8 @@ export default function ComparePage() {
 /** 공유 주소 — 해시 라우터 주소(현재 문서 주소 + #경로?검색) */
 function shareUrl(pathname: string, search: string): string {
   const { origin, pathname: docPath } = window.location;
-  return `${origin}${docPath}#${pathname}${search}`;
+  // 지금 언어·고객 보기를 함께 실음 (영어로 보낸 링크가 한국어로 열리지 않게)
+  return withShareParams(`${origin}${docPath}#${pathname}${search}`);
 }
 
 /** 안내 목록이 바뀌면 공용 live region 으로 한 번 읽어 줌 */

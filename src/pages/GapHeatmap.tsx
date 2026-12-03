@@ -14,6 +14,7 @@ import { CATEGORY_LABELS, eqLabel, isMainLayer } from '../lib/labels';
 import { rivalsOf } from '../lib/counter/rivals';
 import lineupJson from '../data/competitor-lineup.json';
 import { t } from '../lib/i18n';
+import { stageOf } from '../lib/stages';
 import { localized } from '../lib/i18n/overlay';
 import { LAYERS, LAYER_LABELS, type EquipmentCategory, type EquipmentType, type Layer } from '../lib/schema';
 
@@ -131,6 +132,12 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
   );
 }
 
+/** 제품 조회 주소 — 그 계층이 속한 단계 필터 (?stage=) */
+function productsHref(layer: Layer): string {
+  const st = stageOf({ layer });
+  return st ? `/products?${new URLSearchParams({ stage: st })}` : '/products';
+}
+
 /** 고른 칸의 보유 제품 · 보유가 필요한 기기 */
 function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: EquipmentCategory; items: EquipmentType[]; ratio: number; onClose: () => void }) {
   const owned = items.filter((e) => e.coverage === 'owned' || e.coverage === 'partial');
@@ -189,7 +196,10 @@ function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: 
                   </span>
                   {rivalsOf(e.id).length > 0 && (
                     <span className="gx-heat__rivals" data-testid="gap-heat-rivals">
-                      {t('경쟁사 공급: {list}', { list: rivalText(e.id) })}
+                      {t('경쟁사 공급: {list}', { list: rivalText(e.id) })}{' '}
+                      <Link to={`/counter?${new URLSearchParams({ q: e.name })}`} className="gx-heat__go" data-testid="gap-heat-counter">
+                        {t('경쟁 대응에서 보기 →')}
+                      </Link>
                     </span>
                   )}
                 </li>
@@ -198,6 +208,12 @@ function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: 
           )}
         </section>
       </div>
+      {/* 다른 메뉴로 이어 보기 (2026-12-03 정보 구조 검토) — 제품 조회는 계층(단계) 필터로 연다(범주 필터는 없음) */}
+      <p className="gx-heat__links">
+        <Link to={productsHref(layer)} data-testid="gap-heat-products">
+          {t('제품 조회에서 보기 →')}
+        </Link>
+      </p>
       {rivalCount > 0 && <p className="gx-heat__basis">{t('경쟁사 제품: {basis}', { basis: lineup().basis })}</p>}
     </div>
   );

@@ -1143,7 +1143,9 @@
 
 /* ── 전체 계통도 한 장 인쇄 ─────────────────────────────
    print.ts 가 인쇄 직전에 --print-scale(계통도 전체가 A4 세로 한 장에 들어가는 배율)을 넣는다.
-   계통도와 맨 위 제목·범례 줄만 남기고 모두 숨긴다. */
+   계통도와 맨 위 제목·범례 줄만 남기고 모두 숨긴다.
+   2026-12-03: 계통도를 인쇄할 때만 (html[data-print='map'] — lib/printScope.ts 가 beforeprint 에서 계통도가 있으면 켬).
+   예전엔 전역이라 다른 화면(라인업 현황·비교·경쟁 대응…)을 인쇄하면 빈 종이가 나왔다. 다른 화면 인쇄 모양은 styles/print.css */
 .dprint-head {
   display: none;
 }
@@ -1153,32 +1155,32 @@
     margin: 8mm;
   }
   /* 한 장만: 숨긴 화면(상세 패널 등)도 자리를 차지해 문서가 길어지면 고정 위치 계통도가 쪽마다 반복 인쇄됨 (2026-12-01 '같은 화면 2장') */
-  html,
-  body,
-  #root,
-  .app-shell {
+  html[data-print='map'],
+  html[data-print='map'] body,
+  html[data-print='map'] #root,
+  html[data-print='map'] .app-shell {
     background: #fff !important;
     height: 100vh !important;
     max-height: 100vh !important;
     overflow: hidden !important;
   }
-  body * {
+  html[data-print='map'] body * {
     visibility: hidden !important;
   }
-  .dprint-head,
-  .dprint-head *,
-  .diagram__inner,
-  .diagram__inner * {
+  html[data-print='map'] .dprint-head,
+  html[data-print='map'] .dprint-head *,
+  html[data-print='map'] .diagram__inner,
+  html[data-print='map'] .diagram__inner * {
     visibility: visible !important;
   }
-  .dfocus__box,
-  .dfocus,
-  .dfocus *,
-  .dmarket,
-  .dmarket * {
+  html[data-print='map'] .dfocus__box,
+  html[data-print='map'] .dfocus,
+  html[data-print='map'] .dfocus *,
+  html[data-print='map'] .dmarket,
+  html[data-print='map'] .dmarket * {
     display: none !important;
   }
-  .dprint-head {
+  html[data-print='map'] .dprint-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -1192,39 +1194,39 @@
     font-size: 9px;
     color: #000;
   }
-  .dprint-head strong {
+  html[data-print='map'] .dprint-head strong {
     font-size: 12px;
   }
-  .dprint-head__legend {
+  html[data-print='map'] .dprint-head__legend {
     display: flex;
     flex-wrap: wrap;
     gap: 2px 8px;
     width: 100%;
   }
-  .dprint-head__item {
+  html[data-print='map'] .dprint-head__item {
     display: inline-flex;
     align-items: center;
     gap: 3px;
   }
-  .dprint-head__sw {
+  html[data-print='map'] .dprint-head__sw {
     width: 8px;
     height: 8px;
     border-radius: 2px;
     background: var(--cov-color);
   }
-  .diagram__sizer {
+  html[data-print='map'] .diagram__sizer {
     width: auto !important;
     height: auto !important;
   }
-  .diagram__inner {
+  html[data-print='map'] .diagram__inner {
     position: fixed !important;
     top: 40px !important;
     left: 0 !important;
     transform: scale(var(--print-scale, 0.23)) !important;
     transform-origin: 0 0 !important;
   }
-  .dprint-head,
-  .diagram__inner {
+  html[data-print='map'] .dprint-head,
+  html[data-print='map'] .diagram__inner {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -1567,4 +1569,23 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .dfocus__hole, .dfocus__hole[data-dir], .dfocus__frame[data-dir] { transition: none; animation: none; }
+}
+
+/* ── 고객 보기 (2026-12-03 전문가 검토 — 영업) ─────────────────────────────
+   html[data-audience='customer'] (lib/audience.ts). 자사 공백·입찰·내부 집계를 계통도에서 숨김.
+   타일(DiagramNode)은 코드에서 중립 표시(.dnode--neutral, 배지 없음, '별도 공급' 캡션)로 바꾸고,
+   이 파일 밖 컴포넌트가 그리는 배지·알약은 여기서 숨긴다. */
+.dnode--neutral .dnode__caption {
+  color: var(--color-text-muted);
+}
+html[data-audience='customer'] .dmarket,
+html[data-audience='customer'] .supply,
+html[data-audience='customer'] .dhover__cov--missing,
+html[data-audience='customer'] .dhover__cov--partial,
+html[data-audience='customer'] .dhover__cov--developing,
+html[data-audience='customer'] .dhover__none,
+html[data-audience='customer'] .dprint-head__legend,
+html[data-audience='customer'] .mplan,
+html[data-audience='customer'] .mplan-dock {
+  display: none !important;
 }

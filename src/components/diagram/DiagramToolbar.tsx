@@ -1,3 +1,4 @@
+import { currentShareUrl } from '../../lib/share';
 import { t } from '../../lib/i18n';
 import { useState } from 'react';
 import { getDiagramController, useView } from '../../lib/diagram/view';
@@ -125,7 +126,8 @@ function CopyLink() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      // 언어·고객 보기를 실은 지금 화면 주소 (2026-12-03 전문가 검토)
+      await navigator.clipboard.writeText(currentShareUrl());
       setCopied(true);
       announce(t('링크를 복사했습니다'));
       setTimeout(() => setCopied(false), 1600);
@@ -175,7 +177,7 @@ export default function DiagramToolbar({ mode, total, review }: Props) {
   return (
     <div className={`dtool dtool--${mode}`} data-tools-open={toolsOpen || undefined}>
       {mode === 'gap' && (
-        <div className="dtool__row dtool__banner" role="status">
+        <div className="dtool__row dtool__banner internal-only" role="status">
           <span className="dtool__pill">{t('보완 필요 · 미보유와 일부 보유만 강조 중')}</span>
           {hasGapCandidate() && (
             <span className="dtool__note" data-testid="gap-candidate-note">

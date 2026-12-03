@@ -1568,3 +1568,29 @@
 .admin-feat__state { display: block; font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
 .admin-feat__btns { display: flex; gap: 6px; margin-top: 8px; padding-left: 28px; }
 
+
+/* 담당·일정 (2026-12-03) */
+.admin-mgmt__start { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.admin-mgmt__start label, .admin-mgmt__publish label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 13px; }
+.admin-mgmt input, .admin-mgmt select, .admin-mgmt__start input { min-height: 32px; padding: 4px 8px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 13px; }
+.admin-mgmt__error { color: #b42318; font-weight: 700; }
+.admin-mgmt__grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.admin-mgmt__list { display: flex; flex-direction: column; gap: 8px; max-height: 70vh; }
+.admin-mgmt__list ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 8px; }
+.admin-mgmt__list li button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 6px 10px; border: 0; border-bottom: 1px solid var(--color-surface-2); background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.admin-mgmt__list li button.is-on { background: var(--color-surface-2); font-weight: 700; }
+.admin-mgmt__list small { color: var(--color-text-muted); font-size: 11px; }
+.admin-mgmt__kinds { display: flex; gap: 4px; }
+.admin-mgmt__kinds button { flex: 1; padding: 6px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font: inherit; cursor: pointer; }
+.admin-mgmt__kinds button.is-on { background: var(--color-brand); color: #fff; border-color: var(--color-brand); }
+.admin-mgmt__form fieldset { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; }
+.admin-mgmt__form legend { font-weight: 700; font-size: 13px; }
+.admin-mgmt__form fieldset > label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--color-text-muted); }
+.admin-mgmt__wide { flex: 1 1 100%; }
+.admin-mgmt__ms { width: 100%; border-collapse: collapse; font-size: 12px; }
+.admin-mgmt__ms th { text-align: left; color: var(--color-text-muted); padding: 2px 4px; }
+.admin-mgmt__ms td { padding: 2px 4px; }
+.admin-mgmt__ms input { width: 100%; }
+.admin-mgmt__msbtns { white-space: nowrap; }
+.admin-mgmt__msbtns button { padding: 2px 6px; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-surface); cursor: pointer; }
+.admin-mgmt__publish { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; max-width: 520px; }

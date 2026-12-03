@@ -6,6 +6,7 @@ import CoverageBadge from '../components/common/CoverageBadge';
 import DocsList from '../components/common/DocsList';
 import EmptyProducts, { FamilyInfo } from '../components/common/EmptyProducts';
 import EquipmentOverview from '../components/common/EquipmentOverview';
+import MgmtSection from '../components/mgmt/MgmtSection';
 import CompareToggle from '../components/compare/CompareToggle';
 import { ButtonLink, DIAGRAM_CTA_LABEL } from '../components/common/Button';
 import { Count, Tag } from '../components/common/Badge';
@@ -16,6 +17,8 @@ import ProductVisual from '../components/pages/ProductVisual';
 import { CATEGORY_LABELS, abbrShown, isGapCoverage, pageTitle } from '../lib/labels';
 import { diagramHref, layerStyle, nodeForEquipment, productsForEquipment } from '../lib/pages/catalog';
 import NotFoundPage from './NotFoundPage';
+import { useCustomerView } from '../lib/audience';
+import { customerCoverageCaption, isCustomerNeutral } from '../lib/audienceLabels';
 import { t } from '../lib/i18n';
 import './pages.css';
 import './EquipmentPage.css';
@@ -32,6 +35,7 @@ export default function EquipmentPage() {
   const specsState = useSpecs('equipment');
   const specs = specsState.status === 'ready' ? specsState.map : undefined;
 
+  const cv = useCustomerView();
   useEffect(() => {
     if (eq) document.title = pageTitle(eq.name);
   }, [eq]);
@@ -43,7 +47,9 @@ export default function EquipmentPage() {
   const family = useData().familyByEquipmentId.get(eq.id);
   const relatedCount = family?.products.length ?? 0;
   const showRelated = products.length === 0 && relatedCount > 0;
-  const isGap = isGapCoverage(eq.coverage);
+  // 고객 보기 (2026-12-03): 공백 표시(빨강 점선·'미보유' 알약·라인업 현황 링크·Gap 보기)와 시장 동향 숨김
+  const neutral = cv && isCustomerNeutral(eq.coverage);
+  const isGap = !cv && isGapCoverage(eq.coverage);
   const docProducts = products.filter((p) => (docsByProductId(p.id)?.docs.length ?? 0) > 0).slice(0, DOC_PRODUCTS_MAX);
 
   return (
@@ -57,7 +63,7 @@ export default function EquipmentPage() {
       />
 
       <section className="pg-hero pg-hero--compact" aria-labelledby="equipment-title">
-        <div className={`pg-hero__media${eq.coverage === 'missing' ? ' pg-hero__media--missing' : ''}`}>
+        <div className={`pg-hero__media${eq.coverage === 'missing' && !cv ? ' pg-hero__media--missing' : ''}`}>
           <EquipmentVisual eq={eq} alt={t('{name} 대표 사진', { name: eq.name })} />
         </div>
         <div className="pg-hero__body">
@@ -72,7 +78,11 @@ export default function EquipmentPage() {
             {eq.name}
           </h1>
           <div className="pg-badges">
-            <CoverageBadge coverage={eq.coverage} variant="pill" testId="equipment-coverage-badge" />
+            {neutral ? (
+              <Tag testId="equipment-coverage-badge">{customerCoverageCaption(eq.coverage) ?? t('LS ELECTRIC 제품')}</Tag>
+            ) : (
+              <CoverageBadge coverage={eq.coverage} variant="pill" label={cv ? customerCoverageCaption(eq.coverage) : undefined} testId="equipment-coverage-badge" />
+            )}
             <Tag>{showRelated ? t('관련 제품 {n}개', { n: relatedCount }) : t('자사 제품 {n}개', { n: products.length })}</Tag>
           </div>
 
@@ -80,6 +90,9 @@ export default function EquipmentPage() {
             <span className="pg-role__label">{t('계통에서 하는 일')}</span>
             <EquipmentOverview eq={eq} testId="equipment-role-text" />
           </div>
+
+          {/* 담당·일정 (사내 정보) */}
+          <MgmtSection equipmentId={eq.id} showEmpty />
 
           {eq.affiliateName && (
             <p className="pg-note pg-note--affiliate">
@@ -133,6 +146,10 @@ export default function EquipmentPage() {
                   </li>
                 ))}
               </ul>
+            ) : neutral && eq.coverage !== 'partial' ? (
+              <p className="eqp-empty" data-testid="equipment-empty-cv">
+                {t('별도 공급 기기입니다 — 다른 공급사 제품과 함께 구성합니다.')}
+              </p>
             ) : (
               <EmptyProducts
                 eq={eq}

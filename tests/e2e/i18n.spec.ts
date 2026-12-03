@@ -45,10 +45,10 @@ test.describe('한국어 / 영어', () => {
     await en.click();
     await expect(en).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(tid(page, 'counter-link')).toContainText(/Competitors/i);
+    await expect(tid(page, 'counter-link')).toContainText(/Competitive response/i);
     await page.reload();
     await expect(en).toHaveAttribute('aria-pressed', 'true');
-    await expect(tid(page, 'counter-link')).toContainText(/Competitors/i);
+    await expect(tid(page, 'counter-link')).toContainText(/Competitive response/i);
     const over = await page.evaluate(() => document.querySelector('header')!.scrollWidth - document.querySelector('header')!.clientWidth);
     expect(over).toBeLessThanOrEqual(0);
     const axe = await new AxeBuilder({ page }).include('header').analyze();
