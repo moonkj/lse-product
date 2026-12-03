@@ -162,17 +162,23 @@ test('담당·일정: 과제요약서를 넣으면 항목·예정 일정을 찾�
     '인증 | 2030.03 | 2030.06',
     '출시 목표 : 2030.12',
   ].join('\n');
-  await tid(page, 'admin-import-file').setInputFiles({ name: '과제요약서_SSCB.txt', mimeType: 'text/plain', buffer: Buffer.from(doc, 'utf-8') });
+  // 과제요약서 + 별도 일정표(CSV)를 한꺼번에 — 파일마다 분석해 합침 (같은 이름 단계는 하나로)
+  const sched = ['단계,시작,종료', '인증,2030.03,2030.06', '양산 준비,2030.07,2030.10'].join('\n');
+  await tid(page, 'admin-import-file').setInputFiles([
+    { name: '과제요약서_SSCB.txt', mimeType: 'text/plain', buffer: Buffer.from(doc, 'utf-8') },
+    { name: '일정표_SSCB.csv', mimeType: 'text/csv', buffer: Buffer.from(sched, 'utf-8') },
+  ]);
   await expect(tid(page, 'admin-import-found')).toContainText('찾은 내용');
-  await expect(tid(page, 'admin-import-ms')).toHaveCount(3);
+  await expect(page.locator('.admin-import__drop')).toContainText('읽은 파일 2개');
+  await expect(tid(page, 'admin-import-ms')).toHaveCount(4);
   await expect(tid(page, 'admin-import-ms').first()).toContainText('완료');
   await expect(tid(page, 'admin-import-ms').last()).toContainText('예정');
   await page.screenshot({ path: SHOT + 'admin-import.png' });
   // 대상 고객은 빼고 넣기
   await tid(page, 'admin-import-pick-customers').uncheck();
   await tid(page, 'admin-import-apply').click();
-  await expect(page.getByRole('status').filter({ hasText: '과제요약서에서 넣었습니다' })).toBeVisible();
-  await expect(tid(page, 'admin-mgmt-ms-row')).toHaveCount(3);
+  await expect(page.getByRole('status').filter({ hasText: '파일에서 넣었습니다' })).toBeVisible();
+  await expect(tid(page, 'admin-mgmt-ms-row')).toHaveCount(4);
   await tid(page, 'admin-mgmt-sec-preview').click();
   const pv = tid(page, 'admin-mgmt-preview');
   await expect(pv).toContainText('전력기기개발팀');

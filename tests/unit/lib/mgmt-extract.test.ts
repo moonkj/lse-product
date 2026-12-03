@@ -133,3 +133,16 @@ describe('과제요약서 .pptx 읽기', () => {
     expect(r.milestones[0]).toMatchObject({ label: '시제품 제작', start: '2026-09', date: '2027-02', status: 'doing' });
   });
 });
+
+describe('여러 파일 합치기', () => {
+  it('글 항목은 먼저 찾은 값, 마일스톤은 같은 이름 하나로, 참여자·이슈는 모두', async () => {
+    const { mergeExtracts } = await import('../../../src/lib/mgmt/extract');
+    const a = extractProject('과제명 : SSCB 개발\n추진 일정\n설계 | 2026.04 | 2026.08\n인증 | 2027.03\n참여 인원\n설계: 김철수', NOW);
+    const b = extractProject('과제명 : 다른 이름\n개발 목표\n정격 1500V\n인증,2027.01,2027.06\n양산 준비,2027.07,2027.10\n참여 인원\n시험: 박민수', NOW);
+    const r = mergeExtracts([a, b], NOW);
+    expect(r.name).toBe('SSCB 개발');
+    expect(r.goals).toContain('1500V');
+    expect(r.milestones.map((m) => m.label)).toEqual(['설계', '인증', '양산 준비']);
+    expect(r.members.map((m) => m.name)).toEqual(['김철수', '박민수']);
+  });
+});

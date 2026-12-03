@@ -245,6 +245,10 @@ export function extractProject(text: string, now = new Date()): ProjectExtract {
     const start = mo === 12 ? ym(y + 1, 1) : ym(y, mo + 1);
     return start <= m.date ? { ...m, ...estimate(start, m.date, now) } : m;
   });
+  return finalize(out, now);
+}
+
+function finalize(out: ProjectExtract, now: Date): ProjectExtract {
   if (!out.target) {
     const launch = out.milestones.filter((m) => /출시|양산|런칭|상용화|SOP|판매/i.test(m.label)).pop();
     out.target = launch?.date ?? out.periodEnd;
@@ -264,4 +268,34 @@ export function extractProject(text: string, now = new Date()): ProjectExtract {
         : 'concept';
   }
   return out;
+}
+
+/**
+ * 여러 파일(과제요약서·사양서·일정표·회의록 …)을 각각 분석한 결과 합치기 (2026-12-04 사용자: 과제요약서로 한정하지 않아도 됨, 관련 파일 넣어 작성)
+ * 글 항목은 먼저 넣은 파일에서 찾은 값, 없으면 다음 파일 · 참여자·이슈는 겹치지 않게 모두 · 마일스톤은 이름이 같으면 하나로(날짜는 나중 파일이 채움)
+ */
+export function mergeExtracts(list: ProjectExtract[], now = new Date()): ProjectExtract {
+  const out: ProjectExtract = { members: [], milestones: [], risks: [], lines: 0 };
+  const firstOf = <K extends keyof ProjectExtract>(k: K) => list.find((x) => x[k] !== undefined && x[k] !== '')?.[k];
+  for (const k of ['name', 'summary', 'goals', 'customers', 'competitors', 'team', 'owner', 'periodStart', 'periodEnd', 'target'] as const)
+    (out as unknown as Record<string, unknown>)[k] = firstOf(k);
+  const people = new Set<string>();
+  const risks = new Set<string>();
+  const ms = new Map<string, ExtractedMilestone>();
+  for (const x of list) {
+    out.lines += x.lines;
+    for (const m of x.members) if (!people.has(m.name)) (people.add(m.name), out.members.push(m));
+    for (const r of x.risks) if (!risks.has(r)) (risks.add(r), out.risks.push(r));
+    for (const m of x.milestones) {
+      const key = m.label.replace(/\s+/g, '');
+      const prev = ms.get(key);
+      ms.set(key, prev ? { ...prev, start: prev.start ?? m.start, date: prev.date ?? m.date, note: prev.note ?? m.note } : m);
+    }
+  }
+  out.milestones = [...ms.values()]
+    .map((m) => ({ ...m, ...estimate(m.start, m.date, now) }))
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
+    .slice(0, 20);
+  out.target = firstOf('target');
+  return finalize(out, now);
 }

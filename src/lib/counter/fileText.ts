@@ -172,7 +172,7 @@ async function pdfDocText(doc: Awaited<ReturnType<PdfLib['getDocument']>['promis
 }
 
 // ───────── 과제요약서 (2026-12-04 사용자: 과제요약서 ppt·pdf 를 넣으면 과제 내용 자동 입력) ─────────
-export const PROJECT_FILE_ACCEPT = '.pptx,.pdf,.docx,.xlsx,.txt,.md';
+export const PROJECT_FILE_ACCEPT = '.pptx,.pdf,.docx,.xlsx,.csv,.tsv,.txt,.md';
 
 /** PowerPoint(.pptx) → 슬라이드 순서대로, 문단 한 줄, 표 한 행 = 한 줄 */
 export async function pptxText(buf: ArrayBuffer): Promise<string> {

@@ -618,7 +618,7 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                   </button>
                 )}
                 <button type="button" className="btn btn--secondary btn--sm" aria-pressed={importOpen} onClick={() => setImportOpen(!importOpen)} data-testid="admin-mgmt-import">
-                  📄 과제요약서로 채우기
+                  📄 파일로 채우기 (과제요약서 등)
                 </button>
               </div>
               {importMsg && !importOpen && (
@@ -634,7 +634,7 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                   onApply={(patch, what) => {
                     update(patch);
                     setImportOpen(false);
-                    setImportMsg(`과제요약서에서 넣었습니다: ${what}. 각 단계에서 확인·수정하세요.`);
+                    setImportMsg(`파일에서 넣었습니다: ${what}. 각 단계에서 확인·수정하세요.`);
                     setSection(patch.milestones ? 'schedule' : 'basic');
                   }}
                 />

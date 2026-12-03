@@ -1,11 +1,12 @@
 /**
- * 과제요약서로 채우기 (2026-12-04 사용자: 제품 고르고 과제요약서 ppt·pdf 를 넣으면 과제 내용 자동 입력, 예정 일정으로 판단)
+ * 파일로 채우기 (2026-12-04 사용자: 제품 고르고 과제요약서 ppt·pdf 를 넣으면 과제 내용 자동 입력, 예정 일정으로 판단,
+ *   "과제요약서로 한정하지 않아도 됨 — 관련 파일 넣어서 작성할 수도" → 사양서·일정표·회의록 등 여러 파일을 한꺼번에, 파일마다 분석해 합침)
  * 파일은 브라우저 안에서만 읽고(서버·외부 AI 로 보내지 않음), 찾은 내용을 항목별로 보여 준 뒤 고른 것만 넣는다.
  * 관리자 화면 전용 — 한국어만.
  */
 import { useState } from 'react';
 import { PROJECT_FILE_ACCEPT, readProjectFile } from '../../lib/counter/fileText';
-import { extractProject, type ProjectExtract } from '../../lib/mgmt/extract';
+import { extractProject, mergeExtracts, type ProjectExtract } from '../../lib/mgmt/extract';
 import { STAGE_LABEL, type Member, type MgmtEntry, type Milestone, type Risk } from '../../lib/mgmt/model';
 
 const STATUS_KO: Record<Milestone['status'], string> = { done: '완료', doing: '진행 중', planned: '예정', hold: '보류' };
@@ -29,19 +30,45 @@ export default function ProjectImport({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [fileName, setFileName] = useState('');
+  /** 읽은 파일 이름들 (자료 목록에 넣을 이름) */
+  const [names, setNames] = useState<string[]>([]);
+  const [readNote, setReadNote] = useState('');
   const [x, setX] = useState<ProjectExtract | null>(null);
   const [pick, setPick] = useState<Partial<Record<RowKey, boolean>>>({});
   const [msMode, setMsMode] = useState<'replace' | 'append'>('replace');
 
-  const read = async (f: File) => {
+  const read = async (files: File[]) => {
+    if (!files.length) return;
     setBusy(true);
     setError('');
     setX(null);
     try {
-      const { text, pages, readPages } = await readProjectFile(f);
-      const r = extractProject(text);
-      setFileName(f.name + (pages && readPages && readPages < pages ? ` (앞 ${readPages}쪽만 읽음)` : ''));
+      const results: ProjectExtract[] = [];
+      const ok: string[] = [];
+      const notes: string[] = [];
+      const fails: string[] = [];
+      for (const f of files) {
+        try {
+          const ft = await readProjectFile(f);
+          if (!ft.text.trim()) {
+            fails.push(`${f.name}: 글자 없음(그림·스캔본)`);
+            continue;
+          }
+          results.push(extractProject(ft.text));
+          ok.push(f.name);
+          if (ft.pages && ft.readPages && ft.readPages < ft.pages) notes.push(`${f.name} 앞 ${ft.readPages}쪽만 읽음`);
+        } catch (err) {
+          fails.push(`${f.name}: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+      if (fails.length) setError(`읽지 못한 파일 — ${fails.join(' / ')}`);
+      if (!results.length) {
+        setBusy(false);
+        return;
+      }
+      const r = results.length === 1 ? results[0] : mergeExtracts(results);
+      setNames(ok);
+      setReadNote(notes.join(', '));
       setX(r);
       // 지금 비어 있는 항목은 기본으로 넣기, 이미 값이 있으면 기본은 그대로 두기
       setPick({
@@ -60,7 +87,6 @@ export default function ProjectImport({
         link: true,
       });
       setMsMode(entry.milestones.length ? 'append' : 'replace');
-      if (!text.trim()) setError('파일에서 글자를 찾지 못했습니다. 그림으로만 된 PDF(스캔본)는 읽을 수 없습니다.');
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -109,11 +135,10 @@ export default function ProjectImport({
       p.risks = [...entry.risks, ...x.risks.filter((t) => !have.has(t)).map((text): Risk => ({ id: newId(), text, level: 'mid', status: 'open' }))];
       done.push(`이슈 ${x.risks.length}건`);
     }
-    if (pick.link && fileName) {
-      const label = '과제요약서';
-      const url = fileName.replace(/ \(앞 \d+쪽만 읽음\)$/, '');
-      if (!entry.links.some((l) => l.url === url)) p.links = [...entry.links, { label, url }];
-      done.push('자료 목록');
+    if (pick.link && names.length) {
+      const add = names.filter((n) => !entry.links.some((l) => l.url === n)).map((n) => ({ label: '관련 파일', url: n }));
+      if (add.length) p.links = [...entry.links, ...add];
+      done.push(`자료 목록 ${names.length}개`);
     }
     onApply(p, done.join(', '));
   };
@@ -143,8 +168,11 @@ export default function ProjectImport({
   return (
     <div className="admin-mgmt__card admin-import" data-testid="admin-import">
       <div className="admin-import__head">
-        <b>과제요약서로 채우기</b>
-        <span className="admin-mgmt__hint">PowerPoint(.pptx)·PDF·Word·Excel. 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다.</span>
+        <b>파일로 채우기</b>
+        <span className="admin-mgmt__hint">
+          과제요약서·사양서·일정표·회의록 등 관련 파일 여러 개를 한꺼번에 넣어도 됩니다 (PowerPoint .pptx·PDF·Word·Excel·CSV·TXT). 파일은 이 브라우저 안에서만 읽고 어디로도 보내지
+          않습니다.
+        </span>
         <button type="button" className="btn btn--secondary btn--sm" onClick={onClose} style={{ marginLeft: 'auto' }}>
           닫기
         </button>
@@ -154,12 +182,17 @@ export default function ProjectImport({
         onDragOver={(ev) => ev.preventDefault()}
         onDrop={(ev) => {
           ev.preventDefault();
-          const f = ev.dataTransfer.files[0];
-          if (f) void read(f);
+          void read([...ev.dataTransfer.files]);
         }}
       >
-        <input type="file" accept={PROJECT_FILE_ACCEPT} onChange={(ev) => ev.target.files?.[0] && void read(ev.target.files[0])} data-testid="admin-import-file" />
-        <span>{busy ? '읽는 중…' : fileName ? `읽은 파일: ${fileName} — 다른 파일을 놓거나 눌러서 바꾸기` : '여기에 과제요약서 파일을 끌어 놓거나 눌러서 고르세요'}</span>
+        <input type="file" accept={PROJECT_FILE_ACCEPT} multiple onChange={(ev) => void read([...(ev.target.files ?? [])])} data-testid="admin-import-file" />
+        <span>
+          {busy
+            ? '읽는 중…'
+            : names.length
+              ? `읽은 파일 ${names.length}개: ${names.join(', ')}${readNote ? ` (${readNote})` : ''} — 다른 파일을 놓거나 눌러서 다시 고르기`
+              : '여기에 관련 파일을 끌어 놓거나 눌러서 고르세요 (여러 개 가능)'}
+        </span>
       </label>
       {error && (
         <p className="admin-mgmt__error" role="alert">
@@ -171,7 +204,7 @@ export default function ProjectImport({
           <p className="admin-mgmt__hint" data-testid="admin-import-found">
             {found
               ? `찾은 내용 ${found}개 — 넣을 것만 고르세요. 이미 값이 있는 항목은 기본으로 그대로 둡니다.`
-              : '알아볼 수 있는 항목을 찾지 못했습니다. 과제명·개발 목표·추진 일정 같은 항목 이름이 있는 요약서인지 확인해 주세요.'}
+              : '알아볼 수 있는 항목을 찾지 못했습니다. 과제명·개발 목표·추진 일정 같은 항목 이름이나 날짜가 적힌 파일인지 확인해 주세요.'}
             {x.periodStart && ` 과제 기간 ${x.periodStart} ~ ${x.periodEnd}.`}
           </p>
           <table className="admin-import__tbl">
@@ -197,7 +230,7 @@ export default function ProjectImport({
                 value={x.risks.length ? x.risks.join(' / ') : undefined}
                 current={entry.risks.length ? `${entry.risks.length}건 (뒤에 더함)` : undefined}
               />
-              <Row k="link" label="자료 목록에 추가" value={fileName ? `과제요약서 — ${fileName}` : undefined} />
+              <Row k="link" label="자료 목록에 추가" value={names.length ? names.join(', ') : undefined} />
             </tbody>
           </table>
           {x.milestones.length > 0 && (
@@ -214,8 +247,8 @@ export default function ProjectImport({
                 </label>
               </legend>
               <p className="admin-mgmt__hint">
-                요약서의 예정 일정과 오늘 날짜로 상태를 판단했습니다: 목표 시기가 지난 단계 = 완료, 오늘이 걸친 단계 = 진행 중(경과 기간 비율), 나머지 = 예정. 넣은 뒤 실제와 다르면
-                고쳐 주세요.
+                파일에 적힌 예정 일정과 오늘 날짜로 상태를 판단했습니다: 목표 시기가 지난 단계 = 완료, 오늘이 걸친 단계 = 진행 중(경과 기간 비율), 나머지 = 예정. 넣은 뒤 실제와
+                다르면 고쳐 주세요.
                 {x.progress !== undefined && ` 개발 진행도 약 ${x.progress}% (마일스톤으로 자동 계산).`}
               </p>
               <table className="admin-mgmt__ms">
