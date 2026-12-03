@@ -111,3 +111,29 @@ test('담당·일정: 한 번 정하면 다시 묻지 않음 · 비밀번호 바
   await tid(page, 'admin-mgmt-item-sst').click();
   await expect(tid(page, 'admin-mgmt-summary')).toHaveValue('이어서 편집 확인');
 });
+
+test('담당·일정: 넓은 창 전체를 쓰고, 1~6 메뉴를 바꿔도 편집 영역 크기가 그대로', async ({ page }) => {
+  await page.setViewportSize({ width: 2000, height: 1240 });
+  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await page.goto('./#/admin');
+  await tid(page, 'admin-tab-mgmt').click();
+  await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-password2').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-open').click();
+  const box = async () => page.locator('.admin-mgmt__form').boundingBox();
+  const empty = (await box())!;
+  expect(empty.width).toBeGreaterThan(1500); // 창 폭(2000) - 목록(340) - 여백
+  await tid(page, 'admin-mgmt-item-sst').click();
+  const sizes = [];
+  for (const id of ['basic', 'people', 'schedule', 'risks', 'links', 'preview']) {
+    await tid(page, `admin-mgmt-sec-${id}`).click();
+    const b = (await box())!;
+    sizes.push([Math.round(b.x), Math.round(b.width), Math.round(b.height)]);
+  }
+  expect(new Set(sizes.map((s) => s.join()))).toHaveProperty('size', 1);
+  expect(sizes[0][1]).toBe(Math.round(empty.width));
+  // 화면 아래로 넘치지 않음 (페이지 스크롤 없음)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
+  await tid(page, 'admin-mgmt-sec-schedule').click();
+  await page.screenshot({ path: SHOT + 'admin-mgmt-wide.png' });
+});
