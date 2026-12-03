@@ -6,10 +6,10 @@
  *  - 저장소·사이트가 공개라 '사내 열람 비밀번호'로 암호화해 src/data/product-mgmt.enc.json 으로 올린다 (평문은 어디에도 저장하지 않음)
  * 관리자 화면은 운영 담당 전용 — 한국어만.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSourceData } from '../../data/load';
 import { COVERAGE_LABELS } from '../../lib/schema';
-import { MIN_PASSWORD_LEN, decryptJson, encryptJson } from '../../lib/mgmt/crypto';
+import { MIN_PASSWORD_LEN, encryptJson } from '../../lib/mgmt/crypto';
 import {
   CUSTOM_KIND,
   CUSTOM_KIND_LABEL,
@@ -31,6 +31,7 @@ import {
   type Milestone,
 } from '../../lib/mgmt/model';
 import { EntryView } from '../../components/mgmt/MgmtSection';
+import { forgetPassword, hasDraft, openWith, rememberPassword, rememberedPassword, saveDraft } from '../../lib/mgmt/local';
 import { eqLabel, todayIso } from '../../lib/labels';
 import '../../components/mgmt/mgmt.css';
 
@@ -73,7 +74,45 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
   const [dirty, setDirty] = useState(false);
   const [adding, setAdding] = useState<{ equipmentId: string; name: string; abbr: string; kind: CustomItem['kind'] } | null>(null);
 
-  if (exists === null) void loadEncFile().then((f) => setExists(!!f), () => setExists(false));
+  const [remember, setRemember] = useState(true);
+  const [remembered, setRemembered] = useState(() => !!rememberedPassword());
+  const [notice, setNotice] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [newPw2, setNewPw2] = useState('');
+  const [pwMsg, setPwMsg] = useState('');
+  const tried = useRef(false);
+
+  // 반영된 파일이 있는지 + 이 PC에 기억한 비밀번호가 있으면 묻지 않고 바로 열기 (2026-12-04)
+  useEffect(() => {
+    if (tried.current) return;
+    tried.current = true;
+    void (async () => {
+      const pub = await loadEncFile().catch(() => null);
+      const pw = rememberedPassword();
+      if (pw) {
+        try {
+          const r = await openWith(pw, pub);
+          setPassword(pw);
+          setFile(r.file);
+          setDirty(r.dirty);
+          if (r.newerElsewhere) setNotice('다른 곳에서 더 최근에 사이트에 반영한 내용이 있습니다. 지금 보이는 것은 이 PC에서 작성 중인 내용입니다 — 반영하면 그 내용을 덮어씁니다.');
+          setPhase('open');
+        } catch {
+          forgetPassword();
+          setRemembered(false);
+          setError('이 PC에 기억한 비밀번호로 열리지 않습니다(다른 곳에서 바꿨을 수 있음). 지금 열람 비밀번호를 넣어 주세요.');
+        }
+      }
+      setExists(!!pub || hasDraft());
+    })();
+  }, []);
+
+  // 작성 중인 내용은 이 PC에 암호화해 저장 — 다시 들어와도 이어서 (반영 전에도)
+  useEffect(() => {
+    if (phase !== 'open' || !file || !password) return;
+    const h = setTimeout(() => void saveDraft(file, password, dirty).catch(() => undefined), 600);
+    return () => clearTimeout(h);
+  }, [phase, file, password, dirty]);
 
   // 이름에 약어가 들어 있으면 또 붙이지 않음 ('DC-DC DC-DC 컨버터' 방지)
   const eqName = (id: string) => {
@@ -135,7 +174,7 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
           비밀번호를 아는 사람만 '사내 정보 열기'로 봅니다(고객 보기에서는 숨김). 개인 휴대폰 번호 같은 민감한 연락처는 넣지 마세요.
         </p>
         {exists === null ? (
-          <p>확인 중…</p>
+          <p>여는 중…</p>
         ) : (
           <form
             className="admin-mgmt__start"
@@ -145,14 +184,19 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
               setBusy(true);
               try {
                 if (exists) {
-                  const f = await loadEncFile();
-                  setFile(MgmtFileSchema.parse(await decryptJson(f!, password)));
+                  const r = await openWith(password, await loadEncFile().catch(() => null));
+                  setFile(r.file);
+                  setDirty(r.dirty);
                 } else {
                   if (password.length < MIN_PASSWORD_LEN) throw new Error(`열람 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`);
                   if (password !== password2) throw new Error('두 비밀번호가 다릅니다');
                   setFile(emptyMgmt());
                 }
                 setPassword2('');
+                if (remember) {
+                  rememberPassword(password);
+                  setRemembered(true);
+                }
                 setPhase('open');
               } catch (err) {
                 setError(err instanceof Error ? err.message : String(err));
@@ -160,7 +204,7 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
               setBusy(false);
             }}
           >
-            <p>{exists ? '등록된 정보가 있습니다. 사내 열람 비밀번호로 열어 편집합니다.' : `아직 등록된 정보가 없습니다. 사내 열람 비밀번호(${MIN_PASSWORD_LEN}자 이상)를 정해 새로 만듭니다 — 이 비밀번호를 담당자들에게 따로 알려 주세요.`}</p>
+            <p>{exists ? '등록된 정보가 있습니다. 사내 열람 비밀번호로 열어 편집합니다 — 한 번 넣고 이 PC에서 기억하면 다음부터는 바로 열립니다.' : `아직 등록된 정보가 없습니다. 사내 열람 비밀번호(${MIN_PASSWORD_LEN}자 이상)를 정해 새로 만듭니다 — 이 비밀번호를 담당자들에게 따로 알려 주세요.`}</p>
             <label>
               사내 열람 비밀번호 <input type="password" autoComplete="new-password" value={password} onChange={(ev) => setPassword(ev.target.value)} data-testid="admin-mgmt-password" />
             </label>
@@ -169,6 +213,9 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                 한 번 더 <input type="password" autoComplete="new-password" value={password2} onChange={(ev) => setPassword2(ev.target.value)} data-testid="admin-mgmt-password2" />
               </label>
             )}
+            <label className="admin-mgmt__remember">
+              <input type="checkbox" checked={remember} onChange={(ev) => setRemember(ev.target.checked)} data-testid="admin-mgmt-remember" /> 이 PC에서 기억 — 다음부터 묻지 않음 (여럿이 쓰는 PC에서는 끄세요)
+            </label>
             <button type="submit" className="btn btn--primary" disabled={!password || busy} data-testid="admin-mgmt-open">
               {exists ? '열기' : '새로 만들기'}
             </button>
@@ -768,36 +815,99 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
       </div>
 
       <div className="admin-mgmt__publish">
-        <p className="admin-feat__desc">'사이트에 반영'을 누르면 지금 열람 비밀번호로 암호화한 파일을 올립니다(배포 약 4분). 비밀번호를 바꾸려면 아래에 새 비밀번호를 넣으세요.</p>
-        <label>
-          새 열람 비밀번호 (선택, {MIN_PASSWORD_LEN}자 이상) <input type="password" autoComplete="new-password" value={password2} onChange={(ev) => setPassword2(ev.target.value)} />
-        </label>
+        {notice && (
+          <p className="admin-mgmt__error" role="status">
+            {notice}
+          </p>
+        )}
+        <p className="admin-feat__desc">
+          입력한 내용은 이 PC에 암호화해 자동 저장됩니다(다시 들어와도 이어서 편집). '사이트에 반영'을 누르면 열람 비밀번호로 암호화한 파일을 올립니다(배포 약 4분).
+        </p>
         <button
           type="button"
           className="btn btn--primary"
-          disabled={!dirty && !password2}
+          disabled={!dirty}
           data-testid="admin-mgmt-publish"
           onClick={async () => {
             setError('');
             try {
-              const pw = password2 || password;
-              const enc = await encryptJson(MgmtFileSchema.parse(file), pw);
-              if (password2) setPassword(password2);
-              setPassword2('');
+              const enc = await encryptJson(MgmtFileSchema.parse(file), password);
               setDirty(false);
+              setNotice('');
               onPublish({ 'product-mgmt.enc.json': JSON.stringify(enc, null, 2) + '\n' });
             } catch (err) {
               setError(err instanceof Error ? err.message : String(err));
             }
           }}
         >
-          사이트에 반영
+          {dirty ? '사이트에 반영' : '반영할 변경 없음'}
         </button>
         {error && (
           <p className="admin-mgmt__error" role="alert">
             {error}
           </p>
         )}
+
+        <details className="admin-mgmt__pw" data-testid="admin-mgmt-pw">
+          <summary>열람 비밀번호 바꾸기 · 이 PC 기억 {remembered ? '켜짐' : '꺼짐'}</summary>
+          <form
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              setPwMsg('');
+              if (newPw.length < MIN_PASSWORD_LEN) return setPwMsg(`새 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`);
+              if (newPw !== newPw2) return setPwMsg('두 비밀번호가 다릅니다');
+              setPassword(newPw);
+              if (remembered) rememberPassword(newPw);
+              setNewPw('');
+              setNewPw2('');
+              setDirty(true);
+              setPwMsg("바꿨습니다. '사이트에 반영'을 눌러야 사이트에 적용되고, 그 뒤 담당자들에게 새 비밀번호를 사내 채널로 알려 주세요.");
+            }}
+          >
+            <label>
+              새 열람 비밀번호 ({MIN_PASSWORD_LEN}자 이상) <input type="password" autoComplete="new-password" value={newPw} onChange={(ev) => setNewPw(ev.target.value)} data-testid="admin-mgmt-newpw" />
+            </label>
+            <label>
+              한 번 더 <input type="password" autoComplete="new-password" value={newPw2} onChange={(ev) => setNewPw2(ev.target.value)} data-testid="admin-mgmt-newpw2" />
+            </label>
+            <button type="submit" className="btn btn--secondary btn--sm" disabled={!newPw} data-testid="admin-mgmt-changepw">
+              비밀번호 바꾸기
+            </button>
+          </form>
+          {pwMsg && <p className="admin-feat__desc" role="status">{pwMsg}</p>}
+          <p className="admin-feat__desc">
+            {remembered ? (
+              <>
+                이 PC(브라우저)에 비밀번호가 기억되어 있어 관리자 화면과 사이트의 '사내 정보'가 묻지 않고 열립니다.{' '}
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => {
+                    forgetPassword();
+                    setRemembered(false);
+                  }}
+                  data-testid="admin-mgmt-forget"
+                >
+                  이 PC에서 잊기
+                </button>
+              </>
+            ) : (
+              <>
+                이 PC에 비밀번호를 기억하지 않습니다. 들어올 때마다 묻습니다.{' '}
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => {
+                    rememberPassword(password);
+                    setRemembered(true);
+                  }}
+                >
+                  이 PC에서 기억
+                </button>
+              </>
+            )}
+          </p>
+        </details>
       </div>
     </section>
   );

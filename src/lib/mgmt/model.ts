@@ -208,6 +208,16 @@ export const useMgmt = create<MgmtState>((set, get) => ({
     }
     const f = await loadEncFile().catch(() => null);
     set({ status: f ? 'locked' : 'none' });
+    // 이 PC에 열람 비밀번호를 기억해 두었으면 묻지 않고 열기 (관리자 화면 '이 PC에서 기억', 2026-12-04)
+    if (f) {
+      let pw: string | null = null;
+      try {
+        pw = localStorage.getItem('lse-mgmt-pw');
+      } catch {
+        /* 무시 */
+      }
+      if (pw && !(await get().unlock(pw))) set({ error: undefined });
+    }
   },
   unlock: async (password) => {
     const f = await loadEncFile().catch(() => null);

@@ -61,3 +61,48 @@ test('담당·일정: 상세 입력·신규 기기 추가·미리 보기', async
   await tid(page, 'admin-mgmt-publish').click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+
+test('담당·일정: 한 번 정하면 다시 묻지 않음 · 비밀번호 바꾸기 · 잊기', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await page.goto('./#/admin');
+  await tid(page, 'admin-tab-mgmt').click();
+  await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-password2').fill('viewing-pass-2026!');
+  await expect(tid(page, 'admin-mgmt-remember')).toBeChecked();
+  await tid(page, 'admin-mgmt-open').click();
+  await tid(page, 'admin-mgmt-item-sst').click();
+  await tid(page, 'admin-mgmt-summary').fill('이어서 편집 확인');
+  await page.waitForTimeout(1500); // 자동 저장(암호화)
+
+  // 다시 들어오면 비밀번호를 묻지 않고, 작성 중 내용이 그대로
+  await page.reload();
+  await tid(page, 'admin-tab-mgmt').click();
+  await expect(tid(page, 'admin-mgmt-password')).toHaveCount(0);
+  await tid(page, 'admin-mgmt-item-sst').click();
+  await expect(tid(page, 'admin-mgmt-summary')).toHaveValue('이어서 편집 확인');
+  expect(await page.evaluate(() => localStorage.getItem('lse-mgmt-draft'))).not.toContain('이어서');
+
+  // 비밀번호 바꾸기 (짧으면 거부)
+  await page.locator('[data-testid="admin-mgmt-pw"] summary').click();
+  await tid(page, 'admin-mgmt-newpw').fill('short');
+  await tid(page, 'admin-mgmt-newpw2').fill('short');
+  await tid(page, 'admin-mgmt-changepw').click();
+  await expect(tid(page, 'admin-mgmt-pw')).toContainText('12자 이상');
+  await tid(page, 'admin-mgmt-newpw').fill('new-viewing-pass-27');
+  await tid(page, 'admin-mgmt-newpw2').fill('new-viewing-pass-27');
+  await tid(page, 'admin-mgmt-changepw').click();
+  await expect(tid(page, 'admin-mgmt-pw')).toContainText('바꿨습니다');
+  expect(await page.evaluate(() => localStorage.getItem('lse-mgmt-pw'))).toBe('new-viewing-pass-27');
+
+  // 잊기 → 다시 들어오면 물음 (새 비밀번호로 열림)
+  await tid(page, 'admin-mgmt-forget').click();
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await tid(page, 'admin-tab-mgmt').click();
+  await tid(page, 'admin-mgmt-password').fill('new-viewing-pass-27');
+  await expect(tid(page, 'admin-mgmt-password2')).toHaveCount(0);
+  await tid(page, 'admin-mgmt-open').click();
+  await tid(page, 'admin-mgmt-item-sst').click();
+  await expect(tid(page, 'admin-mgmt-summary')).toHaveValue('이어서 편집 확인');
+});

@@ -1655,3 +1655,11 @@
   .admin-mgmt__grid { grid-template-columns: 1fr; }
   .admin-mgmt__msrow { grid-template-columns: 26px 1fr 1fr; }
 }
+
+/* 담당·일정 — 이 PC에서 기억 · 비밀번호 바꾸기 (2026-12-04) */
+.admin-mgmt__start label.admin-mgmt__remember { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
+.admin-mgmt__start .admin-mgmt__remember input { min-height: 0; width: 16px; height: 16px; }
+.admin-mgmt__pw { margin-top: 14px; border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px; max-width: 620px; }
+.admin-mgmt__pw summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+.admin-mgmt__pw form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.admin-mgmt__pw form label { flex: 1 1 200px; }
