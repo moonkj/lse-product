@@ -146,3 +146,72 @@ describe('여러 파일 합치기', () => {
     expect(r.members.map((m) => m.name)).toEqual(['김철수', '박민수']);
   });
 });
+
+describe('간트 차트(화살표 일정표) PDF 읽기 (2026-12-04 실제 마일스톤 PDF 점검)', () => {
+  const it2 = (page: number, x: number, y: number, s: string, size = 11, w = s.length * 6) => ({ page, x, y, w, size, s });
+  it('달 머리글 위의 표시를 그 달로 — 칸 끝(경계)의 표시는 그 달', async () => {
+    const { ganttMarkers } = await import('../../../src/lib/mgmt/extract');
+    const months = ['’26.09', '’26.10', '’26.11', '’26.12', '’27.01', '’27.02'];
+    const layout = [
+      it2(2, 100, 451, '구분'),
+      ...months.map((m, i) => it2(2, 230 + i * 93.6, 451, m, 11, 30)),
+      it2(2, 264, 480, '과제착수', 10, 40), // ’26.09 칸 오른쪽(경계 근처)
+      it2(2, 563, 480, '완료', 10, 20), // ’26.12 칸 끝
+      it2(2, 688, 477, 'G1과제 산출물', 9, 60), // 범례 — 제외
+    ];
+    const r = ganttMarkers(layout, '2026-09', NOW);
+    expect(r.milestones.map((m) => [m.label, m.date])).toEqual([
+      ['과제착수', '2026-09'],
+      ['완료', '2026-12'],
+    ]);
+    expect(r.yearGuessed).toBeUndefined();
+  });
+
+  it('달만 있는 머리글(1~12)은 문서 날짜로 연도 짐작 (11월 문서 → 다음 해)', async () => {
+    const { ganttMarkers } = await import('../../../src/lib/mgmt/extract');
+    const layout = [
+      ...Array.from({ length: 12 }, (_, i) => it2(2, 218 + i * 47, 451, String(i + 1), 11, i >= 9 ? 12 : 6)),
+      it2(2, 183, 480, '과제착수', 10, 40),
+      it2(2, 405, 480, '모듈', 10, 20),
+      it2(2, 425, 480, 'DV', 10, 14),
+      it2(2, 439, 480, '샘플', 10, 20),
+      it2(2, 708, 480, '시스템', 10, 30),
+      it2(2, 742, 480, 'DV', 10, 14),
+      it2(2, 756, 480, '완료', 10, 20),
+    ];
+    const r = ganttMarkers(layout, '2026-11', NOW);
+    expect(r.milestones.map((m) => [m.label, m.date])).toEqual([
+      ['과제착수', '2027-01'],
+      ['모듈DV샘플', '2027-05'],
+      ['시스템 DV완료', '2027-12'],
+    ]);
+    expect(r.yearGuessed).toBe(2027);
+  });
+
+  it('머리글 줄·표지 날짜는 마일스톤이 아님, 지연 문구는 이슈로', () => {
+    const r = extractProject(['2026년 09월 30일', '전력CTO)DC 신제품 개발 TF', '구분 ’26.09 ’26.10 ’26.11 ’26.12', 'Activity ’26.09 ’26.10 ’26.11', '개발인력 부재로 인한 지연발생'].join('\n'), NOW);
+    expect(r.milestones).toEqual([]);
+    expect(r.docDate).toBe('2026-09');
+    expect(r.team).toBe('전력CTO)DC 신제품 개발 TF');
+    expect(r.risks).toEqual(['개발인력 부재로 인한 지연발생']);
+    expect(r.health).toBe('at-risk');
+  });
+
+  it('두 과제(G1·G2) 합치기: 꼬리표로 구분, 목표 시기는 가장 늦은 것, 연도 바꾸기', async () => {
+    const { mergeExtracts, shiftGuessedYears } = await import('../../../src/lib/mgmt/extract');
+    const head = (y: string[]) => y.map((m, i) => it2(2, 230 + i * 93.6, 451, m, 11, 30));
+    const g1 = extractProject('34.5kV SST모듈설계 (G1)', NOW, { layout: [...head(['’26.09', '’26.10', '’26.11', '’26.12']), it2(2, 264, 480, '과제착수', 10, 40), it2(2, 563, 480, '완료', 10, 20)] });
+    const g2 = extractProject('2026년 11월 03일', NOW, {
+      fileName: 'G2_SST_Milestone.pdf',
+      layout: [...Array.from({ length: 12 }, (_, i) => it2(2, 218 + i * 47, 451, String(i + 1), 11, 6)), it2(2, 183, 480, '과제착수', 10, 40), it2(2, 732, 480, '완료', 10, 20)],
+    });
+    expect(g1.milestones.map((m) => m.label)).toEqual(['G1 과제착수', 'G1 완료']);
+    const m = mergeExtracts([g1, g2], NOW);
+    expect(m.milestones.map((x) => `${x.label} ${x.date}`)).toEqual(['G1 과제착수 2026-09', 'G1 완료 2026-12', 'G2 과제착수 2027-01', 'G2 완료 2027-12']);
+    expect(m.target).toBe('2027-12');
+    expect(m.periodStart).toBe('2026-09');
+    const back = shiftGuessedYears(m, -1, NOW);
+    expect(back.milestones.find((x) => x.label === 'G2 완료')?.date).toBe('2026-12');
+    expect(back.milestones.find((x) => x.label === 'G1 완료')?.date).toBe('2026-12'); // 연도가 적힌 G1 은 그대로
+  });
+});

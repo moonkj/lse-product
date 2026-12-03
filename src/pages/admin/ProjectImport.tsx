@@ -4,17 +4,17 @@
  * 파일은 브라우저 안에서만 읽고(서버·외부 AI 로 보내지 않음), 찾은 내용을 항목별로 보여 준 뒤 고른 것만 넣는다.
  * 관리자 화면 전용 — 한국어만.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PROJECT_FILE_ACCEPT, readProjectFile } from '../../lib/counter/fileText';
-import { extractProject, mergeExtracts, type ProjectExtract } from '../../lib/mgmt/extract';
-import { STAGE_LABEL, type Member, type MgmtEntry, type Milestone, type Risk } from '../../lib/mgmt/model';
+import { extractProject, mergeExtracts, shiftGuessedYears, type ProjectExtract } from '../../lib/mgmt/extract';
+import { HEALTH_LABEL, STAGE_LABEL, type Member, type MgmtEntry, type Milestone, type Risk } from '../../lib/mgmt/model';
 
 const STATUS_KO: Record<Milestone['status'], string> = { done: '완료', doing: '진행 중', planned: '예정', hold: '보류' };
 const newId = () => Math.random().toString(36).slice(2, 9);
 
 export type ImportPatch = Partial<MgmtEntry> & { name?: string };
 
-type RowKey = 'name' | 'stage' | 'target' | 'summary' | 'goals' | 'customers' | 'competitors' | 'team' | 'owner' | 'members' | 'milestones' | 'risks' | 'link';
+type RowKey = 'name' | 'stage' | 'health' | 'target' | 'summary' | 'goals' | 'customers' | 'competitors' | 'team' | 'owner' | 'members' | 'milestones' | 'risks' | 'link';
 
 export default function ProjectImport({
   entry,
@@ -33,7 +33,10 @@ export default function ProjectImport({
   /** 읽은 파일 이름들 (자료 목록에 넣을 이름) */
   const [names, setNames] = useState<string[]>([]);
   const [readNote, setReadNote] = useState('');
-  const [x, setX] = useState<ProjectExtract | null>(null);
+  const [base, setX] = useState<ProjectExtract | null>(null);
+  // 달만 있는 일정표(1~12)는 연도를 문서 날짜로 짐작 — 관리자가 바꿀 수 있게
+  const [yearDelta, setYearDelta] = useState(0);
+  const x = useMemo(() => (base ? shiftGuessedYears(base, yearDelta) : null), [base, yearDelta]);
   const [pick, setPick] = useState<Partial<Record<RowKey, boolean>>>({});
   const [msMode, setMsMode] = useState<'replace' | 'append'>('replace');
 
@@ -54,7 +57,7 @@ export default function ProjectImport({
             fails.push(`${f.name}: 글자 없음(그림·스캔본)`);
             continue;
           }
-          results.push(extractProject(ft.text));
+          results.push(extractProject(ft.text, undefined, { layout: ft.layout, fileName: f.name }));
           ok.push(f.name);
           if (ft.pages && ft.readPages && ft.readPages < ft.pages) notes.push(`${f.name} 앞 ${ft.readPages}쪽만 읽음`);
         } catch (err) {
@@ -70,10 +73,12 @@ export default function ProjectImport({
       setNames(ok);
       setReadNote(notes.join(', '));
       setX(r);
+      setYearDelta(0);
       // 지금 비어 있는 항목은 기본으로 넣기, 이미 값이 있으면 기본은 그대로 두기
       setPick({
         name: !!customName && !!r.name && r.name !== customName,
         stage: !!r.stage && !entry.stage,
+        health: !!r.health && !entry.health,
         target: !!r.target && !entry.target,
         summary: !!r.summary && !entry.summary,
         goals: !!r.goals && !entry.goals,
@@ -99,6 +104,7 @@ export default function ProjectImport({
     const done: string[] = [];
     if (pick.name && x.name) ((p.name = x.name), done.push('과제명'));
     if (pick.stage && x.stage) ((p.stage = x.stage), done.push('제품 단계'));
+    if (pick.health && x.health) ((p.health = x.health), done.push('진행 상태'));
     if (pick.target && x.target) ((p.target = x.target), done.push('목표 시기'));
     if (pick.summary && x.summary) ((p.summary = x.summary), done.push('개요'));
     if (pick.goals && x.goals) ((p.goals = x.goals), done.push('개발 목표'));
@@ -206,11 +212,13 @@ export default function ProjectImport({
               ? `찾은 내용 ${found}개 — 넣을 것만 고르세요. 이미 값이 있는 항목은 기본으로 그대로 둡니다.`
               : '알아볼 수 있는 항목을 찾지 못했습니다. 과제명·개발 목표·추진 일정 같은 항목 이름이나 날짜가 적힌 파일인지 확인해 주세요.'}
             {x.periodStart && ` 과제 기간 ${x.periodStart} ~ ${x.periodEnd}.`}
+            {x.docDate && ` 문서 작성 ${x.docDate}.`}
           </p>
           <table className="admin-import__tbl">
             <tbody>
               {customName !== undefined && <Row k="name" label="과제명 (이름)" value={x.name} current={customName} />}
               <Row k="stage" label="제품 단계" value={x.stage && `${STAGE_LABEL[x.stage]} (일정으로 판단)`} current={entry.stage && STAGE_LABEL[entry.stage]} />
+              <Row k="health" label="진행 상태" value={x.health && `${HEALTH_LABEL[x.health]} (파일에 지연 문구가 있음)`} current={entry.health && HEALTH_LABEL[entry.health]} />
               <Row k="target" label="목표 시기" value={x.target} current={entry.target} />
               <Row k="summary" label="개요" value={x.summary} current={entry.summary} />
               <Row k="goals" label="개발 목표·사양" value={x.goals} current={entry.goals} />
@@ -249,8 +257,22 @@ export default function ProjectImport({
               <p className="admin-mgmt__hint">
                 파일에 적힌 예정 일정과 오늘 날짜로 상태를 판단했습니다: 목표 시기가 지난 단계 = 완료, 오늘이 걸친 단계 = 진행 중(경과 기간 비율), 나머지 = 예정. 넣은 뒤 실제와
                 다르면 고쳐 주세요.
-                {x.progress !== undefined && ` 개발 진행도 약 ${x.progress}% (마일스톤으로 자동 계산).`}
+                {x.progress !== undefined && ` 개발 진행도 약 ${x.progress}% (마일스톤으로 자동 계산).`} 간트 차트(화살표 일정표)는 위쪽 표시(과제착수·DV샘플·완료 등)를 그 아래 달
+                칸으로 읽었습니다.
               </p>
+              {x.yearGuessed !== undefined && (
+                <p className="admin-mgmt__hint" data-testid="admin-import-year">
+                  일정표에 달(1~12)만 있어 연도를{' '}
+                  <select value={yearDelta} onChange={(ev) => setYearDelta(Number(ev.target.value))} aria-label="일정표 연도">
+                    {[-2, -1, 0, 1, 2].map((d) => (
+                      <option key={d} value={d}>
+                        {x.yearGuessed! - yearDelta + d}년
+                      </option>
+                    ))}
+                  </select>
+                  으로 보았습니다{x.docDate ? ` (문서 작성 ${x.docDate} 기준)` : ''}. 다르면 바꾸세요.
+                </p>
+              )}
               <table className="admin-mgmt__ms">
                 <thead>
                   <tr>

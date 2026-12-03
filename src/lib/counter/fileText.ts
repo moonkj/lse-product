@@ -18,6 +18,18 @@ export interface FileText {
   text: string;
   pages?: number;
   readPages?: number;
+  /** PDF 글자 조각의 위치 (과제 일정표·간트 차트 읽기용, 2026-12-04) */
+  layout?: PdfItem[];
+}
+
+/** PDF 글자 조각 — x·y 는 쪽 왼쪽 아래 기준, w 는 폭, size 는 글자 크기 */
+export interface PdfItem {
+  page: number;
+  x: number;
+  y: number;
+  w: number;
+  size: number;
+  s: string;
 }
 
 export async function readSpecFile(file: File): Promise<FileText> {
@@ -144,18 +156,20 @@ async function pdfText(buf: ArrayBuffer): Promise<FileText> {
 
 async function pdfDocText(doc: Awaited<ReturnType<PdfLib['getDocument']>['promise']>): Promise<FileText> {
   const lines: string[] = [];
+  const layout: PdfItem[] = [];
   const readPages = Math.min(doc.numPages, 40);
   for (let i = 1; i <= readPages; i++) {
     const page = await doc.getPage(i);
     const content = await page.getTextContent();
     // 같은 높이(y)의 글자를 한 줄로 — 표의 한 행이 한 줄이 되게
     const rows = new Map<number, { x: number; s: string }[]>();
-    for (const it of content.items as { str?: string; transform?: number[] }[]) {
+    for (const it of content.items as { str?: string; transform?: number[]; width?: number }[]) {
       if (!it.str?.trim() || !it.transform) continue;
       const y = Math.round(it.transform[5] / 3) * 3;
       const r = rows.get(y) ?? [];
       r.push({ x: it.transform[4], s: it.str });
       rows.set(y, r);
+      layout.push({ page: i, x: it.transform[4], y: it.transform[5], w: it.width ?? 0, size: Math.hypot(it.transform[0], it.transform[1]), s: it.str });
     }
     for (const y of [...rows.keys()].sort((a, b) => b - a))
       lines.push(
@@ -168,7 +182,38 @@ async function pdfDocText(doc: Awaited<ReturnType<PdfLib['getDocument']>['promis
           .trim(),
       );
   }
-  return { text: lines.filter(Boolean).join('\n'), pages: doc.numPages, readPages };
+  return { text: lines.filter(Boolean).join('\n'), pages: doc.numPages, readPages, layout };
+}
+
+/**
+ * 위치로 한 줄 잇기 — 붙어 있으면 그대로('모듈'+'DV'+'샘플'), 조금 떨어지면 빈칸, 멀리 떨어진 칸(표의 다른 칸)은 ' | ' (2026-12-04)
+ */
+export function joinRow(items: { x: number; w: number; s: string }[]): string {
+  let out = '';
+  let end = Number.NaN;
+  for (const it of [...items].sort((a, b) => a.x - b.x)) {
+    const gap = it.x - end;
+    if (out) out += Number.isNaN(gap) ? ' ' : gap > 14 ? ' | ' : gap > 1.5 ? ' ' : '';
+    out += it.s;
+    end = it.w ? it.x + it.w : Number.NaN;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** PDF 위치 정보로 줄 다시 만들기 (과제 파일 읽기용) */
+export function layoutLines(layout: PdfItem[]): string {
+  const lines: string[] = [];
+  const pages = [...new Set(layout.map((i) => i.page))].sort((a, b) => a - b);
+  for (const p of pages) {
+    const rows = new Map<number, PdfItem[]>();
+    for (const it of layout) {
+      if (it.page !== p) continue;
+      const y = Math.round(it.y / 3) * 3;
+      rows.set(y, [...(rows.get(y) ?? []), it]);
+    }
+    for (const y of [...rows.keys()].sort((a, b) => b - a)) lines.push(joinRow(rows.get(y)!));
+  }
+  return lines.filter(Boolean).join('\n');
 }
 
 // ───────── 과제요약서 (2026-12-04 사용자: 과제요약서 ppt·pdf 를 넣으면 과제 내용 자동 입력) ─────────
@@ -204,5 +249,7 @@ export async function readProjectFile(file: File): Promise<FileText> {
     return { text: await pptxText(await file.arrayBuffer()) };
   }
   if (e === 'ppt') throw new Error('예전 PowerPoint(.ppt)는 읽지 못합니다 — .pptx 나 PDF 로 저장해 넣어 주세요');
-  return readSpecFile(file);
+  const r = await readSpecFile(file);
+  // PDF 는 위치로 줄을 다시 만든다 (표 칸 구분 ' | ', 붙은 글자는 붙여서)
+  return r.layout?.length ? { ...r, text: layoutLines(r.layout) } : r;
 }

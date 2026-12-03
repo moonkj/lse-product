@@ -5,7 +5,8 @@
  *  - 예정 일정의 날짜와 오늘을 비교해 마일스톤 상태·진행률을 추정 (지난 단계 = 완료, 오늘이 걸친 단계 = 진행 중·경과 비율, 나머지 = 예정)
  *  - 결과는 바로 넣지 않고 관리자가 확인·선택해서 넣는다
  */
-import type { Member, Milestone, Stage } from './model';
+import type { PdfItem } from '../counter/fileText';
+import type { Health, Member, Milestone, Stage } from './model';
 
 export interface ExtractedMilestone {
   label: string;
@@ -14,6 +15,8 @@ export interface ExtractedMilestone {
   status: Milestone['status'];
   progress?: number;
   note?: string;
+  /** 일정표에 달만 있어(1~12) 연도를 문서 날짜로 짐작한 것 */
+  yearGuessed?: boolean;
 }
 
 export interface ProjectExtract {
@@ -37,6 +40,18 @@ export interface ProjectExtract {
   progress?: number;
   /** 읽은 줄 수 (분석 범위 안내) */
   lines: number;
+  /** 진행 상태 (지연 문구가 있으면 '주의') */
+  health?: Health;
+  /** 문서 작성일 (표지 날짜, YYYY-MM) */
+  docDate?: string;
+  /** 달만 있는 일정표의 연도를 이 해로 짐작함 */
+  yearGuessed?: number;
+}
+
+export interface ExtractOptions {
+  /** PDF 글자 위치 — 간트 차트(화살표 일정표)의 달 칸 읽기 */
+  layout?: PdfItem[];
+  fileName?: string;
 }
 
 type Field = 'name' | 'summary' | 'goals' | 'customers' | 'competitors' | 'team' | 'owner' | 'members' | 'period' | 'target' | 'risks' | 'schedule';
@@ -77,7 +92,8 @@ export function findDates(line: string): DateHit[] {
   };
   for (const m of line.matchAll(/(20\d{2})\s*년?\s*([1-4])\s*(?:Q|분기)/gi)) push(m.index!, m[0].length, +m[1], +m[2] * 3);
   for (const m of line.matchAll(/(20\d{2})\s*년?\s*(상|하)\s*반기/g)) push(m.index!, m[0].length, +m[1], m[2] === '상' ? 6 : 12);
-  for (const m of line.matchAll(/(20\d{2})\s*(?:[.\-/]|년\s*)\s*(\d{1,2})(?:\s*월)?(?:\s*[.\-/]\s*\d{1,2}\.?(?:\s*일)?)?(?!\d)/g)) push(m.index!, m[0].length, +m[1], +m[2]);
+  for (const m of line.matchAll(/(20\d{2})\s*(?:[.\-/]|년\s*)\s*(\d{1,2})(?:\s*월)?(?:\s*[.\-/]\s*\d{1,2}\.?(?:\s*일)?|\s+\d{1,2}\s*일)?(?!\d)/g))
+    push(m.index!, m[0].length, +m[1], +m[2]);
   for (const m of line.matchAll(/[’']\s*(\d{2})\s*[.\-/]\s*(\d{1,2})(?!\d)/g)) push(m.index!, m[0].length, 2000 + +m[1], +m[2]);
   for (const m of line.matchAll(/[’'](\d{2})\s*([1-4])\s*Q/gi)) push(m.index!, m[0].length, 2000 + +m[1], +m[2] * 3);
   for (const m of line.matchAll(/(?<!\d)(\d{2})\s*년\s*(\d{1,2})\s*월/g)) push(m.index!, m[0].length, 2000 + +m[1], +m[2]);
@@ -149,7 +165,7 @@ function parseMembers(lines: string[]): Member[] {
   return out.filter((m) => !seen.has(m.name) && seen.add(m.name)).slice(0, 15);
 }
 
-export function extractProject(text: string, now = new Date()): ProjectExtract {
+export function extractProject(text: string, now = new Date(), opts: ExtractOptions = {}): ProjectExtract {
   const raw = text
     .split(/\r?\n/)
     .map((l) => l.replace(/\s+/g, ' ').trim())
@@ -217,6 +233,8 @@ export function extractProject(text: string, now = new Date()): ProjectExtract {
   for (const [idx, l] of raw.entries()) {
     const hits = findDates(l);
     if (!hits.length || prose.has(idx)) continue;
+    // 달 머리글 줄(구분 ’26.09 ’26.10 …)은 일정 항목이 아님
+    if (hits.length >= 3) continue;
     const lab = labelOf(l);
     if (lab?.f === 'period') {
       out.periodStart ??= hits[0].v;
@@ -231,6 +249,8 @@ export function extractProject(text: string, now = new Date()): ProjectExtract {
     const parts = stripDates(lab?.f === 'schedule' ? lab.rest : l, hits);
     const label = parts[0];
     if (!label || label.length > 40 || SKIP_LABEL.test(label) || labelOf(label)?.f === 'period') continue;
+    // '30 일' 같은 날짜 찌꺼기·숫자만 있는 이름은 제외
+    if (!/[가-힣a-z]{2,}/i.test(label.replace(/[년월일]/g, ' ').replace(/\s+/g, ''))) continue;
     if (seen.has(label)) continue;
     seen.add(label);
     const start = hits.length >= 2 ? hits[0].v : undefined;
@@ -245,10 +265,161 @@ export function extractProject(text: string, now = new Date()): ProjectExtract {
     const start = mo === 12 ? ym(y + 1, 1) : ym(y, mo + 1);
     return start <= m.date ? { ...m, ...estimate(start, m.date, now) } : m;
   });
+
+  // ── 표지·전체 글에서: 작성일, 담당 조직, 지연 문구 ──
+  for (const l of raw.slice(0, 40)) {
+    const d = /^(20\d{2})\s*[년.\-/]\s*(\d{1,2})\s*[월.\-/]\s*(\d{1,2})\s*일?\.?$/.exec(l);
+    if (d && valid(+d[1], +d[2])) {
+      out.docDate = ym(+d[1], +d[2]);
+      break;
+    }
+  }
+  if (!out.team) out.team = raw.slice(0, 30).find((l) => l.length <= 30 && !labelOf(l) && /(TF|팀|파트|그룹|연구소|센터|사업부|연구실)$/.test(l) && !/[|•]/.test(l));
+  for (const l of raw)
+    for (const seg of l.split(' | ')) {
+      const t = clean(seg.replace(/^\*+/, ''));
+      if (t.length >= 8 && t.length <= 140 && /(지연|부재|삭감|차질|미확보|확보\s*문제|불가|중단)/.test(t) && !out.risks.includes(t)) out.risks.push(t);
+    }
+  out.risks = out.risks.slice(0, 8);
+  if (out.risks.some((r) => /지연|차질|중단/.test(r))) out.health = 'at-risk';
+
+  // ── PDF 위치 정보: 제목(가장 큰 글자), 간트 차트 표시(과제착수·DV샘플·완료 …) ──
+  if (opts.layout?.length) {
+    out.name ??= titleOf(opts.layout);
+    const g = ganttMarkers(opts.layout, out.docDate, now);
+    if (g.milestones.length) {
+      const tag = projectTag(`${out.name ?? ''} ${raw.slice(0, 10).join(' ')}`, opts.fileName);
+      out.milestones = [...g.milestones.map((m) => ({ ...m, label: tag && !m.label.startsWith(tag) ? `${tag} ${m.label}` : m.label })), ...out.milestones]
+        .filter((m, i, arr) => arr.findIndex((x) => x.label === m.label) === i)
+        .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+      out.periodStart ??= g.milestones[0].date;
+      out.periodEnd ??= g.milestones[g.milestones.length - 1].date;
+      if (g.yearGuessed) out.yearGuessed = g.yearGuessed;
+    }
+  }
   return finalize(out, now);
 }
 
+/** 과제 구분 꼬리표 — 제목의 (G1)·(G2) 나 파일 이름 앞 'G1_' (여러 파일을 합칠 때 같은 이름 단계가 섞이지 않게) */
+function projectTag(name?: string, fileName?: string): string | undefined {
+  return /\(([A-Z]{1,3}\d{1,2})\)/.exec(name ?? '')?.[1] ?? /^([A-Z]{1,3}\d{1,2})[_\-\s]/.exec(fileName ?? '')?.[1];
+}
+
+/** 위치 조각을 한 구절로 (붙어 있으면 붙이고, 조금 떨어지면 빈칸) */
+function phrases(items: PdfItem[], maxGap = 6): { s: string; x0: number; x1: number; y: number }[] {
+  const out: { s: string; x0: number; x1: number; y: number }[] = [];
+  const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
+  for (const it of sorted) {
+    const last = out[out.length - 1];
+    if (last && Math.abs(last.y - it.y) <= 2 && it.x - last.x1 <= maxGap) {
+      last.s += it.x - last.x1 > 1.5 ? ` ${it.s}` : it.s;
+      last.x1 = it.x + it.w;
+    } else out.push({ s: it.s, x0: it.x, x1: it.x + it.w, y: it.y });
+  }
+  return out.map((p) => ({ ...p, s: p.s.replace(/\s+/g, ' ').trim() })).filter((p) => p.s);
+}
+
+/** 첫 쪽에서 가장 큰 글자들 = 제목 (예: '34.5kV 5MVA급 SST개발 (G2)') */
+function titleOf(layout: PdfItem[]): string | undefined {
+  const first = layout.filter((i) => i.page === 1 && i.s.trim());
+  if (!first.length) return undefined;
+  const sizes = first.map((i) => i.size).sort((a, b) => a - b);
+  const median = sizes[Math.floor(sizes.length / 2)];
+  const max = sizes[sizes.length - 1];
+  if (max < median * 1.3) return undefined;
+  const t = phrases(
+    first.filter((i) => i.size >= max * 0.9),
+    20,
+  )
+    .map((p) => p.s)
+    .join(' ')
+    .trim();
+  return t.length >= 3 && t.length <= 80 ? t : undefined;
+}
+
+const MARKER_SKIP = /산출물|개발\s*일정|상세\s*일정|milestone|^[■*※•]|^구분$|진행\s*중|계획\s*대비|지연|현재|today|기준|concept verification/i;
+
+/**
+ * 간트 차트 읽기 — 달 머리글(’26.09 ’26.10 … 또는 1 2 … 12)의 칸 위치를 재고, 머리글 바로 위의 큰 표시(과제착수·모듈DV샘플·완료 …)를
+ * 그 위치의 달로 바꾼다. 표시는 보통 달 칸의 끝(경계)에 있어 칸 가운데에서 0.4칸 넘게 오른쪽이면 그 달로 본다.
+ */
+export function ganttMarkers(layout: PdfItem[], docDate: string | undefined, now: Date): { milestones: ExtractedMilestone[]; yearGuessed?: number } {
+  const found = new Map<string, ExtractedMilestone & { x: number }>();
+  let yearGuessed: number | undefined;
+  const pages = [...new Set(layout.map((i) => i.page))];
+  for (const p of pages) {
+    const items = layout.filter((i) => i.page === p);
+    const rows = new Map<number, PdfItem[]>();
+    for (const it of items) rows.set(Math.round(it.y / 2) * 2, [...(rows.get(Math.round(it.y / 2) * 2) ?? []), it]);
+    for (const [y, row] of rows) {
+      const cols: { c: number; ym?: string; m?: number }[] = [];
+      for (const it of [...row].sort((a, b) => a.x - b.x)) {
+        const t = it.s.trim();
+        const a = /^[’'](\d{2})\.(\d{1,2})$/.exec(t);
+        const n = /^(\d{1,2})월?$/.exec(t);
+        if (a && valid(2000 + +a[1], +a[2])) cols.push({ c: it.x + it.w / 2, ym: ym(2000 + +a[1], +a[2]) });
+        else if (n && +n[1] >= 1 && +n[1] <= 12) cols.push({ c: it.x + it.w / 2, m: +n[1] });
+      }
+      if (cols.length < 4) continue;
+      // 숫자 달은 1씩 늘어나는 연속이어야 머리글
+      if (cols.some((c) => c.m !== undefined) && !cols.every((c, i) => i === 0 || c.m === (cols[i - 1].m! % 12) + 1)) continue;
+      let base = now.getFullYear();
+      if (cols[0].m !== undefined) {
+        if (docDate) {
+          const [dy, dm] = docDate.split('-').map(Number);
+          base = dm >= 7 && cols[0].m <= 3 ? dy + 1 : dy;
+        }
+        yearGuessed = base;
+      }
+      let yr = base;
+      const vals = cols.map((c, i) => {
+        if (c.ym) return c.ym;
+        if (i > 0 && c.m! < cols[i - 1].m!) yr++;
+        return ym(yr, c.m!);
+      });
+      const first = cols[0].c;
+      const w = (cols[cols.length - 1].c - first) / (cols.length - 1);
+      const size = Math.max(...row.map((i) => i.size));
+      const above = items.filter((i) => i.y > y + 6 && i.y < y + 45 && i.size <= size * 1.3);
+      for (const ph of phrases(above)) {
+        if (ph.s.length < 2 || ph.s.length > 24 || MARKER_SKIP.test(ph.s)) continue;
+        const c = (ph.x0 + ph.x1) / 2;
+        if (c < first - w || c > first + w * cols.length) continue;
+        const idx = Math.max(0, Math.min(cols.length - 1, Math.floor((c - first) / w + 0.4)));
+        const date = vals[idx];
+        const key = `${ph.s}|${date}`;
+        if (!found.has(key)) found.set(key, { label: ph.s, date, x: c, ...estimate(undefined, date, now), ...(cols[0].m !== undefined ? { yearGuessed: true } : {}) });
+      }
+    }
+  }
+  const milestones = [...found.values()].sort((a, b) => a.date!.localeCompare(b.date!) || a.x - b.x).map(({ x: _x, ...m }) => m);
+  return { milestones, ...(yearGuessed && milestones.some((m) => m.yearGuessed) ? { yearGuessed } : {}) };
+}
+
+/** 짐작한 연도 바꾸기 — 달만 있던 일정표의 단계 날짜를 delta 년만큼 옮기고 상태를 다시 판단 */
+export function shiftGuessedYears(x: ProjectExtract, delta: number, now = new Date()): ProjectExtract {
+  if (!delta) return x;
+  const sh = (v?: string) => (v ? ym(+v.slice(0, 4) + delta, +v.slice(5, 7)) : v);
+  const milestones = x.milestones
+    .map((m) => (m.yearGuessed ? { ...m, start: sh(m.start), date: sh(m.date), ...estimate(sh(m.start), sh(m.date), now) } : m))
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+  return finalize({ ...x, milestones, yearGuessed: x.yearGuessed ? x.yearGuessed + delta : undefined, target: undefined, stage: undefined, progress: undefined }, now);
+}
+
 function finalize(out: ProjectExtract, now: Date): ProjectExtract {
+  // 시작 시기가 없는 단계는 앞 단계 다음 달부터 진행한 것으로 보고 상태·진행률 판단 (시작 칸은 비워 둠)
+  out.milestones = out.milestones.map((m, i, arr) => {
+    const prev = arr[i - 1]?.date;
+    if (m.start || !m.date || !prev || prev >= m.date) return m;
+    const [y, mo] = prev.split('-').map(Number);
+    return { ...m, ...estimate(mo === 12 ? ym(y + 1, 1) : ym(y, mo + 1), m.date, now) };
+  });
+  // 이슈 문장 앞에 붙은 단계 이름 떼기 ('과제착수 개발비 삭감 …' → '개발비 삭감 …')
+  const names = out.milestones.map((m) => m.label.replace(/^[A-Z]{1,3}\d{1,2}\s+/, ''));
+  out.risks = out.risks.map((r) => {
+    const n = names.find((x) => r.startsWith(`${x} `));
+    return n ? r.slice(n.length + 1) : r;
+  });
   if (!out.target) {
     const launch = out.milestones.filter((m) => /출시|양산|런칭|상용화|SOP|판매/i.test(m.label)).pop();
     out.target = launch?.date ?? out.periodEnd;
@@ -277,8 +448,7 @@ function finalize(out: ProjectExtract, now: Date): ProjectExtract {
 export function mergeExtracts(list: ProjectExtract[], now = new Date()): ProjectExtract {
   const out: ProjectExtract = { members: [], milestones: [], risks: [], lines: 0 };
   const firstOf = <K extends keyof ProjectExtract>(k: K) => list.find((x) => x[k] !== undefined && x[k] !== '')?.[k];
-  for (const k of ['name', 'summary', 'goals', 'customers', 'competitors', 'team', 'owner', 'periodStart', 'periodEnd', 'target'] as const)
-    (out as unknown as Record<string, unknown>)[k] = firstOf(k);
+  for (const k of ['name', 'summary', 'goals', 'customers', 'competitors', 'team', 'owner', 'target'] as const) (out as unknown as Record<string, unknown>)[k] = firstOf(k);
   const people = new Set<string>();
   const risks = new Set<string>();
   const ms = new Map<string, ExtractedMilestone>();
@@ -296,6 +466,15 @@ export function mergeExtracts(list: ProjectExtract[], now = new Date()): Project
     .map((m) => ({ ...m, ...estimate(m.start, m.date, now) }))
     .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
     .slice(0, 20);
-  out.target = firstOf('target');
+  // 과제 기간은 모든 파일을 아우르게 (G1 시작 ~ G2 끝)
+  const starts = list.map((x) => x.periodStart).filter(Boolean) as string[];
+  const ends = list.map((x) => x.periodEnd).filter(Boolean) as string[];
+  out.periodStart = starts.sort()[0];
+  out.periodEnd = ends.sort().pop();
+  // 목표 시기 = 가장 늦은 것 (G1 완료 → G2 시스템 DV완료)
+  out.target = (list.map((x) => x.target).filter(Boolean) as string[]).sort().pop();
+  if (list.some((x) => x.health === 'at-risk')) out.health = 'at-risk';
+  out.yearGuessed = firstOf('yearGuessed');
+  out.docDate = list.find((x) => x.yearGuessed)?.docDate ?? firstOf('docDate');
   return finalize(out, now);
 }
