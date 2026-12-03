@@ -170,3 +170,39 @@ async function pdfDocText(doc: Awaited<ReturnType<PdfLib['getDocument']>['promis
   }
   return { text: lines.filter(Boolean).join('\n'), pages: doc.numPages, readPages };
 }
+
+// ───────── 과제요약서 (2026-12-04 사용자: 과제요약서 ppt·pdf 를 넣으면 과제 내용 자동 입력) ─────────
+export const PROJECT_FILE_ACCEPT = '.pptx,.pdf,.docx,.xlsx,.txt,.md';
+
+/** PowerPoint(.pptx) → 슬라이드 순서대로, 문단 한 줄, 표 한 행 = 한 줄 */
+export async function pptxText(buf: ArrayBuffer): Promise<string> {
+  const files = await unzip(buf, (n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
+  const num = (n: string) => Number(/slide(\d+)\.xml$/.exec(n)?.[1] ?? 0);
+  const lines: string[] = [];
+  const para = (xml: string) => unxml([...xml.matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map((m) => m[1]).join('')).replace(/\s+/g, ' ').trim();
+  for (const name of [...files.keys()].sort((a, b) => num(a) - num(b))) {
+    const xml = files.get(name)!;
+    // 표 행은 칸을 ' | ' 로 이어 한 줄로, 나머지는 문단마다 한 줄
+    const noTables = xml.replace(/<a:tr[\s>][\s\S]*?<\/a:tr>/g, (tr) => {
+      const cells = [...tr.matchAll(/<a:tc[\s>][\s\S]*?<\/a:tc>/g)].map((c) => [...c[0].matchAll(/<a:p[\s>][\s\S]*?<\/a:p>/g)].map((p) => para(p[0])).filter(Boolean).join(' '));
+      const line = cells.filter(Boolean).join(' | ');
+      return line ? `<a:p><a:t>${line.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</a:t></a:p>` : '';
+    });
+    for (const p of noTables.matchAll(/<a:p[\s>][\s\S]*?<\/a:p>/g)) {
+      const s = para(p[0]);
+      if (s) lines.push(s);
+    }
+  }
+  return lines.join('\n');
+}
+
+/** 과제요약서 파일 → 글자 (브라우저 안에서만 — 서버로 보내지 않음) */
+export async function readProjectFile(file: File): Promise<FileText> {
+  const e = ext(file.name);
+  if (e === 'pptx') {
+    if (file.size > MAX_FILE_BYTES) throw new Error('파일이 너무 큽니다 (120MB 이하)');
+    return { text: await pptxText(await file.arrayBuffer()) };
+  }
+  if (e === 'ppt') throw new Error('예전 PowerPoint(.ppt)는 읽지 못합니다 — .pptx 나 PDF 로 저장해 넣어 주세요');
+  return readSpecFile(file);
+}

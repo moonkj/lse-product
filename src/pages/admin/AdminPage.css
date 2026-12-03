@@ -1702,3 +1702,18 @@
   .admin-feat.admin-mgmt { overflow-y: auto; }
   .admin-mgmt > .admin-mgmt__grid { flex: none; grid-template-columns: 1fr; }
 }
+
+/* 과제요약서로 채우기 (2026-12-04) */
+.admin-import__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-import__drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 90px; padding: 14px; border: 2px dashed var(--color-border); border-radius: 10px; background: var(--color-surface-2); cursor: pointer; font-size: 13px; text-align: center; }
+.admin-import__drop:hover { border-color: var(--color-brand); }
+.admin-import__drop input { font-size: 12px; }
+.admin-import__tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-import__tbl td, .admin-import__tbl th { padding: 6px 8px; border-bottom: 1px solid var(--color-surface-2); vertical-align: top; text-align: left; }
+.admin-import__tbl th { width: 150px; white-space: nowrap; color: var(--color-text-muted); font-weight: 600; }
+.admin-import__tbl td:first-child { width: 24px; }
+.admin-import__val { white-space: pre-line; }
+.admin-import__cur { width: 260px; color: var(--color-text-muted); font-size: 12px; }
+.admin-import__ms { border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px; }
+.admin-import__ms legend label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: var(--color-text); }
+.admin-import__done { padding: 6px 10px; border-radius: 6px; background: color-mix(in srgb, var(--color-brand) 8%, transparent); color: var(--color-text); margin-bottom: 8px; }

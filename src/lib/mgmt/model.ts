@@ -61,7 +61,7 @@ const StageSchema = z.preprocess((v) => (typeof v === 'string' && v in OLD_STAGE
 /** 진행 상태 (신호등) */
 export const HEALTH = ['on-track', 'at-risk', 'off-track'] as const;
 export type Health = (typeof HEALTH)[number];
-export const HEALTH_LABEL: Record<Health, string> = { 'on-track': '순조', 'at-risk': '주의', 'off-track': '위험' };
+export const HEALTH_LABEL: Record<Health, string> = { 'on-track': '정상', 'at-risk': '주의', 'off-track': '위험' };
 export const PRIORITY = ['high', 'mid', 'low'] as const;
 export type Priority = (typeof PRIORITY)[number];
 export const PRIORITY_LABEL: Record<Priority, string> = { high: '높음', mid: '보통', low: '낮음' };

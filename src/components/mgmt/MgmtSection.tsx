@@ -76,7 +76,7 @@ export function NextMilestoneChip({ entry }: { entry?: MgmtEntry }) {
 export function HealthBadges({ entry }: { entry: MgmtEntry }) {
   return (
     <>
-      {entry.health && <span className={`mgmt-health is-${entry.health}`}>{t(HEALTH_LABEL[entry.health])}</span>}
+      {entry.health && <span className={`mgmt-health is-${entry.health}`}>{t(`${HEALTH_LABEL[entry.health]}@@health`)}</span>}
       {entry.priority && <span className="mgmt-chip">{t('우선순위 {p}', { p: t(PRIORITY_LABEL[entry.priority]) })}</span>}
       {entry.stage && <span className="mgmt-chip">{t(STAGE_LABEL[entry.stage])}</span>}
     </>

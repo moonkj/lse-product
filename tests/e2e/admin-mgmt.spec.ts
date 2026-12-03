@@ -137,3 +137,47 @@ test('담당·일정: 넓은 창 전체를 쓰고, 1~6 메뉴를 바꿔도 편�
   await tid(page, 'admin-mgmt-sec-schedule').click();
   await page.screenshot({ path: SHOT + 'admin-mgmt-wide.png' });
 });
+
+test('담당·일정: 과제요약서를 넣으면 항목·예정 일정을 찾아 고른 것만 넣음', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await page.goto('./#/admin');
+  await tid(page, 'admin-tab-mgmt').click();
+  await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-password2').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-open').click();
+  await tid(page, 'admin-mgmt-item-sscb').click();
+  await tid(page, 'admin-mgmt-import').click();
+  const doc = [
+    '과제명 : 데이터센터용 DC 1.5kV 반도체 차단기 개발',
+    '주관 부서 : 전력기기개발팀',
+    '과제 책임자 : 홍길동 책임',
+    '개발 목표',
+    '정격 DC 1500V / 400A',
+    '차단 시간 10µs 이하',
+    '대상 고객 : 하이퍼스케일 데이터센터',
+    '추진 일정',
+    '설계 | 2025.04 | 2025.08',
+    '시제품 제작 | 2025.09 | 2026.02',
+    '인증 | 2030.03 | 2030.06',
+    '출시 목표 : 2030.12',
+  ].join('\n');
+  await tid(page, 'admin-import-file').setInputFiles({ name: '과제요약서_SSCB.txt', mimeType: 'text/plain', buffer: Buffer.from(doc, 'utf-8') });
+  await expect(tid(page, 'admin-import-found')).toContainText('찾은 내용');
+  await expect(tid(page, 'admin-import-ms')).toHaveCount(3);
+  await expect(tid(page, 'admin-import-ms').first()).toContainText('완료');
+  await expect(tid(page, 'admin-import-ms').last()).toContainText('예정');
+  await page.screenshot({ path: SHOT + 'admin-import.png' });
+  // 대상 고객은 빼고 넣기
+  await tid(page, 'admin-import-pick-customers').uncheck();
+  await tid(page, 'admin-import-apply').click();
+  await expect(page.getByRole('status').filter({ hasText: '과제요약서에서 넣었습니다' })).toBeVisible();
+  await expect(tid(page, 'admin-mgmt-ms-row')).toHaveCount(3);
+  await tid(page, 'admin-mgmt-sec-preview').click();
+  const pv = tid(page, 'admin-mgmt-preview');
+  await expect(pv).toContainText('전력기기개발팀');
+  await expect(pv).toContainText('홍길동 책임');
+  await expect(pv).toContainText('정격 DC 1500V');
+  await expect(pv).not.toContainText('하이퍼스케일');
+  await expect(pv).toContainText('2030-12');
+});
