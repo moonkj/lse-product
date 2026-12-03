@@ -1,0 +1,63 @@
+/**
+ * 관리자 '담당·일정' (2026-12-04 개편) — 새로 만들기 → 항목 상세 입력(단계별 카드) → 신규 기기 추가 → 미리 보기 → 반영 대화상자
+ * (실제 반영은 서버 비밀번호가 필요해 하지 않음)
+ */
+import { test, expect } from '@playwright/test';
+
+const SHOT = 'C:/Users/kjmoon/AppData/Local/Temp/claude/692784dc4ab60723/d18e3653-3fd9-4f20-94d1-21c5c8f01a5e/scratchpad/fix5/';
+const tid = (page: import('@playwright/test').Page, id: string) => page.getByTestId(id);
+
+test('담당·일정: 상세 입력·신규 기기 추가·미리 보기', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await page.goto('./#/admin');
+  await tid(page, 'admin-tab-mgmt').click();
+  // 처음: 열람 비밀번호 정해 새로 만들기 (12자 미만은 거부)
+  await tid(page, 'admin-mgmt-password').fill('short');
+  await tid(page, 'admin-mgmt-password2').fill('short');
+  await tid(page, 'admin-mgmt-open').click();
+  await expect(page.getByRole('alert')).toContainText('12자 이상');
+  await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-password2').fill('viewing-pass-2026!');
+  await tid(page, 'admin-mgmt-open').click();
+
+  // 개발 중 기기(SST) — 기본 정보
+  await tid(page, 'admin-mgmt-item-sst').click();
+  await tid(page, 'admin-mgmt-stage').selectOption('development');
+  await tid(page, 'admin-mgmt-health-at-risk').click();
+  await tid(page, 'admin-mgmt-summary').fill('데이터센터 800V DC 배전용 반도체 변압기');
+  // 담당·참여자
+  await tid(page, 'admin-mgmt-next').click();
+  await tid(page, 'admin-mgmt-strategy').fill('담당자A');
+  await tid(page, 'admin-mgmt-team').fill('SST 개발팀');
+  await tid(page, 'admin-mgmt-add-member').click();
+  // 일정 — 상세 틀 7단계
+  await tid(page, 'admin-mgmt-sec-schedule').click();
+  await tid(page, 'admin-mgmt-template-detail').click();
+  await expect(tid(page, 'admin-mgmt-ms-row')).toHaveCount(7);
+  await page.screenshot({ path: SHOT + 'admin-mgmt-schedule.png', fullPage: true });
+  // 이슈
+  await tid(page, 'admin-mgmt-sec-risks').click();
+  await tid(page, 'admin-mgmt-add-risk').click();
+  // 미리 보기
+  await tid(page, 'admin-mgmt-sec-preview').click();
+  const pv = tid(page, 'admin-mgmt-preview');
+  await expect(pv).toContainText('담당자A');
+  await expect(pv).toContainText('주의');
+  await expect(pv).toContainText('데이터센터 800V DC');
+  await expect(pv.getByTestId('mgmt-timeline').locator('li')).toHaveCount(7);
+  await page.screenshot({ path: SHOT + 'admin-mgmt-preview.png', fullPage: true });
+
+  // SSCB 아래 신규 기기 추가
+  await tid(page, 'admin-mgmt-item-sscb').click();
+  await tid(page, 'admin-mgmt-add-under').click();
+  await tid(page, 'admin-mgmt-add-name').fill('2세대 반도체 차단기 (DC 1.5kV)');
+  await tid(page, 'admin-mgmt-add-submit').click();
+  await expect(page.locator('[data-testid^="admin-mgmt-custom-"]')).toHaveCount(1);
+  await expect(page.locator('.admin-mgmt__head h3')).toContainText('2세대 반도체 차단기');
+  await page.screenshot({ path: SHOT + 'admin-mgmt-custom.png', fullPage: true });
+
+  // 반영 → 관리자 반영 대화상자가 열림 (암호화된 파일)
+  await tid(page, 'admin-mgmt-publish').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});

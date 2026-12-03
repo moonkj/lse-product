@@ -7,8 +7,8 @@ import { Link } from 'react-router-dom';
 import { getData } from '../../data/load';
 import { t } from '../../lib/i18n';
 import { useCustomerView } from '../../lib/audience';
-import { STAGE_LABEL, nextMilestone, progressOf, shownStatus, useMgmt, type MgmtEntry } from '../../lib/mgmt/model';
-import { MilestoneTimeline } from './MgmtSection';
+import { CUSTOM_KIND_LABEL, nextMilestone, progressOf, shownStatus, useMgmt, type MgmtEntry } from '../../lib/mgmt/model';
+import { HealthBadges, MilestoneTimeline } from './MgmtSection';
 import MgmtSection from './MgmtSection';
 import './mgmt.css';
 
@@ -23,11 +23,14 @@ export default function DevSchedule() {
   if (customer || status === 'unknown' || status === 'none') return null;
   if (status === 'locked') return <MgmtSection />;
   const data = getData();
-  const rows: { key: string; name: string; to: string; e: MgmtEntry }[] = [];
+  const rows: { key: string; name: string; to: string; e: MgmtEntry; kind?: string }[] = [];
   for (const [id, e] of Object.entries(file?.equipment ?? {}))
     if (e.milestones.length) rows.push({ key: `e:${id}`, name: data.equipmentTypeById.get(id)?.name ?? id, to: `/equipment/${id}`, e });
   for (const [id, e] of Object.entries(file?.products ?? {}))
     if (e.milestones.length) rows.push({ key: `p:${id}`, name: data.productById.get(id)?.name ?? id, to: `/product/${encodeURIComponent(id)}`, e });
+  // 직접 추가한 신규 기기·개발 과제 (2026-12-04) — 그 기기 종류 화면으로
+  for (const [id, c] of Object.entries(file?.custom ?? {}))
+    rows.push({ key: `c:${id}`, name: `${c.name} · ${data.equipmentTypeById.get(c.equipmentId)?.name ?? c.equipmentId}`, to: `/equipment/${c.equipmentId}`, e: c, kind: CUSTOM_KIND_LABEL[c.kind] });
   const delayed = rows.filter((r) => r.e.milestones.some((m) => shownStatus(m) === 'delayed')).length;
   return (
     <section className="mgmt mgmt--schedule internal-only" aria-labelledby="mgmt-sch-h" data-testid="dev-schedule">
@@ -46,7 +49,8 @@ export default function DevSchedule() {
               <li key={r.key} className="mgmt-sch__row">
                 <div className="mgmt-sch__head">
                   <Link to={r.to}>{r.name}</Link>
-                  {r.e.stage && <span className="mgmt-chip">{t(STAGE_LABEL[r.e.stage])}</span>}
+                  {r.kind && <span className="mgmt-chip">{t(r.kind)}</span>}
+                  <HealthBadges entry={r.e} />
                   {p !== undefined && <span className="mgmt__muted">{Math.round(p * 100)}%</span>}
                   {n && <span className="mgmt__muted">{t('다음: {label} ({date})', { label: n.label, date: n.date ?? t('시기 미정') })}</span>}
                   <span className="mgmt__muted mgmt-sch__owner">

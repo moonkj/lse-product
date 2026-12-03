@@ -32,6 +32,14 @@ export const MilestoneSchema = z.object({
   /** 실제 완료일 */
   doneAt: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/).optional(),
   note: z.string().optional(),
+  /** 시작 시기 (2026-12-04 상세 입력) */
+  start: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/).optional(),
+  /** 이 단계 담당자 */
+  owner: z.string().optional(),
+  /** 진행률 0~100 */
+  progress: z.number().min(0).max(100).optional(),
+  /** 산출물 (예: 시제품 3대, 인증서) */
+  deliverable: z.string().optional(),
 });
 export type Milestone = z.infer<typeof MilestoneSchema>;
 
@@ -47,6 +55,30 @@ export const STAGE_LABEL: Record<Stage, string> = {
   eol: '단종 예정',
 };
 
+/** 진행 상태 (신호등) */
+export const HEALTH = ['on-track', 'at-risk', 'off-track'] as const;
+export type Health = (typeof HEALTH)[number];
+export const HEALTH_LABEL: Record<Health, string> = { 'on-track': '순조', 'at-risk': '주의', 'off-track': '위험' };
+export const PRIORITY = ['high', 'mid', 'low'] as const;
+export type Priority = (typeof PRIORITY)[number];
+export const PRIORITY_LABEL: Record<Priority, string> = { high: '높음', mid: '보통', low: '낮음' };
+
+/** 참여자 (개발 PM·설계·품질·영업 등 역할별) */
+export const MemberSchema = z.object({ name: z.string().min(1), role: z.string().optional(), team: z.string().optional(), contact: z.string().optional() });
+export type Member = z.infer<typeof MemberSchema>;
+/** 이슈·위험 */
+export const RiskSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  level: z.enum(PRIORITY).default('mid'),
+  status: z.enum(['open', 'closed']).default('open'),
+  owner: z.string().optional(),
+  due: z.string().optional(),
+});
+export type Risk = z.infer<typeof RiskSchema>;
+/** 관련 자료 링크 (사내 문서 위치 등) */
+export const LinkSchema = z.object({ label: z.string().min(1), url: z.string().min(1) });
+
 export const MgmtEntrySchema = z.object({
   /** 전력상품전략팀 담당자 */
   strategy: PersonSchema.optional(),
@@ -57,19 +89,65 @@ export const MgmtEntrySchema = z.object({
   target: z.string().optional(),
   milestones: z.array(MilestoneSchema).default([]),
   note: z.string().optional(),
+  // ── 상세 (2026-12-04 사용자: 좀 더 상세히 입력) ──
+  /** 진행 상태 신호등 */
+  health: z.enum(HEALTH).optional(),
+  priority: z.enum(PRIORITY).optional(),
+  /** 개요 (무엇을 왜) */
+  summary: z.string().optional(),
+  /** 개발 목표·목표 사양 */
+  goals: z.string().optional(),
+  /** 대상 고객·적용 프로젝트 */
+  customers: z.string().optional(),
+  /** 경쟁 제품·비교 대상 */
+  competitors: z.string().optional(),
+  /** 참여자 */
+  members: z.array(MemberSchema).default([]),
+  /** 이슈·위험 */
+  risks: z.array(RiskSchema).default([]),
+  /** 관련 자료 */
+  links: z.array(LinkSchema).default([]),
   updatedAt: z.string().optional(),
   updatedBy: z.string().optional(),
 });
 export type MgmtEntry = z.infer<typeof MgmtEntrySchema>;
 
+/**
+ * 직접 추가한 기기·개발 과제 (2026-12-04 사용자: 기기 종류에 기기도 추가) — 데이터에 아직 없는 신규 기기·차세대 모델·개발 과제를
+ * 기존 기기 종류 아래에 붙여 담당·일정을 관리. 화면에는 그 기기 종류의 '담당·일정'과 개발 일정 한눈에에 나옴.
+ */
+export const CUSTOM_KIND = ['device', 'project'] as const;
+export const CUSTOM_KIND_LABEL: Record<(typeof CUSTOM_KIND)[number], string> = { device: '신규 기기', project: '개발 과제' };
+export const CustomItemSchema = MgmtEntrySchema.extend({
+  name: z.string().min(1),
+  abbr: z.string().optional(),
+  /** 붙일 기기 종류 id */
+  equipmentId: z.string().min(1),
+  kind: z.enum(CUSTOM_KIND).default('device'),
+});
+export type CustomItem = z.infer<typeof CustomItemSchema>;
+
 export const MgmtFileSchema = z.object({
   v: z.literal(1),
   equipment: z.record(z.string(), MgmtEntrySchema).default({}),
   products: z.record(z.string(), MgmtEntrySchema).default({}),
+  custom: z.record(z.string(), CustomItemSchema).default({}),
 });
 export type MgmtFile = z.infer<typeof MgmtFileSchema>;
 
-export const emptyMgmt = (): MgmtFile => ({ v: 1, equipment: {}, products: {} });
+export const emptyMgmt = (): MgmtFile => ({ v: 1, equipment: {}, products: {}, custom: {} });
+
+/** 그 기기 종류 아래에 직접 추가한 기기·과제 */
+export const customUnder = (data: MgmtFile | null, equipmentId: string): [string, CustomItem][] =>
+  Object.entries(data?.custom ?? {}).filter(([, c]) => c.equipmentId === equipmentId);
+
+/** 진행률: 마일스톤 진행률(%)이 있으면 그 평균, 없으면 완료 수 / 전체 */
+export function weightedProgress(e: MgmtEntry | undefined): number | undefined {
+  if (!e || !e.milestones.length) return undefined;
+  if (e.milestones.some((m) => m.progress !== undefined))
+    return e.milestones.reduce((s, m) => s + (m.status === 'done' ? 100 : m.progress ?? 0), 0) / (e.milestones.length * 100);
+  return e.milestones.filter((m) => m.status === 'done').length / e.milestones.length;
+}
 
 /** 개발 중 기기의 기본 마일스톤 틀 (날짜 없이 '예정') */
 export const MILESTONE_TEMPLATE = ['개발 착수', '시제품', '인증·시험', '양산·출시'];
@@ -90,7 +168,7 @@ export function shownStatus(m: Milestone, now = new Date()): ShownStatus {
 export const nextMilestone = (e: MgmtEntry | undefined): Milestone | undefined => e?.milestones.find((m) => m.status !== 'done');
 
 /** 진행률 = 끝난 마일스톤 / 전체 */
-export const progressOf = (e: MgmtEntry | undefined): number | undefined => (e && e.milestones.length ? e.milestones.filter((m) => m.status === 'done').length / e.milestones.length : undefined);
+export const progressOf = (e: MgmtEntry | undefined): number | undefined => weightedProgress(e);
 
 // ── 불러오기·열기 ──
 // 암호화 파일은 있을 때만 (없으면 아직 등록된 정보 없음) — 필요할 때만 받음

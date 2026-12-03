@@ -35,3 +35,20 @@
 .mgmt-sch__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 6px; }
 .mgmt-sch__head a { font-weight: 700; color: var(--color-text); }
 .mgmt-sch__owner { margin-left: auto; }
+/* 상세 (2026-12-04) */
+.mgmt-entry__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.mgmt-entry__summary { margin: 0 0 8px; font-size: 13px; }
+.mgmt-health { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.mgmt-health::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.mgmt-health.is-on-track { background: color-mix(in srgb, var(--cov-owned) 16%, var(--color-surface)); color: var(--cov-owned-text, #1a7f37); }
+.mgmt-health.is-at-risk { background: color-mix(in srgb, var(--cov-partial) 18%, var(--color-surface)); color: var(--cov-partial-text, #8a5a00); }
+.mgmt-health.is-off-track { background: color-mix(in srgb, var(--cov-missing) 16%, var(--color-surface)); color: var(--cov-missing-text, #b42318); }
+.mgmt__pre { white-space: pre-line; }
+.mgmt__people, .mgmt__risks, .mgmt__links { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
+.mgmt__risks li.is-high { color: var(--cov-missing-text, #b42318); }
+.mgmt-tl__bar { display: block; width: 80%; height: 4px; border-radius: 2px; background: var(--color-border); overflow: hidden; }
+.mgmt-tl__bar i { display: block; height: 100%; background: var(--color-brand); }
+.mgmt-customs { display: flex; flex-direction: column; gap: 6px; }
+.mgmt-custom { padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
+.mgmt-custom > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; }
+.mgmt-custom[open] > summary { margin-bottom: 8px; }

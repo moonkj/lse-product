@@ -50,3 +50,35 @@ describe('마일스톤', () => {
     expect(entryFor(sample, { equipmentId: 'acb' }).entry).toBeUndefined();
   });
 });
+
+// 2026-12-04: 직접 추가한 기기·과제, 상세 항목, 마일스톤 진행률
+import { customUnder, weightedProgress } from '../../../src/lib/mgmt/model';
+describe('확장 구조', () => {
+  it('예전 형식 파일(custom·참여자 없음)도 그대로 열림', () => {
+    const old = { v: 1, equipment: { sst: { milestones: [{ id: 'a', label: '착수', status: 'done' }] } }, products: {} };
+    const f = MgmtFileSchema.parse(old);
+    expect(f.custom).toEqual({});
+    expect(f.equipment.sst.members).toEqual([]);
+  });
+  it('기기 종류 아래 직접 추가한 기기·과제', () => {
+    const f = MgmtFileSchema.parse({
+      v: 1,
+      equipment: {},
+      products: {},
+      custom: {
+        c1: { name: '2세대 SSCB', equipmentId: 'sscb', kind: 'device', milestones: [], health: 'at-risk', risks: [{ id: 'r', text: '인증 지연', level: 'high' }] },
+        c2: { name: 'DC 배전 실증', equipmentId: 'dc-devices', kind: 'project', milestones: [] },
+      },
+    });
+    expect(customUnder(f, 'sscb').map(([id]) => id)).toEqual(['c1']);
+    expect(f.custom.c1.risks[0].status).toBe('open');
+  });
+  it('마일스톤 진행률(%)이 있으면 그 평균으로', () => {
+    const e = MgmtFileSchema.parse({ v: 1, equipment: { x: { milestones: [
+      { id: 'a', label: 'A', status: 'done' },
+      { id: 'b', label: 'B', status: 'doing', progress: 50 },
+      { id: 'c', label: 'C', status: 'planned' },
+    ] } }, products: {} }).equipment.x;
+    expect(weightedProgress(e)).toBeCloseTo(0.5);
+  });
+});

@@ -1594,3 +1594,64 @@
 .admin-mgmt__msbtns { white-space: nowrap; }
 .admin-mgmt__msbtns button { padding: 2px 6px; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-surface); cursor: pointer; }
 .admin-mgmt__publish { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+
+/* 담당·일정 개편 (2026-12-04) */
+.admin-mgmt__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.admin-mgmt__top h2 { margin: 0 8px 0 0; }
+.admin-mgmt__stat { padding: 2px 10px; border-radius: 999px; background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: 12px; font-weight: 700; }
+.admin-mgmt__stat.is-bad { border-color: #d92d20; color: #b42318; }
+.admin-mgmt__stat.is-dirty { border-color: #dc6803; color: #b54708; }
+.admin-mgmt__filters { display: flex; gap: 4px; flex-wrap: wrap; }
+.admin-mgmt__filters button { padding: 3px 10px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 12px; cursor: pointer; }
+.admin-mgmt__filters button.is-on { background: var(--color-brand); border-color: var(--color-brand); color: #fff; }
+.admin-mgmt__dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--cov-owned, #1a7f37); vertical-align: middle; }
+.admin-mgmt__dot.is-bad { background: #d92d20; }
+.admin-mgmt__children { list-style: none; margin: 0; padding: 0 0 0 14px; border: 0 !important; }
+.admin-mgmt__children button { font-size: 12px; }
+.admin-mgmt__empty { padding: 10px; color: var(--color-text-muted); font-size: 12px; }
+.admin-mgmt__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.admin-mgmt__head h3 { margin: 0; font-size: 17px; }
+.admin-mgmt__badges { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.admin-mgmt__sections { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; border-bottom: 1px solid var(--color-border); padding-bottom: 8px; }
+.admin-mgmt__sections button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 13px; cursor: pointer; }
+.admin-mgmt__sections button.is-on { background: var(--color-brand); border-color: var(--color-brand); color: #fff; font-weight: 700; }
+.admin-mgmt__sections small { opacity: 0.8; }
+.admin-mgmt__secno { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, currentColor 15%, transparent); font-size: 11px; }
+.admin-mgmt__card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); }
+.admin-mgmt__card fieldset { margin: 0; }
+.admin-mgmt textarea { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 13px; resize: vertical; }
+.admin-mgmt__fields { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.admin-mgmt__fields label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--color-text-muted); }
+.admin-mgmt__radio { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted); }
+.admin-mgmt__radio button { border: 1px solid transparent; cursor: pointer; font: inherit; font-size: 12px; opacity: 0.55; }
+.admin-mgmt__radio button.is-picked { opacity: 1; border-color: currentColor; }
+.admin-mgmt__mslist { display: flex; flex-direction: column; gap: 8px; }
+.admin-mgmt__msrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--color-border); border-left: 4px solid var(--color-border); border-radius: 8px; }
+.admin-mgmt__msrow.is-done { border-left-color: var(--cov-owned, #1a7f37); }
+.admin-mgmt__msrow.is-doing { border-left-color: var(--color-brand); }
+.admin-mgmt__msrow.is-delayed { border-left-color: #d92d20; }
+.admin-mgmt__msrow label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--color-text-muted); }
+.admin-mgmt__msrow input[type='range'] { min-height: 0; padding: 0; border: 0; width: 110px; }
+.admin-mgmt__msno { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--color-surface-2); font-size: 12px; font-weight: 700; align-self: center; }
+.admin-mgmt__wide2 { flex: 1 1 200px; }
+.admin-mgmt__foot { display: flex; gap: 6px; margin-top: 10px; }
+.admin-mgmt__danger { margin-left: auto; color: #b42318; }
+/* 넓은 화면 사용 + 마일스톤 두 줄 격자 (2026-12-04 화면 점검) */
+.admin-feat.admin-mgmt { max-width: 1480px; }
+.admin-mgmt__grid { grid-template-columns: 300px minmax(0, 1fr); }
+.admin-mgmt__list ul { max-height: calc(100vh - 260px); }
+.admin-mgmt__msrow {
+  display: grid;
+  grid-template-columns: 26px minmax(160px, 2fr) repeat(3, minmax(120px, 1fr)) minmax(130px, 1fr) auto;
+  align-items: end;
+}
+.admin-mgmt__msrow > .admin-mgmt__msno { grid-row: span 2; align-self: start; margin-top: 18px; }
+.admin-mgmt__msrow > .admin-mgmt__wide2 { flex: none; }
+.admin-mgmt__msrow input, .admin-mgmt__msrow select { width: 100%; box-sizing: border-box; }
+.admin-mgmt__msrow input[type='range'] { width: 100%; }
+.admin-mgmt__msrow > .admin-mgmt__msbtns { grid-column: -2; grid-row: 1; align-self: end; }
+.admin-mgmt .mgmt-tl { grid-auto-columns: minmax(96px, 1fr); }
+@media (max-width: 1100px) {
+  .admin-mgmt__grid { grid-template-columns: 1fr; }
+  .admin-mgmt__msrow { grid-template-columns: 26px 1fr 1fr; }
+}

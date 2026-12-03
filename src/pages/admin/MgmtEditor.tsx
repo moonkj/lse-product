@@ -1,6 +1,9 @@
 /**
- * 관리자 '담당·일정' (2026-12-03) — 기기 종류·제품마다 전력상품전략팀 담당자, 제품 담당 팀·담당자, 단계, 목표 시기, 개발 마일스톤을 입력.
- * 저장소·사이트가 공개라 '사내 열람 비밀번호'로 암호화해 src/data/product-mgmt.enc.json 으로 올린다 (평문은 어디에도 저장하지 않음).
+ * 관리자 '담당·일정' (2026-12-03, 2026-12-04 개편)
+ *  - 기기 종류 · 제품 · 직접 추가한 신규 기기/개발 과제 마다 담당자, 참여자, 단계·진행 상태·우선순위, 개요·목표 사양·대상 고객·경쟁 제품,
+ *    마일스톤(시작·목표·상태·진행률·담당·산출물), 이슈·위험, 관련 자료를 입력
+ *  - 기기 종류 아래에 데이터에 없는 '신규 기기'나 '개발 과제'를 추가 (2026-12-04 사용자: 기기 종류에 기기도 추가)
+ *  - 저장소·사이트가 공개라 '사내 열람 비밀번호'로 암호화해 src/data/product-mgmt.enc.json 으로 올린다 (평문은 어디에도 저장하지 않음)
  * 관리자 화면은 운영 담당 전용 — 한국어만.
  */
 import { useMemo, useState } from 'react';
@@ -8,22 +11,50 @@ import { getSourceData } from '../../data/load';
 import { COVERAGE_LABELS } from '../../lib/schema';
 import { MIN_PASSWORD_LEN, decryptJson, encryptJson } from '../../lib/mgmt/crypto';
 import {
+  CUSTOM_KIND,
+  CUSTOM_KIND_LABEL,
+  HEALTH,
+  HEALTH_LABEL,
   MILESTONE_STATUS,
-  MILESTONE_TEMPLATE,
   MgmtFileSchema,
+  PRIORITY,
+  PRIORITY_LABEL,
   STAGES,
   STAGE_LABEL,
   emptyMgmt,
   loadEncFile,
+  nextMilestone,
+  shownStatus,
+  type CustomItem,
   type MgmtEntry,
   type MgmtFile,
   type Milestone,
 } from '../../lib/mgmt/model';
-import { todayIso } from '../../lib/labels';
+import { EntryView } from '../../components/mgmt/MgmtSection';
+import { eqLabel, todayIso } from '../../lib/labels';
+import '../../components/mgmt/mgmt.css';
 
 const STATUS_KO: Record<(typeof MILESTONE_STATUS)[number], string> = { done: '완료', doing: '진행 중', planned: '예정', hold: '보류' };
+const TEMPLATE_BASIC = ['개발 착수', '시제품', '인증·시험', '양산·출시'];
+const TEMPLATE_DETAIL = ['기획·사양 확정', '설계', '시제품 제작', '신뢰성 시험', '인증', '양산 준비', '출시'];
+const ROLE_HINTS = ['개발 PM', '설계', '시험·품질', '인증', '생산', '영업', '마케팅', '구매'];
+const SECTIONS = [
+  ['basic', '기본 정보'],
+  ['people', '담당·참여자'],
+  ['schedule', '일정·마일스톤'],
+  ['risks', '이슈·위험'],
+  ['links', '자료·메모'],
+  ['preview', '미리 보기'],
+] as const;
+type SectionId = (typeof SECTIONS)[number][0];
 type Kind = 'equipment' | 'products';
+type Sel = { kind: 'equipment' | 'products' | 'custom'; id: string } | null;
+type Filter = 'all' | 'registered' | 'developing' | 'delayed';
 const newId = () => Math.random().toString(36).slice(2, 9);
+const YM = /^\d{4}-\d{2}(-\d{2})?$/;
+const ymOrUndef = (v: string) => (YM.test(v) ? v : undefined);
+const isDelayed = (e?: MgmtEntry) => !!e?.milestones.some((m) => shownStatus(m) === 'delayed');
+const blank = (): MgmtEntry => ({ milestones: [], members: [], risks: [], links: [] });
 
 export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<string, string>) => void }) {
   const data = getSourceData();
@@ -34,49 +65,82 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
   const [exists, setExists] = useState<boolean | null>(null);
   const [error, setError] = useState('');
   const [kind, setKind] = useState<Kind>('equipment');
-  const [sel, setSel] = useState<string>('');
+  const [sel, setSel] = useState<Sel>(null);
   const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [section, setSection] = useState<SectionId>('basic');
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [adding, setAdding] = useState<{ equipmentId: string; name: string; abbr: string; kind: CustomItem['kind'] } | null>(null);
 
   if (exists === null) void loadEncFile().then((f) => setExists(!!f), () => setExists(false));
 
-  const items = useMemo(() => {
+  // 이름에 약어가 들어 있으면 또 붙이지 않음 ('DC-DC DC-DC 컨버터' 방지)
+  const eqName = (id: string) => {
+    const e = data.equipmentTypeById.get(id);
+    return e ? eqLabel(e) : id;
+  };
+  const entryOf = (s: Sel): MgmtEntry | undefined => (!file || !s ? undefined : s.kind === 'custom' ? file.custom[s.id] : file[s.kind][s.id]);
+  const entry = entryOf(sel);
+
+  // 왼쪽 목록
+  const list = useMemo(() => {
     const rank = (c: string) => (c === 'developing' ? 0 : c === 'partial' ? 1 : c === 'owned' ? 2 : 3);
-    if (kind === 'equipment')
+    const keep = (e?: MgmtEntry, developing = false) =>
+      filter === 'all' || (filter === 'registered' && !!e) || (filter === 'developing' && (developing || e?.stage === 'development')) || (filter === 'delayed' && isDelayed(e));
+    const match = (s: string) => !q || s.toLowerCase().includes(q.toLowerCase());
+    if (kind === 'equipment') {
       return [...data.equipmentTypes]
         .filter((e) => e.coverage !== 'na')
         .sort((a, b) => rank(a.coverage) - rank(b.coverage) || a.name.localeCompare(b.name, 'ko'))
-        .map((e) => ({ id: e.id, label: `${e.abbr ? `${e.abbr} ` : ''}${e.name}`, sub: COVERAGE_LABELS[e.coverage] }));
-    return data.products.map((p) => ({ id: p.id, label: p.name, sub: p.id }));
-  }, [data, kind]);
-  const shown = items.filter((i) => !q || `${i.label} ${i.id}`.toLowerCase().includes(q.toLowerCase())).slice(0, 200);
-  const entry: MgmtEntry | undefined = file && sel ? file[kind][sel] : undefined;
+        .map((e) => {
+          const customs = Object.entries(file?.custom ?? {}).filter(([, c]) => c.equipmentId === e.id && match(`${c.name} ${c.abbr ?? ''}`) && keep(c));
+          const selfOk = match(`${e.abbr ?? ''} ${e.name} ${e.id}`) && keep(file?.equipment[e.id], e.coverage === 'developing');
+          return { id: e.id, label: eqName(e.id), sub: COVERAGE_LABELS[e.coverage], entry: file?.equipment[e.id], customs, show: selfOk || customs.length > 0 };
+        })
+        .filter((r) => r.show);
+    }
+    return data.products
+      .filter((p) => match(`${p.name} ${p.id}`) && keep(file?.products[p.id]))
+      .slice(0, 300)
+      .map((p) => ({ id: p.id, label: p.name, sub: p.id, entry: file?.products[p.id], customs: [] as [string, CustomItem][], show: true }));
+  }, [data, kind, file, q, filter]);
 
-  const update = (patch: Partial<MgmtEntry>) => {
+  const counts = useMemo(() => {
+    const all = file ? [...Object.values(file.equipment), ...Object.values(file.products), ...Object.values(file.custom)] : [];
+    return { total: all.length, delayed: all.filter(isDelayed).length, custom: file ? Object.keys(file.custom).length : 0 };
+  }, [file]);
+
+  const update = (patch: Partial<MgmtEntry> & Partial<Pick<CustomItem, 'name' | 'abbr' | 'kind' | 'equipmentId'>>) => {
     if (!file || !sel) return;
-    const cur: MgmtEntry = file[kind][sel] ?? { milestones: [] };
-    setFile({ ...file, [kind]: { ...file[kind], [sel]: { ...cur, ...patch, updatedAt: todayIso() } } });
+    if (sel.kind === 'custom') {
+      const cur = file.custom[sel.id];
+      setFile({ ...file, custom: { ...file.custom, [sel.id]: { ...cur, ...patch, updatedAt: todayIso() } } });
+    } else {
+      const cur: MgmtEntry = file[sel.kind][sel.id] ?? blank();
+      setFile({ ...file, [sel.kind]: { ...file[sel.kind], [sel.id]: { ...cur, ...patch, updatedAt: todayIso() } } });
+    }
     setDirty(true);
   };
   const setMs = (ms: Milestone[]) => update({ milestones: ms });
+  const e = entry ?? blank();
 
   if (phase === 'start')
     return (
       <section className="admin-feat" data-testid="admin-mgmt">
         <h2>담당·일정</h2>
         <p className="admin-feat__desc">
-          기기·제품마다 <b>전력상품전략팀 담당자</b>, <b>제품 담당 팀·담당자</b>, 단계, 목표 시기, <b>개발 마일스톤</b>을 입력합니다. 저장소와 사이트가 공개라
-          <b> 사내 열람 비밀번호로 암호화</b>해 올리고, 사이트에서는 그 비밀번호를 아는 사람만 '사내 정보 열기'로 봅니다(고객 보기에서는 숨김).
-          개인 휴대폰 번호 같은 민감한 연락처는 넣지 마세요.
+          기기 종류·제품마다, 그리고 기기 종류 아래에 직접 추가한 <b>신규 기기·개발 과제</b>마다 <b>전력상품전략팀 담당자</b>, <b>제품 담당 팀·참여자</b>, 단계·진행
+          상태, <b>개발 마일스톤</b>, 이슈·위험, 관련 자료를 입력합니다. 저장소와 사이트가 공개라 <b>사내 열람 비밀번호로 암호화</b>해 올리고, 사이트에서는 그
+          비밀번호를 아는 사람만 '사내 정보 열기'로 봅니다(고객 보기에서는 숨김). 개인 휴대폰 번호 같은 민감한 연락처는 넣지 마세요.
         </p>
         {exists === null ? (
           <p>확인 중…</p>
         ) : (
           <form
             className="admin-mgmt__start"
-            onSubmit={async (e) => {
-              e.preventDefault();
+            onSubmit={async (ev) => {
+              ev.preventDefault();
               setError('');
               setBusy(true);
               try {
@@ -88,6 +152,7 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                   if (password !== password2) throw new Error('두 비밀번호가 다릅니다');
                   setFile(emptyMgmt());
                 }
+                setPassword2('');
                 setPhase('open');
               } catch (err) {
                 setError(err instanceof Error ? err.message : String(err));
@@ -97,149 +162,615 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
           >
             <p>{exists ? '등록된 정보가 있습니다. 사내 열람 비밀번호로 열어 편집합니다.' : `아직 등록된 정보가 없습니다. 사내 열람 비밀번호(${MIN_PASSWORD_LEN}자 이상)를 정해 새로 만듭니다 — 이 비밀번호를 담당자들에게 따로 알려 주세요.`}</p>
             <label>
-              사내 열람 비밀번호 <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="admin-mgmt-password" />
+              사내 열람 비밀번호 <input type="password" autoComplete="new-password" value={password} onChange={(ev) => setPassword(ev.target.value)} data-testid="admin-mgmt-password" />
             </label>
             {!exists && (
               <label>
-                한 번 더 <input type="password" autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} data-testid="admin-mgmt-password2" />
+                한 번 더 <input type="password" autoComplete="new-password" value={password2} onChange={(ev) => setPassword2(ev.target.value)} data-testid="admin-mgmt-password2" />
               </label>
             )}
             <button type="submit" className="btn btn--primary" disabled={!password || busy} data-testid="admin-mgmt-open">
               {exists ? '열기' : '새로 만들기'}
             </button>
-            {error && <p className="admin-mgmt__error" role="alert">{error}</p>}
+            {error && (
+              <p className="admin-mgmt__error" role="alert">
+                {error}
+              </p>
+            )}
           </form>
         )}
       </section>
     );
 
-  const count = file ? Object.keys(file.equipment).length + Object.keys(file.products).length : 0;
+  const selTitle =
+    sel?.kind === 'custom' && file?.custom[sel.id]
+      ? `${file.custom[sel.id].name} — ${CUSTOM_KIND_LABEL[file.custom[sel.id].kind]} · ${eqName(file.custom[sel.id].equipmentId)}`
+      : sel?.kind === 'equipment'
+        ? eqName(sel.id)
+        : sel?.kind === 'products'
+          ? data.productById.get(sel.id)?.name ?? sel.id
+          : '';
+
   return (
     <section className="admin-feat admin-mgmt" data-testid="admin-mgmt">
-      <h2>
-        담당·일정 <small>등록 {count}건{dirty ? ' · 반영 안 된 변경 있음' : ''}</small>
-      </h2>
+      <div className="admin-mgmt__top">
+        <h2>담당·일정</h2>
+        <span className="admin-mgmt__stat">등록 {counts.total}건</span>
+        {counts.custom > 0 && <span className="admin-mgmt__stat">직접 추가 {counts.custom}건</span>}
+        {counts.delayed > 0 && <span className="admin-mgmt__stat is-bad">지연 {counts.delayed}건</span>}
+        {dirty && <span className="admin-mgmt__stat is-dirty">반영 안 된 변경 있음</span>}
+      </div>
       <div className="admin-mgmt__grid">
+        {/* ── 왼쪽: 목록 ── */}
         <div className="admin-mgmt__list">
           <div role="tablist" className="admin-mgmt__kinds">
             {(['equipment', 'products'] as Kind[]).map((k) => (
-              <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'is-on' : ''} onClick={() => { setKind(k); setSel(''); }}>
+              <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>
                 {k === 'equipment' ? '기기 종류' : '제품'}
               </button>
             ))}
           </div>
-          <input type="search" placeholder="이름·id 찾기" value={q} onChange={(e) => setQ(e.target.value)} data-testid="admin-mgmt-search" />
+          <input type="search" placeholder="이름·약어·id 찾기" value={q} onChange={(ev) => setQ(ev.target.value)} data-testid="admin-mgmt-search" />
+          <div className="admin-mgmt__filters" role="group" aria-label="목록 거르기">
+            {(
+              [
+                ['all', '전체'],
+                ['registered', '등록됨'],
+                ['developing', '개발 중'],
+                ['delayed', '지연'],
+              ] as [Filter, string][]
+            ).map(([f, label]) => (
+              <button key={f} type="button" aria-pressed={filter === f} className={filter === f ? 'is-on' : ''} onClick={() => setFilter(f)}>
+                {label}
+              </button>
+            ))}
+          </div>
           <ul>
-            {shown.map((i) => (
+            {list.map((i) => (
               <li key={i.id}>
-                <button type="button" className={sel === i.id ? 'is-on' : ''} onClick={() => setSel(i.id)} data-testid={`admin-mgmt-item-${i.id}`}>
-                  <span>{i.label}</span>
+                <button
+                  type="button"
+                  className={sel?.kind === kind && sel.id === i.id ? 'is-on' : ''}
+                  onClick={() => {
+                    setSel({ kind, id: i.id });
+                    setAdding(null);
+                  }}
+                  data-testid={`admin-mgmt-item-${i.id}`}
+                >
+                  <span>
+                    {i.label}
+                    {i.entry && <span className="admin-mgmt__dot" title="등록됨" />}
+                    {isDelayed(i.entry) && <span className="admin-mgmt__dot is-bad" title="지연" />}
+                  </span>
                   <small>
                     {i.sub}
-                    {file?.[kind][i.id] ? ' · 등록됨' : ''}
+                    {i.entry ? ` · ${i.entry.stage ? STAGE_LABEL[i.entry.stage] : '등록됨'}` : ''}
                   </small>
                 </button>
+                {i.customs.length > 0 && (
+                  <ul className="admin-mgmt__children">
+                    {i.customs.map(([cid, c]) => (
+                      <li key={cid}>
+                        <button
+                          type="button"
+                          className={sel?.kind === 'custom' && sel.id === cid ? 'is-on' : ''}
+                          onClick={() => {
+                            setSel({ kind: 'custom', id: cid });
+                            setAdding(null);
+                          }}
+                          data-testid={`admin-mgmt-custom-${cid}`}
+                        >
+                          <span>
+                            ↳ {c.name}
+                            {isDelayed(c) && <span className="admin-mgmt__dot is-bad" title="지연" />}
+                          </span>
+                          <small>{CUSTOM_KIND_LABEL[c.kind]}</small>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
+            {list.length === 0 && <li className="admin-mgmt__empty">조건에 맞는 항목이 없습니다.</li>}
           </ul>
         </div>
+
+        {/* ── 오른쪽: 편집 ── */}
         <div className="admin-mgmt__form">
-          {!sel ? (
-            <p>왼쪽에서 기기 종류나 제품을 고르세요. 개발 중 기기가 맨 위에 있습니다.</p>
-          ) : (
-            <>
-              <h3>{items.find((i) => i.id === sel)?.label}</h3>
-              <fieldset>
-                <legend>전력상품전략팀 담당</legend>
-                <label>이름 <input value={entry?.strategy?.name ?? ''} onChange={(e) => update({ strategy: e.target.value ? { name: e.target.value, team: '전력상품전략팀', contact: entry?.strategy?.contact } : undefined })} data-testid="admin-mgmt-strategy" /></label>
-                <label>연락 (사내 메신저 등) <input value={entry?.strategy?.contact ?? ''} onChange={(e) => entry?.strategy && update({ strategy: { ...entry.strategy, contact: e.target.value || undefined } })} /></label>
-              </fieldset>
-              <fieldset>
-                <legend>제품 담당</legend>
-                <label>팀 <input value={entry?.productTeam?.team ?? ''} onChange={(e) => update({ productTeam: e.target.value ? { team: e.target.value, owner: entry?.productTeam?.owner } : undefined })} data-testid="admin-mgmt-team" /></label>
-                <label>담당자 <input value={entry?.productTeam?.owner?.name ?? ''} onChange={(e) => entry?.productTeam && update({ productTeam: { ...entry.productTeam, owner: e.target.value ? { name: e.target.value, contact: entry.productTeam.owner?.contact } : undefined } })} /></label>
-                <label>연락 <input value={entry?.productTeam?.owner?.contact ?? ''} onChange={(e) => entry?.productTeam?.owner && update({ productTeam: { ...entry.productTeam, owner: { ...entry.productTeam.owner, contact: e.target.value || undefined } } })} /></label>
-              </fieldset>
-              <fieldset>
-                <legend>단계·시기</legend>
+          {adding ? (
+            <form
+              className="admin-mgmt__card"
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                if (!file || !adding.name.trim()) return;
+                const id = `c-${newId()}`;
+                const item: CustomItem = { ...blank(), name: adding.name.trim(), abbr: adding.abbr.trim() || undefined, kind: adding.kind, equipmentId: adding.equipmentId, stage: 'development', updatedAt: todayIso() };
+                setFile({ ...file, custom: { ...file.custom, [id]: item } });
+                setDirty(true);
+                setSel({ kind: 'custom', id });
+                setAdding(null);
+                setSection('basic');
+              }}
+              data-testid="admin-mgmt-add-form"
+            >
+              <h3>신규 기기·개발 과제 추가</h3>
+              <p className="admin-feat__desc">데이터에 아직 없는 기기(예: 차세대 모델)나 개발 과제를 기존 기기 종류 아래에 붙여 담당·일정을 관리합니다. 사이트에서는 그 기기 종류의 '담당·일정'과 라인업 현황 '개발 일정'에 나옵니다.</p>
+              <div className="admin-mgmt__fields">
                 <label>
-                  단계
-                  <select value={entry?.stage ?? ''} onChange={(e) => update({ stage: (e.target.value || undefined) as MgmtEntry['stage'] })} data-testid="admin-mgmt-stage">
-                    <option value="">—</option>
-                    {STAGES.map((s) => (
-                      <option key={s} value={s}>{STAGE_LABEL[s]}</option>
+                  기기 종류
+                  <select value={adding.equipmentId} onChange={(ev) => setAdding({ ...adding, equipmentId: ev.target.value })}>
+                    {data.equipmentTypes
+                      .filter((x) => x.coverage !== 'na')
+                      .map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {eqName(x.id)}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label>
+                  종류
+                  <select value={adding.kind} onChange={(ev) => setAdding({ ...adding, kind: ev.target.value as CustomItem['kind'] })}>
+                    {CUSTOM_KIND.map((k) => (
+                      <option key={k} value={k}>
+                        {CUSTOM_KIND_LABEL[k]}
+                      </option>
                     ))}
                   </select>
                 </label>
-                <label>목표 시기 (YYYY-MM) <input value={entry?.target ?? ''} placeholder="2027-06" onChange={(e) => update({ target: e.target.value || undefined })} /></label>
-                <label className="admin-mgmt__wide">메모 <input value={entry?.note ?? ''} onChange={(e) => update({ note: e.target.value || undefined })} /></label>
-              </fieldset>
-              <fieldset>
-                <legend>개발 마일스톤</legend>
-                <table className="admin-mgmt__ms">
-                  <thead>
-                    <tr><th>단계</th><th>목표 (YYYY-MM)</th><th>상태</th><th>완료일</th><th>메모</th><th /></tr>
-                  </thead>
-                  <tbody>
-                    {(entry?.milestones ?? []).map((m, i, arr) => {
-                      const set = (p: Partial<Milestone>) => setMs(arr.map((x, j) => (j === i ? { ...x, ...p } : x)));
-                      return (
-                        <tr key={m.id}>
-                          <td><input value={m.label} onChange={(e) => set({ label: e.target.value })} aria-label="단계 이름" /></td>
-                          <td><input value={m.date ?? ''} placeholder="2027-03" onChange={(e) => set({ date: /^\d{4}-\d{2}(-\d{2})?$/.test(e.target.value) ? e.target.value : e.target.value ? m.date : undefined })} aria-label="목표 시기" /></td>
-                          <td>
-                            <select value={m.status} onChange={(e) => set({ status: e.target.value as Milestone['status'] })} aria-label="상태">
-                              {MILESTONE_STATUS.map((s) => (
-                                <option key={s} value={s}>{STATUS_KO[s]}</option>
-                              ))}
-                            </select>
-                          </td>
-                          <td><input value={m.doneAt ?? ''} placeholder={m.status === 'done' ? '2026-11' : ''} onChange={(e) => set({ doneAt: /^\d{4}-\d{2}(-\d{2})?$/.test(e.target.value) ? e.target.value : undefined })} aria-label="완료일" /></td>
-                          <td><input value={m.note ?? ''} onChange={(e) => set({ note: e.target.value || undefined })} aria-label="메모" /></td>
-                          <td className="admin-mgmt__msbtns">
-                            <button type="button" disabled={i === 0} onClick={() => { const n = [...arr]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setMs(n); }} aria-label="위로">▲</button>
-                            <button type="button" disabled={i === arr.length - 1} onClick={() => { const n = [...arr]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setMs(n); }} aria-label="아래로">▼</button>
-                            <button type="button" onClick={() => setMs(arr.filter((_, j) => j !== i))} aria-label="지우기">✕</button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-                <div className="admin-feat__btns">
-                  <button type="button" className="btn btn--secondary btn--sm" onClick={() => setMs([...(entry?.milestones ?? []), { id: newId(), label: '새 단계', status: 'planned' }])} data-testid="admin-mgmt-add-ms">
-                    마일스톤 추가
+                <label className="admin-mgmt__wide">
+                  이름 <input value={adding.name} placeholder="예: 2세대 반도체 차단기 (DC 1.5kV)" onChange={(ev) => setAdding({ ...adding, name: ev.target.value })} data-testid="admin-mgmt-add-name" autoFocus />
+                </label>
+                <label>
+                  약어·모델명 (선택) <input value={adding.abbr} placeholder="예: SSCB-G2" onChange={(ev) => setAdding({ ...adding, abbr: ev.target.value })} />
+                </label>
+              </div>
+              <div className="admin-feat__btns">
+                <button type="submit" className="btn btn--primary btn--sm" disabled={!adding.name.trim()} data-testid="admin-mgmt-add-submit">
+                  추가하고 편집
+                </button>
+                <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAdding(null)}>
+                  취소
+                </button>
+              </div>
+            </form>
+          ) : !sel ? (
+            <div className="admin-mgmt__card">
+              <p>왼쪽에서 기기 종류나 제품을 고르세요. 개발 중 기기가 맨 위에 있습니다.</p>
+              <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAdding({ equipmentId: list[0]?.id ?? data.equipmentTypes[0].id, name: '', abbr: '', kind: 'device' })} data-testid="admin-mgmt-add">
+                ＋ 신규 기기·개발 과제 추가
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="admin-mgmt__head">
+                <h3>{selTitle}</h3>
+                {entry && <EntryBadges entry={entry} />}
+                {sel.kind === 'equipment' && (
+                  <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAdding({ equipmentId: sel.id, name: '', abbr: '', kind: 'device' })} data-testid="admin-mgmt-add-under">
+                    ＋ 이 기기 종류에 신규 기기·과제 추가
                   </button>
-                  {!(entry?.milestones ?? []).length && (
-                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => setMs(MILESTONE_TEMPLATE.map((label) => ({ id: newId(), label, status: 'planned' as const })))} data-testid="admin-mgmt-template">
-                      기본 틀 넣기 (착수·시제품·인증·출시)
-                    </button>
+                )}
+              </div>
+              <nav className="admin-mgmt__sections" aria-label="입력 단계">
+                {SECTIONS.map(([id, label], i) => (
+                  <button key={id} type="button" aria-current={section === id ? 'step' : undefined} className={section === id ? 'is-on' : ''} onClick={() => setSection(id)} data-testid={`admin-mgmt-sec-${id}`}>
+                    <span className="admin-mgmt__secno">{i + 1}</span> {label}
+                    {id === 'schedule' && e.milestones.length > 0 && <small> {e.milestones.length}</small>}
+                    {id === 'risks' && e.risks.filter((r) => r.status === 'open').length > 0 && <small> {e.risks.filter((r) => r.status === 'open').length}</small>}
+                  </button>
+                ))}
+              </nav>
+
+              {section === 'basic' && (
+                <div className="admin-mgmt__card">
+                  {sel.kind === 'custom' && file?.custom[sel.id] && (
+                    <fieldset>
+                      <legend>신규 기기·과제</legend>
+                      <label className="admin-mgmt__wide">
+                        이름 <input value={file.custom[sel.id].name} onChange={(ev) => ev.target.value && update({ name: ev.target.value })} />
+                      </label>
+                      <label>
+                        약어·모델명 <input value={file.custom[sel.id].abbr ?? ''} onChange={(ev) => update({ abbr: ev.target.value || undefined })} />
+                      </label>
+                      <label>
+                        종류
+                        <select value={file.custom[sel.id].kind} onChange={(ev) => update({ kind: ev.target.value as CustomItem['kind'] })}>
+                          {CUSTOM_KIND.map((k) => (
+                            <option key={k} value={k}>
+                              {CUSTOM_KIND_LABEL[k]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        기기 종류
+                        <select value={file.custom[sel.id].equipmentId} onChange={(ev) => update({ equipmentId: ev.target.value })}>
+                          {data.equipmentTypes
+                            .filter((x) => x.coverage !== 'na')
+                            .map((x) => (
+                              <option key={x.id} value={x.id}>
+                                {eqName(x.id)}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                    </fieldset>
                   )}
-                  {entry && (
-                    <button
-                      type="button"
-                      className="btn btn--secondary btn--sm"
-                      onClick={() => {
-                        if (!file || !window.confirm('이 항목의 담당·일정 정보를 모두 지울까요?')) return;
-                        const next = { ...file[kind] };
-                        delete next[sel];
-                        setFile({ ...file, [kind]: next });
-                        setDirty(true);
-                      }}
-                    >
-                      이 항목 정보 지우기
+                  <fieldset>
+                    <legend>단계·상태</legend>
+                    <label>
+                      단계
+                      <select value={e.stage ?? ''} onChange={(ev) => update({ stage: (ev.target.value || undefined) as MgmtEntry['stage'] })} data-testid="admin-mgmt-stage">
+                        <option value="">—</option>
+                        {STAGES.map((s) => (
+                          <option key={s} value={s}>
+                            {STAGE_LABEL[s]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <div className="admin-mgmt__radio" role="radiogroup" aria-label="진행 상태">
+                      <span>진행 상태</span>
+                      {HEALTH.map((h) => (
+                        <button key={h} type="button" role="radio" aria-checked={e.health === h} className={`mgmt-health is-${h}${e.health === h ? ' is-picked' : ''}`} onClick={() => update({ health: e.health === h ? undefined : h })} data-testid={`admin-mgmt-health-${h}`}>
+                          {HEALTH_LABEL[h]}
+                        </button>
+                      ))}
+                    </div>
+                    <label>
+                      우선순위
+                      <select value={e.priority ?? ''} onChange={(ev) => update({ priority: (ev.target.value || undefined) as MgmtEntry['priority'] })}>
+                        <option value="">—</option>
+                        {PRIORITY.map((p) => (
+                          <option key={p} value={p}>
+                            {PRIORITY_LABEL[p]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      목표 시기 <input type="month" value={(e.target ?? '').slice(0, 7)} onChange={(ev) => update({ target: ev.target.value || undefined })} />
+                    </label>
+                  </fieldset>
+                  <fieldset>
+                    <legend>내용</legend>
+                    <label className="admin-mgmt__wide">
+                      개요 (무엇을 왜)
+                      <textarea rows={2} value={e.summary ?? ''} placeholder="예: 데이터센터 800V DC 배전용 반도체 차단기 — 고장전류를 수 µs 안에 차단" onChange={(ev) => update({ summary: ev.target.value || undefined })} data-testid="admin-mgmt-summary" />
+                    </label>
+                    <label className="admin-mgmt__wide">
+                      개발 목표·목표 사양
+                      <textarea rows={3} value={e.goals ?? ''} placeholder={'예:\n- 정격 DC 1500V / 400A\n- 차단 시간 10µs 이하\n- IEC 60947-2 인증'} onChange={(ev) => update({ goals: ev.target.value || undefined })} />
+                    </label>
+                    <label className="admin-mgmt__wide">
+                      대상 고객·적용 프로젝트 <input value={e.customers ?? ''} placeholder="예: 하이퍼스케일 데이터센터, ESS 사업자" onChange={(ev) => update({ customers: ev.target.value || undefined })} />
+                    </label>
+                    <label className="admin-mgmt__wide">
+                      경쟁 제품·비교 대상 <input value={e.competitors ?? ''} placeholder="예: ABB SACE Infinitus" onChange={(ev) => update({ competitors: ev.target.value || undefined })} />
+                    </label>
+                  </fieldset>
+                </div>
+              )}
+
+              {section === 'people' && (
+                <div className="admin-mgmt__card">
+                  <fieldset>
+                    <legend>전력상품전략팀 담당</legend>
+                    <label>
+                      이름 <input value={e.strategy?.name ?? ''} onChange={(ev) => update({ strategy: ev.target.value ? { name: ev.target.value, team: '전력상품전략팀', contact: e.strategy?.contact } : undefined })} data-testid="admin-mgmt-strategy" />
+                    </label>
+                    <label>
+                      연락 (사내 메신저 등) <input value={e.strategy?.contact ?? ''} disabled={!e.strategy} onChange={(ev) => e.strategy && update({ strategy: { ...e.strategy, contact: ev.target.value || undefined } })} />
+                    </label>
+                  </fieldset>
+                  <fieldset>
+                    <legend>제품 담당</legend>
+                    <label>
+                      팀 <input value={e.productTeam?.team ?? ''} onChange={(ev) => update({ productTeam: ev.target.value ? { team: ev.target.value, owner: e.productTeam?.owner } : undefined })} data-testid="admin-mgmt-team" />
+                    </label>
+                    <label>
+                      담당자 <input value={e.productTeam?.owner?.name ?? ''} disabled={!e.productTeam} onChange={(ev) => e.productTeam && update({ productTeam: { ...e.productTeam, owner: ev.target.value ? { name: ev.target.value, contact: e.productTeam.owner?.contact } : undefined } })} />
+                    </label>
+                    <label>
+                      연락 <input value={e.productTeam?.owner?.contact ?? ''} disabled={!e.productTeam?.owner} onChange={(ev) => e.productTeam?.owner && update({ productTeam: { ...e.productTeam, owner: { ...e.productTeam.owner, contact: ev.target.value || undefined } } })} />
+                    </label>
+                  </fieldset>
+                  <fieldset>
+                    <legend>참여자 (역할별)</legend>
+                    <datalist id="mgmt-roles">
+                      {ROLE_HINTS.map((r) => (
+                        <option key={r} value={r} />
+                      ))}
+                    </datalist>
+                    <table className="admin-mgmt__ms">
+                      <thead>
+                        <tr>
+                          <th>이름</th>
+                          <th>역할</th>
+                          <th>팀</th>
+                          <th>연락</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {e.members.map((m, i, arr) => {
+                          const set = (p: Partial<typeof m>) => update({ members: arr.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+                          return (
+                            <tr key={i}>
+                              <td>
+                                <input value={m.name} onChange={(ev) => set({ name: ev.target.value || ' ' })} aria-label="이름" />
+                              </td>
+                              <td>
+                                <input list="mgmt-roles" value={m.role ?? ''} onChange={(ev) => set({ role: ev.target.value || undefined })} aria-label="역할" />
+                              </td>
+                              <td>
+                                <input value={m.team ?? ''} onChange={(ev) => set({ team: ev.target.value || undefined })} aria-label="팀" />
+                              </td>
+                              <td>
+                                <input value={m.contact ?? ''} onChange={(ev) => set({ contact: ev.target.value || undefined })} aria-label="연락" />
+                              </td>
+                              <td className="admin-mgmt__msbtns">
+                                <button type="button" onClick={() => update({ members: arr.filter((_, j) => j !== i) })} aria-label="지우기">
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => update({ members: [...e.members, { name: '새 참여자' }] })} data-testid="admin-mgmt-add-member">
+                      참여자 추가
                     </button>
+                  </fieldset>
+                </div>
+              )}
+
+              {section === 'schedule' && (
+                <div className="admin-mgmt__card">
+                  <fieldset>
+                    <legend>개발 마일스톤</legend>
+                    <datalist id="mgmt-ms-labels">
+                      {[...new Set([...TEMPLATE_BASIC, ...TEMPLATE_DETAIL])].map((l) => (
+                        <option key={l} value={l} />
+                      ))}
+                    </datalist>
+                    <div className="admin-mgmt__mslist">
+                      {e.milestones.map((m, i, arr) => {
+                        const set = (p: Partial<Milestone>) => setMs(arr.map((x, j) => (j === i ? { ...x, ...p } : x)));
+                        const s = shownStatus(m);
+                        return (
+                          <div key={m.id} className={`admin-mgmt__msrow is-${s}`} data-testid="admin-mgmt-ms-row">
+                            <span className="admin-mgmt__msno">{i + 1}</span>
+                            <label className="admin-mgmt__wide2">
+                              단계 <input list="mgmt-ms-labels" value={m.label} onChange={(ev) => set({ label: ev.target.value || ' ' })} />
+                            </label>
+                            <label>
+                              시작 <input type="month" value={(m.start ?? '').slice(0, 7)} onChange={(ev) => set({ start: ymOrUndef(ev.target.value) })} />
+                            </label>
+                            <label>
+                              목표 <input type="month" value={(m.date ?? '').slice(0, 7)} onChange={(ev) => set({ date: ymOrUndef(ev.target.value) })} />
+                            </label>
+                            <label>
+                              상태
+                              <select value={m.status} onChange={(ev) => set({ status: ev.target.value as Milestone['status'], ...(ev.target.value === 'done' && !m.doneAt ? { doneAt: todayIso().slice(0, 7) } : {}) })}>
+                                {MILESTONE_STATUS.map((st) => (
+                                  <option key={st} value={st}>
+                                    {STATUS_KO[st]}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              진행률 {m.status === 'done' ? 100 : m.progress ?? 0}%
+                              <input type="range" min={0} max={100} step={10} value={m.status === 'done' ? 100 : m.progress ?? 0} disabled={m.status === 'done'} onChange={(ev) => set({ progress: Number(ev.target.value) })} />
+                            </label>
+                            {m.status === 'done' && (
+                              <label>
+                                완료 <input type="month" value={(m.doneAt ?? '').slice(0, 7)} onChange={(ev) => set({ doneAt: ymOrUndef(ev.target.value) })} />
+                              </label>
+                            )}
+                            <label>
+                              담당 <input value={m.owner ?? ''} onChange={(ev) => set({ owner: ev.target.value || undefined })} />
+                            </label>
+                            <label className="admin-mgmt__wide2">
+                              산출물 <input value={m.deliverable ?? ''} placeholder="예: 시제품 3대, KC 인증서" onChange={(ev) => set({ deliverable: ev.target.value || undefined })} />
+                            </label>
+                            <label className="admin-mgmt__wide2">
+                              메모 <input value={m.note ?? ''} onChange={(ev) => set({ note: ev.target.value || undefined })} />
+                            </label>
+                            {s === 'delayed' && <span className="admin-mgmt__stat is-bad">목표 시기 지남</span>}
+                            <span className="admin-mgmt__msbtns">
+                              <button type="button" disabled={i === 0} onClick={() => { const n = [...arr]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setMs(n); }} aria-label="위로">▲</button>
+                              <button type="button" disabled={i === arr.length - 1} onClick={() => { const n = [...arr]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setMs(n); }} aria-label="아래로">▼</button>
+                              <button type="button" onClick={() => setMs(arr.filter((_, j) => j !== i))} aria-label="지우기">✕</button>
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="admin-feat__btns">
+                      <button type="button" className="btn btn--secondary btn--sm" onClick={() => setMs([...e.milestones, { id: newId(), label: '새 단계', status: 'planned' }])} data-testid="admin-mgmt-add-ms">
+                        마일스톤 추가
+                      </button>
+                      {e.milestones.length === 0 && (
+                        <>
+                          <button type="button" className="btn btn--secondary btn--sm" onClick={() => setMs(TEMPLATE_BASIC.map((label) => ({ id: newId(), label, status: 'planned' as const })))} data-testid="admin-mgmt-template">
+                            기본 틀 (착수·시제품·인증·출시)
+                          </button>
+                          <button type="button" className="btn btn--secondary btn--sm" onClick={() => setMs(TEMPLATE_DETAIL.map((label) => ({ id: newId(), label, status: 'planned' as const })))} data-testid="admin-mgmt-template-detail">
+                            상세 틀 (7단계)
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </fieldset>
+                  {e.milestones.length > 0 && (
+                    <div className="mgmt">
+                      <b>미리 보기</b>
+                      <MilestonePreview entry={e} />
+                    </div>
                   )}
                 </div>
-              </fieldset>
+              )}
+
+              {section === 'risks' && (
+                <div className="admin-mgmt__card">
+                  <fieldset>
+                    <legend>이슈·위험</legend>
+                    <table className="admin-mgmt__ms">
+                      <thead>
+                        <tr>
+                          <th>내용</th>
+                          <th>심각도</th>
+                          <th>상태</th>
+                          <th>담당</th>
+                          <th>기한</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {e.risks.map((r, i, arr) => {
+                          const set = (p: Partial<typeof r>) => update({ risks: arr.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+                          return (
+                            <tr key={r.id}>
+                              <td>
+                                <input value={r.text} onChange={(ev) => set({ text: ev.target.value || ' ' })} aria-label="내용" />
+                              </td>
+                              <td>
+                                <select value={r.level} onChange={(ev) => set({ level: ev.target.value as typeof r.level })} aria-label="심각도">
+                                  {PRIORITY.map((p) => (
+                                    <option key={p} value={p}>
+                                      {PRIORITY_LABEL[p]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                              <td>
+                                <select value={r.status} onChange={(ev) => set({ status: ev.target.value as typeof r.status })} aria-label="상태">
+                                  <option value="open">진행 중</option>
+                                  <option value="closed">해결</option>
+                                </select>
+                              </td>
+                              <td>
+                                <input value={r.owner ?? ''} onChange={(ev) => set({ owner: ev.target.value || undefined })} aria-label="담당" />
+                              </td>
+                              <td>
+                                <input type="month" value={(r.due ?? '').slice(0, 7)} onChange={(ev) => set({ due: ev.target.value || undefined })} aria-label="기한" />
+                              </td>
+                              <td className="admin-mgmt__msbtns">
+                                <button type="button" onClick={() => update({ risks: arr.filter((_, j) => j !== i) })} aria-label="지우기">
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => update({ risks: [...e.risks, { id: newId(), text: '새 이슈', level: 'mid', status: 'open' }] })} data-testid="admin-mgmt-add-risk">
+                      이슈 추가
+                    </button>
+                  </fieldset>
+                </div>
+              )}
+
+              {section === 'links' && (
+                <div className="admin-mgmt__card">
+                  <fieldset>
+                    <legend>관련 자료 (사내 문서 위치·링크)</legend>
+                    <table className="admin-mgmt__ms">
+                      <thead>
+                        <tr>
+                          <th>이름</th>
+                          <th>주소 또는 위치</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {e.links.map((l, i, arr) => {
+                          const set = (p: Partial<typeof l>) => update({ links: arr.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+                          return (
+                            <tr key={i}>
+                              <td>
+                                <input value={l.label} onChange={(ev) => set({ label: ev.target.value || ' ' })} aria-label="이름" />
+                              </td>
+                              <td>
+                                <input value={l.url} placeholder="https://… 또는 사내 드라이브 경로" onChange={(ev) => set({ url: ev.target.value || ' ' })} aria-label="주소" />
+                              </td>
+                              <td className="admin-mgmt__msbtns">
+                                <button type="button" onClick={() => update({ links: arr.filter((_, j) => j !== i) })} aria-label="지우기">
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => update({ links: [...e.links, { label: '새 자료', url: ' ' }] })} data-testid="admin-mgmt-add-link">
+                      자료 추가
+                    </button>
+                  </fieldset>
+                  <fieldset>
+                    <legend>메모</legend>
+                    <label className="admin-mgmt__wide">
+                      <textarea rows={4} value={e.note ?? ''} onChange={(ev) => update({ note: ev.target.value || undefined })} aria-label="메모" />
+                    </label>
+                  </fieldset>
+                </div>
+              )}
+
+              {section === 'preview' && (
+                <div className="admin-mgmt__card">
+                  <p className="admin-feat__desc">사이트의 '담당·일정'에 이렇게 보입니다 (열람 비밀번호로 연 사람에게만, 고객 보기에서는 숨김).</p>
+                  <div className="mgmt" data-testid="admin-mgmt-preview">
+                    <EntryView entry={e} />
+                  </div>
+                </div>
+              )}
+
+              <div className="admin-mgmt__foot">
+                <button type="button" className="btn btn--secondary btn--sm" disabled={section === SECTIONS[0][0]} onClick={() => setSection(SECTIONS[Math.max(0, SECTIONS.findIndex(([id]) => id === section) - 1)][0])}>
+                  ← 이전
+                </button>
+                <button type="button" className="btn btn--secondary btn--sm" disabled={section === 'preview'} onClick={() => setSection(SECTIONS[Math.min(SECTIONS.length - 1, SECTIONS.findIndex(([id]) => id === section) + 1)][0])} data-testid="admin-mgmt-next">
+                  다음 →
+                </button>
+                {(entry || sel.kind === 'custom') && (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm admin-mgmt__danger"
+                    onClick={() => {
+                      if (!file || !window.confirm(sel.kind === 'custom' ? '이 신규 기기·과제를 지울까요?' : '이 항목의 담당·일정 정보를 모두 지울까요?')) return;
+                      if (sel.kind === 'custom') {
+                        const next = { ...file.custom };
+                        delete next[sel.id];
+                        setFile({ ...file, custom: next });
+                        setSel(null);
+                      } else {
+                        const next = { ...file[sel.kind] };
+                        delete next[sel.id];
+                        setFile({ ...file, [sel.kind]: next });
+                      }
+                      setDirty(true);
+                    }}
+                  >
+                    {sel.kind === 'custom' ? '이 기기·과제 지우기' : '이 항목 정보 지우기'}
+                  </button>
+                )}
+              </div>
             </>
           )}
         </div>
       </div>
+
       <div className="admin-mgmt__publish">
-        <p className="admin-feat__desc">'사이트에 반영'을 누르면 지금 열람 비밀번호로 암호화한 파일을 올립니다. 비밀번호를 바꾸려면 아래에 새 비밀번호를 넣으세요.</p>
+        <p className="admin-feat__desc">'사이트에 반영'을 누르면 지금 열람 비밀번호로 암호화한 파일을 올립니다(배포 약 4분). 비밀번호를 바꾸려면 아래에 새 비밀번호를 넣으세요.</p>
         <label>
-          새 열람 비밀번호 (선택, {MIN_PASSWORD_LEN}자 이상) <input type="password" autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} />
+          새 열람 비밀번호 (선택, {MIN_PASSWORD_LEN}자 이상) <input type="password" autoComplete="new-password" value={password2} onChange={(ev) => setPassword2(ev.target.value)} />
         </label>
         <button
           type="button"
@@ -252,6 +783,7 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
               const pw = password2 || password;
               const enc = await encryptJson(MgmtFileSchema.parse(file), pw);
               if (password2) setPassword(password2);
+              setPassword2('');
               setDirty(false);
               onPublish({ 'product-mgmt.enc.json': JSON.stringify(enc, null, 2) + '\n' });
             } catch (err) {
@@ -261,8 +793,28 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
         >
           사이트에 반영
         </button>
-        {error && <p className="admin-mgmt__error" role="alert">{error}</p>}
+        {error && (
+          <p className="admin-mgmt__error" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     </section>
   );
+}
+
+function EntryBadges({ entry }: { entry: MgmtEntry }) {
+  const n = nextMilestone(entry);
+  return (
+    <span className="admin-mgmt__badges">
+      {entry.stage && <span className="mgmt-chip">{STAGE_LABEL[entry.stage]}</span>}
+      {entry.health && <span className={`mgmt-health is-${entry.health}`}>{HEALTH_LABEL[entry.health]}</span>}
+      {n && <span className="mgmt-chip">다음: {n.label}</span>}
+      {isDelayed(entry) && <span className="mgmt-chip is-delayed">지연</span>}
+    </span>
+  );
+}
+
+function MilestonePreview({ entry }: { entry: MgmtEntry }) {
+  return <EntryView entry={{ ...entry, summary: undefined, goals: undefined, customers: undefined, competitors: undefined, members: [], risks: [], links: [], note: undefined, strategy: undefined, productTeam: undefined, target: undefined, health: undefined, priority: undefined, stage: undefined, updatedAt: undefined }} />;
 }
