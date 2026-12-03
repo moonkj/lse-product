@@ -82,3 +82,17 @@ describe('확장 구조', () => {
     expect(weightedProgress(e)).toBeCloseTo(0.5);
   });
 });
+
+describe('제품 단계·개발 진행도 (2026-12-04)', () => {
+  it('예전 단계 값(시범 적용·출시)은 출시 목표·판매 중으로 읽힘', () => {
+    const f = MgmtFileSchema.parse({ v: 1, equipment: { a: { stage: 'pilot' }, b: { stage: 'launched' }, c: { stage: 'discontinued' } } });
+    expect(f.equipment.a.stage).toBe('launch-target');
+    expect(f.equipment.b.stage).toBe('mature');
+    expect(f.equipment.c.stage).toBe('discontinued');
+  });
+  it('직접 넣은 개발 진행도가 마일스톤 계산보다 우선', () => {
+    const f = MgmtFileSchema.parse({ v: 1, equipment: { a: { progress: 35, milestones: [{ id: '1', label: 'x', status: 'done' }, { id: '2', label: 'y', status: 'planned' }] } } });
+    expect(progressOf(f.equipment.a)).toBeCloseTo(0.35);
+    expect(progressOf({ ...f.equipment.a, progress: undefined })).toBeCloseTo(0.5);
+  });
+});

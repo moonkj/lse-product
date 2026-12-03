@@ -6,10 +6,10 @@
  *  - 저장소·사이트가 공개라 '사내 열람 비밀번호'로 암호화해 src/data/product-mgmt.enc.json 으로 올린다 (평문은 어디에도 저장하지 않음)
  * 관리자 화면은 운영 담당 전용 — 한국어만.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { getSourceData } from '../../data/load';
-import { COVERAGE_LABELS } from '../../lib/schema';
-import { MIN_PASSWORD_LEN, encryptJson } from '../../lib/mgmt/crypto';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { getSourceData } from "../../data/load";
+import { COVERAGE_LABELS } from "../../lib/schema";
+import { MIN_PASSWORD_LEN, encryptJson } from "../../lib/mgmt/crypto";
 import {
   CUSTOM_KIND,
   CUSTOM_KIND_LABEL,
@@ -25,62 +25,122 @@ import {
   loadEncFile,
   nextMilestone,
   shownStatus,
+  progressOf,
+  weightedProgress,
   type CustomItem,
   type MgmtEntry,
   type MgmtFile,
   type Milestone,
-} from '../../lib/mgmt/model';
-import { EntryView } from '../../components/mgmt/MgmtSection';
-import { forgetPassword, hasDraft, openWith, rememberPassword, rememberedPassword, saveDraft } from '../../lib/mgmt/local';
-import { eqLabel, todayIso } from '../../lib/labels';
-import '../../components/mgmt/mgmt.css';
+} from "../../lib/mgmt/model";
+import { EntryView } from "../../components/mgmt/MgmtSection";
+import {
+  forgetPassword,
+  hasDraft,
+  openWith,
+  rememberPassword,
+  rememberedPassword,
+  saveDraft,
+} from "../../lib/mgmt/local";
+import { eqLabel, todayIso } from "../../lib/labels";
+import "../../components/mgmt/mgmt.css";
 
-const STATUS_KO: Record<(typeof MILESTONE_STATUS)[number], string> = { done: '완료', doing: '진행 중', planned: '예정', hold: '보류' };
-const TEMPLATE_BASIC = ['개발 착수', '시제품', '인증·시험', '양산·출시'];
-const TEMPLATE_DETAIL = ['기획·사양 확정', '설계', '시제품 제작', '신뢰성 시험', '인증', '양산 준비', '출시'];
-const ROLE_HINTS = ['개발 PM', '설계', '시험·품질', '인증', '생산', '영업', '마케팅', '구매'];
+const STATUS_KO: Record<(typeof MILESTONE_STATUS)[number], string> = {
+  done: "완료",
+  doing: "진행 중",
+  planned: "예정",
+  hold: "보류",
+};
+const TEMPLATE_BASIC = ["개발 착수", "시제품", "인증·시험", "양산·출시"];
+const TEMPLATE_DETAIL = [
+  "기획·사양 확정",
+  "설계",
+  "시제품 제작",
+  "신뢰성 시험",
+  "인증",
+  "양산 준비",
+  "출시",
+];
+const ROLE_HINTS = [
+  "개발 PM",
+  "설계",
+  "시험·품질",
+  "인증",
+  "생산",
+  "영업",
+  "마케팅",
+  "구매",
+];
 const SECTIONS = [
-  ['basic', '기본 정보'],
-  ['people', '담당·참여자'],
-  ['schedule', '일정·마일스톤'],
-  ['risks', '이슈·위험'],
-  ['links', '자료·메모'],
-  ['preview', '미리 보기'],
+  ["basic", "기본 정보"],
+  ["people", "담당·참여자"],
+  ["schedule", "일정·마일스톤"],
+  ["risks", "이슈·위험"],
+  ["links", "자료·메모"],
+  ["preview", "미리 보기"],
 ] as const;
 type SectionId = (typeof SECTIONS)[number][0];
-type Kind = 'equipment' | 'products';
-type Sel = { kind: 'equipment' | 'products' | 'custom'; id: string } | null;
-type Filter = 'all' | 'registered' | 'developing' | 'delayed';
+type Kind = "equipment" | "products";
+type Sel = { kind: "equipment" | "products" | "custom"; id: string } | null;
+type Filter = "all" | "registered" | "developing" | "delayed";
 const newId = () => Math.random().toString(36).slice(2, 9);
 const YM = /^\d{4}-\d{2}(-\d{2})?$/;
 const ymOrUndef = (v: string) => (YM.test(v) ? v : undefined);
-const isDelayed = (e?: MgmtEntry) => !!e?.milestones.some((m) => shownStatus(m) === 'delayed');
-const blank = (): MgmtEntry => ({ milestones: [], members: [], risks: [], links: [] });
+const isDelayed = (e?: MgmtEntry) =>
+  !!e?.milestones.some((m) => shownStatus(m) === "delayed");
+const blank = (): MgmtEntry => ({
+  milestones: [],
+  members: [],
+  risks: [],
+  links: [],
+});
 
-export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<string, string>) => void }) {
+export default function MgmtEditor({
+  onPublish,
+}: {
+  onPublish: (files: Record<string, string>) => void;
+}) {
   const data = getSourceData();
   const [file, setFile] = useState<MgmtFile | null>(null);
-  const [password, setPassword] = useState('');
-  const [password2, setPassword2] = useState('');
-  const [phase, setPhase] = useState<'start' | 'open'>('start');
+  const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
+  const [phase, setPhase] = useState<"start" | "open">("start");
   const [exists, setExists] = useState<boolean | null>(null);
-  const [error, setError] = useState('');
-  const [kind, setKind] = useState<Kind>('equipment');
+  const [error, setError] = useState("");
+  const [kind, setKind] = useState<Kind>("equipment");
   const [sel, setSel] = useState<Sel>(null);
-  const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [section, setSection] = useState<SectionId>('basic');
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [section, setSection] = useState<SectionId>("basic");
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [adding, setAdding] = useState<{ equipmentId: string; name: string; abbr: string; kind: CustomItem['kind'] } | null>(null);
+  const [adding, setAdding] = useState<{
+    equipmentId: string;
+    name: string;
+    abbr: string;
+    kind: CustomItem["kind"];
+  } | null>(null);
 
   const [remember, setRemember] = useState(true);
   const [remembered, setRemembered] = useState(() => !!rememberedPassword());
-  const [notice, setNotice] = useState('');
-  const [newPw, setNewPw] = useState('');
-  const [newPw2, setNewPw2] = useState('');
-  const [pwMsg, setPwMsg] = useState('');
+  const [notice, setNotice] = useState("");
+  const [newPw, setNewPw] = useState("");
+  const [newPw2, setNewPw2] = useState("");
+  const [pwMsg, setPwMsg] = useState("");
   const tried = useRef(false);
+  // 편집 영역을 화면 높이에 맞춤 — 메뉴를 바꿔도 화면이 출렁이지 않게 (2026-12-04)
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const fit = () => {
+      if (window.matchMedia("(max-width: 1100px)").matches)
+        return void el.style.removeProperty("height");
+      el.style.height = `${Math.max(480, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - 12)}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [phase]);
 
   // 반영된 파일이 있는지 + 이 PC에 기억한 비밀번호가 있으면 묻지 않고 바로 열기 (2026-12-04)
   useEffect(() => {
@@ -95,12 +155,17 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
           setPassword(pw);
           setFile(r.file);
           setDirty(r.dirty);
-          if (r.newerElsewhere) setNotice('다른 곳에서 더 최근에 사이트에 반영한 내용이 있습니다. 지금 보이는 것은 이 PC에서 작성 중인 내용입니다 — 반영하면 그 내용을 덮어씁니다.');
-          setPhase('open');
+          if (r.newerElsewhere)
+            setNotice(
+              "다른 곳에서 더 최근에 사이트에 반영한 내용이 있습니다. 지금 보이는 것은 이 PC에서 작성 중인 내용입니다 — 반영하면 그 내용을 덮어씁니다.",
+            );
+          setPhase("open");
         } catch {
           forgetPassword();
           setRemembered(false);
-          setError('이 PC에 기억한 비밀번호로 열리지 않습니다(다른 곳에서 바꿨을 수 있음). 지금 열람 비밀번호를 넣어 주세요.');
+          setError(
+            "이 PC에 기억한 비밀번호로 열리지 않습니다(다른 곳에서 바꿨을 수 있음). 지금 열람 비밀번호를 넣어 주세요.",
+          );
         }
       }
       setExists(!!pub || hasDraft());
@@ -109,8 +174,11 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
 
   // 작성 중인 내용은 이 PC에 암호화해 저장 — 다시 들어와도 이어서 (반영 전에도)
   useEffect(() => {
-    if (phase !== 'open' || !file || !password) return;
-    const h = setTimeout(() => void saveDraft(file, password, dirty).catch(() => undefined), 600);
+    if (phase !== "open" || !file || !password) return;
+    const h = setTimeout(
+      () => void saveDraft(file, password, dirty).catch(() => undefined),
+      600,
+    );
     return () => clearTimeout(h);
   }, [phase, file, password, dirty]);
 
@@ -119,59 +187,123 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
     const e = data.equipmentTypeById.get(id);
     return e ? eqLabel(e) : id;
   };
-  const entryOf = (s: Sel): MgmtEntry | undefined => (!file || !s ? undefined : s.kind === 'custom' ? file.custom[s.id] : file[s.kind][s.id]);
+  const entryOf = (s: Sel): MgmtEntry | undefined =>
+    !file || !s
+      ? undefined
+      : s.kind === "custom"
+        ? file.custom[s.id]
+        : file[s.kind][s.id];
   const entry = entryOf(sel);
 
   // 왼쪽 목록
   const list = useMemo(() => {
-    const rank = (c: string) => (c === 'developing' ? 0 : c === 'partial' ? 1 : c === 'owned' ? 2 : 3);
+    const rank = (c: string) =>
+      c === "developing" ? 0 : c === "partial" ? 1 : c === "owned" ? 2 : 3;
     const keep = (e?: MgmtEntry, developing = false) =>
-      filter === 'all' || (filter === 'registered' && !!e) || (filter === 'developing' && (developing || e?.stage === 'development')) || (filter === 'delayed' && isDelayed(e));
-    const match = (s: string) => !q || s.toLowerCase().includes(q.toLowerCase());
-    if (kind === 'equipment') {
+      filter === "all" ||
+      (filter === "registered" && !!e) ||
+      (filter === "developing" && (developing || e?.stage === "development")) ||
+      (filter === "delayed" && isDelayed(e));
+    const match = (s: string) =>
+      !q || s.toLowerCase().includes(q.toLowerCase());
+    if (kind === "equipment") {
       return [...data.equipmentTypes]
-        .filter((e) => e.coverage !== 'na')
-        .sort((a, b) => rank(a.coverage) - rank(b.coverage) || a.name.localeCompare(b.name, 'ko'))
+        .filter((e) => e.coverage !== "na")
+        .sort(
+          (a, b) =>
+            rank(a.coverage) - rank(b.coverage) ||
+            a.name.localeCompare(b.name, "ko"),
+        )
         .map((e) => {
-          const customs = Object.entries(file?.custom ?? {}).filter(([, c]) => c.equipmentId === e.id && match(`${c.name} ${c.abbr ?? ''}`) && keep(c));
-          const selfOk = match(`${e.abbr ?? ''} ${e.name} ${e.id}`) && keep(file?.equipment[e.id], e.coverage === 'developing');
-          return { id: e.id, label: eqName(e.id), sub: COVERAGE_LABELS[e.coverage], entry: file?.equipment[e.id], customs, show: selfOk || customs.length > 0 };
+          const customs = Object.entries(file?.custom ?? {}).filter(
+            ([, c]) =>
+              c.equipmentId === e.id &&
+              match(`${c.name} ${c.abbr ?? ""}`) &&
+              keep(c),
+          );
+          const selfOk =
+            match(`${e.abbr ?? ""} ${e.name} ${e.id}`) &&
+            keep(file?.equipment[e.id], e.coverage === "developing");
+          return {
+            id: e.id,
+            label: eqName(e.id),
+            sub: COVERAGE_LABELS[e.coverage],
+            entry: file?.equipment[e.id],
+            customs,
+            show: selfOk || customs.length > 0,
+          };
         })
         .filter((r) => r.show);
     }
     return data.products
       .filter((p) => match(`${p.name} ${p.id}`) && keep(file?.products[p.id]))
       .slice(0, 300)
-      .map((p) => ({ id: p.id, label: p.name, sub: p.id, entry: file?.products[p.id], customs: [] as [string, CustomItem][], show: true }));
+      .map((p) => ({
+        id: p.id,
+        label: p.name,
+        sub: p.id,
+        entry: file?.products[p.id],
+        customs: [] as [string, CustomItem][],
+        show: true,
+      }));
   }, [data, kind, file, q, filter]);
 
   const counts = useMemo(() => {
-    const all = file ? [...Object.values(file.equipment), ...Object.values(file.products), ...Object.values(file.custom)] : [];
-    return { total: all.length, delayed: all.filter(isDelayed).length, custom: file ? Object.keys(file.custom).length : 0 };
+    const all = file
+      ? [
+          ...Object.values(file.equipment),
+          ...Object.values(file.products),
+          ...Object.values(file.custom),
+        ]
+      : [];
+    return {
+      total: all.length,
+      delayed: all.filter(isDelayed).length,
+      custom: file ? Object.keys(file.custom).length : 0,
+    };
   }, [file]);
 
-  const update = (patch: Partial<MgmtEntry> & Partial<Pick<CustomItem, 'name' | 'abbr' | 'kind' | 'equipmentId'>>) => {
+  const update = (
+    patch: Partial<MgmtEntry> &
+      Partial<Pick<CustomItem, "name" | "abbr" | "kind" | "equipmentId">>,
+  ) => {
     if (!file || !sel) return;
-    if (sel.kind === 'custom') {
+    if (sel.kind === "custom") {
       const cur = file.custom[sel.id];
-      setFile({ ...file, custom: { ...file.custom, [sel.id]: { ...cur, ...patch, updatedAt: todayIso() } } });
+      setFile({
+        ...file,
+        custom: {
+          ...file.custom,
+          [sel.id]: { ...cur, ...patch, updatedAt: todayIso() },
+        },
+      });
     } else {
       const cur: MgmtEntry = file[sel.kind][sel.id] ?? blank();
-      setFile({ ...file, [sel.kind]: { ...file[sel.kind], [sel.id]: { ...cur, ...patch, updatedAt: todayIso() } } });
+      setFile({
+        ...file,
+        [sel.kind]: {
+          ...file[sel.kind],
+          [sel.id]: { ...cur, ...patch, updatedAt: todayIso() },
+        },
+      });
     }
     setDirty(true);
   };
   const setMs = (ms: Milestone[]) => update({ milestones: ms });
   const e = entry ?? blank();
 
-  if (phase === 'start')
+  if (phase === "start")
     return (
       <section className="admin-feat" data-testid="admin-mgmt">
         <h2>담당·일정</h2>
         <p className="admin-feat__desc">
-          기기 종류·제품마다, 그리고 기기 종류 아래에 직접 추가한 <b>신규 기기·개발 과제</b>마다 <b>전력상품전략팀 담당자</b>, <b>제품 담당 팀·참여자</b>, 단계·진행
-          상태, <b>개발 마일스톤</b>, 이슈·위험, 관련 자료를 입력합니다. 저장소와 사이트가 공개라 <b>사내 열람 비밀번호로 암호화</b>해 올리고, 사이트에서는 그
-          비밀번호를 아는 사람만 '사내 정보 열기'로 봅니다(고객 보기에서는 숨김). 개인 휴대폰 번호 같은 민감한 연락처는 넣지 마세요.
+          기기 종류·제품마다, 그리고 기기 종류 아래에 직접 추가한{" "}
+          <b>신규 기기·개발 과제</b>마다 <b>전력상품전략팀 담당자</b>,{" "}
+          <b>제품 담당 팀·참여자</b>, 단계·진행 상태, <b>개발 마일스톤</b>,
+          이슈·위험, 관련 자료를 입력합니다. 저장소와 사이트가 공개라{" "}
+          <b>사내 열람 비밀번호로 암호화</b>해 올리고, 사이트에서는 그
+          비밀번호를 아는 사람만 '사내 정보 열기'로 봅니다(고객 보기에서는
+          숨김). 개인 휴대폰 번호 같은 민감한 연락처는 넣지 마세요.
         </p>
         {exists === null ? (
           <p>여는 중…</p>
@@ -180,44 +312,80 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
             className="admin-mgmt__start"
             onSubmit={async (ev) => {
               ev.preventDefault();
-              setError('');
+              setError("");
               setBusy(true);
               try {
                 if (exists) {
-                  const r = await openWith(password, await loadEncFile().catch(() => null));
+                  const r = await openWith(
+                    password,
+                    await loadEncFile().catch(() => null),
+                  );
                   setFile(r.file);
                   setDirty(r.dirty);
                 } else {
-                  if (password.length < MIN_PASSWORD_LEN) throw new Error(`열람 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`);
-                  if (password !== password2) throw new Error('두 비밀번호가 다릅니다');
+                  if (password.length < MIN_PASSWORD_LEN)
+                    throw new Error(
+                      `열람 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`,
+                    );
+                  if (password !== password2)
+                    throw new Error("두 비밀번호가 다릅니다");
                   setFile(emptyMgmt());
                 }
-                setPassword2('');
+                setPassword2("");
                 if (remember) {
                   rememberPassword(password);
                   setRemembered(true);
                 }
-                setPhase('open');
+                setPhase("open");
               } catch (err) {
                 setError(err instanceof Error ? err.message : String(err));
               }
               setBusy(false);
             }}
           >
-            <p>{exists ? '등록된 정보가 있습니다. 사내 열람 비밀번호로 열어 편집합니다 — 한 번 넣고 이 PC에서 기억하면 다음부터는 바로 열립니다.' : `아직 등록된 정보가 없습니다. 사내 열람 비밀번호(${MIN_PASSWORD_LEN}자 이상)를 정해 새로 만듭니다 — 이 비밀번호를 담당자들에게 따로 알려 주세요.`}</p>
+            <p>
+              {exists
+                ? "등록된 정보가 있습니다. 사내 열람 비밀번호로 열어 편집합니다 — 한 번 넣고 이 PC에서 기억하면 다음부터는 바로 열립니다."
+                : `아직 등록된 정보가 없습니다. 사내 열람 비밀번호(${MIN_PASSWORD_LEN}자 이상)를 정해 새로 만듭니다 — 이 비밀번호를 담당자들에게 따로 알려 주세요.`}
+            </p>
             <label>
-              사내 열람 비밀번호 <input type="password" autoComplete="new-password" value={password} onChange={(ev) => setPassword(ev.target.value)} data-testid="admin-mgmt-password" />
+              사내 열람 비밀번호{" "}
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(ev) => setPassword(ev.target.value)}
+                data-testid="admin-mgmt-password"
+              />
             </label>
             {!exists && (
               <label>
-                한 번 더 <input type="password" autoComplete="new-password" value={password2} onChange={(ev) => setPassword2(ev.target.value)} data-testid="admin-mgmt-password2" />
+                한 번 더{" "}
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={password2}
+                  onChange={(ev) => setPassword2(ev.target.value)}
+                  data-testid="admin-mgmt-password2"
+                />
               </label>
             )}
             <label className="admin-mgmt__remember">
-              <input type="checkbox" checked={remember} onChange={(ev) => setRemember(ev.target.checked)} data-testid="admin-mgmt-remember" /> 이 PC에서 기억 — 다음부터 묻지 않음 (여럿이 쓰는 PC에서는 끄세요)
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(ev) => setRemember(ev.target.checked)}
+                data-testid="admin-mgmt-remember"
+              />{" "}
+              이 PC에서 기억 — 다음부터 묻지 않음 (여럿이 쓰는 PC에서는 끄세요)
             </label>
-            <button type="submit" className="btn btn--primary" disabled={!password || busy} data-testid="admin-mgmt-open">
-              {exists ? '열기' : '새로 만들기'}
+            <button
+              type="submit"
+              className="btn btn--primary"
+              disabled={!password || busy}
+              data-testid="admin-mgmt-open"
+            >
+              {exists ? "열기" : "새로 만들기"}
             </button>
             {error && (
               <p className="admin-mgmt__error" role="alert">
@@ -230,44 +398,215 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
     );
 
   const selTitle =
-    sel?.kind === 'custom' && file?.custom[sel.id]
+    sel?.kind === "custom" && file?.custom[sel.id]
       ? `${file.custom[sel.id].name} — ${CUSTOM_KIND_LABEL[file.custom[sel.id].kind]} · ${eqName(file.custom[sel.id].equipmentId)}`
-      : sel?.kind === 'equipment'
+      : sel?.kind === "equipment"
         ? eqName(sel.id)
-        : sel?.kind === 'products'
-          ? data.productById.get(sel.id)?.name ?? sel.id
-          : '';
+        : sel?.kind === "products"
+          ? (data.productById.get(sel.id)?.name ?? sel.id)
+          : "";
 
   return (
     <section className="admin-feat admin-mgmt" data-testid="admin-mgmt">
       <div className="admin-mgmt__top">
         <h2>담당·일정</h2>
         <span className="admin-mgmt__stat">등록 {counts.total}건</span>
-        {counts.custom > 0 && <span className="admin-mgmt__stat">직접 추가 {counts.custom}건</span>}
-        {counts.delayed > 0 && <span className="admin-mgmt__stat is-bad">지연 {counts.delayed}건</span>}
-        {dirty && <span className="admin-mgmt__stat is-dirty">반영 안 된 변경 있음</span>}
+        {counts.custom > 0 && (
+          <span className="admin-mgmt__stat">직접 추가 {counts.custom}건</span>
+        )}
+        {counts.delayed > 0 && (
+          <span className="admin-mgmt__stat is-bad">
+            지연 {counts.delayed}건
+          </span>
+        )}
+        {dirty && (
+          <span className="admin-mgmt__stat is-dirty">
+            반영 안 된 변경 있음
+          </span>
+        )}
+        <div className="admin-mgmt__publish">
+          {notice && (
+            <p className="admin-mgmt__error" role="status">
+              {notice}
+            </p>
+          )}
+          <span
+            className="admin-mgmt__saved"
+            title="입력한 내용은 이 PC에 암호화해 자동 저장됩니다. '사이트에 반영'을 누르면 열람 비밀번호로 암호화한 파일을 올립니다(배포 약 4분)."
+          >
+            이 PC에 자동 저장됨
+          </span>
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={!dirty}
+            data-testid="admin-mgmt-publish"
+            onClick={async () => {
+              setError("");
+              try {
+                const enc = await encryptJson(
+                  MgmtFileSchema.parse(file),
+                  password,
+                );
+                setDirty(false);
+                setNotice("");
+                onPublish({
+                  "product-mgmt.enc.json": JSON.stringify(enc, null, 2) + "\n",
+                });
+              } catch (err) {
+                setError(err instanceof Error ? err.message : String(err));
+              }
+            }}
+          >
+            {dirty ? "사이트에 반영" : "반영할 변경 없음"}
+          </button>
+          {error && (
+            <p className="admin-mgmt__error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <details className="admin-mgmt__pw" data-testid="admin-mgmt-pw">
+            <summary>
+              열람 비밀번호 바꾸기 · 이 PC 기억 {remembered ? "켜짐" : "꺼짐"}
+            </summary>
+            <div className="admin-mgmt__pwbox">
+              <form
+                onSubmit={(ev) => {
+                  ev.preventDefault();
+                  setPwMsg("");
+                  if (newPw.length < MIN_PASSWORD_LEN)
+                    return setPwMsg(
+                      `새 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`,
+                    );
+                  if (newPw !== newPw2)
+                    return setPwMsg("두 비밀번호가 다릅니다");
+                  setPassword(newPw);
+                  if (remembered) rememberPassword(newPw);
+                  setNewPw("");
+                  setNewPw2("");
+                  setDirty(true);
+                  setPwMsg(
+                    "바꿨습니다. '사이트에 반영'을 눌러야 사이트에 적용되고, 그 뒤 담당자들에게 새 비밀번호를 사내 채널로 알려 주세요.",
+                  );
+                }}
+              >
+                <label>
+                  새 열람 비밀번호 ({MIN_PASSWORD_LEN}자 이상){" "}
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={newPw}
+                    onChange={(ev) => setNewPw(ev.target.value)}
+                    data-testid="admin-mgmt-newpw"
+                  />
+                </label>
+                <label>
+                  한 번 더{" "}
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={newPw2}
+                    onChange={(ev) => setNewPw2(ev.target.value)}
+                    data-testid="admin-mgmt-newpw2"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="btn btn--secondary btn--sm"
+                  disabled={!newPw}
+                  data-testid="admin-mgmt-changepw"
+                >
+                  비밀번호 바꾸기
+                </button>
+              </form>
+              {pwMsg && (
+                <p className="admin-feat__desc" role="status">
+                  {pwMsg}
+                </p>
+              )}
+              <p className="admin-feat__desc">
+                {remembered ? (
+                  <>
+                    이 PC(브라우저)에 비밀번호가 기억되어 있어 관리자 화면과
+                    사이트의 '사내 정보'가 묻지 않고 열립니다.{" "}
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() => {
+                        forgetPassword();
+                        setRemembered(false);
+                      }}
+                      data-testid="admin-mgmt-forget"
+                    >
+                      이 PC에서 잊기
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    이 PC에 비밀번호를 기억하지 않습니다. 들어올 때마다
+                    묻습니다.{" "}
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() => {
+                        rememberPassword(password);
+                        setRemembered(true);
+                      }}
+                    >
+                      이 PC에서 기억
+                    </button>
+                  </>
+                )}
+              </p>
+            </div>
+          </details>
+        </div>
       </div>
-      <div className="admin-mgmt__grid">
+      <div className="admin-mgmt__grid" ref={gridRef}>
         {/* ── 왼쪽: 목록 ── */}
         <div className="admin-mgmt__list">
           <div role="tablist" className="admin-mgmt__kinds">
-            {(['equipment', 'products'] as Kind[]).map((k) => (
-              <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>
-                {k === 'equipment' ? '기기 종류' : '제품'}
+            {(["equipment", "products"] as Kind[]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={kind === k}
+                className={kind === k ? "is-on" : ""}
+                onClick={() => setKind(k)}
+              >
+                {k === "equipment" ? "기기 종류" : "제품"}
               </button>
             ))}
           </div>
-          <input type="search" placeholder="이름·약어·id 찾기" value={q} onChange={(ev) => setQ(ev.target.value)} data-testid="admin-mgmt-search" />
-          <div className="admin-mgmt__filters" role="group" aria-label="목록 거르기">
+          <input
+            type="search"
+            placeholder="이름·약어·id 찾기"
+            value={q}
+            onChange={(ev) => setQ(ev.target.value)}
+            data-testid="admin-mgmt-search"
+          />
+          <div
+            className="admin-mgmt__filters"
+            role="group"
+            aria-label="목록 거르기"
+          >
             {(
               [
-                ['all', '전체'],
-                ['registered', '등록됨'],
-                ['developing', '개발 중'],
-                ['delayed', '지연'],
+                ["all", "전체"],
+                ["registered", "등록됨"],
+                ["developing", "개발 중"],
+                ["delayed", "지연"],
               ] as [Filter, string][]
             ).map(([f, label]) => (
-              <button key={f} type="button" aria-pressed={filter === f} className={filter === f ? 'is-on' : ''} onClick={() => setFilter(f)}>
+              <button
+                key={f}
+                type="button"
+                aria-pressed={filter === f}
+                className={filter === f ? "is-on" : ""}
+                onClick={() => setFilter(f)}
+              >
                 {label}
               </button>
             ))}
@@ -277,7 +616,9 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
               <li key={i.id}>
                 <button
                   type="button"
-                  className={sel?.kind === kind && sel.id === i.id ? 'is-on' : ''}
+                  className={
+                    sel?.kind === kind && sel.id === i.id ? "is-on" : ""
+                  }
                   onClick={() => {
                     setSel({ kind, id: i.id });
                     setAdding(null);
@@ -286,12 +627,18 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                 >
                   <span>
                     {i.label}
-                    {i.entry && <span className="admin-mgmt__dot" title="등록됨" />}
-                    {isDelayed(i.entry) && <span className="admin-mgmt__dot is-bad" title="지연" />}
+                    {i.entry && (
+                      <span className="admin-mgmt__dot" title="등록됨" />
+                    )}
+                    {isDelayed(i.entry) && (
+                      <span className="admin-mgmt__dot is-bad" title="지연" />
+                    )}
                   </span>
                   <small>
                     {i.sub}
-                    {i.entry ? ` · ${i.entry.stage ? STAGE_LABEL[i.entry.stage] : '등록됨'}` : ''}
+                    {i.entry
+                      ? ` · ${i.entry.stage ? STAGE_LABEL[i.entry.stage] : "등록됨"}`
+                      : ""}
                   </small>
                 </button>
                 {i.customs.length > 0 && (
@@ -300,16 +647,25 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                       <li key={cid}>
                         <button
                           type="button"
-                          className={sel?.kind === 'custom' && sel.id === cid ? 'is-on' : ''}
+                          className={
+                            sel?.kind === "custom" && sel.id === cid
+                              ? "is-on"
+                              : ""
+                          }
                           onClick={() => {
-                            setSel({ kind: 'custom', id: cid });
+                            setSel({ kind: "custom", id: cid });
                             setAdding(null);
                           }}
                           data-testid={`admin-mgmt-custom-${cid}`}
                         >
                           <span>
                             ↳ {c.name}
-                            {isDelayed(c) && <span className="admin-mgmt__dot is-bad" title="지연" />}
+                            {isDelayed(c) && (
+                              <span
+                                className="admin-mgmt__dot is-bad"
+                                title="지연"
+                              />
+                            )}
                           </span>
                           <small>{CUSTOM_KIND_LABEL[c.kind]}</small>
                         </button>
@@ -319,7 +675,11 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                 )}
               </li>
             ))}
-            {list.length === 0 && <li className="admin-mgmt__empty">조건에 맞는 항목이 없습니다.</li>}
+            {list.length === 0 && (
+              <li className="admin-mgmt__empty">
+                조건에 맞는 항목이 없습니다.
+              </li>
+            )}
           </ul>
         </div>
 
@@ -332,23 +692,40 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                 ev.preventDefault();
                 if (!file || !adding.name.trim()) return;
                 const id = `c-${newId()}`;
-                const item: CustomItem = { ...blank(), name: adding.name.trim(), abbr: adding.abbr.trim() || undefined, kind: adding.kind, equipmentId: adding.equipmentId, stage: 'development', updatedAt: todayIso() };
+                const item: CustomItem = {
+                  ...blank(),
+                  name: adding.name.trim(),
+                  abbr: adding.abbr.trim() || undefined,
+                  kind: adding.kind,
+                  equipmentId: adding.equipmentId,
+                  stage: "development",
+                  updatedAt: todayIso(),
+                };
                 setFile({ ...file, custom: { ...file.custom, [id]: item } });
                 setDirty(true);
-                setSel({ kind: 'custom', id });
+                setSel({ kind: "custom", id });
                 setAdding(null);
-                setSection('basic');
+                setSection("basic");
               }}
               data-testid="admin-mgmt-add-form"
             >
               <h3>신규 기기·개발 과제 추가</h3>
-              <p className="admin-feat__desc">데이터에 아직 없는 기기(예: 차세대 모델)나 개발 과제를 기존 기기 종류 아래에 붙여 담당·일정을 관리합니다. 사이트에서는 그 기기 종류의 '담당·일정'과 라인업 현황 '개발 일정'에 나옵니다.</p>
+              <p className="admin-feat__desc">
+                데이터에 아직 없는 기기(예: 차세대 모델)나 개발 과제를 기존 기기
+                종류 아래에 붙여 담당·일정을 관리합니다. 사이트에서는 그 기기
+                종류의 '담당·일정'과 라인업 현황 '개발 일정'에 나옵니다.
+              </p>
               <div className="admin-mgmt__fields">
                 <label>
                   기기 종류
-                  <select value={adding.equipmentId} onChange={(ev) => setAdding({ ...adding, equipmentId: ev.target.value })}>
+                  <select
+                    value={adding.equipmentId}
+                    onChange={(ev) =>
+                      setAdding({ ...adding, equipmentId: ev.target.value })
+                    }
+                  >
                     {data.equipmentTypes
-                      .filter((x) => x.coverage !== 'na')
+                      .filter((x) => x.coverage !== "na")
                       .map((x) => (
                         <option key={x.id} value={x.id}>
                           {eqName(x.id)}
@@ -358,7 +735,15 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                 </label>
                 <label>
                   종류
-                  <select value={adding.kind} onChange={(ev) => setAdding({ ...adding, kind: ev.target.value as CustomItem['kind'] })}>
+                  <select
+                    value={adding.kind}
+                    onChange={(ev) =>
+                      setAdding({
+                        ...adding,
+                        kind: ev.target.value as CustomItem["kind"],
+                      })
+                    }
+                  >
                     {CUSTOM_KIND.map((k) => (
                       <option key={k} value={k}>
                         {CUSTOM_KIND_LABEL[k]}
@@ -367,25 +752,65 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                   </select>
                 </label>
                 <label className="admin-mgmt__wide">
-                  이름 <input value={adding.name} placeholder="예: 2세대 반도체 차단기 (DC 1.5kV)" onChange={(ev) => setAdding({ ...adding, name: ev.target.value })} data-testid="admin-mgmt-add-name" autoFocus />
+                  이름{" "}
+                  <input
+                    value={adding.name}
+                    placeholder="예: 2세대 반도체 차단기 (DC 1.5kV)"
+                    onChange={(ev) =>
+                      setAdding({ ...adding, name: ev.target.value })
+                    }
+                    data-testid="admin-mgmt-add-name"
+                    autoFocus
+                  />
                 </label>
                 <label>
-                  약어·모델명 (선택) <input value={adding.abbr} placeholder="예: SSCB-G2" onChange={(ev) => setAdding({ ...adding, abbr: ev.target.value })} />
+                  약어·모델명 (선택){" "}
+                  <input
+                    value={adding.abbr}
+                    placeholder="예: SSCB-G2"
+                    onChange={(ev) =>
+                      setAdding({ ...adding, abbr: ev.target.value })
+                    }
+                  />
                 </label>
               </div>
               <div className="admin-feat__btns">
-                <button type="submit" className="btn btn--primary btn--sm" disabled={!adding.name.trim()} data-testid="admin-mgmt-add-submit">
+                <button
+                  type="submit"
+                  className="btn btn--primary btn--sm"
+                  disabled={!adding.name.trim()}
+                  data-testid="admin-mgmt-add-submit"
+                >
                   추가하고 편집
                 </button>
-                <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAdding(null)}>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => setAdding(null)}
+                >
                   취소
                 </button>
               </div>
             </form>
           ) : !sel ? (
             <div className="admin-mgmt__card">
-              <p>왼쪽에서 기기 종류나 제품을 고르세요. 개발 중 기기가 맨 위에 있습니다.</p>
-              <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAdding({ equipmentId: list[0]?.id ?? data.equipmentTypes[0].id, name: '', abbr: '', kind: 'device' })} data-testid="admin-mgmt-add">
+              <p>
+                왼쪽에서 기기 종류나 제품을 고르세요. 개발 중 기기가 맨 위에
+                있습니다.
+              </p>
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() =>
+                  setAdding({
+                    equipmentId: list[0]?.id ?? data.equipmentTypes[0].id,
+                    name: "",
+                    abbr: "",
+                    kind: "device",
+                  })
+                }
+                data-testid="admin-mgmt-add"
+              >
                 ＋ 신규 기기·개발 과제 추가
               </button>
             </div>
@@ -394,36 +819,82 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
               <div className="admin-mgmt__head">
                 <h3>{selTitle}</h3>
                 {entry && <EntryBadges entry={entry} />}
-                {sel.kind === 'equipment' && (
-                  <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAdding({ equipmentId: sel.id, name: '', abbr: '', kind: 'device' })} data-testid="admin-mgmt-add-under">
+                {sel.kind === "equipment" && (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() =>
+                      setAdding({
+                        equipmentId: sel.id,
+                        name: "",
+                        abbr: "",
+                        kind: "device",
+                      })
+                    }
+                    data-testid="admin-mgmt-add-under"
+                  >
                     ＋ 이 기기 종류에 신규 기기·과제 추가
                   </button>
                 )}
               </div>
               <nav className="admin-mgmt__sections" aria-label="입력 단계">
                 {SECTIONS.map(([id, label], i) => (
-                  <button key={id} type="button" aria-current={section === id ? 'step' : undefined} className={section === id ? 'is-on' : ''} onClick={() => setSection(id)} data-testid={`admin-mgmt-sec-${id}`}>
+                  <button
+                    key={id}
+                    type="button"
+                    aria-current={section === id ? "step" : undefined}
+                    className={section === id ? "is-on" : ""}
+                    onClick={() => setSection(id)}
+                    data-testid={`admin-mgmt-sec-${id}`}
+                  >
                     <span className="admin-mgmt__secno">{i + 1}</span> {label}
-                    {id === 'schedule' && e.milestones.length > 0 && <small> {e.milestones.length}</small>}
-                    {id === 'risks' && e.risks.filter((r) => r.status === 'open').length > 0 && <small> {e.risks.filter((r) => r.status === 'open').length}</small>}
+                    {id === "schedule" && e.milestones.length > 0 && (
+                      <small> {e.milestones.length}</small>
+                    )}
+                    {id === "risks" &&
+                      e.risks.filter((r) => r.status === "open").length > 0 && (
+                        <small>
+                          {" "}
+                          {e.risks.filter((r) => r.status === "open").length}
+                        </small>
+                      )}
                   </button>
                 ))}
               </nav>
 
-              {section === 'basic' && (
+              {section === "basic" && (
                 <div className="admin-mgmt__card">
-                  {sel.kind === 'custom' && file?.custom[sel.id] && (
+                  {sel.kind === "custom" && file?.custom[sel.id] && (
                     <fieldset>
                       <legend>신규 기기·과제</legend>
                       <label className="admin-mgmt__wide">
-                        이름 <input value={file.custom[sel.id].name} onChange={(ev) => ev.target.value && update({ name: ev.target.value })} />
+                        이름{" "}
+                        <input
+                          value={file.custom[sel.id].name}
+                          onChange={(ev) =>
+                            ev.target.value && update({ name: ev.target.value })
+                          }
+                        />
                       </label>
                       <label>
-                        약어·모델명 <input value={file.custom[sel.id].abbr ?? ''} onChange={(ev) => update({ abbr: ev.target.value || undefined })} />
+                        약어·모델명{" "}
+                        <input
+                          value={file.custom[sel.id].abbr ?? ""}
+                          onChange={(ev) =>
+                            update({ abbr: ev.target.value || undefined })
+                          }
+                        />
                       </label>
                       <label>
                         종류
-                        <select value={file.custom[sel.id].kind} onChange={(ev) => update({ kind: ev.target.value as CustomItem['kind'] })}>
+                        <select
+                          value={file.custom[sel.id].kind}
+                          onChange={(ev) =>
+                            update({
+                              kind: ev.target.value as CustomItem["kind"],
+                            })
+                          }
+                        >
                           {CUSTOM_KIND.map((k) => (
                             <option key={k} value={k}>
                               {CUSTOM_KIND_LABEL[k]}
@@ -433,9 +904,14 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                       </label>
                       <label>
                         기기 종류
-                        <select value={file.custom[sel.id].equipmentId} onChange={(ev) => update({ equipmentId: ev.target.value })}>
+                        <select
+                          value={file.custom[sel.id].equipmentId}
+                          onChange={(ev) =>
+                            update({ equipmentId: ev.target.value })
+                          }
+                        >
                           {data.equipmentTypes
-                            .filter((x) => x.coverage !== 'na')
+                            .filter((x) => x.coverage !== "na")
                             .map((x) => (
                               <option key={x.id} value={x.id}>
                                 {eqName(x.id)}
@@ -446,29 +922,67 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                     </fieldset>
                   )}
                   <fieldset>
-                    <legend>단계·상태</legend>
-                    <label>
-                      단계
-                      <select value={e.stage ?? ''} onChange={(ev) => update({ stage: (ev.target.value || undefined) as MgmtEntry['stage'] })} data-testid="admin-mgmt-stage">
-                        <option value="">—</option>
-                        {STAGES.map((s) => (
-                          <option key={s} value={s}>
-                            {STAGE_LABEL[s]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <div className="admin-mgmt__radio" role="radiogroup" aria-label="진행 상태">
+                    <legend>제품 단계·상태</legend>
+                    <p className="admin-mgmt__hint admin-mgmt__wide">
+                      제품 단계는 이 제품이 지금 어디쯤인지 하나만 고릅니다.
+                      개발 중에 거칠 세부 일정(시제품·인증 등)은 3.
+                      일정·마일스톤에서 넣습니다.
+                    </p>
+                    <div
+                      className="admin-mgmt__radio admin-mgmt__wide"
+                      role="radiogroup"
+                      aria-label="제품 단계"
+                    >
+                      <span>제품 단계</span>
+                      {STAGES.map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          role="radio"
+                          aria-checked={e.stage === st}
+                          className={`admin-mgmt__seg${e.stage === st ? " is-picked" : ""}`}
+                          onClick={() =>
+                            update({ stage: e.stage === st ? undefined : st })
+                          }
+                          data-testid={`admin-mgmt-stage-${st}`}
+                        >
+                          {STAGE_LABEL[st]}
+                        </button>
+                      ))}
+                    </div>
+                    <div
+                      className="admin-mgmt__radio"
+                      role="radiogroup"
+                      aria-label="진행 상태"
+                    >
                       <span>진행 상태</span>
                       {HEALTH.map((h) => (
-                        <button key={h} type="button" role="radio" aria-checked={e.health === h} className={`mgmt-health is-${h}${e.health === h ? ' is-picked' : ''}`} onClick={() => update({ health: e.health === h ? undefined : h })} data-testid={`admin-mgmt-health-${h}`}>
+                        <button
+                          key={h}
+                          type="button"
+                          role="radio"
+                          aria-checked={e.health === h}
+                          className={`mgmt-health is-${h}${e.health === h ? " is-picked" : ""}`}
+                          onClick={() =>
+                            update({ health: e.health === h ? undefined : h })
+                          }
+                          data-testid={`admin-mgmt-health-${h}`}
+                        >
                           {HEALTH_LABEL[h]}
                         </button>
                       ))}
                     </div>
                     <label>
                       우선순위
-                      <select value={e.priority ?? ''} onChange={(ev) => update({ priority: (ev.target.value || undefined) as MgmtEntry['priority'] })}>
+                      <select
+                        value={e.priority ?? ""}
+                        onChange={(ev) =>
+                          update({
+                            priority: (ev.target.value ||
+                              undefined) as MgmtEntry["priority"],
+                          })
+                        }
+                      >
                         <option value="">—</option>
                         {PRIORITY.map((p) => (
                           <option key={p} value={p}>
@@ -478,50 +992,222 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                       </select>
                     </label>
                     <label>
-                      목표 시기 <input type="month" value={(e.target ?? '').slice(0, 7)} onChange={(ev) => update({ target: ev.target.value || undefined })} />
+                      목표 시기{" "}
+                      <input
+                        type="month"
+                        value={(e.target ?? "").slice(0, 7)}
+                        onChange={(ev) =>
+                          update({ target: ev.target.value || undefined })
+                        }
+                      />
                     </label>
+                    <div className="admin-mgmt__progress admin-mgmt__wide">
+                      <span>개발 진행도</span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={5}
+                        value={
+                          e.progress ??
+                          Math.round((weightedProgress(e) ?? 0) * 100)
+                        }
+                        disabled={e.progress === undefined}
+                        onChange={(ev) =>
+                          update({ progress: Number(ev.target.value) })
+                        }
+                        aria-label="개발 진행도"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={e.progress ?? ""}
+                        placeholder={
+                          weightedProgress(e) !== undefined
+                            ? String(Math.round(weightedProgress(e)! * 100))
+                            : "—"
+                        }
+                        onChange={(ev) =>
+                          update({
+                            progress:
+                              ev.target.value === ""
+                                ? undefined
+                                : Math.max(
+                                    0,
+                                    Math.min(100, Number(ev.target.value)),
+                                  ),
+                          })
+                        }
+                        data-testid="admin-mgmt-progress"
+                        aria-label="개발 진행도 (%)"
+                      />
+                      <span>%</span>
+                      <label className="admin-mgmt__check">
+                        <input
+                          type="checkbox"
+                          checked={e.progress === undefined}
+                          onChange={(ev) =>
+                            update({
+                              progress: ev.target.checked
+                                ? undefined
+                                : Math.round((weightedProgress(e) ?? 0) * 100),
+                            })
+                          }
+                          data-testid="admin-mgmt-progress-auto"
+                        />{" "}
+                        마일스톤으로 자동 계산
+                      </label>
+                    </div>
                   </fieldset>
                   <fieldset>
                     <legend>내용</legend>
                     <label className="admin-mgmt__wide">
                       개요 (무엇을 왜)
-                      <textarea rows={2} value={e.summary ?? ''} placeholder="예: 데이터센터 800V DC 배전용 반도체 차단기 — 고장전류를 수 µs 안에 차단" onChange={(ev) => update({ summary: ev.target.value || undefined })} data-testid="admin-mgmt-summary" />
+                      <textarea
+                        rows={2}
+                        value={e.summary ?? ""}
+                        placeholder="예: 데이터센터 800V DC 배전용 반도체 차단기 — 고장전류를 수 µs 안에 차단"
+                        onChange={(ev) =>
+                          update({ summary: ev.target.value || undefined })
+                        }
+                        data-testid="admin-mgmt-summary"
+                      />
                     </label>
                     <label className="admin-mgmt__wide">
                       개발 목표·목표 사양
-                      <textarea rows={3} value={e.goals ?? ''} placeholder={'예:\n- 정격 DC 1500V / 400A\n- 차단 시간 10µs 이하\n- IEC 60947-2 인증'} onChange={(ev) => update({ goals: ev.target.value || undefined })} />
+                      <textarea
+                        rows={3}
+                        value={e.goals ?? ""}
+                        placeholder={
+                          "예:\n- 정격 DC 1500V / 400A\n- 차단 시간 10µs 이하\n- IEC 60947-2 인증"
+                        }
+                        onChange={(ev) =>
+                          update({ goals: ev.target.value || undefined })
+                        }
+                      />
                     </label>
                     <label className="admin-mgmt__wide">
-                      대상 고객·적용 프로젝트 <input value={e.customers ?? ''} placeholder="예: 하이퍼스케일 데이터센터, ESS 사업자" onChange={(ev) => update({ customers: ev.target.value || undefined })} />
+                      대상 고객·적용 프로젝트{" "}
+                      <input
+                        value={e.customers ?? ""}
+                        placeholder="예: 하이퍼스케일 데이터센터, ESS 사업자"
+                        onChange={(ev) =>
+                          update({ customers: ev.target.value || undefined })
+                        }
+                      />
                     </label>
                     <label className="admin-mgmt__wide">
-                      경쟁 제품·비교 대상 <input value={e.competitors ?? ''} placeholder="예: ABB SACE Infinitus" onChange={(ev) => update({ competitors: ev.target.value || undefined })} />
+                      경쟁 제품·비교 대상{" "}
+                      <input
+                        value={e.competitors ?? ""}
+                        placeholder="예: ABB SACE Infinitus"
+                        onChange={(ev) =>
+                          update({ competitors: ev.target.value || undefined })
+                        }
+                      />
                     </label>
                   </fieldset>
                 </div>
               )}
 
-              {section === 'people' && (
+              {section === "people" && (
                 <div className="admin-mgmt__card">
                   <fieldset>
                     <legend>전력상품전략팀 담당</legend>
                     <label>
-                      이름 <input value={e.strategy?.name ?? ''} onChange={(ev) => update({ strategy: ev.target.value ? { name: ev.target.value, team: '전력상품전략팀', contact: e.strategy?.contact } : undefined })} data-testid="admin-mgmt-strategy" />
+                      이름{" "}
+                      <input
+                        value={e.strategy?.name ?? ""}
+                        onChange={(ev) =>
+                          update({
+                            strategy: ev.target.value
+                              ? {
+                                  name: ev.target.value,
+                                  team: "전력상품전략팀",
+                                  contact: e.strategy?.contact,
+                                }
+                              : undefined,
+                          })
+                        }
+                        data-testid="admin-mgmt-strategy"
+                      />
                     </label>
                     <label>
-                      연락 (사내 메신저 등) <input value={e.strategy?.contact ?? ''} disabled={!e.strategy} onChange={(ev) => e.strategy && update({ strategy: { ...e.strategy, contact: ev.target.value || undefined } })} />
+                      연락 (사내 메신저 등){" "}
+                      <input
+                        value={e.strategy?.contact ?? ""}
+                        disabled={!e.strategy}
+                        onChange={(ev) =>
+                          e.strategy &&
+                          update({
+                            strategy: {
+                              ...e.strategy,
+                              contact: ev.target.value || undefined,
+                            },
+                          })
+                        }
+                      />
                     </label>
                   </fieldset>
                   <fieldset>
                     <legend>제품 담당</legend>
                     <label>
-                      팀 <input value={e.productTeam?.team ?? ''} onChange={(ev) => update({ productTeam: ev.target.value ? { team: ev.target.value, owner: e.productTeam?.owner } : undefined })} data-testid="admin-mgmt-team" />
+                      팀{" "}
+                      <input
+                        value={e.productTeam?.team ?? ""}
+                        onChange={(ev) =>
+                          update({
+                            productTeam: ev.target.value
+                              ? {
+                                  team: ev.target.value,
+                                  owner: e.productTeam?.owner,
+                                }
+                              : undefined,
+                          })
+                        }
+                        data-testid="admin-mgmt-team"
+                      />
                     </label>
                     <label>
-                      담당자 <input value={e.productTeam?.owner?.name ?? ''} disabled={!e.productTeam} onChange={(ev) => e.productTeam && update({ productTeam: { ...e.productTeam, owner: ev.target.value ? { name: ev.target.value, contact: e.productTeam.owner?.contact } : undefined } })} />
+                      담당자{" "}
+                      <input
+                        value={e.productTeam?.owner?.name ?? ""}
+                        disabled={!e.productTeam}
+                        onChange={(ev) =>
+                          e.productTeam &&
+                          update({
+                            productTeam: {
+                              ...e.productTeam,
+                              owner: ev.target.value
+                                ? {
+                                    name: ev.target.value,
+                                    contact: e.productTeam.owner?.contact,
+                                  }
+                                : undefined,
+                            },
+                          })
+                        }
+                      />
                     </label>
                     <label>
-                      연락 <input value={e.productTeam?.owner?.contact ?? ''} disabled={!e.productTeam?.owner} onChange={(ev) => e.productTeam?.owner && update({ productTeam: { ...e.productTeam, owner: { ...e.productTeam.owner, contact: ev.target.value || undefined } } })} />
+                      연락{" "}
+                      <input
+                        value={e.productTeam?.owner?.contact ?? ""}
+                        disabled={!e.productTeam?.owner}
+                        onChange={(ev) =>
+                          e.productTeam?.owner &&
+                          update({
+                            productTeam: {
+                              ...e.productTeam,
+                              owner: {
+                                ...e.productTeam.owner,
+                                contact: ev.target.value || undefined,
+                              },
+                            },
+                          })
+                        }
+                      />
                     </label>
                   </fieldset>
                   <fieldset>
@@ -543,23 +1229,63 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                       </thead>
                       <tbody>
                         {e.members.map((m, i, arr) => {
-                          const set = (p: Partial<typeof m>) => update({ members: arr.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+                          const set = (p: Partial<typeof m>) =>
+                            update({
+                              members: arr.map((x, j) =>
+                                j === i ? { ...x, ...p } : x,
+                              ),
+                            });
                           return (
                             <tr key={i}>
                               <td>
-                                <input value={m.name} onChange={(ev) => set({ name: ev.target.value || ' ' })} aria-label="이름" />
+                                <input
+                                  value={m.name}
+                                  onChange={(ev) =>
+                                    set({ name: ev.target.value || " " })
+                                  }
+                                  aria-label="이름"
+                                />
                               </td>
                               <td>
-                                <input list="mgmt-roles" value={m.role ?? ''} onChange={(ev) => set({ role: ev.target.value || undefined })} aria-label="역할" />
+                                <input
+                                  list="mgmt-roles"
+                                  value={m.role ?? ""}
+                                  onChange={(ev) =>
+                                    set({ role: ev.target.value || undefined })
+                                  }
+                                  aria-label="역할"
+                                />
                               </td>
                               <td>
-                                <input value={m.team ?? ''} onChange={(ev) => set({ team: ev.target.value || undefined })} aria-label="팀" />
+                                <input
+                                  value={m.team ?? ""}
+                                  onChange={(ev) =>
+                                    set({ team: ev.target.value || undefined })
+                                  }
+                                  aria-label="팀"
+                                />
                               </td>
                               <td>
-                                <input value={m.contact ?? ''} onChange={(ev) => set({ contact: ev.target.value || undefined })} aria-label="연락" />
+                                <input
+                                  value={m.contact ?? ""}
+                                  onChange={(ev) =>
+                                    set({
+                                      contact: ev.target.value || undefined,
+                                    })
+                                  }
+                                  aria-label="연락"
+                                />
                               </td>
                               <td className="admin-mgmt__msbtns">
-                                <button type="button" onClick={() => update({ members: arr.filter((_, j) => j !== i) })} aria-label="지우기">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    update({
+                                      members: arr.filter((_, j) => j !== i),
+                                    })
+                                  }
+                                  aria-label="지우기"
+                                >
                                   ✕
                                 </button>
                               </td>
@@ -568,41 +1294,105 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                         })}
                       </tbody>
                     </table>
-                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => update({ members: [...e.members, { name: '새 참여자' }] })} data-testid="admin-mgmt-add-member">
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() =>
+                        update({
+                          members: [...e.members, { name: "새 참여자" }],
+                        })
+                      }
+                      data-testid="admin-mgmt-add-member"
+                    >
                       참여자 추가
                     </button>
                   </fieldset>
                 </div>
               )}
 
-              {section === 'schedule' && (
+              {section === "schedule" && (
                 <div className="admin-mgmt__card">
                   <fieldset>
                     <legend>개발 마일스톤</legend>
+                    <p className="admin-mgmt__hint admin-mgmt__wide">
+                      마일스톤은 개발 중에 거칠 세부 일정입니다(시제품, 인증
+                      등). 제품 단계{" "}
+                      <b>{e.stage ? STAGE_LABEL[e.stage] : "미지정"}</b> · 개발
+                      진행도{" "}
+                      <b>
+                        {progressOf(e) !== undefined
+                          ? `${Math.round(progressOf(e)! * 100)}%`
+                          : "—"}
+                      </b>
+                      {e.progress === undefined
+                        ? " (마일스톤 진행률로 자동 계산)"
+                        : " (기본 정보에서 직접 입력)"}
+                    </p>
                     <datalist id="mgmt-ms-labels">
-                      {[...new Set([...TEMPLATE_BASIC, ...TEMPLATE_DETAIL])].map((l) => (
+                      {[
+                        ...new Set([...TEMPLATE_BASIC, ...TEMPLATE_DETAIL]),
+                      ].map((l) => (
                         <option key={l} value={l} />
                       ))}
                     </datalist>
                     <div className="admin-mgmt__mslist">
                       {e.milestones.map((m, i, arr) => {
-                        const set = (p: Partial<Milestone>) => setMs(arr.map((x, j) => (j === i ? { ...x, ...p } : x)));
+                        const set = (p: Partial<Milestone>) =>
+                          setMs(
+                            arr.map((x, j) => (j === i ? { ...x, ...p } : x)),
+                          );
                         const s = shownStatus(m);
                         return (
-                          <div key={m.id} className={`admin-mgmt__msrow is-${s}`} data-testid="admin-mgmt-ms-row">
+                          <div
+                            key={m.id}
+                            className={`admin-mgmt__msrow is-${s}`}
+                            data-testid="admin-mgmt-ms-row"
+                          >
                             <span className="admin-mgmt__msno">{i + 1}</span>
                             <label className="admin-mgmt__wide2">
-                              단계 <input list="mgmt-ms-labels" value={m.label} onChange={(ev) => set({ label: ev.target.value || ' ' })} />
+                              마일스톤 이름{" "}
+                              <input
+                                list="mgmt-ms-labels"
+                                value={m.label}
+                                onChange={(ev) =>
+                                  set({ label: ev.target.value || " " })
+                                }
+                              />
                             </label>
                             <label>
-                              시작 <input type="month" value={(m.start ?? '').slice(0, 7)} onChange={(ev) => set({ start: ymOrUndef(ev.target.value) })} />
+                              시작{" "}
+                              <input
+                                type="month"
+                                value={(m.start ?? "").slice(0, 7)}
+                                onChange={(ev) =>
+                                  set({ start: ymOrUndef(ev.target.value) })
+                                }
+                              />
                             </label>
                             <label>
-                              목표 <input type="month" value={(m.date ?? '').slice(0, 7)} onChange={(ev) => set({ date: ymOrUndef(ev.target.value) })} />
+                              목표{" "}
+                              <input
+                                type="month"
+                                value={(m.date ?? "").slice(0, 7)}
+                                onChange={(ev) =>
+                                  set({ date: ymOrUndef(ev.target.value) })
+                                }
+                              />
                             </label>
                             <label>
                               상태
-                              <select value={m.status} onChange={(ev) => set({ status: ev.target.value as Milestone['status'], ...(ev.target.value === 'done' && !m.doneAt ? { doneAt: todayIso().slice(0, 7) } : {}) })}>
+                              <select
+                                value={m.status}
+                                onChange={(ev) =>
+                                  set({
+                                    status: ev.target
+                                      .value as Milestone["status"],
+                                    ...(ev.target.value === "done" && !m.doneAt
+                                      ? { doneAt: todayIso().slice(0, 7) }
+                                      : {}),
+                                  })
+                                }
+                              >
                                 {MILESTONE_STATUS.map((st) => (
                                   <option key={st} value={st}>
                                     {STATUS_KO[st]}
@@ -611,44 +1401,159 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                               </select>
                             </label>
                             <label>
-                              진행률 {m.status === 'done' ? 100 : m.progress ?? 0}%
-                              <input type="range" min={0} max={100} step={10} value={m.status === 'done' ? 100 : m.progress ?? 0} disabled={m.status === 'done'} onChange={(ev) => set({ progress: Number(ev.target.value) })} />
+                              진행률{" "}
+                              {m.status === "done" ? 100 : (m.progress ?? 0)}%
+                              <input
+                                type="range"
+                                min={0}
+                                max={100}
+                                step={10}
+                                value={
+                                  m.status === "done" ? 100 : (m.progress ?? 0)
+                                }
+                                disabled={m.status === "done"}
+                                onChange={(ev) =>
+                                  set({ progress: Number(ev.target.value) })
+                                }
+                              />
                             </label>
-                            {m.status === 'done' && (
+                            {m.status === "done" && (
                               <label>
-                                완료 <input type="month" value={(m.doneAt ?? '').slice(0, 7)} onChange={(ev) => set({ doneAt: ymOrUndef(ev.target.value) })} />
+                                완료{" "}
+                                <input
+                                  type="month"
+                                  value={(m.doneAt ?? "").slice(0, 7)}
+                                  onChange={(ev) =>
+                                    set({ doneAt: ymOrUndef(ev.target.value) })
+                                  }
+                                />
                               </label>
                             )}
                             <label>
-                              담당 <input value={m.owner ?? ''} onChange={(ev) => set({ owner: ev.target.value || undefined })} />
+                              담당{" "}
+                              <input
+                                value={m.owner ?? ""}
+                                onChange={(ev) =>
+                                  set({ owner: ev.target.value || undefined })
+                                }
+                              />
                             </label>
                             <label className="admin-mgmt__wide2">
-                              산출물 <input value={m.deliverable ?? ''} placeholder="예: 시제품 3대, KC 인증서" onChange={(ev) => set({ deliverable: ev.target.value || undefined })} />
+                              산출물{" "}
+                              <input
+                                value={m.deliverable ?? ""}
+                                placeholder="예: 시제품 3대, KC 인증서"
+                                onChange={(ev) =>
+                                  set({
+                                    deliverable: ev.target.value || undefined,
+                                  })
+                                }
+                              />
                             </label>
                             <label className="admin-mgmt__wide2">
-                              메모 <input value={m.note ?? ''} onChange={(ev) => set({ note: ev.target.value || undefined })} />
+                              메모{" "}
+                              <input
+                                value={m.note ?? ""}
+                                onChange={(ev) =>
+                                  set({ note: ev.target.value || undefined })
+                                }
+                              />
                             </label>
-                            {s === 'delayed' && <span className="admin-mgmt__stat is-bad">목표 시기 지남</span>}
+                            {s === "delayed" && (
+                              <span className="admin-mgmt__stat is-bad">
+                                목표 시기 지남
+                              </span>
+                            )}
                             <span className="admin-mgmt__msbtns">
-                              <button type="button" disabled={i === 0} onClick={() => { const n = [...arr]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setMs(n); }} aria-label="위로">▲</button>
-                              <button type="button" disabled={i === arr.length - 1} onClick={() => { const n = [...arr]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setMs(n); }} aria-label="아래로">▼</button>
-                              <button type="button" onClick={() => setMs(arr.filter((_, j) => j !== i))} aria-label="지우기">✕</button>
+                              <button
+                                type="button"
+                                disabled={i === 0}
+                                onClick={() => {
+                                  const n = [...arr];
+                                  [n[i - 1], n[i]] = [n[i], n[i - 1]];
+                                  setMs(n);
+                                }}
+                                aria-label="위로"
+                              >
+                                ▲
+                              </button>
+                              <button
+                                type="button"
+                                disabled={i === arr.length - 1}
+                                onClick={() => {
+                                  const n = [...arr];
+                                  [n[i + 1], n[i]] = [n[i], n[i + 1]];
+                                  setMs(n);
+                                }}
+                                aria-label="아래로"
+                              >
+                                ▼
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setMs(arr.filter((_, j) => j !== i))
+                                }
+                                aria-label="지우기"
+                              >
+                                ✕
+                              </button>
                             </span>
                           </div>
                         );
                       })}
                     </div>
                     <div className="admin-feat__btns">
-                      <button type="button" className="btn btn--secondary btn--sm" onClick={() => setMs([...e.milestones, { id: newId(), label: '새 단계', status: 'planned' }])} data-testid="admin-mgmt-add-ms">
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() =>
+                          setMs([
+                            ...e.milestones,
+                            {
+                              id: newId(),
+                              label: "새 마일스톤",
+                              status: "planned",
+                            },
+                          ])
+                        }
+                        data-testid="admin-mgmt-add-ms"
+                      >
                         마일스톤 추가
                       </button>
                       {e.milestones.length === 0 && (
                         <>
-                          <button type="button" className="btn btn--secondary btn--sm" onClick={() => setMs(TEMPLATE_BASIC.map((label) => ({ id: newId(), label, status: 'planned' as const })))} data-testid="admin-mgmt-template">
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--sm"
+                            onClick={() =>
+                              setMs(
+                                TEMPLATE_BASIC.map((label) => ({
+                                  id: newId(),
+                                  label,
+                                  status: "planned" as const,
+                                })),
+                              )
+                            }
+                            data-testid="admin-mgmt-template"
+                          >
                             기본 틀 (착수·시제품·인증·출시)
                           </button>
-                          <button type="button" className="btn btn--secondary btn--sm" onClick={() => setMs(TEMPLATE_DETAIL.map((label) => ({ id: newId(), label, status: 'planned' as const })))} data-testid="admin-mgmt-template-detail">
-                            상세 틀 (7단계)
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--sm"
+                            onClick={() =>
+                              setMs(
+                                TEMPLATE_DETAIL.map((label) => ({
+                                  id: newId(),
+                                  label,
+                                  status: "planned" as const,
+                                })),
+                              )
+                            }
+                            data-testid="admin-mgmt-template-detail"
+                          >
+                            상세 틀 (7개)
                           </button>
                         </>
                       )}
@@ -663,7 +1568,7 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                 </div>
               )}
 
-              {section === 'risks' && (
+              {section === "risks" && (
                 <div className="admin-mgmt__card">
                   <fieldset>
                     <legend>이슈·위험</legend>
@@ -680,14 +1585,33 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                       </thead>
                       <tbody>
                         {e.risks.map((r, i, arr) => {
-                          const set = (p: Partial<typeof r>) => update({ risks: arr.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+                          const set = (p: Partial<typeof r>) =>
+                            update({
+                              risks: arr.map((x, j) =>
+                                j === i ? { ...x, ...p } : x,
+                              ),
+                            });
                           return (
                             <tr key={r.id}>
                               <td>
-                                <input value={r.text} onChange={(ev) => set({ text: ev.target.value || ' ' })} aria-label="내용" />
+                                <input
+                                  value={r.text}
+                                  onChange={(ev) =>
+                                    set({ text: ev.target.value || " " })
+                                  }
+                                  aria-label="내용"
+                                />
                               </td>
                               <td>
-                                <select value={r.level} onChange={(ev) => set({ level: ev.target.value as typeof r.level })} aria-label="심각도">
+                                <select
+                                  value={r.level}
+                                  onChange={(ev) =>
+                                    set({
+                                      level: ev.target.value as typeof r.level,
+                                    })
+                                  }
+                                  aria-label="심각도"
+                                >
                                   {PRIORITY.map((p) => (
                                     <option key={p} value={p}>
                                       {PRIORITY_LABEL[p]}
@@ -696,19 +1620,49 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                                 </select>
                               </td>
                               <td>
-                                <select value={r.status} onChange={(ev) => set({ status: ev.target.value as typeof r.status })} aria-label="상태">
+                                <select
+                                  value={r.status}
+                                  onChange={(ev) =>
+                                    set({
+                                      status: ev.target
+                                        .value as typeof r.status,
+                                    })
+                                  }
+                                  aria-label="상태"
+                                >
                                   <option value="open">진행 중</option>
                                   <option value="closed">해결</option>
                                 </select>
                               </td>
                               <td>
-                                <input value={r.owner ?? ''} onChange={(ev) => set({ owner: ev.target.value || undefined })} aria-label="담당" />
+                                <input
+                                  value={r.owner ?? ""}
+                                  onChange={(ev) =>
+                                    set({ owner: ev.target.value || undefined })
+                                  }
+                                  aria-label="담당"
+                                />
                               </td>
                               <td>
-                                <input type="month" value={(r.due ?? '').slice(0, 7)} onChange={(ev) => set({ due: ev.target.value || undefined })} aria-label="기한" />
+                                <input
+                                  type="month"
+                                  value={(r.due ?? "").slice(0, 7)}
+                                  onChange={(ev) =>
+                                    set({ due: ev.target.value || undefined })
+                                  }
+                                  aria-label="기한"
+                                />
                               </td>
                               <td className="admin-mgmt__msbtns">
-                                <button type="button" onClick={() => update({ risks: arr.filter((_, j) => j !== i) })} aria-label="지우기">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    update({
+                                      risks: arr.filter((_, j) => j !== i),
+                                    })
+                                  }
+                                  aria-label="지우기"
+                                >
                                   ✕
                                 </button>
                               </td>
@@ -717,14 +1671,31 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                         })}
                       </tbody>
                     </table>
-                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => update({ risks: [...e.risks, { id: newId(), text: '새 이슈', level: 'mid', status: 'open' }] })} data-testid="admin-mgmt-add-risk">
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() =>
+                        update({
+                          risks: [
+                            ...e.risks,
+                            {
+                              id: newId(),
+                              text: "새 이슈",
+                              level: "mid",
+                              status: "open",
+                            },
+                          ],
+                        })
+                      }
+                      data-testid="admin-mgmt-add-risk"
+                    >
                       이슈 추가
                     </button>
                   </fieldset>
                 </div>
               )}
 
-              {section === 'links' && (
+              {section === "links" && (
                 <div className="admin-mgmt__card">
                   <fieldset>
                     <legend>관련 자료 (사내 문서 위치·링크)</legend>
@@ -738,17 +1709,43 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                       </thead>
                       <tbody>
                         {e.links.map((l, i, arr) => {
-                          const set = (p: Partial<typeof l>) => update({ links: arr.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+                          const set = (p: Partial<typeof l>) =>
+                            update({
+                              links: arr.map((x, j) =>
+                                j === i ? { ...x, ...p } : x,
+                              ),
+                            });
                           return (
                             <tr key={i}>
                               <td>
-                                <input value={l.label} onChange={(ev) => set({ label: ev.target.value || ' ' })} aria-label="이름" />
+                                <input
+                                  value={l.label}
+                                  onChange={(ev) =>
+                                    set({ label: ev.target.value || " " })
+                                  }
+                                  aria-label="이름"
+                                />
                               </td>
                               <td>
-                                <input value={l.url} placeholder="https://… 또는 사내 드라이브 경로" onChange={(ev) => set({ url: ev.target.value || ' ' })} aria-label="주소" />
+                                <input
+                                  value={l.url}
+                                  placeholder="https://… 또는 사내 드라이브 경로"
+                                  onChange={(ev) =>
+                                    set({ url: ev.target.value || " " })
+                                  }
+                                  aria-label="주소"
+                                />
                               </td>
                               <td className="admin-mgmt__msbtns">
-                                <button type="button" onClick={() => update({ links: arr.filter((_, j) => j !== i) })} aria-label="지우기">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    update({
+                                      links: arr.filter((_, j) => j !== i),
+                                    })
+                                  }
+                                  aria-label="지우기"
+                                >
                                   ✕
                                 </button>
                               </td>
@@ -757,22 +1754,41 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                         })}
                       </tbody>
                     </table>
-                    <button type="button" className="btn btn--secondary btn--sm" onClick={() => update({ links: [...e.links, { label: '새 자료', url: ' ' }] })} data-testid="admin-mgmt-add-link">
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() =>
+                        update({
+                          links: [...e.links, { label: "새 자료", url: " " }],
+                        })
+                      }
+                      data-testid="admin-mgmt-add-link"
+                    >
                       자료 추가
                     </button>
                   </fieldset>
                   <fieldset>
                     <legend>메모</legend>
                     <label className="admin-mgmt__wide">
-                      <textarea rows={4} value={e.note ?? ''} onChange={(ev) => update({ note: ev.target.value || undefined })} aria-label="메모" />
+                      <textarea
+                        rows={4}
+                        value={e.note ?? ""}
+                        onChange={(ev) =>
+                          update({ note: ev.target.value || undefined })
+                        }
+                        aria-label="메모"
+                      />
                     </label>
                   </fieldset>
                 </div>
               )}
 
-              {section === 'preview' && (
+              {section === "preview" && (
                 <div className="admin-mgmt__card">
-                  <p className="admin-feat__desc">사이트의 '담당·일정'에 이렇게 보입니다 (열람 비밀번호로 연 사람에게만, 고객 보기에서는 숨김).</p>
+                  <p className="admin-feat__desc">
+                    사이트의 '담당·일정'에 이렇게 보입니다 (열람 비밀번호로 연
+                    사람에게만, 고객 보기에서는 숨김).
+                  </p>
                   <div className="mgmt" data-testid="admin-mgmt-preview">
                     <EntryView entry={e} />
                   </div>
@@ -780,19 +1796,56 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
               )}
 
               <div className="admin-mgmt__foot">
-                <button type="button" className="btn btn--secondary btn--sm" disabled={section === SECTIONS[0][0]} onClick={() => setSection(SECTIONS[Math.max(0, SECTIONS.findIndex(([id]) => id === section) - 1)][0])}>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  disabled={section === SECTIONS[0][0]}
+                  onClick={() =>
+                    setSection(
+                      SECTIONS[
+                        Math.max(
+                          0,
+                          SECTIONS.findIndex(([id]) => id === section) - 1,
+                        )
+                      ][0],
+                    )
+                  }
+                >
                   ← 이전
                 </button>
-                <button type="button" className="btn btn--secondary btn--sm" disabled={section === 'preview'} onClick={() => setSection(SECTIONS[Math.min(SECTIONS.length - 1, SECTIONS.findIndex(([id]) => id === section) + 1)][0])} data-testid="admin-mgmt-next">
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  disabled={section === "preview"}
+                  onClick={() =>
+                    setSection(
+                      SECTIONS[
+                        Math.min(
+                          SECTIONS.length - 1,
+                          SECTIONS.findIndex(([id]) => id === section) + 1,
+                        )
+                      ][0],
+                    )
+                  }
+                  data-testid="admin-mgmt-next"
+                >
                   다음 →
                 </button>
-                {(entry || sel.kind === 'custom') && (
+                {(entry || sel.kind === "custom") && (
                   <button
                     type="button"
                     className="btn btn--secondary btn--sm admin-mgmt__danger"
                     onClick={() => {
-                      if (!file || !window.confirm(sel.kind === 'custom' ? '이 신규 기기·과제를 지울까요?' : '이 항목의 담당·일정 정보를 모두 지울까요?')) return;
-                      if (sel.kind === 'custom') {
+                      if (
+                        !file ||
+                        !window.confirm(
+                          sel.kind === "custom"
+                            ? "이 신규 기기·과제를 지울까요?"
+                            : "이 항목의 담당·일정 정보를 모두 지울까요?",
+                        )
+                      )
+                        return;
+                      if (sel.kind === "custom") {
                         const next = { ...file.custom };
                         delete next[sel.id];
                         setFile({ ...file, custom: next });
@@ -805,109 +1858,15 @@ export default function MgmtEditor({ onPublish }: { onPublish: (files: Record<st
                       setDirty(true);
                     }}
                   >
-                    {sel.kind === 'custom' ? '이 기기·과제 지우기' : '이 항목 정보 지우기'}
+                    {sel.kind === "custom"
+                      ? "이 기기·과제 지우기"
+                      : "이 항목 정보 지우기"}
                   </button>
                 )}
               </div>
             </>
           )}
         </div>
-      </div>
-
-      <div className="admin-mgmt__publish">
-        {notice && (
-          <p className="admin-mgmt__error" role="status">
-            {notice}
-          </p>
-        )}
-        <p className="admin-feat__desc">
-          입력한 내용은 이 PC에 암호화해 자동 저장됩니다(다시 들어와도 이어서 편집). '사이트에 반영'을 누르면 열람 비밀번호로 암호화한 파일을 올립니다(배포 약 4분).
-        </p>
-        <button
-          type="button"
-          className="btn btn--primary"
-          disabled={!dirty}
-          data-testid="admin-mgmt-publish"
-          onClick={async () => {
-            setError('');
-            try {
-              const enc = await encryptJson(MgmtFileSchema.parse(file), password);
-              setDirty(false);
-              setNotice('');
-              onPublish({ 'product-mgmt.enc.json': JSON.stringify(enc, null, 2) + '\n' });
-            } catch (err) {
-              setError(err instanceof Error ? err.message : String(err));
-            }
-          }}
-        >
-          {dirty ? '사이트에 반영' : '반영할 변경 없음'}
-        </button>
-        {error && (
-          <p className="admin-mgmt__error" role="alert">
-            {error}
-          </p>
-        )}
-
-        <details className="admin-mgmt__pw" data-testid="admin-mgmt-pw">
-          <summary>열람 비밀번호 바꾸기 · 이 PC 기억 {remembered ? '켜짐' : '꺼짐'}</summary>
-          <form
-            onSubmit={(ev) => {
-              ev.preventDefault();
-              setPwMsg('');
-              if (newPw.length < MIN_PASSWORD_LEN) return setPwMsg(`새 비밀번호는 ${MIN_PASSWORD_LEN}자 이상이어야 합니다`);
-              if (newPw !== newPw2) return setPwMsg('두 비밀번호가 다릅니다');
-              setPassword(newPw);
-              if (remembered) rememberPassword(newPw);
-              setNewPw('');
-              setNewPw2('');
-              setDirty(true);
-              setPwMsg("바꿨습니다. '사이트에 반영'을 눌러야 사이트에 적용되고, 그 뒤 담당자들에게 새 비밀번호를 사내 채널로 알려 주세요.");
-            }}
-          >
-            <label>
-              새 열람 비밀번호 ({MIN_PASSWORD_LEN}자 이상) <input type="password" autoComplete="new-password" value={newPw} onChange={(ev) => setNewPw(ev.target.value)} data-testid="admin-mgmt-newpw" />
-            </label>
-            <label>
-              한 번 더 <input type="password" autoComplete="new-password" value={newPw2} onChange={(ev) => setNewPw2(ev.target.value)} data-testid="admin-mgmt-newpw2" />
-            </label>
-            <button type="submit" className="btn btn--secondary btn--sm" disabled={!newPw} data-testid="admin-mgmt-changepw">
-              비밀번호 바꾸기
-            </button>
-          </form>
-          {pwMsg && <p className="admin-feat__desc" role="status">{pwMsg}</p>}
-          <p className="admin-feat__desc">
-            {remembered ? (
-              <>
-                이 PC(브라우저)에 비밀번호가 기억되어 있어 관리자 화면과 사이트의 '사내 정보'가 묻지 않고 열립니다.{' '}
-                <button
-                  type="button"
-                  className="btn btn--secondary btn--sm"
-                  onClick={() => {
-                    forgetPassword();
-                    setRemembered(false);
-                  }}
-                  data-testid="admin-mgmt-forget"
-                >
-                  이 PC에서 잊기
-                </button>
-              </>
-            ) : (
-              <>
-                이 PC에 비밀번호를 기억하지 않습니다. 들어올 때마다 묻습니다.{' '}
-                <button
-                  type="button"
-                  className="btn btn--secondary btn--sm"
-                  onClick={() => {
-                    rememberPassword(password);
-                    setRemembered(true);
-                  }}
-                >
-                  이 PC에서 기억
-                </button>
-              </>
-            )}
-          </p>
-        </details>
       </div>
     </section>
   );
@@ -917,8 +1876,14 @@ function EntryBadges({ entry }: { entry: MgmtEntry }) {
   const n = nextMilestone(entry);
   return (
     <span className="admin-mgmt__badges">
-      {entry.stage && <span className="mgmt-chip">{STAGE_LABEL[entry.stage]}</span>}
-      {entry.health && <span className={`mgmt-health is-${entry.health}`}>{HEALTH_LABEL[entry.health]}</span>}
+      {entry.stage && (
+        <span className="mgmt-chip">{STAGE_LABEL[entry.stage]}</span>
+      )}
+      {entry.health && (
+        <span className={`mgmt-health is-${entry.health}`}>
+          {HEALTH_LABEL[entry.health]}
+        </span>
+      )}
       {n && <span className="mgmt-chip">다음: {n.label}</span>}
       {isDelayed(entry) && <span className="mgmt-chip is-delayed">지연</span>}
     </span>
@@ -926,5 +1891,26 @@ function EntryBadges({ entry }: { entry: MgmtEntry }) {
 }
 
 function MilestonePreview({ entry }: { entry: MgmtEntry }) {
-  return <EntryView entry={{ ...entry, summary: undefined, goals: undefined, customers: undefined, competitors: undefined, members: [], risks: [], links: [], note: undefined, strategy: undefined, productTeam: undefined, target: undefined, health: undefined, priority: undefined, stage: undefined, updatedAt: undefined }} />;
+  return (
+    <EntryView
+      entry={{
+        ...entry,
+        summary: undefined,
+        goals: undefined,
+        customers: undefined,
+        competitors: undefined,
+        members: [],
+        risks: [],
+        links: [],
+        note: undefined,
+        strategy: undefined,
+        productTeam: undefined,
+        target: undefined,
+        health: undefined,
+        priority: undefined,
+        stage: undefined,
+        updatedAt: undefined,
+      }}
+    />
+  );
 }

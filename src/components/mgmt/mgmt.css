@@ -52,3 +52,9 @@
 .mgmt-custom { padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
 .mgmt-custom > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; }
 .mgmt-custom[open] > summary { margin-bottom: 8px; }
+
+/* 개발 진행도 (2026-12-04) */
+.mgmt-progress { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; font-size: 13px; }
+.mgmt-progress__label { color: var(--color-text-muted, #555); }
+.mgmt-progress__bar { flex: 1 1 auto; max-width: 260px; height: 8px; border-radius: 4px; background: var(--color-border, #dde3ea); overflow: hidden; }
+.mgmt-progress__bar > span { display: block; height: 100%; background: var(--color-primary, #0a3d91); border-radius: 4px; }

@@ -23,9 +23,12 @@ test('담당·일정: 상세 입력·신규 기기 추가·미리 보기', async
 
   // 개발 중 기기(SST) — 기본 정보
   await tid(page, 'admin-mgmt-item-sst').click();
-  await tid(page, 'admin-mgmt-stage').selectOption('development');
+  await tid(page, 'admin-mgmt-stage-development').click();
+  await tid(page, 'admin-mgmt-progress-auto').uncheck();
+  await tid(page, 'admin-mgmt-progress').fill('35');
   await tid(page, 'admin-mgmt-health-at-risk').click();
   await tid(page, 'admin-mgmt-summary').fill('데이터센터 800V DC 배전용 반도체 변압기');
+  await page.screenshot({ path: SHOT + 'admin-mgmt-basic.png' });
   // 담당·참여자
   await tid(page, 'admin-mgmt-next').click();
   await tid(page, 'admin-mgmt-strategy').fill('담당자A');
@@ -45,6 +48,8 @@ test('담당·일정: 상세 입력·신규 기기 추가·미리 보기', async
   await expect(pv).toContainText('담당자A');
   await expect(pv).toContainText('주의');
   await expect(pv).toContainText('데이터센터 800V DC');
+  await expect(pv).toContainText('35%');
+  await expect(pv).toContainText('개발 중');
   await expect(pv.getByTestId('mgmt-timeline').locator('li')).toHaveCount(7);
   await page.screenshot({ path: SHOT + 'admin-mgmt-preview.png', fullPage: true });
 

@@ -43,17 +43,20 @@ export const MilestoneSchema = z.object({
 });
 export type Milestone = z.infer<typeof MilestoneSchema>;
 
-/** 제품 단계 */
-export const STAGES = ['concept', 'development', 'pilot', 'launched', 'mature', 'eol'] as const;
+/** 제품 단계 (2026-12-04 사용자: 기획 / 개발 중 / 출시 목표 / 판매 중 / 단종 예정 / 단종) */
+export const STAGES = ['concept', 'development', 'launch-target', 'mature', 'eol', 'discontinued'] as const;
 export type Stage = (typeof STAGES)[number];
 export const STAGE_LABEL: Record<Stage, string> = {
   concept: '기획',
   development: '개발 중',
-  pilot: '시범 적용',
-  launched: '출시',
+  'launch-target': '출시 목표',
   mature: '판매 중',
   eol: '단종 예정',
+  discontinued: '단종',
 };
+/** 예전에 저장한 단계 값 → 지금 단계 (시범 적용 → 출시 목표, 출시 → 판매 중) */
+const OLD_STAGE: Record<string, Stage> = { pilot: 'launch-target', launched: 'mature' };
+const StageSchema = z.preprocess((v) => (typeof v === 'string' && v in OLD_STAGE ? OLD_STAGE[v] : v), z.enum(STAGES));
 
 /** 진행 상태 (신호등) */
 export const HEALTH = ['on-track', 'at-risk', 'off-track'] as const;
@@ -84,7 +87,9 @@ export const MgmtEntrySchema = z.object({
   strategy: PersonSchema.optional(),
   /** 제품 담당 팀과 담당자 */
   productTeam: z.object({ team: z.string().min(1), owner: PersonSchema.optional() }).optional(),
-  stage: z.enum(STAGES).optional(),
+  stage: StageSchema.optional(),
+  /** 개발 진행도 (0–100%, 직접 입력 — 없으면 마일스톤으로 계산) */
+  progress: z.number().min(0).max(100).optional(),
   /** 출시·목표 시기 (YYYY-MM) */
   target: z.string().optional(),
   milestones: z.array(MilestoneSchema).default([]),
@@ -167,8 +172,8 @@ export function shownStatus(m: Milestone, now = new Date()): ShownStatus {
 /** 다음 마일스톤 = 끝나지 않은 것 중 첫 번째 */
 export const nextMilestone = (e: MgmtEntry | undefined): Milestone | undefined => e?.milestones.find((m) => m.status !== 'done');
 
-/** 진행률 = 끝난 마일스톤 / 전체 */
-export const progressOf = (e: MgmtEntry | undefined): number | undefined => weightedProgress(e);
+/** 진행률 (0–1): 직접 넣은 개발 진행도가 있으면 그것, 없으면 마일스톤으로 계산 */
+export const progressOf = (e: MgmtEntry | undefined): number | undefined => (e?.progress !== undefined ? e.progress / 100 : weightedProgress(e));
 
 // ── 불러오기·열기 ──
 // 암호화 파일은 있을 때만 (없으면 아직 등록된 정보 없음) — 필요할 때만 받음

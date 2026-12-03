@@ -83,6 +83,21 @@ export function HealthBadges({ entry }: { entry: MgmtEntry }) {
   );
 }
 
+/** 개발 진행도 막대 (직접 넣은 값 또는 마일스톤 계산) */
+export function ProgressBar({ value, manual }: { value: number; manual?: boolean }) {
+  const pct = Math.round(value * 100);
+  return (
+    <div className="mgmt-progress" data-testid="mgmt-progress">
+      <span className="mgmt-progress__label">{t('개발 진행도')}</span>
+      <span className="mgmt-progress__bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t('개발 진행도')}>
+        <span style={{ width: `${pct}%` }} />
+      </span>
+      <b>{pct}%</b>
+      {!manual && <span className="mgmt__muted">{t('마일스톤 기준')}</span>}
+    </div>
+  );
+}
+
 const person = (p?: { name: string; contact?: string }) => (p ? `${p.name}${p.contact ? ` · ${p.contact}` : ''}` : t('미지정'));
 
 /** 한 항목의 담당·일정 상세 (상세 패널·기기·제품 화면·관리자 미리 보기 공용) */
@@ -97,6 +112,7 @@ export function EntryView({ entry, headingLevel = 4 }: { entry: MgmtEntry; headi
         </p>
       )}
       {entry.summary && <p className="mgmt-entry__summary">{entry.summary}</p>}
+      {progressOf(entry) !== undefined && <ProgressBar value={progressOf(entry)!} manual={entry.progress !== undefined} />}
       <dl className="mgmt__dl">
         <dt>{t('전력상품전략팀 담당')}</dt>
         <dd>{person(entry.strategy)}</dd>

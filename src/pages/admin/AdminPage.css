@@ -1663,3 +1663,31 @@
 .admin-mgmt__pw summary { cursor: pointer; font-weight: 700; font-size: 13px; }
 .admin-mgmt__pw form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
 .admin-mgmt__pw form label { flex: 1 1 200px; }
+
+/* 담당·일정 — 화면 높이에 맞춘 작업 영역 (2026-12-04 사용자: 메뉴 누를 때마다 화면이 바뀜) */
+.admin-feat.admin-mgmt { margin-top: 12px; margin-bottom: 0; }
+.admin-mgmt__top { position: relative; }
+.admin-mgmt__top .admin-mgmt__publish { margin: 0 0 0 auto; max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-mgmt__top .admin-mgmt__publish > .admin-mgmt__error { order: 10; flex-basis: 100%; margin: 0; }
+.admin-mgmt__saved { font-size: 12px; color: var(--color-text-muted); }
+.admin-mgmt__top .admin-mgmt__pw { position: relative; margin: 0; padding: 0; border: 0; max-width: none; }
+.admin-mgmt__top .admin-mgmt__pw > summary { padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); font-size: 12px; }
+.admin-mgmt__pwbox { position: absolute; right: 0; top: calc(100% + 6px); width: 440px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); z-index: 30; }
+.admin-mgmt__hint { margin: 0; font-size: 12px; color: var(--color-text-muted); }
+.admin-mgmt__seg { padding: 4px 12px; border-radius: 999px; background: var(--color-surface-2); color: var(--color-text); }
+.admin-mgmt__radio .admin-mgmt__seg.is-picked { background: var(--color-brand); color: #fff; border-color: var(--color-brand); }
+.admin-mgmt__progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--color-text-muted); }
+.admin-mgmt__progress input[type='range'] { min-height: 0; padding: 0; border: 0; width: 220px; }
+.admin-mgmt__progress input[type='number'] { width: 72px; }
+.admin-mgmt__check { display: inline-flex; align-items: center; gap: 4px; }
+.admin-mgmt__check input { min-height: 0; width: 15px; height: 15px; }
+@media (min-width: 1101px) {
+  .admin-mgmt__grid { align-items: stretch; min-height: 0; }
+  .admin-mgmt__list { max-height: none; min-height: 0; }
+  .admin-mgmt__list ul { flex: 1 1 auto; min-height: 0; max-height: none; }
+  .admin-mgmt__form { display: flex; flex-direction: column; min-height: 0; }
+  .admin-mgmt__form > .admin-mgmt__head, .admin-mgmt__form > .admin-mgmt__sections, .admin-mgmt__form > .admin-mgmt__foot { flex: none; }
+  .admin-mgmt__form > .admin-mgmt__card { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .admin-mgmt__foot { margin-top: 8px; }
+}
+.admin-mgmt__radio .admin-mgmt__seg { opacity: 1; border-color: var(--color-border); }
