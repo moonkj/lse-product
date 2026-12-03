@@ -36,7 +36,7 @@ async function gotoAdmin(page: Page) {
     }
   });
   // 입장 확인(AdminGate) 통과 상태로 — 비밀번호 확인 자체는 아래 별도 테스트
-  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '924592b9b103f14f'));
+  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
   await page.goto('./#/admin');
   await expect(tid(page, 'admin-page')).toBeVisible();
 }
@@ -112,7 +112,7 @@ test.describe('E2E-ADM 관리자 모드', () => {
       expect(Object.keys(body.files)).toEqual(expect.arrayContaining(['equipment-types.json', 'diagram.json']));
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, sha: 'abc', url: 'https://github.com/moonkj/lse-product/commit/abc' }) });
     });
-    await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '924592b9b103f14f'));
+    await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
     await page.goto('./#/');
     await tid(page, 'admin-link').click();
     await expect(page.getByRole('heading', { name: '계통도 관리자 모드' })).toBeVisible();
@@ -313,8 +313,9 @@ test.describe('관리자 입장 확인 · 기능 설정 (2026-11-27)', () => {
     await page.getByTestId('admin-gate-input').fill('wrong-pass');
     await page.getByTestId('admin-gate-submit').click();
     await expect(page.getByRole('alert')).toContainText('맞지 않습니다');
-    await page.getByTestId('admin-gate-input').fill('01234567');
-    await page.getByTestId('admin-gate-submit').click();
+    // 맞는 비밀번호는 저장소(공개)에 적지 않음 — 맞혔을 때와 같은 잠금 해제 값으로 대신 (2026-12-03)
+    await page.evaluate(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+    await page.reload();
     await expect(page.getByTestId('admin-page')).toBeVisible();
 
     // 기본: 계통 구성 화면에 사고 시뮬레이션 버튼 없음

@@ -27,23 +27,14 @@ function PageLoading() {
   );
 }
 
-const ADMIN_KEY = 'lse-admin-visible';
-const ADMIN_UNLOCK_KEY = 'lse-admin-unlocked';
 const INTRO_KEY = 'lse-mobile-intro-dismissed';
 
 /**
- * 관리자 버튼을 보일지 (2026-12-03 전문가 검토: 고객·일반 사용자에게 '관리자'가 늘 보여 혼란) —
- * 이 탭에서 주소에 ?admin=1 을 쓴 적이 있거나, 관리자 화면에 들어갔거나(잠금 해제 포함) 할 때만. 탭을 닫으면 다시 숨김.
+ * 관리자 버튼을 보일지 — 2026-12-03 사용자: 왼쪽 아래 구석에 늘 보이고, 누르면 비밀번호를 넣어 들어감.
+ * 고객 보기에서는 숨김(호출부에서 customer 확인).
  */
-export function adminButtonVisible(pathname: string): boolean {
-  try {
-    const qs = new URLSearchParams(window.location.search).get('admin');
-    const hs = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('admin');
-    if (qs === '1' || hs === '1' || pathname.startsWith('/admin')) sessionStorage.setItem(ADMIN_KEY, '1');
-    return sessionStorage.getItem(ADMIN_KEY) === '1' || !!sessionStorage.getItem(ADMIN_UNLOCK_KEY);
-  } catch {
-    return pathname.startsWith('/admin');
-  }
+export function adminButtonVisible(_pathname: string): boolean {
+  return true;
 }
 
 function readFlag(key: string): boolean {

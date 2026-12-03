@@ -46,15 +46,15 @@ test.describe('정보 구조 (2026-12-03)', () => {
 
   test.describe('관리자·고객 보기', () => {
     test.use({ storageState: EMPTY });
-    test('관리자 버튼은 기본 숨김, ?admin=1 로 연 탭에서만 보임', async ({ page }) => {
+    test('관리자 버튼은 왼쪽 아래 구석에 늘 보이고, 누르면 비밀번호 입력 (2026-12-03 사용자)', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto('./#/products');
       await expect(tid(page, 'products-title')).toBeVisible();
-      await expect(tid(page, 'admin-link')).toHaveCount(0);
-      await page.goto('./?admin=1#/products');
-      await expect(tid(page, 'admin-link')).toBeVisible();
-      await page.goto('./#/gap');
-      await expect(tid(page, 'admin-link')).toBeVisible(); // 이 탭 동안 유지
+      const b = (await tid(page, 'admin-link').boundingBox())!;
+      expect(b.x).toBeLessThan(40);
+      expect(b.y + b.height).toBeGreaterThan(900 - 40);
+      await tid(page, 'admin-link').click();
+      await expect(page.getByTestId('admin-gate')).toBeVisible();
     });
 
     test('고객 보기: 라인업 현황·경쟁 대응 메뉴와 관리자 숨김', async ({ page }) => {

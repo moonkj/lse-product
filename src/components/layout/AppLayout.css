@@ -1116,7 +1116,7 @@
 /* 관리자 버튼 — 화면 오른쪽 맨 아래 (2026-11-23 사용자). 눈에 덜 띄게 작게, 휴대폰은 ☰ 메뉴 안에 있어 숨김 */
 .admin-corner {
   position: fixed;
-  right: 12px;
+  left: 12px; /* 2026-12-03 사용자: 왼쪽 아래 구석 */
   bottom: 10px;
   z-index: 46;
   display: inline-flex;
@@ -1417,3 +1417,6 @@ h1[tabindex='-1']:focus:not(:focus-visible),
 @container dtool (max-width: 700px) {
   .app-shell .dtool:not(.dtool--stage) .dgrid select { max-width: 140px; text-overflow: ellipsis; }
 }
+/* 왼쪽 아래 관리자 버튼(2026-12-03)에 가리지 않게 — 왼쪽 목록·필터 끝에 여유 */
+.drw-palette, .pfil { padding-bottom: 44px; }
+html[data-audience='customer'] .drw-palette, html[data-audience='customer'] .pfil { padding-bottom: 0; }

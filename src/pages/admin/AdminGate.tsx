@@ -8,7 +8,8 @@ import { Link } from 'react-router-dom';
 import './AdminGate.css';
 
 /** 입장 비밀번호의 SHA-256 (hex) */
-const PASS_SHA256 = '924592b9b103f14f833faafb67f480691f01988aa457c0061769f58cd47311bc';
+// 2026-12-03 사용자 지정 비밀번호로 변경 (원문은 코드·테스트에 두지 않음)
+const PASS_SHA256 = '771a6d337b353deef9a2e34437d64e0ecafe6a93aaa665fff0ed55ea53ba983d';
 export const ADMIN_UNLOCK_KEY = 'lse-admin-unlocked';
 
 async function sha256Hex(s: string): Promise<string> {
