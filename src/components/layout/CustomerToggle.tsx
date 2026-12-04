@@ -16,7 +16,7 @@ export default function CustomerToggle({ className = '' }: { className?: string 
       type="button"
       className={`theme-toggle cust-toggle ${on ? 'is-on' : ''} ${className}`}
       aria-pressed={on}
-      title={on ? t('고객 보기 끄기 — 라인업 공백·경쟁 비교 등 내부 정보 다시 보기') : t('고객 보기 — 라인업 공백·개발 필요·입찰·경쟁 비교 같은 내부 정보를 숨김')}
+      title={on ? t('심플 보기 끄기 — 라인업 공백·경쟁 비교 등 내부 정보 다시 보기') : t('심플 보기 — 라인업 공백·개발 필요·입찰·경쟁 비교 같은 내부 정보를 숨김')}
       onClick={() => setOn(!on)}
       data-testid="customer-toggle"
     >
@@ -24,7 +24,7 @@ export default function CustomerToggle({ className = '' }: { className?: string 
         <circle cx="12" cy="8" r="3.5" />
         <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
       </svg>
-      <span className="theme-toggle__label">{t('고객 보기')}</span>
+      <span className="theme-toggle__label">{t('심플 보기')}</span>
     </button>
   );
 }

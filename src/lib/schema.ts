@@ -277,7 +277,7 @@ export type Diagram = z.infer<typeof DiagramSchema>;
  * src/data/docs.json — scripts/fetch-docs.mjs 가 생성하는 제품별 자료 목록.
  * products.json 의 docs 필드와 별개 파일 (fetch-products 재실행 시 지워지지 않도록 분리).
  */
-export const DocSourceSchema = z.enum(['www', 'ssq']);
+export const DocSourceSchema = z.enum(['www', 'ssq', 'us']);
 export type DocSource = z.infer<typeof DocSourceSchema>;
 
 export const ProductDocsSchema = z.object({
@@ -439,7 +439,7 @@ export const COVERAGE_LABELS: Record<Coverage, string> = labelTable({
   affiliate: '계열사 보유',
   sourced: '패널 구성품(타사 조달)',
   developing: '개발 중',
-  missing: '미보유',
+  missing: '해당 없음/미보유',
   na: '해당 없음',
 });
 

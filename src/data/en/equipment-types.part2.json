@@ -47,7 +47,6 @@
       ]
     },
     "learnPoints": ["The breaker box on a home or office wall is a panelboard"],
-    "gapNote": "UL67 panelboards; Korean KS panelboard enclosures need separate confirmation",
     "gapAssessment": {
       "evidence": [
         { "note": "LPB-1/2/3 specifications (pp. 5-7) — UL-certified products for North America" },
@@ -244,6 +243,12 @@
   },
   "motor": {
     "name": "Motor",
+    "gapNote": "Only the LV IE5 SynRM (LS PMA SynRM) — no general-purpose induction motors or MV motors",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "One linked product (SSQ-858 LS PMA SynRM, Solution Square only; lineup text \"11–90 kW, 4-pole, etc.\"). No other motors in the KO/EN product lists or the LS America sitemap (BBB002003 rotary motor is a servo motor)." }
+      ]
+    },
     "description": "The most common load, converting electrical energy into rotational force. LS ELECTRIC supplies the IE5 ultra-premium efficiency LS PMA SynRM (LV).",
     "overview": {
       "summary": "Load that converts electrical energy into rotation or linear motion, driving most industrial equipment such as pumps, fans, compressors, and conveyors.",
@@ -613,6 +618,64 @@
       ]
     },
     "learnPoints": ["Consolidates multiple transformer, rectifier, and UPS stages into one device", "The starting point of 800 V DC distribution in data centers"]
+  },
+  "rectifier": {
+    "name": "Data center rectifier",
+    "voltage": "LV AC → 800 VDC",
+    "description": "High-capacity rectifier that converts transformer-stepped-down LV AC into 800 V-class DC. Together with a transformer it forms data center DC distribution.",
+    "overview": {
+      "summary": "Converts LV AC from a step-down transformer into 800 V-class (±400 V) DC and feeds the DC bus that runs to the racks. Because it uses proven transformers, it is one of the paths to 800 V DC distribution in data centers alongside SST.",
+      "points": [
+        { "label": "Role", "text": "22.9 kV intake → transformer → rectifier → 800 V DC bus. Connects to the same DC bus as SST; several units run in parallel with spares to ride through failures." },
+        { "label": "How it works", "text": "Power semiconductors rectify AC into DC and regulate the output voltage. Input current harmonics and power factor are controlled to meet grid power quality requirements." },
+        { "label": "Selection points", "text": "Check rated output (MW), input AC and output DC voltage, efficiency, harmonics (THD), cooling method, installation environment (indoor or outdoor), and parallel and redundant operation." }
+      ]
+    },
+    "learnPoints": ["A transformer plus a rectifier makes 800 V DC", "With SST, a starting point of data center DC distribution"]
+  },
+  "gcb": {
+    "name": "Generator circuit breaker (GCB)",
+    "voltage": "Generator voltage (LS product 17.5 kV)",
+    "description": "Dedicated breaker between the generator terminals and the step-up transformer that interrupts generator fault current.",
+    "overview": {
+      "summary": "Sits between the generator and the step-up transformer to clear faults and to disconnect only the generator during start-up and shutdown. Generator-side fault current has a large DC component, so it has its own test standard (IEC/IEEE 62271-37-013) separate from distribution breakers.",
+      "points": [
+        { "label": "Role", "text": "Generator → generator circuit breaker → step-up transformer. With a GCB, auxiliary power can still be taken through the step-up transformer while the generator is stopped." },
+        { "label": "How it works", "text": "A vacuum interrupter extinguishes the arc. Faults on the generator side produce asymmetric current with delayed current zeros, so interrupting performance is verified separately." },
+        { "label": "Selection points", "text": "Check rated voltage and current, system-side and generator-side breaking current, DC component, connection to isolated or non-segregated phase bus, and installation space." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies the Susol VCB for generators (17.5 kV, fixed 5000 A / withdrawable 4000 A, 50 kA system-side / 25 kA generator-side, IEC/IEEE 62271-37-013), together with non-segregated phase bus (NSPB) for the high-current link between generator and transformer." }
+      ]
+    },
+    "learnPoints": ["Clears generator faults between the generator and the step-up transformer", "Generator fault current has a large DC component, so there is a dedicated test standard"]
+  },
+  "pad-tr": {
+    "name": "Pad-mounted transformer",
+    "voltage": "22.9 kV → LV (underground distribution)",
+    "description": "Distribution transformer housed in a ground-level enclosure instead of on a pole, used in underground distribution.",
+    "overview": {
+      "summary": "Installed in a ground-level enclosure instead of a pole-mounted transformer where distribution runs on underground cables, such as city centers and housing complexes. Widely used in North America for residential and commercial sites and renewable connections.",
+      "points": [
+        { "label": "Role", "text": "Steps 22.9 kV down to LV after the underground distribution switch (RMU) and supplies customers. It takes the place of the pole-mounted transformer in overhead distribution." },
+        { "label": "How it works", "text": "An oil-immersed transformer sits in a lockable enclosure, with loop switches and fuses on the HV side so underground feeders can be connected in a loop." },
+        { "label": "Selection points", "text": "Check capacity (kVA), primary and secondary voltage, loop or radial feed, protective fuses, insulating fluid, and applicable standard (KEPCO or ANSI)." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies pad-mounted transformers for the North American market (LS ELECTRIC America)." }
+      ]
+    },
+    "learnPoints": ["Used instead of pole-mounted transformers in underground distribution", "Called a pad-mounted transformer in North America"]
+  },
+  "mv-soft-starter": {
+    "name": "MV soft starter",
+    "description": "Starts MV motors by raising the applied voltage gradually, reducing inrush current and mechanical shock.",
+    "overview": {
+      "summary": "Raises the voltage step by step when starting large 6.6 kV pump, fan, and compressor motors to cut starting current. A simpler choice than an MV drive when only a smooth start is needed, without speed control.",
+      "points": [
+        { "label": "Role", "text": "Used after the motor feeder (VCB and protection relay) on the 6.6 kV bus as one of the MV motor starting options, alongside direct-on-line VC and MV drives. After starting, a bypass contactor takes over to reduce losses." },
+        { "label": "How it works", "text": "Controls the firing angle of thyristors in series on each phase to raise the motor terminal voltage gradually. It also lowers the voltage slowly when stopping to reduce water hammer in piping." },
+        { "label": "Selection points", "text": "Check rated voltage and current, starting frequency, load inertia, bypass method, protection functions, and installation environment." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies MV soft starters." }
+      ]
+    },
+    "learnPoints": ["Starts MV motors by raising the voltage gradually", "Used instead of an MV drive when speed control is not needed"]
   },
   "sscb": {
     "name": "Solid-state circuit breaker (SSCB)",

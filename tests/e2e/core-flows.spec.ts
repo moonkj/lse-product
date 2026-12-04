@@ -673,7 +673,7 @@ const legendCount = async (page: Page, c: Coverage) => {
 };
 
 test.describe('E2E-6 계통도 개선 R3', () => {
-  test('모선 2개(diagram-bus-{id}) · 끝점 4개(diagram-endpoint-{id}) 가 보인다', async ({ page }) => {
+  test('모선 3개(diagram-bus-{id}) · 끝점 6개(diagram-endpoint-{id}) 가 보인다', async ({ page }) => {
     await gotoHome(page);
     for (const b of busNodes) await expect(tid(page, `diagram-bus-${b.id}`)).toBeVisible();
     for (const p of endpointNodes) {
@@ -683,7 +683,7 @@ test.describe('E2E-6 계통도 개선 R3', () => {
     }
     await expect(page.getByTestId(/^diagram-bus-/)).toHaveCount(busNodes.length);
     await expect(page.getByTestId(/^diagram-endpoint-/)).toHaveCount(endpointNodes.length);
-    expect([busNodes.length, endpointNodes.length]).toEqual([2, 4]); // 현재 데이터 (개선 R3)
+    expect([busNodes.length, endpointNodes.length]).toEqual([3, 6]); // 현재 데이터 (2026-12-04 6.6kV 모선, PV·ESS 22.9kV 연계 끝점 2개 추가)
   });
 
   test('참조 타일: data-ref="true" 3개, 클릭하면 같은 기기 상세가 열린다', async ({ page }) => {
@@ -710,13 +710,10 @@ test.describe('E2E-6 계통도 개선 R3', () => {
     await expect(tid(page, 'diagram').locator('[data-testid^="diagram-alt-badge-"]').first()).toBeAttached();
   });
 
-  test('v0.8 계통 검수 배지: review.status=pending 이면 보이고, approved 면 없다 (데이터 기준)', async ({ page }) => {
-    const status = diagramRaw.review?.status;
-    test.skip(!status, 'diagram.review 없음 (DI-43b 경고)');
+  test('계통 검수 "초안" 배지는 보이지 않음 (2026-12-04 사용자: 상단 초안 표시 없앰)', async ({ page }) => {
     await gotoHome(page);
     await expect(tid(page, 'diagram')).toBeVisible();
-    if (status === 'pending') await expect(tid(page, 'diagram-review-badge')).toBeVisible();
-    else await expect(tid(page, 'diagram-review-badge')).toHaveCount(0);
+    await expect(tid(page, 'diagram-review-badge')).toHaveCount(0);
   });
 
   test('범례: sourced(패널 구성품) 항목 + 개수 합 = 국내 표준 계통도 기기 수(참조 타일 제외), 미보유·패널 구성품 개수 = 데이터', async ({ page }) => {

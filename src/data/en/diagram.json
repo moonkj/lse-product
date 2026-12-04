@@ -22,7 +22,18 @@
     "ep-mv-motor": { "label": "MV motor" },
     "ep-emergency": { "label": "Emergency loads (fire safety, elevators)" },
     "ep-pcs-out": { "label": "→ To 380 V bus" },
-    "ep-pcs-in": { "label": "← From renewable PCS" }
+    "ep-pcs-in": { "label": "← From renewable PCS" },
+    "bus-66": { "label": "6.6 kV bus" },
+    "n-vcb-66": { "label": "6.6 kV motor feeder" },
+    "n-relay-66": { "label": "Motor protection (6.6 kV)" },
+    "n-ren-tr": { "label": "PV/ESS interconnection transformer" },
+    "n-ren-vcb": { "label": "PV/ESS 22.9 kV interconnection" },
+    "n-ren-relay": { "label": "DER interconnection protection" },
+    "ep-ren-mv": { "label": "→ To 22.9 kV bus" },
+    "ep-mv-in": { "label": "← From PV/ESS (22.9 kV)" },
+    "n-mccb-ev": { "label": "Fast charger feeder" },
+    "n-evc-fast": { "label": "Fast charger (dedicated feeder)" },
+    "n-ren-meter": { "label": "DC-side metering & insulation monitoring" }
   },
   "edges": {
     "e001": { "voltage": "Generator voltage" },
@@ -36,8 +47,8 @@
     "e030": { "label": "CB-type feeder (VCB+CT+OCR per feeder ×n)" },
     "e031": { "label": "PF-type feeder (LBS+PF, small TR)" },
     "e033": { "label": "MV motor feeder" },
-    "e034": { "label": "MV motor starting, either-or: VC direct-on-line / MV drive" },
-    "e035": { "label": "MV motor starting, either-or: VC direct-on-line / MV drive" },
+    "e034": { "label": "MV motor starting, either-or: VC direct-on-line / soft starter / MV drive" },
+    "e035": { "label": "MV motor starting, either-or: VC direct-on-line / soft starter / MV drive" },
     "e045": { "voltage": "Normal" },
     "e050": { "voltage": "Emergency" },
     "e062": { "label": "Starting method, either-or: DOL starter / soft starter / LV drive" },
@@ -45,6 +56,15 @@
     "e067": { "label": "Starting method, either-or: DOL starter / soft starter / LV drive" },
     "e087": { "label": "Arc detection" },
     "e088": { "label": "Motor shaft coupling (mechanical)" },
-    "e090": { "label": "Uninterruptible control power" }
+    "e090": { "label": "Uninterruptible control power" },
+    "e094": { "voltage": "6.6 kV" },
+    "e096": { "voltage": "Trip" },
+    "e097": { "label": "MV motor starting, either-or: VC direct-on-line / soft starter / MV drive" },
+    "e076": { "label": "PV/ESS connection, either-or: 380 V LV / 22.9 kV MV" },
+    "e099": { "label": "PV/ESS connection, either-or: 380 V LV / 22.9 kV MV" },
+    "e100": { "voltage": "22.9 kV" },
+    "e101": { "voltage": "Trip" },
+    "e017": { "label": "Distribution transformer, either-or: pole-mounted (overhead) / pad-mounted (underground)" },
+    "e104": { "label": "Distribution transformer, either-or: pole-mounted (overhead) / pad-mounted (underground)", "voltage": "22.9 kV" }
   }
 }

@@ -86,6 +86,8 @@
   "목표": "Target",
   "모두 완료": "All done",
   "담당자 전체": "All people",
+  "다른 담당자 찾기": "Find another person",
+  "담당자 이름을 입력해 찾으세요. 이름 일부만 입력해도 됩니다.": "Type a person's name to find them. Part of the name is enough.",
   "담당": "Owner",
   "참여만": "Member only",
   "완료 대기 지연": "Delayed, awaiting Done",

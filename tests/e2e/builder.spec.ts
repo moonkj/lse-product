@@ -83,13 +83,13 @@ test.describe('계통 구성 시뮬레이션', () => {
     await expect(tid(page, 'builder-summary')).toContainText('채운 칸 9/9');
   });
 
-  test('데이터센터: 예비 SST 를 비우면 N+1 경고, UPS 는 미보유 안내', async ({ page }) => {
+  test('데이터센터: 예비 SST 를 비우면 N+1 경고, UPS 는 일부 보유 안내', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await openTemplate(page);
     await tid(page, 'builder-tpl-datacenter').click();
     await tid(page, 'builder-fill').click();
     await tid(page, 'builder-slot-ups').click();
-    await expect(tid(page, 'builder-panel')).toContainText('미보유');
+    await expect(tid(page, 'builder-panel')).toContainText('일부만'); // 2026-12-04 UPS 일부 보유 (Beyond X PowerONE)
     await tid(page, 'builder-slot-sst-spare').click();
     await tid(page, 'builder-clear').click();
     await expect(tid(page, 'builder-summary')).toContainText('확인할 점 1');

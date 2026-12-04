@@ -4,7 +4,8 @@
     "L5": { "label": "Transformation & conversion" },
     "L6": { "label": "AC distribution", "voltage": "380/220 V · conventional" },
     "REN": { "label": "DC distribution", "voltage": "800 V DC · next generation" },
-    "L7": { "label": "Racks & IT loads" }
+    "L7": { "label": "Racks & IT loads" },
+    "MON": { "label": "Monitoring & control", "voltage": "Communication" }
   },
   "nodes": {
     "dc-kepco-a": { "label": "KEPCO 22.9 kV line 1" },
@@ -18,9 +19,20 @@
     "dc-bus-380": { "label": "380 V bus" },
     "dc-bus-800": { "label": "800 V DC bus" },
     "dc-rack-ac": { "label": "AC rack" },
-    "dc-rack-dc2": { "label": "DC rack B" }
+    "dc-rack-dc2": { "label": "DC rack B" },
+    "dc-fcb-rect": { "label": "Rectifier feeder" },
+    "dc-tr-rect": { "label": "Rectifier transformer" },
+    "dc-pmeter-dc": { "label": "DC bus metering & insulation monitoring" }
   },
   "edges": {
-    "dc-e014": { "label": "Emergency generator during outage" }
+    "dc-e014": { "label": "Emergency generator during outage" },
+    "dc-e042": { "voltage": "LV AC" },
+    "dc-e016": { "label": "White-space distribution, either-or: RPP panelboard / overhead busway" },
+    "dc-e054": { "label": "White-space distribution, either-or: RPP panelboard / overhead busway" },
+    "dc-e053": { "label": "Cooling & mechanical loads" },
+    "dc-e055": { "label": "Tap-off unit" },
+    "dc-e057": { "label": "Branch metering" },
+    "dc-e060": { "label": "Cooling motor starting, either-or: drive / soft starter" },
+    "dc-e061": { "label": "Cooling motor starting, either-or: drive / soft starter" }
   }
 }

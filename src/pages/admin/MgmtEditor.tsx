@@ -1736,7 +1736,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
 
                   {section === 'preview' && (
                     <div className="admin-mgmt__card">
-                      <p className="admin-feat__desc">사이트의 '담당·일정'에 이렇게 보입니다 (열람 비밀번호로 연 사람에게만, 고객 보기에서는 숨김).</p>
+                      <p className="admin-feat__desc">사이트의 '담당·일정'에 이렇게 보입니다 (열람 비밀번호로 연 사람에게만, 심플 보기에서는 숨김).</p>
                       <div className="mgmt" data-testid="admin-mgmt-preview">
                         <EntryView entry={e} />
                       </div>

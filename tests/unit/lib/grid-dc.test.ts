@@ -23,7 +23,7 @@ describe('계통 종류', () => {
     const d = data.diagramDc;
     expect(d.nodes.every((n) => n.id.startsWith('dc-'))).toBe(true);
     const eqs = new Set(d.nodes.map((n) => n.equipmentTypeId).filter(Boolean));
-    for (const id of ['cast-tr', 'ups', 'lv-ats', 'sst', 'sscb', 'dc-dc', 'ess', 'it-rack']) expect(eqs.has(id), id).toBe(true);
+    for (const id of ['cast-tr', 'ups', 'lv-ats', 'sst', 'rectifier', 'sscb', 'dc-dc', 'ess', 'it-rack']) expect(eqs.has(id), id).toBe(true);
     expect(d.nodes.filter((n) => n.equipmentTypeId === 'sst' && n.ref).map((n) => n.label)).toContain('예비 SST (N+1)');
     expect(d.layers.find((l) => l.id === 'L4')!.voltage).toContain('22.9kV');
   });
@@ -48,9 +48,9 @@ describe('계통 종류', () => {
     expect(c.result().errors).toEqual([]);
     const strict = new Collector();
     diagramRules(strict, data.diagram, data.equipmentTypes);
-    expect(strict.result().errors.filter((i) => i.rule === 'DI-43').map((i) => i.refs.equipmentId).sort()).toEqual(['dc-dc', 'it-rack', 'sscb', 'sst']);
+    expect(strict.result().errors.filter((i) => i.rule === 'DI-43').map((i) => i.refs.equipmentId).sort()).toEqual(['dc-dc', 'it-rack', 'rectifier', 'sscb', 'sst']);
     const ok = new Collector();
-    diagramRules(ok, data.diagram, data.equipmentTypes, { placedElsewhere: new Set(['dc-dc', 'it-rack', 'sscb', 'sst']) });
+    diagramRules(ok, data.diagram, data.equipmentTypes, { placedElsewhere: new Set(['dc-dc', 'it-rack', 'rectifier', 'sscb', 'sst']) });
     expect(ok.result().errors).toEqual([]);
   });
 });

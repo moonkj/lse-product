@@ -112,6 +112,54 @@
     "gapNote": "345kV 대응 (유입변압기 최대 550kV·3상 800MVA), 765kV 미대응"
   },
   {
+    "id": "gcb",
+    "name": "발전기 차단기 (GCB)",
+    "layer": "L1",
+    "voltage": "발전전압 (자사 제품 17.5kV)",
+    "category": "switching",
+    "description": "발전기 출구와 승압 변압기 사이에서 발전기 고장 전류를 끊는 전용 차단기.",
+    "overview": {
+      "summary": "발전기와 승압 변압기 사이에서 고장 때 회로를 끊고, 기동·정지 때 발전기만 떼어 냄. 발전기 고장 전류는 직류분이 커서 전용 시험 기준(IEC/IEEE 62271-37-013)을 따름.",
+      "points": [
+        {
+          "label": "역할",
+          "text": "발전기 → 발전기 차단기 → 승압 변압기. 발전기 차단기가 있으면 발전기를 세워도 소내 전력을 승압 변압기 쪽에서 계속 받을 수 있음."
+        },
+        {
+          "label": "동작 원리",
+          "text": "진공 인터럽터로 아크를 끊음. 발전기 쪽 고장은 전류 영점이 늦게 오는 비대칭 전류라 이를 끊는 성능을 따로 검증함."
+        },
+        {
+          "label": "선정 포인트",
+          "text": "정격 전압·전류, 계통측·발전기측 차단 전류, 직류분 비율, 상분리·비분상 모선과의 연결 방식, 설치 공간을 확인."
+        },
+        {
+          "label": "자사 제품군",
+          "text": "Susol 발전기용 VCB(17.5kV, 고정형 5000A·인출형 4000A, 계통측 50kA·발전기측 25kA, IEC/IEEE 62271-37-013)를 공급. 발전기·변압기 사이 대전류 연결에는 비분상 모선(NSPB)을 함께 공급."
+        }
+      ],
+      "basis": "general",
+      "sources": []
+    },
+    "learnPoints": [
+      "발전기와 승압 변압기 사이에서 발전기 고장을 끊는다",
+      "발전기 고장 전류는 직류분이 커서 전용 시험 기준이 있다"
+    ],
+    "coverage": "owned",
+    "lseCategoryCodes": [],
+    "productIds": [
+      "P03089",
+      "P01911"
+    ],
+    "abbr": "GCB",
+    "searchAliases": [
+      "GCB",
+      "Generator Circuit Breaker",
+      "발전기용 VCB",
+      "발전기 차단기"
+    ]
+  },
+  {
     "id": "ehv-gis",
     "name": "초고압 가스절연개폐장치",
     "layer": "L1",
@@ -135,7 +183,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "GIS를 25.8~420kV급으로 공급하며, 362kV급은 4000~6300A·50/63kA, 420kV급은 4000A·50kA. SF6 대신 친환경 가스를 쓰는 사양도 있음."
+          "text": "GIS를 25.8~420kV급으로 공급하며, 362kV급은 4000~6300A·50/63kA, 420kV급은 4000A·50kA. SF6 대신 친환경 가스를 쓰는 사양도 있음. 북미용으로 245·362kV Dead Tank Circuit Breaker를 공급."
         }
       ],
       "basis": "catalog",
@@ -172,7 +220,10 @@
         "offered": "25.8~420kV (362kV급 4000~6300A·50/63kA), 765kV 미대응"
       }
     },
-    "gapNote": "345kV 대응 (GIS 25.8~420kV), 765kV 미대응"
+    "gapNote": "345kV 대응 (GIS 25.8~420kV), 765kV 미대응",
+    "productIds": [
+      "US-1698"
+    ]
   },
   {
     "id": "la-ehv",
@@ -951,6 +1002,53 @@
     }
   },
   {
+    "id": "pad-tr",
+    "name": "지상변압기 (패드변압기)",
+    "layer": "L3",
+    "voltage": "22.9kV → 저압 (지중 배전)",
+    "category": "transformation",
+    "description": "지중 배전에서 전주 대신 땅 위 함체에 넣어 쓰는 배전용 변압기.",
+    "overview": {
+      "summary": "지중 케이블로 배전하는 도심·단지에서 주상변압기 대신 지상 함체에 설치하는 배전용 변압기. 북미에서는 패드마운트 변압기라 부르며 주거·상업 단지와 신재생 연계에 널리 쓰임.",
+      "points": [
+        {
+          "label": "역할",
+          "text": "지중 배전 개폐기(RMU) 뒤에서 22.9kV를 저압으로 낮춰 수용가에 공급. 가공 배전의 주상변압기에 해당하는 자리."
+        },
+        {
+          "label": "동작 원리",
+          "text": "유입 변압기를 잠글 수 있는 함체에 넣고, 고압 쪽에 루프 개폐기·퓨즈를 함께 두어 지중 선로를 고리 모양으로 이어 받음."
+        },
+        {
+          "label": "선정 포인트",
+          "text": "용량(kVA), 1·2차 전압, 루프·방사형 급전, 보호 퓨즈, 절연유 종류, 적용 규격(한전·ANSI)을 확인."
+        },
+        {
+          "label": "자사 제품군",
+          "text": "북미 시장용 패드마운트 변압기(LS ELECTRIC America)를 공급."
+        }
+      ],
+      "basis": "general",
+      "sources": []
+    },
+    "learnPoints": [
+      "지중 배전에서 주상변압기 대신 쓰는 변압기",
+      "북미에서는 패드마운트 변압기라 부른다"
+    ],
+    "coverage": "owned",
+    "lseCategoryCodes": [],
+    "productIds": [
+      "US-1693"
+    ],
+    "abbr": "Pad Tr",
+    "searchAliases": [
+      "Padmount Transformer",
+      "Pad-mounted Transformer",
+      "패드마운트 변압기",
+      "지상변압기"
+    ]
+  },
+  {
     "id": "mv-swgr",
     "name": "특고압 수배전반",
     "layer": "L4",
@@ -974,7 +1072,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "MCSG, C-GIS(25.8·36kV급, 최대 40kA), C-AIS(24kV급 이하, 내아크 21kA/1s), SF6를 쓰지 않는 25.8kV급 DAIS 등을 공급."
+          "text": "MCSG, C-GIS(25.8·36kV급, 최대 40kA), C-AIS(24kV급 이하, 내아크 21kA/1s), SF6를 쓰지 않는 25.8kV급 DAIS와 고체절연 SIS, 특고압·고압 일반배전반을 공급하고, 북미용으로 UL/ANSI Metal-Clad Switchgear(5~38kV)와 Metal-Enclosed Load Interrupter Switchgear를 공급."
         }
       ],
       "basis": "catalog",
@@ -1009,7 +1107,9 @@
       "P02201",
       "P02202",
       "P02203",
-      "EN-P00003"
+      "EN-P00003",
+      "US-1691",
+      "US-1692"
     ],
     "searchAliases": [
       "MV switchgear",
@@ -1069,7 +1169,8 @@
     ],
     "productIds": [
       "P03077",
-      "P03078"
+      "P03078",
+      "US-1692"
     ]
   },
   {
@@ -1158,7 +1259,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "자동부하 전환개폐기는 25.8kV·630A·16kA/1s, 전환시간 200ms 이하이며, 디지털형 제어함과 비상용 DC 24V 배터리를 갖춤."
+          "text": "자동부하 전환개폐기는 25.8kV·630A·16kA/1s, 전환시간 200ms 이하이며, 디지털형 제어함과 비상용 DC 24V 배터리를 갖춤. 무정전 폐로 전환이 필요한 특고압 수전에는 MV CTTS도 공급."
         }
       ],
       "basis": "catalog",
@@ -1372,7 +1473,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Susol VCB(7.2~36kV, 최대 50kA·5000A)를 중심으로 북미용 Susol UL VCB, 발전소용·원자력용 VCB를 공급."
+          "text": "Susol VCB(7.2~36kV, 최대 50kA·5000A)를 중심으로 해외용 Metasol VCB·ANSI형 Susol VCB, 북미용 Susol UL VCB, 발전소용·원자력용 VCB를 공급. 발전기 회로용 Susol 발전기용 VCB는 발전기 차단기(GCB) 자리에 따로 표시."
         }
       ],
       "basis": "catalog",
@@ -1401,6 +1502,9 @@
     "searchAliases": [
       "Susol VCB",
       "Metasol VCB"
+    ],
+    "excludeProductIds": [
+      "P03089"
     ]
   },
   {
@@ -1490,7 +1594,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "XGIPAM(IEC 61850), GIPAM3000(보호요소 34/13종), GIPAM1000, GIPAM115FI 등을 용도별로 공급."
+          "text": "XGIPAM(IEC 61850), GIPAM3000(보호요소 34/13종), GIPAM1000, GIPAM2200DG(분산전원 연계 보호), GIPAM115FI·GIPAM10(소형 피더), DPR1000, 해외용 GIPAM2000 등을 용도별로 공급."
         }
       ],
       "basis": "catalog",
@@ -1559,7 +1663,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "VC는 3.6/7.2kV·200/400A와 12kV·400A급, VI는 7.2~36kV·차단전류 8~50kA급을 공급."
+          "text": "고압전자접촉기 Susol VCS(3.6/7.2kV·200/400A, 12kV·400A급)와 Susol VI(7.2~36kV·차단전류 8~50kA급)를 공급."
         }
       ],
       "basis": "catalog",
@@ -1637,6 +1741,51 @@
       "M1000",
       "M1000A",
       "MV inverter"
+    ]
+  },
+  {
+    "id": "mv-soft-starter",
+    "name": "고압 소프트 스타터",
+    "layer": "L4",
+    "voltage": "6.6kV",
+    "category": "control",
+    "description": "고압 전동기에 거는 전압을 서서히 올려 기동 전류와 기계 충격을 줄이는 장치.",
+    "overview": {
+      "summary": "대형 펌프·팬·압축기의 6.6kV 전동기를 기동할 때 전압을 단계적으로 올려 기동 전류를 줄임. 속도 제어 없이 기동만 부드럽게 하면 될 때 고압 인버터보다 간단한 선택지.",
+      "points": [
+        {
+          "label": "역할",
+          "text": "6.6kV 모선의 전동기 피더(VCB·보호계전기) 뒤에서 VC 직입·고압 인버터와 함께 고압 전동기 기동 방식 중 하나로 쓰임. 기동이 끝나면 바이패스 접촉기로 넘겨 손실을 줄임."
+        },
+        {
+          "label": "동작 원리",
+          "text": "상마다 직렬로 단 사이리스터의 점호각을 조절해 전동기 단자 전압을 서서히 올림. 정지 때도 전압을 천천히 낮춰 배관의 수격을 줄임."
+        },
+        {
+          "label": "선정 포인트",
+          "text": "정격 전압·전류, 기동 빈도, 부하 관성, 바이패스 방식, 보호 기능, 설치 환경을 확인."
+        },
+        {
+          "label": "자사 제품군",
+          "text": "고압 소프트스타터를 공급."
+        }
+      ],
+      "basis": "general",
+      "sources": []
+    },
+    "learnPoints": [
+      "고압 전동기를 전압을 서서히 올려 기동한다",
+      "속도 제어가 필요 없을 때 고압 인버터 대신 쓴다"
+    ],
+    "coverage": "owned",
+    "lseCategoryCodes": [
+      "BBB008002"
+    ],
+    "abbr": "MV SS",
+    "searchAliases": [
+      "MV Soft Starter",
+      "Medium Voltage Soft Starter",
+      "고압 소프트스타터"
     ]
   },
   {
@@ -1725,7 +1874,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Oil-immersed Transformer를 550kV, 3상 800MVA까지 생산하며, 22.9kV 배전용 표준 제품과 부분방전 감시(PDPS)·친환경 절연유 옵션을 갖춤."
+          "text": "Oil-immersed Transformer를 550kV, 3상 800MVA까지 생산하며, 22.9kV 배전용 표준 제품과 부분방전 감시(PDPS)·친환경 절연유 옵션을 갖춤. 북미용 Padmount Transformer도 공급."
         }
       ],
       "basis": "catalog",
@@ -1754,7 +1903,8 @@
     "lseCategoryCodes": [],
     "abbr": "TR",
     "productIds": [
-      "P01109"
+      "P01109",
+      "US-1693"
     ],
     "searchAliases": [
       "oil transformer",
@@ -1786,7 +1936,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Susol LV SWGR은 최대 690V·6300A·100kA/1초, Form 4b, IP54까지 대응하며, MDB(모듈형 주 배전반), Power Center(600V 이하, ACB 6300A까지), LS EK60도 공급."
+          "text": "Susol LV SWGR은 최대 690V·6300A·100kA/1초, Form 4b, IP54까지 대응하며, MDB(모듈형 주 배전반), Power Center(600V 이하, ACB 6300A까지), LS EK60도 공급. 북미용으로 UL 891 Switchboard와 Susol UL ACB 기반 UL 1558 Switchgear도 공급."
         }
       ],
       "basis": "catalog",
@@ -1817,7 +1967,9 @@
       "P01101",
       "P02204",
       "P01102",
-      "EN-P01811"
+      "EN-P01811",
+      "US-1673",
+      "US-1674"
     ],
     "searchAliases": [
       "Susol LV SWGR",
@@ -1971,6 +2123,10 @@
       "Metasol MCCB",
       "circuit breaker",
       "molded case circuit breaker"
+    ],
+    "productIds": [
+      "US-1666",
+      "US-1667"
     ]
   },
   {
@@ -1997,7 +2153,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Susol Busway는 알루미늄 630~6300A·구리 630~7500A, 최대 220kA/1초, IP54·IP65를 지원. GH-P Type Busway, Susol Mini Busway 등도 있음."
+          "text": "Susol Busway는 알루미늄 630~6300A·구리 630~7500A, 최대 220kA/1초, IP54·IP65를 지원. GH-P Type Busway, Susol Mini Busway 등도 있음. 발전기·주변압기 2차 대전류 접속용 NSPB(비분상 모선)도 공급."
         }
       ],
       "basis": "catalog",
@@ -2184,6 +2340,10 @@
         {
           "label": "선정 포인트",
           "text": "필요 무효전력(kvar), 정격전압, 뱅크 단수, 고조파 함유율을 확인. 고조파가 많으면 공진·과열을 막는 직렬 리액터를 함께 넣음."
+        },
+        {
+          "label": "자사 제품군",
+          "text": "콘덴서 뱅크 단품은 외부 조달이며, 저압(380·440V) 판넬형 무효전력 보상장치 Beyond X PQUP(125kvar~2Mvar, 역률·전압 보상, 5·7차 고조파 제거)와 자동역률제어장치(APFC) GIMAC-IV를 공급. 대용량은 FACTS의 STATCOM으로 대응."
         }
       ],
       "basis": "general",
@@ -2192,34 +2352,32 @@
     "learnPoints": [
       "역률이 낮으면 전기요금 할증·선로 손실 증가"
     ],
-    "coverage": "missing",
+    "coverage": "partial",
     "lseCategoryCodes": [],
     "abbr": "SC/APFC",
     "gapAssessment": {
-      "supplyMode": "unknown",
-      "basis": "bu-confirmed",
-      "confidence": "confirmed",
+      "supplyMode": "in-house",
+      "basis": "catalog",
+      "confidence": "candidate",
       "evidence": [
         {
           "type": "url",
-          "ref": "https://www.ls-electric.com/ko/product/",
-          "note": "공식 홈페이지 제품 메뉴 기준 (2026-11-18 수집)"
-        },
-        {
-          "type": "meeting",
-          "ref": "2026-11-18 사용자 확정 지시",
-          "note": "홈페이지 기준 판정을 운영 담당이 확정 (사업부 정식 검증 전)"
+          "ref": "https://www.ls-electric.com/ko/product/view/P01079",
+          "note": "GIMAC-IV 디지털 집중표시 제어장치/자동역률제어장치(APFC)"
         }
       ],
-      "verifiedBy": "제품맵 운영팀",
-      "verifiedAt": "2026-11-18",
-      "reviewDue": "2027-05-18"
+      "reviewDue": "2027-06-04"
     },
     "searchAliases": [
       "capacitor",
       "APFC",
       "power factor correction"
-    ]
+    ],
+    "productIds": [
+      "P01079",
+      "D415208"
+    ],
+    "gapNote": "콘덴서 뱅크 단품은 외부 조달 — 저압 판넬형 무효전력 보상장치 Beyond X PQUP(125kvar~2Mvar)와 자동역률제어장치(GIMAC-IV)로 공급"
   },
   {
     "id": "sag-protector",
@@ -2283,44 +2441,36 @@
         {
           "label": "선정 포인트",
           "text": "부하 용량(kVA·kW)과 역률, 필요한 백업 시간에 맞춘 배터리 용량, 단상·3상 구성, 병렬 이중화(N+1) 여부, 효율과 설치 공간을 확인."
+        },
+        {
+          "label": "자사 제품군",
+          "text": "단품 UPS는 없고, 수배전반·변압기·모듈러 UPS(500kW×4)·배터리를 한 구조에 넣은 전력설비 일체형 Beyond X PowerONE(2MW, 최대 3MW)으로 공급."
         }
       ],
       "basis": "general",
       "sources": []
     },
     "learnPoints": [],
-    "coverage": "missing",
+    "coverage": "partial",
     "lseCategoryCodes": [],
     "abbr": "UPS",
-    "gapNote": "공식 사이트·자료실·Solution Square에서 자사 UPS 제품을 찾지 못함 (E-House 구성 설비로만 언급) — 실제 미보유 여부 확인 필요",
+    "gapNote": "단품 UPS 없음 — 전력설비 일체형 Beyond X PowerONE 안의 모듈러 UPS로만 공급",
     "gapAssessment": {
-      "supplyMode": "not-offered",
-      "basis": "homepage-menu",
+      "supplyMode": "in-house",
+      "basis": "catalog",
       "confidence": "candidate",
       "evidence": [
         {
-          "type": "url",
-          "ref": "https://www.ls-electric.com/ko/product/",
-          "note": "국문 제품 메뉴·카테고리 137개와 국·영문 제품 목록 API에 UPS 라인 없음 (2026-11-18 수집)"
-        },
-        {
-          "type": "url",
-          "ref": "https://www.ls-electric.com/ko/download/",
-          "note": "자료실 검색 \"UPS\" 0건, \"무정전\" 1건(MV CTTS 무정전 자동절체 스위치 — UPS 아님), 제품 검색 \"UPS\"·\"무정전\" 0건 (2026-11-18)"
-        },
-        {
-          "type": "url",
-          "ref": "https://ssq.ls-electric.com/kr/ko/download",
-          "note": "Solution Square 자료 검색 \"UPS\"·\"무정전\" 0건, 통합검색 \"UPS\"는 PLC·인버터 Q&A 10건뿐, 제품 카테고리 254개에 UPS 없음 (2026-11-18)"
-        },
-        {
-          "type": "url",
-          "ref": "https://www.ls-electric.com/ko/product/category/AAA011001",
-          "note": "E-House 소개에 \"UPS·배터리\"를 통합 설비로 언급 — 단품 UPS 라인업은 아님"
+          "type": "doc",
+          "ref": "Beyond X PowerONE 카탈로그 C820J1-01-202404",
+          "note": "UPS·배터리·변압기·수배전반 일체형, 모듈러 UPS 500kW×4 (2MW, 최대 3MW)"
         }
       ],
-      "reviewDue": "2027-06-03"
-    }
+      "reviewDue": "2027-06-04"
+    },
+    "productIds": [
+      "D418438"
+    ]
   },
   {
     "id": "aps",
@@ -2428,13 +2578,14 @@
     "learnPoints": [
       "비상 부하(소방·승강기)는 법으로 예비전원 의무"
     ],
-    "coverage": "owned",
+    "coverage": "partial",
     "lseCategoryCodes": [],
     "abbr": "ATS",
     "productIds": [
       "D421413",
       "P00206",
-      "P01030"
+      "P01030",
+      "D418439"
     ],
     "searchAliases": [
       "CTTS",
@@ -2443,7 +2594,21 @@
       "ATS with ACB",
       "무정전 자동절체",
       "자동절체"
-    ]
+    ],
+    "gapNote": "ACB 기반 ATS·LV CTTS(630~3200A)만 — 630A 미만 일체형 스위치형 ATS 미보유",
+    "gapAssessment": {
+      "supplyMode": "in-house",
+      "basis": "catalog",
+      "confidence": "candidate",
+      "evidence": [
+        {
+          "type": "url",
+          "ref": "https://www.ls-electric.com/ko/product/",
+          "note": "연결 3개 중 ATS 전용 제품은 LV CTTS(D421413, 690V·630~3200A, 인출형 Susol ACB 2대) 하나. Susol·Metasol ACB는 ATS를 구성하는 차단기임. ko·en 목록과 LS America sitemap에 ATS·자동절환 카테고리 없음."
+        }
+      ],
+      "reviewDue": "2027-06-04"
+    }
   },
   {
     "id": "emergency-gen",
@@ -2566,7 +2731,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "UL67 패널보드 기준으로 LPB-1(레일형 모선, 100·150·250AF), LPB-2(레일형, 400·600AF), LPB-3(볼트온형, 800·1200AF)을 공급. 주차단기 또는 메인 러그 최대 1200A, 분기 차단기는 UTE100~UTS1200, NEMA Type 1 옥내형. 국내 KS 분전반 함체는 별도 확인 필요. 분기 회로 계측이 필요하면 다회로 계측기 GIMAC-B를 함께 구성."
+          "text": "국내용으로 적층형 조립식 분전반(카탈로그 C83091)을, 북미용으로 UL67 패널보드 LPB-1(100·150·250AF)·LPB-2(400·600AF)·LPB-3(800·1200AF, 볼트온)를 공급. 데이터센터 랙열 분기용 RPP(Beyond X RPP)도 있음. 분기 차단기는 분전반용 차단기·ELCB(국내), UTE100~UTS1200(UL), 분기 회로 계측은 GIMAC-B."
         }
       ],
       "basis": "catalog",
@@ -2583,7 +2748,6 @@
     ],
     "coverage": "owned",
     "lseCategoryCodes": [],
-    "gapNote": "UL67 패널보드 기준, 국내 KS 분전반 함체는 별도 확인 필요",
     "gapAssessment": {
       "supplyMode": "in-house",
       "basis": "catalog",
@@ -2607,7 +2771,9 @@
       "reviewDue": "2027-06-03"
     },
     "productIds": [
-      "US-1671"
+      "US-1671",
+      "US-1672",
+      "D418200"
     ],
     "searchAliases": [
       "LPB",
@@ -2694,7 +2860,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "산업용 Metasol ELCB(A형, 30~400AF)와 분전반용 ELCB(30·50·100AF)를 공급."
+          "text": "산업용 Metasol ELCB(A형, 30~400AF), 불요동작 방지형 SI ELCB, 분전반용 ELCB(30·50·100AF)를 공급."
         }
       ],
       "basis": "catalog",
@@ -2755,7 +2921,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "BK63H(1~63A, 1~4극, 10kA, B·C·D 특성)를 비롯해 L-Series MCB, L-Series RCBO, 회로보호기 CP 등을 공급."
+          "text": "BK63H(1~63A, 1~4극, 10kA, B·C·D 특성)·UL 489 BK63HU, L-Series MCB·RCBO, RCBO RKJ-b(1~63A, 10kA, 30·100·300mA), 회로보호기 CP, 해외용 BK/RK-Series MCB를 공급."
         }
       ],
       "basis": "catalog",
@@ -3083,7 +3249,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "내장 바이패스형 LVSS Soft Starter(200~480V)와 Motorsol Soft Starter(2.2~600kW)를 공급."
+          "text": "경제형 SSC(바이패스 내장, IEC/UL/KC), 표준형 SSM(Smart Card 기능 확장), 내장 바이패스형 LVSS Soft Starter(200~480V), Motorsol Soft Starter(2.2~600kW)를 공급. 6.6kV 고압 소프트스타터는 고압 소프트 스타터 자리에 따로 표시."
         }
       ],
       "basis": "catalog",
@@ -3132,6 +3298,9 @@
       "SSH Series",
       "LVSS",
       "Motorsol"
+    ],
+    "excludeProductIds": [
+      "BBB008002"
     ]
   },
   {
@@ -3158,7 +3327,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "고성능 범용 iS7(400V급 최대 375kW), 소형 S100·G100/G100C, 팬·펌프용 H100(최대 750kW) 등을 공급."
+          "text": "고성능 범용 iS7(400V급 최대 375kW)과 신형 S300, 소형 S100·G100/G100C·M100, 팬·펌프용 H100(최대 750kW), 승강·크레인용 L100, 드라이브 판넬을 공급하며, 북미용으로 H100 Plus(최대 1000HP, 600V급, BACnet)·SP100 바이패스 패키지가 있음."
         }
       ],
       "basis": "catalog",
@@ -3213,6 +3382,10 @@
       "inverter",
       "인버터",
       "VSD"
+    ],
+    "productIds": [
+      "US-1684",
+      "US-1683"
     ]
   },
   {
@@ -3248,7 +3421,7 @@
     "learnPoints": [
       "산업 전력 소비의 큰 비중을 차지"
     ],
-    "coverage": "owned",
+    "coverage": "partial",
     "lseCategoryCodes": [],
     "abbr": "M",
     "searchAliases": [
@@ -3257,7 +3430,21 @@
     ],
     "productIds": [
       "SSQ-858"
-    ]
+    ],
+    "gapNote": "저압 IE5 SynRM(LS PMA SynRM)만 보유 — 범용 유도전동기·고압 전동기 미보유",
+    "gapAssessment": {
+      "supplyMode": "in-house",
+      "basis": "catalog",
+      "confidence": "candidate",
+      "evidence": [
+        {
+          "type": "url",
+          "ref": "https://www.ls-electric.com/ko/product/",
+          "note": "연결 제품 1개(SSQ-858 LS PMA SynRM, Solution Square만, 자사 제품군 문구 '11~90kW 4극 등'). ko·en 제품 목록이나 LS America sitemap에 다른 전동기 없음(BBB002003 로터리 모터는 서보 모터)."
+        }
+      ],
+      "reviewDue": "2027-06-04"
+    }
   },
   {
     "id": "gearbox",
@@ -3833,7 +4020,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Susol DC 기중차단기·배선용차단기, DC 접촉기, DC MCB, DC SPD 등을 공급하며, 직류형 SPD는 DC 1500V, DC MCB는 DC 1000V까지 대응."
+          "text": "Susol DC 기중차단기·배선용차단기·개폐기(IEC·UL, DC 1500V), DC 접촉기, DC MCB(DC 1000V), DC SPD(DC 1500V), 고전압 DC Relay(450/1000/1500V DC, 10~600A)를 공급."
         }
       ],
       "basis": "catalog",
@@ -3873,6 +4060,9 @@
       "고전압 DC Relay",
       "DC breaker",
       "직류차단기"
+    ],
+    "productIds": [
+      "US-1702"
     ]
   },
   {
@@ -3937,7 +4127,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Modular Substation 제품군으로 E-House, MGS, CSS 세 가지 형태를 두고 있음."
+          "text": "Modular Substation 제품군으로 E-House, MGS, CSS와 해외용 Mobile Substation을 공급."
         }
       ],
       "basis": "general",
@@ -4039,7 +4229,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "SCADA는 서버·FEP·DB·네트워크 이중화를 지원하고, PQMS는 CBEMA·ITIC·SEMI 곡선 분석을, ECMS는 원격 IED 설정·파형 분석을 제공."
+          "text": "SCADA는 서버·FEP·DB·네트워크 이중화를 지원하고, PQMS는 CBEMA·ITIC·SEMI 곡선 분석을, ECMS는 원격 IED 설정·파형 분석을 제공. 해외 사이트에서는 DCS(분산제어시스템)도 공급."
         }
       ],
       "basis": "catalog",
@@ -4070,6 +4260,9 @@
       "ECMS",
       "PQMS",
       "DCS"
+    ],
+    "productIds": [
+      "D421195"
     ]
   },
   {
@@ -4236,7 +4429,7 @@
         },
         {
           "label": "자사 제품군",
-          "text": "Smart MV, Smart LV, PD 기반 광역감시 Smart Diagnosis와 ISO 55000 기반 자산관리 솔루션 AMS를 제공."
+          "text": "Smart MV, Smart LV, PD 기반 광역감시 Smart Diagnosis와 ISO 55000 기반 자산관리 솔루션 AMS를 제공. 설비·자산·에너지·안전 데이터를 통합하는 Beyond X CUBE 플랫폼도 제공."
         }
       ],
       "basis": "catalog",
@@ -4277,7 +4470,8 @@
     ],
     "productIds": [
       "SSQ-679",
-      "SSQ-423"
+      "SSQ-423",
+      "D418205"
     ]
   },
   {
@@ -4371,6 +4565,50 @@
       "Solid State Transformer",
       "반도체변압기",
       "SST"
+    ],
+    "productIds": [
+      "D418441"
+    ]
+  },
+  {
+    "id": "rectifier",
+    "name": "데이터센터 정류기 (Rectifier)",
+    "layer": "L5",
+    "voltage": "저압 AC → 800V DC",
+    "category": "transformation",
+    "description": "변압기로 낮춘 저압 교류를 800V급 직류로 바꾸는 대용량 정류 장치. 변압기와 함께 데이터센터 DC 배전을 만듦.",
+    "overview": {
+      "summary": "변압기로 낮춘 저압 교류를 800V급(±400V) 직류로 바꿔 랙까지 가는 DC 모선에 보냄. 검증된 변압기를 쓰는 방식이라 SST와 함께 데이터센터 800V DC 배전의 한 경로로 꼽힘.",
+      "points": [
+        {
+          "label": "역할",
+          "text": "22.9kV 수전 → 변압기 → 정류기 → 800V DC 모선. SST와 같은 DC 모선에 연결되며, 여러 대를 병렬로 두고 예비로 고장에 대비."
+        },
+        {
+          "label": "동작 원리",
+          "text": "전력반도체로 교류를 직류로 정류하고 출력 전압을 일정하게 제어. 입력 전류 고조파와 역률을 관리해 계통 품질 기준을 맞춤."
+        },
+        {
+          "label": "선정 포인트",
+          "text": "정격 출력(MW), 입력 AC·출력 DC 전압, 효율, 고조파(THD), 냉각 방식, 설치 환경(실내·옥외), 병렬·예비 운전 방식을 확인."
+        }
+      ],
+      "basis": "general",
+      "sources": []
+    },
+    "learnPoints": [
+      "변압기와 정류기로 800V DC를 만든다",
+      "SST와 함께 데이터센터 DC 배전의 출발점"
+    ],
+    "coverage": "developing",
+    "lseCategoryCodes": [],
+    "abbr": "REC",
+    "searchAliases": [
+      "Rectifier",
+      "정류기",
+      "AC-DC 정류기",
+      "AIDC 정류기",
+      "800V DC 정류기"
     ]
   },
   {
@@ -4409,6 +4647,9 @@
       "Solid State Circuit Breaker",
       "반도체차단기",
       "SSCB"
+    ],
+    "productIds": [
+      "D418441"
     ]
   },
   {
@@ -4446,6 +4687,9 @@
     "searchAliases": [
       "DC/DC Converter",
       "DCDC"
+    ],
+    "productIds": [
+      "D418441"
     ]
   },
   {

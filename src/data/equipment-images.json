@@ -55,6 +55,14 @@
     "bytes": 61999,
     "thumb": "images/equipment/thumb/busway.png"
   },
+  "capacitor": {
+    "file": "images/equipment/capacitor.png",
+    "productId": "D415208",
+    "productName": "Beyond X PQUP (저압 판넬형 무효전력 보상장치)",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/THUMBNAIL/261001112019_C84621-06-202610_%5BFACTS%5D_Beyond_X_PQUP_%EA%B5%AD%EB%AC%B8_tn.jpg",
+    "bytes": 27998,
+    "thumb": "images/equipment/thumb/capacitor.png"
+  },
   "care": {
     "file": "images/equipment/care.png",
     "productId": null,
@@ -159,6 +167,22 @@
     "bytes": 149840,
     "thumb": "images/equipment/thumb/fcl.png"
   },
+  "gcb": {
+    "file": "images/equipment/gcb.png",
+    "productId": "P03089",
+    "productName": "Susol 발전기용 VCB",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/Susol-%EB%B0%9C%EC%A0%84%EA%B8%B0%EC%9A%A9-VCB(0).png",
+    "bytes": 36067,
+    "thumb": "images/equipment/thumb/gcb.png"
+  },
+  "gearbox": {
+    "file": "images/equipment/gearbox.png",
+    "productId": null,
+    "productName": "유성감속기",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EC%9C%A0%EC%84%B1%EA%B0%90%EC%86%8D%EA%B8%B0.png",
+    "bytes": 114194,
+    "thumb": "images/equipment/thumb/gearbox.png"
+  },
   "gis-154": {
     "file": "images/equipment/gis-154.png",
     "productId": null,
@@ -190,6 +214,14 @@
     "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/LBS(2).png",
     "bytes": 195656,
     "thumb": "images/equipment/thumb/lbs.png"
+  },
+  "lv-ats": {
+    "file": "images/equipment/lv-ats.png",
+    "productId": "D421413",
+    "productName": "LV CTTS",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/LV_CTTS_KO_C800%E2%93%961-01-202610.pdf",
+    "bytes": 47919,
+    "thumb": "images/equipment/thumb/lv-ats.png"
   },
   "lv-drive": {
     "file": "images/equipment/lv-drive.png",
@@ -271,6 +303,14 @@
     "bytes": 63167,
     "thumb": "images/equipment/thumb/modular-substation.png"
   },
+  "motor": {
+    "file": "images/equipment/motor.png",
+    "productId": "SSQ-858",
+    "productName": "LS PMA SynRM",
+    "sourceUrl": "https://ssq.ls-electric.com/uploads/document/17720587610380/IE5%20Motor_K_20250801.pdf",
+    "bytes": 86296,
+    "thumb": "images/equipment/thumb/motor.png"
+  },
   "ms": {
     "file": "images/equipment/ms.png",
     "productId": "P01260",
@@ -287,6 +327,14 @@
     "bytes": 96772,
     "thumb": "images/equipment/thumb/mv-drive.png"
   },
+  "mv-soft-starter": {
+    "file": "images/equipment/mv-soft-starter.png",
+    "productId": "BBB008002",
+    "productName": "고압 소프트스타터",
+    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_%EA%B3%A0%EC%95%95%283%29.png",
+    "bytes": 67218,
+    "thumb": "images/equipment/thumb/mv-soft-starter.png"
+  },
   "mv-swgr": {
     "file": "images/equipment/mv-swgr.png",
     "productId": "P01097",
@@ -302,6 +350,22 @@
     "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/Oil-immersedTrans_th(0).png",
     "bytes": 148424,
     "thumb": "images/equipment/thumb/oil-tr.png"
+  },
+  "pad-tr": {
+    "file": "images/equipment/pad-tr.png",
+    "productId": "US-1693",
+    "productName": "Padmount Transformer",
+    "sourceUrl": "https://www.lselectricamerica.com/api/v1/fo/page-files/1111",
+    "bytes": 44031,
+    "thumb": "images/equipment/thumb/pad-tr.png"
+  },
+  "panelboard": {
+    "file": "images/equipment/panelboard.png",
+    "productId": "US-1671",
+    "productName": "UL67 Panelboard (LPB-1·2·3)",
+    "sourceUrl": "https://www.lselectricamerica.com/api/v1/fo/page-files/937",
+    "bytes": 110887,
+    "thumb": "images/equipment/thumb/panelboard.png"
   },
   "pcs": {
     "file": "images/equipment/pcs.png",
@@ -462,21 +526,5 @@
     "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xEMS_th(0).png",
     "bytes": 81420,
     "thumb": "images/equipment/thumb/xems.png"
-  },
-  "gearbox": {
-    "file": "images/equipment/gearbox.png",
-    "productId": null,
-    "productName": "유성감속기",
-    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/%EC%9C%A0%EC%84%B1%EA%B0%90%EC%86%8D%EA%B8%B0.png",
-    "bytes": 114194,
-    "thumb": "images/equipment/thumb/gearbox.png"
-  },
-  "lv-ats": {
-    "file": "images/equipment/lv-ats.png",
-    "productId": "D421413",
-    "productName": "LV CTTS",
-    "sourceUrl": "https://www.ls-electric.com/ko/cat/LV_CTTS_KO_C800%E2%93%961-01-202610.pdf",
-    "bytes": 47919,
-    "thumb": "images/equipment/thumb/lv-ats.png"
   }
 }

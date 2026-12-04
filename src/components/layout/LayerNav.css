@@ -266,8 +266,10 @@
   color: color-mix(in srgb, var(--color-text) 78%, transparent);
   font-size: var(--fs-xs);
   line-height: 16px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  /* 전압 설명은 줄이지 않고 줄바꿈 (2026-12-04 사용자 요청: 줄임말로 잘려 보임) */
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__count {

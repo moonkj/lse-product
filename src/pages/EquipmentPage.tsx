@@ -91,8 +91,8 @@ export default function EquipmentPage() {
             <EquipmentOverview eq={eq} testId="equipment-role-text" />
           </div>
 
-          {/* 담당·일정 (사내 정보) */}
-          <MgmtSection equipmentId={eq.id} showEmpty />
+          {/* 담당·일정 (사내 정보) — 제품별로 보므로 자사 제품이 없는 기기(개발 중 등)만 (2026-12-04 사용자) */}
+          {products.length === 0 && <MgmtSection equipmentId={eq.id} showEmpty select={`equipment:${eq.id}`} />}
 
           {eq.affiliateName && (
             <p className="pg-note pg-note--affiliate">

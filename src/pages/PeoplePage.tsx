@@ -13,14 +13,13 @@ import { useCustomerView } from '../lib/audience';
 import { announce } from '../lib/announce';
 import { pageTitle } from '../lib/labels';
 import { CUSTOM_KIND_LABEL, HEALTH_LABEL, STAGE_LABEL, useMgmt, type CustomItem } from '../lib/mgmt/model';
-import { ROLE_LABEL, collectPeople, daysLeft, delayedTotal, hasDelay, matchPeople, nextStep, pctOf, sortItems, summarize, type Person, type PersonItem } from '../lib/mgmt/people';
+import { ROLE_LABEL, collectPeople, daysLeft, hasDelay, matchPeople, nextStep, pctOf, sortItems, summarize, type Person, type PersonItem } from '../lib/mgmt/people';
 import { UnlockForm } from '../components/mgmt/MgmtSection';
 import '../components/mgmt/mgmt.css';
 import './pages.css';
 import './PeoplePage.css';
 
 const PICK_KEY = 'lse-people-pick';
-type SortKey = 'name' | 'primary' | 'memberOnly' | 'delayedItems' | 'myDelayed' | 'atRisk' | 'highRisks' | 'dueSoon';
 
 function itemName(i: PersonItem): { name: string; to: string; sub?: string } {
   const data = getData();
@@ -94,7 +93,14 @@ export default function PeoplePage() {
       {status === 'open' && (
         <>
           <PersonSearch people={people} onPick={go} />
-          {person ? <PersonView person={person} onBack={() => go(null)} /> : <Overview people={people} onPick={go} />}
+          {person ? (
+            <PersonView person={person} onBack={() => go(null)} />
+          ) : (
+            // 전체 담당자 표는 두지 않음 — 이름으로 찾아서 봄 (2026-12-04 사용자)
+            <p id="people-all-h" className="people__hint mgmt__muted" tabIndex={-1} data-testid="people-hint">
+              {t('담당자 이름을 입력해 찾으세요. 이름 일부만 입력해도 됩니다.')}
+            </p>
+          )}
         </>
       )}
     </div>
@@ -169,81 +175,6 @@ function PersonSearch({ people, onPick }: { people: Person[]; onPick: (k: string
       )}
       {open && q && list.length === 0 && <p className="mgmt__muted">{t('일치하는 담당자가 없습니다.')}</p>}
     </div>
-  );
-}
-
-/** 담당자 전체 표 (주간 회의용) — 사실만, 기본 이름순 */
-function Overview({ people, onPick }: { people: Person[]; onPick: (k: string) => void }) {
-  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'name', desc: false });
-  const rows = useMemo(() => {
-    const r = people.map((p) => ({ p, s: summarize(p) }));
-    const v = (x: (typeof r)[number]): number | string =>
-      sort.key === 'name' ? x.p.name : sort.key === 'dueSoon' ? x.s.dueSoon.length : sort.key === 'myDelayed' ? x.s.myDelayed.length : (x.s[sort.key] as number);
-    return r.sort((a, b) => {
-      const A = v(a);
-      const B = v(b);
-      const c = typeof A === 'string' ? A.localeCompare(B as string, 'ko') : (A as number) - (B as number);
-      return (sort.desc ? -c : c) || a.p.name.localeCompare(b.p.name, 'ko');
-    });
-  }, [people, sort]);
-  if (!people.length) return <p className="mgmt__muted">{t('담당자가 입력된 항목이 없습니다. 관리자 화면 담당·일정에서 전략 담당·제품 담당·참여자를 넣으면 여기에 보입니다.')}</p>;
-  const cols: [SortKey, string][] = [
-    ['name', '담당자'],
-    ['primary', '담당'],
-    ['memberOnly', '참여만'],
-    ['delayedItems', '지연 항목'],
-    ['myDelayed', '완료 대기'],
-    ['atRisk', '주의·위험'],
-    ['highRisks', '높은 리스크'],
-    ['dueSoon', '2주 안 마감'],
-  ];
-  const total = delayedTotal(people);
-  return (
-    <section aria-labelledby="people-all-h">
-      <h2 id="people-all-h" className="people__h" tabIndex={-1}>
-        {t('담당자 전체 {n}명', { n: people.length })}
-      </h2>
-      <p className="mgmt__muted" data-testid="people-delayed-total">
-        {t('지연 항목 전체 {n}건 (한 항목에 여러 사람이 있어도 한 번만)', { n: total })}
-      </p>
-      <div className="people__scroll" tabIndex={0} role="region" aria-label={t('담당자 표 (가로로 넘겨 보기)')}>
-        <table className="people__table" data-testid="people-overview">
-          <caption className="visually-hidden">{t('담당자별 항목 수 — 열 제목을 누르면 정렬')}</caption>
-          <thead>
-            <tr>
-              {cols.map(([k, label]) => (
-                <th key={k} scope="col" aria-sort={sort.key === k ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
-                  <button type="button" onClick={() => setSort((s) => ({ key: k, desc: s.key === k ? !s.desc : k !== 'name' }))}>
-                    {t(label)}
-                    <span aria-hidden="true">{sort.key === k ? (sort.desc ? ' ▼' : ' ▲') : ''}</span>
-                  </button>
-                </th>
-              ))}
-              <th scope="col">{t('팀')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ p, s }) => (
-              <tr key={p.key}>
-                <th scope="row">
-                  <button type="button" className="people__name" onClick={() => onPick(p.key)} data-testid="people-row">
-                    {p.name}
-                  </button>
-                </th>
-                <td>{s.primary}</td>
-                <td>{s.memberOnly}</td>
-                <td className={s.delayedItems ? 'is-bad' : undefined}>{s.delayedItems ? t('{n}건 지연', { n: s.delayedItems }) : 0}</td>
-                <td className={s.myDelayed.length ? 'is-bad' : undefined}>{s.myDelayed.length}</td>
-                <td>{s.atRisk}</td>
-                <td>{s.highRisks}</td>
-                <td>{s.dueSoon.length}</td>
-                <td className="people__teams">{p.teams.join(', ') || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
   );
 }
 
@@ -341,7 +272,7 @@ function PersonView({ person, onBack }: { person: Person; onBack: () => void }) 
           {person.name} {person.teams.length > 0 && <small>{person.teams.join(', ')}</small>}
         </h2>
         <button type="button" className="btn btn--secondary btn--sm" onClick={onBack} data-testid="people-back">
-          ← {t('담당자 전체')}
+          ← {t('다른 담당자 찾기')}
         </button>
       </div>
       <ul className="people__stats" aria-label={t('요약')}>

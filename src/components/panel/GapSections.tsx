@@ -59,7 +59,7 @@ export default function GapSections({ node, onSelect }: { node: NodeItem; onSele
           ))}
         </div>
         <p className="dp-muted">
-          {t('전체 {n}종', { n: model.nodes.length })} · {t('미보유')} <b>{c.missing}</b> · {t('일부 보유')} <b>{c.partial}</b> · {t('계열사 보유')} <b>{c.affiliate}</b> ·{' '}
+          {t('전체 {n}종', { n: model.nodes.length })} · {t('해당 없음/미보유')} <b>{c.missing}</b> · {t('일부 보유')} <b>{c.partial}</b> · {t('계열사 보유')} <b>{c.affiliate}</b> ·{' '}
           {t('패널 구성품')} <b>{c.sourced}</b>
         </p>
         <Link to="/gap" className="dp-strong-link">

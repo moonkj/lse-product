@@ -1546,5 +1546,161 @@
   },
   "BBB001022": {
     "name": "XSC/XSR (Safety PLC / relay)"
+  },
+  "P03089": {
+    "name": "Susol VCB for generator",
+    "categoryPath": [
+      "Medium voltage (MV) devices",
+      "Vacuum circuit breakers (VCB)"
+    ]
+  },
+  "AAA017002": {
+    "name": "Susol DC MCCB & switch-disconnector (TSD·UTD, DC 1500V)",
+    "categoryPath": [
+      "DC power devices"
+    ]
+  },
+  "AAA018004": {
+    "name": "Sensors (Thermal CAM, wireless temperature sensors, TRIO, GIMAC-TU)",
+    "categoryPath": [
+      "Smart devices"
+    ]
+  },
+  "AAA018006": {
+    "name": "Communication devices (Ethernet converter, T connection module)",
+    "categoryPath": [
+      "Smart devices"
+    ]
+  },
+  "AAA013": {
+    "name": "ESS (energy storage system: PMS, PCS, BMS)",
+    "categoryPath": [
+      "ESS"
+    ]
+  },
+  "D418438": {
+    "name": "Beyond X PowerONE (integrated power package)",
+    "categoryPath": [
+      "Power Distribution",
+      "Beyond X PowerONE (download center catalog)"
+    ]
+  },
+  "D418200": {
+    "name": "Stackable modular panelboard",
+    "categoryPath": [
+      "Power Distribution",
+      "LV SWGR & MCC",
+      "Stackable modular panelboard (download center catalog)"
+    ]
+  },
+  "D417547": {
+    "name": "SI ELCB (nuisance-trip-resistant earth leakage breaker)",
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Earth leakage circuit breakers (ELCB)",
+      "SI ELCB (download center catalog)"
+    ]
+  },
+  "D419483": {
+    "name": "RKJ-b RCBO (residual current breaker with overcurrent protection)",
+    "categoryPath": [
+      "Low voltage (LV) devices",
+      "Miniature circuit breakers & circuit protectors",
+      "RCBO RKJ-b (download center catalog)"
+    ]
+  },
+  "D418205": {
+    "name": "Beyond X CUBE (facility & energy management platform)",
+    "categoryPath": [
+      "Power Distribution",
+      "Beyond X CUBE (download center catalog)"
+    ]
+  },
+  "P01228": {
+    "name": "High-voltage DC relay",
+    "categoryPath": [
+      "DC power devices",
+      "DC relay"
+    ]
+  },
+  "SSQ-836": {
+    "name": "SSC (economy soft starter)",
+    "categoryPath": [
+      "Solution Square",
+      "Soft starters",
+      "SSC"
+    ]
+  },
+  "SSQ-290": {
+    "name": "SSM (standard soft starter)",
+    "categoryPath": [
+      "Solution Square",
+      "Soft starters",
+      "SSM"
+    ]
+  },
+  "SSQ-886": {
+    "name": "E motor (APM-E servo motor)",
+    "categoryPath": [
+      "Solution Square",
+      "Motion & servo",
+      "Servo motors",
+      "E motor"
+    ]
+  },
+  "D421195": {
+    "name": "RTU350i (Beyond X intelligent remote terminal unit)",
+    "categoryPath": [
+      "SCADA",
+      "RTU350i (download center catalog)"
+    ]
+  },
+  "D418441": {
+    "name": "Smart DC Solution (SST, SSCB, DC-DC converter)",
+    "categoryPath": [
+      "DC power devices",
+      "Smart DC Solution (download center catalog)"
+    ]
+  },
+  "D418439": {
+    "name": "STS Solution (static transfer switch)",
+    "categoryPath": [
+      "ESS",
+      "STS Solution (download center catalog)"
+    ]
+  },
+  "SSQ-312": {
+    "name": "Smart I/O EtherCAT (XEL-BSSCT, expansion type)",
+    "categoryPath": [
+      "Solution Square",
+      "PLC",
+      "Smart I/O",
+      "Expansion type",
+      "EtherCAT"
+    ]
+  },
+  "SSQ-831": {
+    "name": "XGT OPC UA communication module (XGL-EOPCT)",
+    "categoryPath": [
+      "Solution Square",
+      "PLC",
+      "XGT",
+      "Communication modules",
+      "OPC UA"
+    ]
+  },
+  "D415208": {
+    "name": "Beyond X PQUP (LV panel-type reactive power compensator)",
+    "categoryPath": [
+      "Power Transmission",
+      "Beyond X PQUP (download center catalog)"
+    ]
+  },
+  "EN-P01300": {
+    "categoryPath": [
+      "English site",
+      "Low Voltage",
+      "MMS"
+    ]
   }
 }

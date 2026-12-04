@@ -190,7 +190,7 @@ test.describe('B10 live region · 라우트 포커스', () => {
     await expect(tid(page, 'gap-page')).toBeVisible();
     await expect(page.locator('[aria-live]').and(tid(page, 'live-region'))).toHaveCount(1);
     await tid(page, 'gap-filter-missing').click();
-    await expect(tid(page, 'live-region')).toHaveText(/보완 필요 목록 · 미보유 — \d+종/);
+    await expect(tid(page, 'live-region')).toHaveText(/보완 필요 목록 · 해당 없음\/미보유 — \d+종/);
   });
 
   test('라우트 이동 → 새 화면 h1 포커스', async ({ page }) => {

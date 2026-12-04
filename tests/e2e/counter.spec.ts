@@ -37,7 +37,7 @@ test.describe('경쟁 대응', () => {
     await expect(tid(page, 'counter-hit-lv-drive')).toContainText('전동기를 기동·제어·보호할 때 함께 쓰는');
     await page.goto('./#/counter?q=' + encodeURIComponent('Eaton wins hyperscale data center UPS and switchgear order'));
     await expect(tid(page, 'counter-project-datacenter')).toBeVisible();
-    await expect(tid(page, 'counter-hit-ups')).toContainText('자사 미보유');
+    await expect(tid(page, 'counter-hit-ups')).toContainText('일부 보유'); // 2026-12-04 UPS 일부 보유
     await tid(page, 'counter-open-preset').click();
     await expect(tid(page, 'draw-editor')).toBeVisible();
     await expect(page.locator('[data-eq="sst"]')).toBeVisible();
@@ -52,10 +52,10 @@ test.describe('경쟁 대응', () => {
     await expect(gap).toBeVisible();
     const ups = tid(page, 'counter-gap-ups');
     await expect(ups).toHaveAttribute('open', '');
-    await expect(ups).toContainText('대응 불가 — 조달 또는 개발 필요');
+    await expect(ups).toContainText('일부만 대응'); // 2026-12-04 UPS 일부 보유 (Beyond X PowerONE)
     await expect(ups).toContainText('기사 속 제품');
     await expect(ups.getByTestId('counter-gap-reason')).toContainText('UPS');
-    await expect(ups).toContainText('협력사 제품을 조달');
+    await expect(ups).toContainText('조달 또는 개발');
     await expect(ups).toContainText('배터리 용량');
     await expect(ups.getByTestId('counter-gap-neighbor').first()).toBeVisible();
     // 프로젝트 구성 기기(SST 등)는 접혀 있음

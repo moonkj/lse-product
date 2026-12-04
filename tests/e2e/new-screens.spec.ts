@@ -16,7 +16,7 @@ test.describe('보기 전환 · 단계별 보기', () => {
     await expect(tid(page, 'stage-view')).toBeVisible();
     for (const id of ['L1', 'L2', 'L3', 'REN', 'L4', 'L5', 'L6', 'L7']) await expect(tid(page, `stage-col-${id}`)).toBeVisible();
     await expect(tid(page, 'stage-monitoring')).toBeVisible();
-    await expect(page.locator('.scard')).toHaveCount(76); // 국내 표준 계통도에 있는 기기만 (단계별도 계통 선택을 따름, 2026-11-23)
+    await expect(page.locator('.scard')).toHaveCount(79); // 국내 표준 계통도에 있는 기기만 (단계별도 계통 선택을 따름, 2026-11-23)
 
     await tid(page, 'stage-card-panelboard').click();
     await expect(page).toHaveURL(/node=n-panel/);
@@ -57,7 +57,7 @@ test.describe('제품 조회 /products', () => {
     await page.goto('./#/');
     await tid(page, 'products-link').click();
     await expect(tid(page, 'products-title')).toHaveText('제품 조회');
-    await expect(tid(page, 'products-count')).toContainText('전체 282개');
+    await expect(tid(page, 'products-count')).toContainText('전체 315개');
 
     await tid(page, 'products-search').fill('susol mccb');
     await expect(page).toHaveURL(/q=susol/);
@@ -240,7 +240,7 @@ test.describe('UX 1차 묶음 (2026-11-23)', () => {
     await page.goto('./#/?grid=dc');
     await expect(tid(page, 'layer-nav-summary-basis')).toContainText('데이터센터(국내) 계통 기준');
     await expect(page.getByRole('heading', { name: '차세대 DC 경로' })).toBeVisible();
-    await expect(tid(page, 'diagram-review-badge')).toContainText('초안');
+    await expect(tid(page, 'diagram-review-badge')).toHaveCount(0);
     await page.goto('./#/gap');
     await expect(tid(page, 'gap-basis')).toContainText('전체 기기 기준');
     await expect(page.getByRole('heading', { name: '계층별 보유 현황' })).toBeVisible();

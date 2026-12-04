@@ -257,7 +257,8 @@ export function UnlockForm() {
 }
 
 /** 기기·제품 화면용 섹션 */
-export default function MgmtSection({ equipmentId, productId, showEmpty = false }: { equipmentId?: string; productId?: string; showEmpty?: boolean }) {
+/** select: 담당자 수정 화면에서 바로 고를 항목 ('products:P01062' 처럼). 2026-12-04 사용자: 담당·일정은 제품 정보에서 보고, 담당자 수정 버튼으로 바로 고침 */
+export default function MgmtSection({ equipmentId, productId, showEmpty = false, select }: { equipmentId?: string; productId?: string; showEmpty?: boolean; select?: string }) {
   const customer = useCustomerView();
   const status = useMgmt((s) => s.status);
   const data = useMgmt((s) => s.data);
@@ -275,7 +276,7 @@ export default function MgmtSection({ equipmentId, productId, showEmpty = false 
       <h3 id="mgmt-h" className="mgmt__h">
         {t('담당·일정')} <span className="mgmt__tag">{t('사내 정보')}</span>
         {status === 'open' && (
-          <Link to="/mgmt-edit" className="mgmt__edit" data-testid="mgmt-owner-edit" title={t('관리자에게 받은 수정 코드로 맡은 항목을 직접 고칩니다')}>
+          <Link to="/mgmt-edit" state={select ? { select } : undefined} className="mgmt__edit" data-testid="mgmt-owner-edit" title={t('관리자에게 받은 수정 코드로 맡은 항목을 직접 고칩니다')}>
             ✏️ {t('담당자 수정')}
           </Link>
         )}
@@ -297,7 +298,7 @@ export default function MgmtSection({ equipmentId, productId, showEmpty = false 
           ) : (
             customs.length === 0 && (
               <p className="mgmt__muted">
-                {t('이 항목의 담당·일정 정보가 아직 없습니다.')} <Link to="/admin">{t('관리자 화면에서 입력')}</Link>
+                {t('이 항목의 담당·일정 정보가 아직 없습니다.')}
               </p>
             )
           )}

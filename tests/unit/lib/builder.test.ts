@@ -113,11 +113,11 @@ describe('확인 규칙', () => {
     }
   });
 
-  it('미보유 기기(UPS)·사업 범위 밖(비상발전기)은 안내만, 데이터센터 SST 예비가 없으면 N+1 경고', () => {
+  it('타사 조달(MOF)·개발 중(SST)은 안내만, 데이터센터 SST 예비가 없으면 N+1 경고', () => {
     const dc = templateById('datacenter')!;
     let b = defaultBuild(dc, specs);
     const info = validateBuild(b, dc, specs).filter((i) => i.rule === 'BLD-03').map((i) => i.message).join('\n');
-    expect(info).toContain('미보유');
+    expect(info).toContain('수배전반 구성품');
     expect(info).toContain('개발 중');
     b = applyFix(b, { type: 'clear', target: { kind: 'slot', id: 'sst-spare' } });
     const w = validateBuild(b, dc, specs).find((i) => i.rule === 'BLD-10');

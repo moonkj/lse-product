@@ -1,6 +1,6 @@
 {
   "width": 3010,
-  "height": 4048,
+  "height": 4398,
   "review": {
     "status": "approved",
     "changedAt": "2026-11-18",
@@ -41,7 +41,7 @@
       "label": "수전설비",
       "voltage": "22.9kV · 6.6kV",
       "y": 1470,
-      "height": 864,
+      "height": 1214,
       "x": 0,
       "width": 2262
     },
@@ -49,7 +49,7 @@
       "id": "L5",
       "label": "변압",
       "voltage": "22.9kV→380/220V",
-      "y": 2334,
+      "y": 2684,
       "height": 340,
       "x": 0,
       "width": 2262
@@ -58,7 +58,7 @@
       "id": "L6",
       "label": "저압 배전",
       "voltage": "380/220V",
-      "y": 2674,
+      "y": 3024,
       "height": 540,
       "x": 0,
       "width": 2262
@@ -67,7 +67,7 @@
       "id": "L7",
       "label": "분전반 및 부하",
       "voltage": "380/220V 분기",
-      "y": 3214,
+      "y": 3564,
       "height": 834,
       "x": 0,
       "width": 2262
@@ -88,14 +88,14 @@
       "x": 2310,
       "width": 700,
       "y": 1470,
-      "height": 2578
+      "height": 2928
     }
   ],
   "nodes": [
     {
       "id": "n-gen",
       "equipmentTypeId": "generator",
-      "x": 189,
+      "x": 90,
       "y": 270
     },
     {
@@ -264,79 +264,79 @@
       "id": "n-vc",
       "equipmentTypeId": "vc-vi",
       "x": 1697,
-      "y": 2226
+      "y": 2460
     },
     {
       "id": "n-mv-drive",
       "equipmentTypeId": "mv-drive",
       "x": 2168,
-      "y": 2226
+      "y": 2460
     },
     {
       "id": "n-cast-tr",
       "equipmentTypeId": "cast-tr",
       "x": 1169,
-      "y": 2484
+      "y": 2834
     },
     {
       "id": "n-oil-tr",
       "equipmentTypeId": "oil-tr",
       "x": 1508,
-      "y": 2484
+      "y": 2834
     },
     {
       "id": "n-lv-swgr",
       "equipmentTypeId": "lv-swgr",
-      "x": 339,
-      "y": 2944
+      "x": 189,
+      "y": 3480
     },
     {
       "id": "n-pmeter",
       "equipmentTypeId": "power-meter",
       "x": 867,
-      "y": 2764
+      "y": 3114
     },
     {
       "id": "n-acb",
       "equipmentTypeId": "acb",
       "x": 1169,
-      "y": 2764
+      "y": 3114
     },
     {
       "id": "n-mccb",
       "equipmentTypeId": "mccb",
       "x": 679,
-      "y": 2962
+      "y": 3312
     },
     {
       "id": "n-mcc",
       "equipmentTypeId": "mcc",
       "x": 887,
-      "y": 2962
+      "y": 3312
     },
     {
       "id": "n-spd",
       "equipmentTypeId": "spd",
       "x": 1093,
-      "y": 2962
+      "y": 3312
     },
     {
       "id": "n-cap",
       "equipmentTypeId": "capacitor",
       "x": 1300,
-      "y": 2962
+      "y": 3312
     },
     {
       "id": "n-busway",
       "equipmentTypeId": "busway",
       "x": 1960,
-      "y": 2962
+      "y": 3312
     },
     {
       "id": "n-sag",
       "equipmentTypeId": "sag-protector",
       "x": 2168,
-      "y": 2962
+      "y": 3312
     },
     {
       "id": "n-aps",
@@ -348,115 +348,115 @@
       "id": "n-ats",
       "equipmentTypeId": "lv-ats",
       "x": 1508,
-      "y": 3124
+      "y": 3474
     },
     {
       "id": "n-egen",
       "equipmentTypeId": "emergency-gen",
       "x": 1734,
-      "y": 3124
+      "y": 3474
     },
     {
       "id": "n-panel",
       "equipmentTypeId": "panelboard",
       "x": 566,
-      "y": 3304
+      "y": 3654
     },
     {
       "id": "n-elcb",
       "equipmentTypeId": "elcb",
       "x": 339,
-      "y": 3502
+      "y": 3852
     },
     {
       "id": "n-mcb",
       "equipmentTypeId": "mcb-rcbo",
       "x": 566,
-      "y": 3502
+      "y": 3852
     },
     {
       "id": "n-bmccb",
       "equipmentTypeId": "branch-mccb",
       "x": 792,
-      "y": 3502
+      "y": 3852
     },
     {
       "id": "n-light",
       "equipmentTypeId": "lighting-outlet",
       "x": 452,
-      "y": 3718
+      "y": 4068
     },
     {
       "id": "n-evc",
       "equipmentTypeId": "ev-charger",
       "x": 792,
-      "y": 3718
+      "y": 4068
     },
     {
       "id": "n-mms",
       "equipmentTypeId": "mms",
       "x": 1093,
-      "y": 3304
+      "y": 3654
     },
     {
       "id": "n-ms",
       "equipmentTypeId": "ms",
       "x": 1093,
-      "y": 3502
+      "y": 3852
     },
     {
       "id": "n-empr",
       "equipmentTypeId": "empr",
       "x": 1320,
-      "y": 3502
+      "y": 3852
     },
     {
       "id": "n-drive",
       "equipmentTypeId": "lv-drive",
       "x": 1546,
-      "y": 3502
+      "y": 3852
     },
     {
       "id": "n-soft",
       "equipmentTypeId": "soft-starter",
       "x": 1772,
-      "y": 3502
+      "y": 3852
     },
     {
       "id": "n-servo",
       "equipmentTypeId": "servo",
       "x": 2036,
-      "y": 3502
+      "y": 3852
     },
     {
       "id": "n-motor",
       "equipmentTypeId": "motor",
       "x": 1320,
-      "y": 3727
+      "y": 4077
     },
     {
       "id": "n-plc",
       "equipmentTypeId": "plc",
       "x": 1659,
-      "y": 3727
+      "y": 4077
     },
     {
       "id": "n-hmi",
       "equipmentTypeId": "hmi",
       "x": 1885,
-      "y": 3727
+      "y": 4077
     },
     {
       "id": "n-dmc",
       "equipmentTypeId": "dmc",
       "x": 2093,
-      "y": 3304
+      "y": 3654
     },
     {
       "id": "n-smart",
       "equipmentTypeId": "smart-device",
       "x": 189,
-      "y": 3718
+      "y": 4068
     },
     {
       "id": "n-scada",
@@ -528,13 +528,13 @@
       "id": "n-modular",
       "equipmentTypeId": "modular-substation",
       "x": 2659,
-      "y": 2944
+      "y": 3294
     },
     {
       "id": "n-railway",
       "equipmentTypeId": "railway",
       "x": 2659,
-      "y": 3631
+      "y": 3981
     },
     {
       "id": "n-tr-345",
@@ -574,7 +574,7 @@
       "ref": true,
       "label": "TR2 2차 주차단기",
       "x": 1960,
-      "y": 2764
+      "y": 3114
     },
     {
       "id": "bus-229",
@@ -590,17 +590,17 @@
       "kind": "bus",
       "label": "380V 모선",
       "layer": "L6",
-      "x": 1131,
-      "y": 2854,
-      "width": 906
+      "x": 1022,
+      "y": 3204,
+      "width": 1124
     },
     {
       "id": "ep-mv-motor",
       "kind": "endpoint",
       "label": "고압 전동기",
       "layer": "L4",
-      "x": 1932,
-      "y": 2226
+      "x": 1920,
+      "y": 2620
     },
     {
       "id": "ep-emergency",
@@ -608,14 +608,14 @@
       "label": "비상 부하 (소방·승강기)",
       "layer": "L6",
       "x": 1300,
-      "y": 3124
+      "y": 3474
     },
     {
       "id": "ep-pcs-out",
       "kind": "endpoint",
       "label": "→ 380V 모선 연계",
       "layer": "REN",
-      "x": 2494,
+      "x": 2400,
       "y": 2100
     },
     {
@@ -624,26 +624,133 @@
       "label": "← 신재생 PCS 연계",
       "layer": "L6",
       "x": 1583,
-      "y": 2764
+      "y": 3114
     },
     {
       "id": "n-gearbox",
       "equipmentTypeId": "gearbox",
       "x": 1320,
-      "y": 3913
+      "y": 4263
     },
     {
       "id": "n-ups",
       "equipmentTypeId": "ups",
       "x": 1734,
-      "y": 2962
+      "y": 3312
+    },
+    {
+      "id": "n-gcb",
+      "equipmentTypeId": "gcb",
+      "x": 290,
+      "y": 270
+    },
+    {
+      "id": "bus-66",
+      "kind": "bus",
+      "label": "6.6kV 모선",
+      "layer": "L4",
+      "x": 1845,
+      "y": 2165,
+      "width": 290
+    },
+    {
+      "id": "n-vcb-66",
+      "equipmentTypeId": "vcb",
+      "ref": true,
+      "label": "6.6kV 전동기 피더",
+      "x": 1920,
+      "y": 2290
+    },
+    {
+      "id": "n-relay-66",
+      "equipmentTypeId": "protection-relay",
+      "ref": true,
+      "label": "전동기 보호 (6.6kV)",
+      "x": 1697,
+      "y": 2290
+    },
+    {
+      "id": "n-mv-soft",
+      "equipmentTypeId": "mv-soft-starter",
+      "x": 1920,
+      "y": 2460
+    },
+    {
+      "id": "n-ren-tr",
+      "equipmentTypeId": "oil-tr",
+      "ref": true,
+      "label": "PV·ESS 연계 변압기",
+      "x": 2826,
+      "y": 2460
+    },
+    {
+      "id": "n-ren-vcb",
+      "equipmentTypeId": "vcb",
+      "ref": true,
+      "label": "PV·ESS 22.9kV 연계",
+      "x": 2826,
+      "y": 2640
+    },
+    {
+      "id": "n-ren-relay",
+      "equipmentTypeId": "protection-relay",
+      "ref": true,
+      "label": "분산전원 연계 보호",
+      "x": 2494,
+      "y": 2640
+    },
+    {
+      "id": "ep-ren-mv",
+      "kind": "endpoint",
+      "label": "→ 22.9kV 모선 연계",
+      "layer": "REN",
+      "x": 2826,
+      "y": 2800
+    },
+    {
+      "id": "ep-mv-in",
+      "kind": "endpoint",
+      "label": "← PV·ESS 22.9kV 연계",
+      "layer": "L4",
+      "x": 1700,
+      "y": 1880
+    },
+    {
+      "id": "n-pad-tr",
+      "equipmentTypeId": "pad-tr",
+      "x": 300,
+      "y": 1130
+    },
+    {
+      "id": "n-mccb-ev",
+      "equipmentTypeId": "mccb",
+      "ref": true,
+      "label": "급속충전기 피더",
+      "x": 480,
+      "y": 3312
+    },
+    {
+      "id": "n-evc-fast",
+      "equipmentTypeId": "ev-charger",
+      "ref": true,
+      "label": "급속충전기 (전용 피더)",
+      "x": 480,
+      "y": 3474
+    },
+    {
+      "id": "n-ren-meter",
+      "equipmentTypeId": "power-meter",
+      "ref": true,
+      "label": "DC측 계측·절연감시",
+      "x": 2850,
+      "y": 2150
     }
   ],
   "edges": [
     {
       "id": "e001",
       "from": "n-gen",
-      "to": "n-step-up",
+      "to": "n-gcb",
       "kind": "power",
       "voltage": "발전전압"
     },
@@ -759,8 +866,9 @@
       "id": "e017",
       "from": "n-auto-sw",
       "to": "n-pole-tr",
-      "kind": "power",
-      "voltage": "22.9kV"
+      "kind": "alt",
+      "voltage": "22.9kV",
+      "label": "배전 변압기 택1: 주상변압기(가공) / 지상변압기(지중)"
     },
     {
       "id": "e018",
@@ -891,7 +999,7 @@
         },
         {
           "x": 1169,
-          "y": 2424
+          "y": 2774
         }
       ]
     },
@@ -938,19 +1046,17 @@
     },
     {
       "id": "e034",
-      "from": "n-tr-66",
+      "from": "n-vcb-66",
       "to": "n-vc",
       "kind": "alt",
-      "voltage": "6.6kV",
-      "label": "고압 전동기 기동 택1: VC 직입 / 고압 인버터"
+      "label": "고압 전동기 기동 택1: VC 직입 / 소프트스타터 / 고압 인버터"
     },
     {
       "id": "e035",
-      "from": "n-tr-66",
+      "from": "n-vcb-66",
       "to": "n-mv-drive",
       "kind": "alt",
-      "voltage": "6.6kV",
-      "label": "고압 전동기 기동 택1: VC 직입 / 고압 인버터"
+      "label": "고압 전동기 기동 택1: VC 직입 / 소프트스타터 / 고압 인버터"
     },
     {
       "id": "e036",
@@ -979,11 +1085,11 @@
       "points": [
         {
           "x": 1169,
-          "y": 2824
+          "y": 3174
         },
         {
           "x": 1169,
-          "y": 2854
+          "y": 3204
         }
       ]
     },
@@ -1001,11 +1107,11 @@
       "points": [
         {
           "x": 679,
-          "y": 2854
+          "y": 3204
         },
         {
           "x": 679,
-          "y": 2902
+          "y": 3252
         }
       ]
     },
@@ -1017,11 +1123,11 @@
       "points": [
         {
           "x": 887,
-          "y": 2854
+          "y": 3204
         },
         {
           "x": 887,
-          "y": 2902
+          "y": 3252
         }
       ]
     },
@@ -1034,11 +1140,11 @@
       "points": [
         {
           "x": 1093,
-          "y": 2854
+          "y": 3204
         },
         {
           "x": 1093,
-          "y": 2902
+          "y": 3252
         }
       ]
     },
@@ -1050,11 +1156,11 @@
       "points": [
         {
           "x": 1300,
-          "y": 2854
+          "y": 3204
         },
         {
           "x": 1300,
-          "y": 2902
+          "y": 3252
         }
       ]
     },
@@ -1067,11 +1173,11 @@
       "points": [
         {
           "x": 1508,
-          "y": 2854
+          "y": 3204
         },
         {
           "x": 1508,
-          "y": 3064
+          "y": 3414
         }
       ]
     },
@@ -1160,15 +1266,15 @@
       "points": [
         {
           "x": 491,
-          "y": 3304
+          "y": 3654
         },
         {
           "x": 189,
-          "y": 3304
+          "y": 3654
         },
         {
           "x": 189,
-          "y": 3658
+          "y": 4008
         }
       ]
     },
@@ -1231,15 +1337,15 @@
       "points": [
         {
           "x": 1960,
-          "y": 3022
+          "y": 3372
         },
         {
           "x": 1960,
-          "y": 3502
+          "y": 3852
         },
         {
           "x": 1961,
-          "y": 3502
+          "y": 3852
         }
       ]
     },
@@ -1251,19 +1357,19 @@
       "points": [
         {
           "x": 887,
-          "y": 3022
+          "y": 3372
         },
         {
           "x": 887,
-          "y": 3226
+          "y": 3576
         },
         {
           "x": 2093,
-          "y": 3226
+          "y": 3576
         },
         {
           "x": 2093,
-          "y": 3244
+          "y": 3594
         }
       ]
     },
@@ -1311,8 +1417,9 @@
       "id": "e076",
       "from": "n-pcs",
       "to": "ep-pcs-out",
-      "kind": "power",
-      "voltage": "380V"
+      "kind": "alt",
+      "voltage": "380V",
+      "label": "PV·ESS 연계 택1: 380V 저압 / 22.9kV 특고압"
     },
     {
       "id": "e077",
@@ -1322,11 +1429,11 @@
       "points": [
         {
           "x": 1583,
-          "y": 2786
+          "y": 3136
         },
         {
           "x": 1583,
-          "y": 2854
+          "y": 3204
         }
       ]
     },
@@ -1334,21 +1441,7 @@
       "id": "e078",
       "from": "n-microgrid",
       "to": "n-pcs",
-      "kind": "signal",
-      "points": [
-        {
-          "x": 2659,
-          "y": 2202
-        },
-        {
-          "x": 2659,
-          "y": 1938
-        },
-        {
-          "x": 2569,
-          "y": 1938
-        }
-      ]
+      "kind": "signal"
     },
     {
       "id": "e079",
@@ -1360,7 +1453,29 @@
       "id": "e080",
       "from": "n-dms",
       "to": "n-auto-sw",
-      "kind": "signal"
+      "kind": "signal",
+      "points": [
+        {
+          "x": 2419,
+          "y": 720
+        },
+        {
+          "x": 1714,
+          "y": 720
+        },
+        {
+          "x": 1714,
+          "y": 1244
+        },
+        {
+          "x": 300,
+          "y": 1244
+        },
+        {
+          "x": 300,
+          "y": 1262
+        }
+      ]
     },
     {
       "id": "e081",
@@ -1436,15 +1551,15 @@
         },
         {
           "x": 2587,
-          "y": 2148
+          "y": 2187
         },
         {
           "x": 867,
-          "y": 2148
+          "y": 2187
         },
         {
           "x": 867,
-          "y": 2704
+          "y": 3054
         }
       ]
     },
@@ -1459,20 +1574,20 @@
           "y": 1110
         },
         {
-          "x": 2010,
+          "x": 2008,
           "y": 1110
         },
         {
-          "x": 2010,
-          "y": 2406
+          "x": 2008,
+          "y": 2760
         },
         {
           "x": 1169,
-          "y": 2406
+          "y": 2760
         },
         {
           "x": 1169,
-          "y": 2424
+          "y": 2774
         }
       ]
     },
@@ -1526,19 +1641,190 @@
       "points": [
         {
           "x": 1734,
-          "y": 3022
+          "y": 3372
         },
         {
           "x": 1734,
-          "y": 3046
+          "y": 3402
         },
         {
           "x": 1885,
-          "y": 3046
+          "y": 3402
         },
         {
           "x": 1885,
-          "y": 3667
+          "y": 4017
+        }
+      ]
+    },
+    {
+      "id": "e093",
+      "from": "n-gcb",
+      "to": "n-step-up",
+      "kind": "power"
+    },
+    {
+      "id": "e094",
+      "from": "n-tr-66",
+      "to": "bus-66",
+      "kind": "power",
+      "voltage": "6.6kV",
+      "points": [
+        {
+          "x": 1885,
+          "y": 2124
+        },
+        {
+          "x": 1885,
+          "y": 2165
+        }
+      ]
+    },
+    {
+      "id": "e095",
+      "from": "bus-66",
+      "to": "n-vcb-66",
+      "kind": "power",
+      "points": [
+        {
+          "x": 1920,
+          "y": 2165
+        },
+        {
+          "x": 1920,
+          "y": 2230
+        }
+      ]
+    },
+    {
+      "id": "e096",
+      "from": "n-relay-66",
+      "to": "n-vcb-66",
+      "kind": "signal",
+      "voltage": "트립"
+    },
+    {
+      "id": "e097",
+      "from": "n-vcb-66",
+      "to": "n-mv-soft",
+      "kind": "alt",
+      "label": "고압 전동기 기동 택1: VC 직입 / 소프트스타터 / 고압 인버터"
+    },
+    {
+      "id": "e098",
+      "from": "n-mv-soft",
+      "to": "ep-mv-motor",
+      "kind": "power"
+    },
+    {
+      "id": "e099",
+      "from": "n-pcs",
+      "to": "n-ren-tr",
+      "kind": "alt",
+      "label": "PV·ESS 연계 택1: 380V 저압 / 22.9kV 특고압",
+      "points": [
+        {
+          "x": 2494,
+          "y": 1998
+        },
+        {
+          "x": 2494,
+          "y": 2460
+        },
+        {
+          "x": 2751,
+          "y": 2460
+        }
+      ]
+    },
+    {
+      "id": "e100",
+      "from": "n-ren-tr",
+      "to": "n-ren-vcb",
+      "kind": "power",
+      "voltage": "22.9kV"
+    },
+    {
+      "id": "e101",
+      "from": "n-ren-relay",
+      "to": "n-ren-vcb",
+      "kind": "signal",
+      "voltage": "트립"
+    },
+    {
+      "id": "e102",
+      "from": "n-ren-vcb",
+      "to": "ep-ren-mv",
+      "kind": "power"
+    },
+    {
+      "id": "e103",
+      "from": "ep-mv-in",
+      "to": "bus-229",
+      "kind": "power",
+      "points": [
+        {
+          "x": 1700,
+          "y": 1902
+        },
+        {
+          "x": 1700,
+          "y": 1947
+        }
+      ]
+    },
+    {
+      "id": "e104",
+      "from": "n-auto-sw",
+      "to": "n-pad-tr",
+      "kind": "alt",
+      "voltage": "22.9kV",
+      "label": "배전 변압기 택1: 주상변압기(가공) / 지상변압기(지중)"
+    },
+    {
+      "id": "e105",
+      "from": "bus-380",
+      "to": "n-mccb-ev",
+      "kind": "power",
+      "points": [
+        {
+          "x": 480,
+          "y": 3204
+        },
+        {
+          "x": 480,
+          "y": 3252
+        }
+      ]
+    },
+    {
+      "id": "e106",
+      "from": "n-mccb-ev",
+      "to": "n-evc-fast",
+      "kind": "power",
+      "voltage": "380V"
+    },
+    {
+      "id": "e107",
+      "from": "n-ren-meter",
+      "to": "n-dc",
+      "kind": "signal",
+      "points": [
+        {
+          "x": 2925,
+          "y": 2150
+        },
+        {
+          "x": 2919,
+          "y": 2150
+        },
+        {
+          "x": 2919,
+          "y": 1650
+        },
+        {
+          "x": 2901,
+          "y": 1650
         }
       ]
     }

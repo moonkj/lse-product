@@ -1,6 +1,6 @@
 {
-  "width": 1900,
-  "height": 2190,
+  "width": 2500,
+  "height": 2580,
   "review": {
     "status": "pending",
     "changedAt": "2026-11-23",
@@ -12,35 +12,35 @@
       "label": "수전설비",
       "voltage": "22.9kV 2회선",
       "x": 0,
-      "width": 1900,
+      "width": 2200,
       "y": 0,
       "height": 860
     },
     {
       "id": "L5",
       "label": "변압·변환",
-      "voltage": "22.9kV → 380V AC / 800V DC",
+      "voltage": "22.9kV → 380V AC / 800V DC (SST · 변압기+정류기)",
       "x": 0,
-      "width": 1900,
+      "width": 2200,
       "y": 860,
-      "height": 300
+      "height": 460
     },
     {
       "id": "L6",
       "label": "AC 배전",
       "voltage": "380/220V · 기존 방식",
       "x": 0,
-      "width": 950,
-      "y": 1160,
+      "width": 1250,
+      "y": 1320,
       "height": 700
     },
     {
       "id": "REN",
       "label": "DC 배전",
       "voltage": "800V DC · 차세대",
-      "x": 950,
+      "x": 1250,
       "width": 950,
-      "y": 1160,
+      "y": 1320,
       "height": 700
     },
     {
@@ -48,9 +48,18 @@
       "label": "랙·IT 부하",
       "voltage": "AC 380/220V · 800V DC",
       "x": 0,
-      "width": 1900,
-      "y": 1860,
-      "height": 330
+      "width": 2200,
+      "y": 2020,
+      "height": 560
+    },
+    {
+      "id": "MON",
+      "label": "감시·제어",
+      "voltage": "통신",
+      "x": 2200,
+      "width": 300,
+      "y": 0,
+      "height": 2580
     }
   ],
   "nodes": [
@@ -99,9 +108,9 @@
       "kind": "bus",
       "label": "22.9kV 모선",
       "layer": "L4",
-      "x": 950,
+      "x": 1085,
       "y": 650,
-      "width": 1500
+      "width": 1790
     },
     {
       "id": "dc-fcb-tr",
@@ -114,7 +123,7 @@
     {
       "id": "dc-fcb-sst",
       "equipmentTypeId": "vcb",
-      "x": 1050,
+      "x": 1350,
       "y": 780,
       "ref": true,
       "label": "SST 1 피더"
@@ -122,7 +131,7 @@
     {
       "id": "dc-fcb-sst2",
       "equipmentTypeId": "vcb",
-      "x": 1250,
+      "x": 1550,
       "y": 780,
       "ref": true,
       "label": "SST 2 피더"
@@ -130,7 +139,7 @@
     {
       "id": "dc-fcb-sstr",
       "equipmentTypeId": "vcb",
-      "x": 1450,
+      "x": 1750,
       "y": 780,
       "ref": true,
       "label": "예비 SST 피더"
@@ -144,13 +153,13 @@
     {
       "id": "dc-sst",
       "equipmentTypeId": "sst",
-      "x": 1050,
+      "x": 1350,
       "y": 1010
     },
     {
       "id": "dc-sst-2",
       "equipmentTypeId": "sst",
-      "x": 1250,
+      "x": 1550,
       "y": 1010,
       "ref": true,
       "label": "SST 2"
@@ -158,7 +167,7 @@
     {
       "id": "dc-sst-r",
       "equipmentTypeId": "sst",
-      "x": 1450,
+      "x": 1750,
       "y": 1010,
       "ref": true,
       "label": "예비 SST (N+1)"
@@ -167,95 +176,215 @@
       "id": "dc-acb",
       "equipmentTypeId": "acb",
       "x": 450,
-      "y": 1270
+      "y": 1430
     },
     {
       "id": "dc-bus-380",
       "kind": "bus",
       "label": "380V 모선",
       "layer": "L6",
-      "x": 450,
-      "y": 1390,
-      "width": 600
+      "x": 620,
+      "y": 1550,
+      "width": 1000
     },
     {
       "id": "dc-ats",
       "equipmentTypeId": "lv-ats",
       "x": 450,
-      "y": 1540
+      "y": 1700
     },
     {
       "id": "dc-gen",
       "equipmentTypeId": "emergency-gen",
       "x": 750,
-      "y": 1540
+      "y": 1700
     },
     {
       "id": "dc-ups",
       "equipmentTypeId": "ups",
       "x": 450,
-      "y": 1720
+      "y": 1880
     },
     {
       "id": "dc-bus-800",
       "kind": "bus",
       "label": "800V DC 모선",
       "layer": "REN",
-      "x": 1350,
-      "y": 1260,
-      "width": 700
+      "x": 1715,
+      "y": 1420,
+      "width": 830
     },
     {
       "id": "dc-sscb",
       "equipmentTypeId": "sscb",
-      "x": 1150,
-      "y": 1460
+      "x": 1450,
+      "y": 1620
     },
     {
       "id": "dc-dcb",
       "equipmentTypeId": "dc-devices",
-      "x": 1450,
-      "y": 1460
+      "x": 1750,
+      "y": 1620
     },
     {
       "id": "dc-dcdc",
       "equipmentTypeId": "dc-dc",
-      "x": 1650,
-      "y": 1460
+      "x": 1930,
+      "y": 1620
     },
     {
       "id": "dc-ess",
       "equipmentTypeId": "ess",
-      "x": 1650,
-      "y": 1660
+      "x": 1930,
+      "y": 1820
     },
     {
       "id": "dc-rpp",
       "equipmentTypeId": "panelboard",
-      "x": 450,
-      "y": 2020
+      "x": 330,
+      "y": 2180
     },
     {
       "id": "dc-rack-ac",
       "equipmentTypeId": "it-rack",
-      "x": 700,
-      "y": 2020,
+      "x": 750,
+      "y": 2180,
       "ref": true,
       "label": "AC 랙"
     },
     {
       "id": "dc-rack",
       "equipmentTypeId": "it-rack",
-      "x": 1150,
-      "y": 2020
+      "x": 1450,
+      "y": 2180
     },
     {
       "id": "dc-rack-dc2",
       "equipmentTypeId": "it-rack",
-      "x": 1450,
-      "y": 2020,
+      "x": 1750,
+      "y": 2180,
       "ref": true,
       "label": "DC 랙 B"
+    },
+    {
+      "id": "dc-fcb-rect",
+      "equipmentTypeId": "vcb",
+      "x": 1980,
+      "y": 780,
+      "ref": true,
+      "label": "정류기 피더"
+    },
+    {
+      "id": "dc-tr-rect",
+      "equipmentTypeId": "cast-tr",
+      "x": 1980,
+      "y": 960,
+      "ref": true,
+      "label": "정류기용 변압기"
+    },
+    {
+      "id": "dc-rect",
+      "equipmentTypeId": "rectifier",
+      "x": 1980,
+      "y": 1170
+    },
+    {
+      "id": "dc-meter",
+      "equipmentTypeId": "meter",
+      "x": 900,
+      "y": 360
+    },
+    {
+      "id": "dc-mv-swgr",
+      "equipmentTypeId": "mv-swgr",
+      "x": 300,
+      "y": 360
+    },
+    {
+      "id": "dc-lv-swgr",
+      "equipmentTypeId": "lv-swgr",
+      "x": 150,
+      "y": 1430
+    },
+    {
+      "id": "dc-pmeter",
+      "equipmentTypeId": "power-meter",
+      "x": 700,
+      "y": 1430
+    },
+    {
+      "id": "dc-spd",
+      "equipmentTypeId": "spd",
+      "x": 200,
+      "y": 1700
+    },
+    {
+      "id": "dc-mcc",
+      "equipmentTypeId": "mcc",
+      "x": 1085,
+      "y": 1700
+    },
+    {
+      "id": "dc-busway",
+      "equipmentTypeId": "busway",
+      "x": 700,
+      "y": 1880
+    },
+    {
+      "id": "dc-branch",
+      "equipmentTypeId": "branch-mccb",
+      "x": 540,
+      "y": 2180
+    },
+    {
+      "id": "dc-smart",
+      "equipmentTypeId": "smart-device",
+      "x": 120,
+      "y": 2180
+    },
+    {
+      "id": "dc-drive",
+      "equipmentTypeId": "lv-drive",
+      "x": 980,
+      "y": 2180
+    },
+    {
+      "id": "dc-soft",
+      "equipmentTypeId": "soft-starter",
+      "x": 1190,
+      "y": 2180
+    },
+    {
+      "id": "dc-motor",
+      "equipmentTypeId": "motor",
+      "x": 1085,
+      "y": 2420
+    },
+    {
+      "id": "dc-pmeter-dc",
+      "equipmentTypeId": "power-meter",
+      "ref": true,
+      "label": "DC 모선 계측·절연감시",
+      "x": 2120,
+      "y": 1620
+    },
+    {
+      "id": "dc-scada",
+      "equipmentTypeId": "scada",
+      "x": 2350,
+      "y": 300
+    },
+    {
+      "id": "dc-xems",
+      "equipmentTypeId": "xems",
+      "x": 2350,
+      "y": 700
+    },
+    {
+      "id": "dc-care",
+      "equipmentTypeId": "care",
+      "x": 2350,
+      "y": 1100
     }
   ],
   "edges": [
@@ -334,11 +463,11 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 1050,
+          "x": 1350,
           "y": 650
         },
         {
-          "x": 1050,
+          "x": 1350,
           "y": 720
         }
       ]
@@ -356,11 +485,11 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 1250,
+          "x": 1550,
           "y": 650
         },
         {
-          "x": 1250,
+          "x": 1550,
           "y": 720
         }
       ]
@@ -378,11 +507,11 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 1450,
+          "x": 1750,
           "y": 650
         },
         {
-          "x": 1450,
+          "x": 1750,
           "y": 720
         }
       ]
@@ -407,11 +536,11 @@
       "points": [
         {
           "x": 450,
-          "y": 1330
+          "y": 1490
         },
         {
           "x": 450,
-          "y": 1390
+          "y": 1550
         }
       ]
     },
@@ -423,11 +552,11 @@
       "points": [
         {
           "x": 450,
-          "y": 1390
+          "y": 1550
         },
         {
           "x": 450,
-          "y": 1480
+          "y": 1640
         }
       ]
     },
@@ -448,12 +577,14 @@
       "id": "dc-e016",
       "from": "dc-ups",
       "to": "dc-rpp",
-      "voltage": "380V"
+      "voltage": "380V",
+      "kind": "alt",
+      "label": "화이트스페이스 배전 택1: RPP 분전반 / 랙 상부 버스웨이"
     },
     {
       "id": "dc-e017",
       "from": "dc-rpp",
-      "to": "dc-rack-ac",
+      "to": "dc-branch",
       "voltage": "220V"
     },
     {
@@ -463,12 +594,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 1050,
+          "x": 1350,
           "y": 1070
         },
         {
-          "x": 1050,
-          "y": 1260
+          "x": 1350,
+          "y": 1420
         }
       ]
     },
@@ -479,12 +610,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 1250,
+          "x": 1550,
           "y": 1070
         },
         {
-          "x": 1250,
-          "y": 1260
+          "x": 1550,
+          "y": 1420
         }
       ]
     },
@@ -495,12 +626,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 1450,
+          "x": 1750,
           "y": 1070
         },
         {
-          "x": 1450,
-          "y": 1260
+          "x": 1750,
+          "y": 1420
         }
       ]
     },
@@ -511,12 +642,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 1150,
-          "y": 1260
+          "x": 1450,
+          "y": 1420
         },
         {
-          "x": 1150,
-          "y": 1400
+          "x": 1450,
+          "y": 1560
         }
       ]
     },
@@ -527,12 +658,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 1450,
-          "y": 1260
+          "x": 1750,
+          "y": 1420
         },
         {
-          "x": 1450,
-          "y": 1400
+          "x": 1750,
+          "y": 1560
         }
       ]
     },
@@ -544,12 +675,12 @@
       "flow": "bi",
       "points": [
         {
-          "x": 1650,
-          "y": 1260
+          "x": 1930,
+          "y": 1420
         },
         {
-          "x": 1650,
-          "y": 1400
+          "x": 1930,
+          "y": 1560
         }
       ]
     },
@@ -571,6 +702,164 @@
       "from": "dc-dcb",
       "to": "dc-rack-dc2",
       "voltage": "800V DC"
+    },
+    {
+      "id": "dc-e040",
+      "from": "dc-bus-229",
+      "to": "dc-fcb-rect",
+      "voltage": "22.9kV",
+      "points": [
+        {
+          "x": 1980,
+          "y": 650
+        },
+        {
+          "x": 1980,
+          "y": 720
+        }
+      ]
+    },
+    {
+      "id": "dc-e041",
+      "from": "dc-fcb-rect",
+      "to": "dc-tr-rect",
+      "voltage": "22.9kV"
+    },
+    {
+      "id": "dc-e042",
+      "from": "dc-tr-rect",
+      "to": "dc-rect",
+      "voltage": "저압 AC"
+    },
+    {
+      "id": "dc-e043",
+      "from": "dc-rect",
+      "to": "dc-bus-800",
+      "voltage": "800V DC",
+      "points": [
+        {
+          "x": 1980,
+          "y": 1230
+        },
+        {
+          "x": 1980,
+          "y": 1420
+        }
+      ]
+    },
+    {
+      "id": "dc-e050",
+      "from": "dc-mof",
+      "to": "dc-meter",
+      "kind": "signal"
+    },
+    {
+      "id": "dc-e051",
+      "from": "dc-acb",
+      "to": "dc-pmeter",
+      "kind": "signal"
+    },
+    {
+      "id": "dc-e052",
+      "from": "dc-bus-380",
+      "to": "dc-spd",
+      "voltage": "380V",
+      "flow": "none",
+      "points": [
+        {
+          "x": 200,
+          "y": 1550
+        },
+        {
+          "x": 200,
+          "y": 1640
+        }
+      ]
+    },
+    {
+      "id": "dc-e053",
+      "from": "dc-bus-380",
+      "to": "dc-mcc",
+      "voltage": "380V",
+      "label": "냉방·기계 부하",
+      "points": [
+        {
+          "x": 1085,
+          "y": 1550
+        },
+        {
+          "x": 1085,
+          "y": 1640
+        }
+      ]
+    },
+    {
+      "id": "dc-e054",
+      "from": "dc-ups",
+      "to": "dc-busway",
+      "kind": "alt",
+      "voltage": "380V",
+      "label": "화이트스페이스 배전 택1: RPP 분전반 / 랙 상부 버스웨이"
+    },
+    {
+      "id": "dc-e055",
+      "from": "dc-busway",
+      "to": "dc-rack-ac",
+      "voltage": "220V",
+      "label": "탭오프 유닛"
+    },
+    {
+      "id": "dc-e056",
+      "from": "dc-branch",
+      "to": "dc-rack-ac",
+      "voltage": "220V"
+    },
+    {
+      "id": "dc-e057",
+      "from": "dc-smart",
+      "to": "dc-rpp",
+      "kind": "signal",
+      "label": "분기 계측"
+    },
+    {
+      "id": "dc-e058",
+      "from": "dc-mcc",
+      "to": "dc-drive"
+    },
+    {
+      "id": "dc-e059",
+      "from": "dc-mcc",
+      "to": "dc-soft"
+    },
+    {
+      "id": "dc-e060",
+      "from": "dc-drive",
+      "to": "dc-motor",
+      "kind": "alt",
+      "label": "냉방 전동기 기동 택1: 인버터 / 소프트스타터"
+    },
+    {
+      "id": "dc-e061",
+      "from": "dc-soft",
+      "to": "dc-motor",
+      "kind": "alt",
+      "label": "냉방 전동기 기동 택1: 인버터 / 소프트스타터"
+    },
+    {
+      "id": "dc-e062",
+      "from": "dc-bus-800",
+      "to": "dc-pmeter-dc",
+      "kind": "signal",
+      "points": [
+        {
+          "x": 2120,
+          "y": 1420
+        },
+        {
+          "x": 2120,
+          "y": 1560
+        }
+      ]
     }
   ]
 }

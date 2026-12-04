@@ -28,13 +28,36 @@ const rivalText = (eqId: string) =>
     .map((x, i) => `${x.name}(${lineup().equipment[eqId]?.[i]?.series ?? x.series})`)
     .join(' · ');
 
-/** 0~1 → 빨강·노랑·초록 (명도도 함께 바뀌어 색약에서도 구분) */
-export function heatColor(r: number): string {
-  const h = Math.round(r * 130); // 0 빨강 → 130 초록
-  // 양 끝(빨강·초록)은 진하게 → 흰 글자 대비 4.5 이상, 가운데(노랑)는 밝게 → 검은 글자
-  const l = Math.round(30 + (1 - Math.abs(r - 0.5) * 2) * 22);
-  return `hsl(${h} 65% ${l}%)`;
+/** hsl → 상대 휘도 (WCAG) */
+function luminance(h: number, sat: number, l: number): number {
+  const a = (sat / 100) * Math.min(l / 100, 1 - l / 100);
+  const ch = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const c = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * ch(0) + 0.7152 * ch(8) + 0.0722 * ch(4);
 }
+const DARK = '#1a1a1a';
+const DARK_LUM = 0.0103;
+const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/**
+ * 0~1 → 빨강·노랑·초록 (명도도 함께 바뀌어 색약에서도 구분) + 글자색.
+ * 흰 글자·검은 글자 중 대비 4.5 이상인 쪽을 고르고, 둘 다 모자라면 배경을 조금씩 어둡게 (2026-12-04 83% 칸 대비 부족)
+ */
+export function heatColors(r: number): { bg: string; fg: string } {
+  const h = Math.round(r * 130); // 0 빨강 → 130 초록
+  let l = Math.round(30 + (1 - Math.abs(r - 0.5) * 2) * 22);
+  for (;;) {
+    const y = luminance(h, 65, l);
+    const bg = `hsl(${h} 65% ${l}%)`;
+    if (contrast(y, 1) >= 4.5) return { bg, fg: '#fff' };
+    if (contrast(y, DARK_LUM) >= 4.5) return { bg, fg: DARK };
+    l -= 1;
+  }
+}
+export const heatColor = (r: number): string => heatColors(r).bg;
 
 export default function GapHeatmap({ equipment, onPick, active }: { equipment: readonly EquipmentType[]; onPick: (l: Layer) => void; active: Layer | null }) {
   const grid = useMemo(() => {
@@ -97,7 +120,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
                         type="button"
                         className={`gx-heat__cell${on ? ' is-picked' : ''}${v.rival ? ' has-rival' : ''}`}
                         aria-pressed={on}
-                        style={{ background: heatColor(r), color: r > 0.28 && r < 0.82 ? '#1a1a1a' : '#fff', textShadow: r > 0.28 && r < 0.82 ? 'none' : undefined }}
+                        style={{ background: heatColors(r).bg, color: heatColors(r).fg, textShadow: heatColors(r).fg === DARK ? 'none' : undefined }}
                         title={v.names.join(', ')}
                         onClick={() => {
                           setPicked(on ? null : { l, c });

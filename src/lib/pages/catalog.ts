@@ -240,7 +240,7 @@ export function fileBadge(url: string): string {
 }
 
 /** 자료실 출처 라벨 */
-export const DOC_SOURCE_LABELS = tTable({ www: 'ls-electric.com 자료실', ssq: 'SSQ 기술자료실' } as const);
+export const DOC_SOURCE_LABELS = tTable({ www: 'ls-electric.com 자료실', ssq: 'SSQ 기술자료실', us: 'LS ELECTRIC America 자료실' } as const);
 
 /** 계층 밴드 배경색을 CSS 변수(--layer-bg)로 넘긴다 */
 export function layerStyle(layer: Layer): import('react').CSSProperties {

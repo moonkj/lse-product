@@ -512,7 +512,7 @@
         { "label": "Role", "text": "Switches incoming and feeder circuits in switchgear and isolates faulted circuits from the grid on trip signals from protection relays." },
         { "label": "How it works", "text": "The arc formed when contacts open inside the vacuum interrupter (VI) is extinguished by vacuum quenching. It does not detect faults itself and operates on external relay signals." },
         { "label": "Selection points", "text": "Check rated voltage, rated current, rated breaking current, operating mechanism, and fixed or draw-out type." },
-        { "label": "LS ELECTRIC lineup", "text": "Centered on Susol VCB (7.2–36 kV, up to 50 kA and 5000 A), with Susol UL VCB for North America and VCBs for power plants and nuclear plants." }
+        { "label": "LS ELECTRIC lineup", "text": "Centered on Susol VCB (7.2–36 kV, up to 50 kA and 5000 A), with Susol UL VCB for North America and VCBs for power plants and nuclear plants. The Susol VCB for generators is shown separately at the generator circuit breaker (GCB) position." }
       ],
       "sources": [
         { "title": "[Susol VCB] catalog" },
@@ -772,23 +772,23 @@
   },
   "capacitor": {
     "name": "Power factor correction capacitor & controller",
+    "gapNote": "Capacitor banks themselves are sourced externally — supplied through the Beyond X PQUP LV panel-type reactive power compensator (125 kvar–2 Mvar) and the GIMAC-IV automatic power factor controller",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "GIMAC-IV digital integrated display controller / automatic power factor controller (APFC)" }
+      ]
+    },
     "description": "Compensates the lagging reactive power of inductive loads such as motors to improve power factor.",
     "overview": {
       "summary": "Power factor correction capacitors that supply, from capacitors, the lagging reactive power drawn by inductive loads such as motors and transformers to raise the customer's power factor, together with their controller.",
       "points": [
         { "label": "Role", "text": "Installed on the substation bus or at large motor terminals to reduce line current, losses, and voltage drop, and to gain a favorable power factor adjustment on the electricity bill." },
         { "label": "How it works", "text": "An automatic power factor controller (APFC) switches capacitor banks in and out in steps to meet the target power factor, using capacitor-duty contactors for switching." },
-        { "label": "Selection points", "text": "Check required reactive power (kvar), rated voltage, number of bank steps, and harmonic content. If harmonics are high, add series reactors to prevent resonance and overheating." }
+        { "label": "Selection points", "text": "Check required reactive power (kvar), rated voltage, number of bank steps, and harmonic content. If harmonics are high, add series reactors to prevent resonance and overheating." },
+        { "label": "LS ELECTRIC lineup", "text": "Capacitor banks themselves are sourced externally. Supplies the Beyond X PQUP LV (380/440 V) panel-type reactive power compensator (125 kvar–2 Mvar; power factor and voltage compensation, 5th/7th harmonic filtering) and the GIMAC-IV automatic power factor controller (APFC). Large-scale needs are covered by FACTS STATCOM." }
       ]
     },
-    "learnPoints": ["Low power factor leads to electricity bill surcharges and higher line losses"],
-    "gapAssessment": {
-      "evidence": [
-        { "note": "Based on the official website product menu (collected 2026-11-18)" },
-        { "ref": "2026-11-18 user-confirmed instruction", "note": "Website-based assessment confirmed by the operations owner (before formal business unit verification)" }
-      ],
-      "verifiedBy": "Product map operations team"
-    }
+    "learnPoints": ["Low power factor leads to electricity bill surcharges and higher line losses"]
   },
   "sag-protector": {
     "name": "Voltage sag compensator",
@@ -806,22 +806,20 @@
   },
   "ups": {
     "name": "Uninterruptible power supply",
+    "gapNote": "No standalone UPS — supplied only as the modular UPS inside the integrated Beyond X PowerONE power system",
+    "gapAssessment": {
+      "evidence": [
+        { "ref": "Beyond X PowerONE catalog C820J1-01-202404", "note": "Integrated UPS, battery, transformer, and switchgear; modular UPS 500 kW × 4 (2 MW, up to 3 MW)" }
+      ]
+    },
     "description": "Supplies critical loads without interruption from battery power during outages and momentary interruptions.",
     "overview": {
       "summary": "A device that, when the utility supply is lost or unstable, converts energy stored in batteries to AC through an inverter to supply critical loads such as IT, communications, and control without interruption.",
       "points": [
         { "label": "Role", "text": "Fed from an LV switchgear branch, it is placed in front of loads that cannot tolerate even a brief outage, such as data center servers, monitoring and control equipment (SCADA, HMI, PLC), communication equipment, and emergency lighting." },
         { "label": "How it works", "text": "Consists of a rectifier, battery, inverter, and bypass switch. The always-on inverter (online, double-conversion) type has no transfer time during an outage and also filters voltage and frequency fluctuations. During long outages, the UPS bridges the gap until the emergency generator starts and takes over via the ATS. A voltage sag compensator only covers short voltage dips (sags), whereas a UPS rides through the outage itself for as long as its battery lasts." },
-        { "label": "Selection points", "text": "Check load capacity (kVA, kW) and power factor, battery capacity for the required backup time, single-phase or three-phase configuration, parallel redundancy (N+1), efficiency, and installation space." }
-      ]
-    },
-    "gapNote": "No LS ELECTRIC UPS product was found on the official website, download library, or Solution Square (mentioned only as part of E-House equipment) — whether it is actually not in the lineup needs review",
-    "gapAssessment": {
-      "evidence": [
-        { "note": "No UPS line among the 137 Korean product menus and categories or in the Korean and English product list APIs (collected 2026-11-18)" },
-        { "note": "Library search: 0 results for \"UPS\" and 1 for \"uninterruptible\" (MV CTTS closed-transition transfer switch — not a UPS); product search: 0 results for \"UPS\" and \"uninterruptible\" (2026-11-18)" },
-        { "note": "Solution Square document search: 0 results for \"UPS\" and \"uninterruptible\"; integrated search for \"UPS\" returned only 10 PLC and inverter Q&As; no UPS among 254 product categories (2026-11-18)" },
-        { "note": "The E-House introduction mentions \"UPS and batteries\" as integrated equipment — not a stand-alone UPS lineup" }
+        { "label": "Selection points", "text": "Check load capacity (kVA, kW) and power factor, battery capacity for the required backup time, single-phase or three-phase configuration, parallel redundancy (N+1), efficiency, and installation space." },
+        { "label": "LS ELECTRIC lineup", "text": "No standalone UPS; supplied as Beyond X PowerONE (2 MW, up to 3 MW), an integrated power system combining switchgear, transformer, modular UPS (500 kW × 4), and batteries in one structure." }
       ]
     }
   },
@@ -841,6 +839,12 @@
   },
   "lv-ats": {
     "name": "LV automatic transfer switch",
+    "gapNote": "Only ACB-based ATS and LV CTTS (630–3200 A) — no integrated switch-type ATS below 630 A",
+    "gapAssessment": {
+      "evidence": [
+        { "note": "Of the 3 linked products, the only dedicated ATS product is the LV CTTS (D421413, 690 V, 630–3200 A, two draw-out Susol ACBs). Susol and Metasol ACBs are the breakers that make up an ATS. No ATS or automatic transfer category in the KO/EN lists or the LS America sitemap." }
+      ]
+    },
     "description": "Automatically transfers load supply between the utility source and the emergency generator when utility power fails or is restored.",
     "overview": {
       "summary": "An LV transfer device that automatically moves the load supply between the utility source and the emergency generator when utility power fails or is restored.",

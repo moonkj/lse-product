@@ -756,6 +756,20 @@
     "docs": []
   },
   {
+    "id": "P03089",
+    "name": "Susol 발전기용 VCB",
+    "categoryCode": "AAA015001",
+    "categoryPath": [
+      "고압기기(MV)",
+      "진공차단기 (VCB)"
+    ],
+    "url": "https://www.ls-electric.com/ko/product/view/P03089",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
     "id": "P02216",
     "name": "Susol UL VCB",
     "categoryCode": "AAA015001",
@@ -2703,6 +2717,135 @@
     "docs": []
   },
   {
+    "id": "D418205",
+    "name": "Beyond X CUBE (설비·에너지 통합관리 플랫폼)",
+    "categoryCode": "AAA010",
+    "categoryPath": [
+      "Power Distribution",
+      "Beyond X CUBE (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/Beyond_X_CUBE_KO_C800%E2%85%A31-01-202406.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "D415208",
+    "name": "Beyond X PQUP (저압 판넬형 무효전력 보상장치)",
+    "categoryCode": "AAA009",
+    "categoryPath": [
+      "Power Transmission",
+      "Beyond X PQUP (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/%5BFACTS%5D_Beyond_X_PQUP_KO_C84621-06-202610.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "D418439",
+    "name": "STS Solution (정지형 절체 스위치)",
+    "categoryCode": "AAA013",
+    "categoryPath": [
+      "ESS",
+      "STS Solution (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/STS_Solution_KO_C820K1-01-202404.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "D418441",
+    "name": "Smart DC Solution (SST·SSCB·DC-DC 컨버터)",
+    "categoryCode": "AAA017",
+    "categoryPath": [
+      "DC 전력기기",
+      "Smart DC Solution (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/Smart_DC_solution_KO_C199H1-01-202404.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "D421195",
+    "name": "RTU350i (Beyond X 지능형 원격단말장치)",
+    "categoryCode": "AAA003",
+    "categoryPath": [
+      "SCADA",
+      "RTU350i (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/RTU350i_KO_C875A1-01-202603.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "D419483",
+    "name": "RKJ-b RCBO (과전류 보호 겸용 누전차단기)",
+    "categoryCode": "AAA014004",
+    "categoryPath": [
+      "저압기기(LV)",
+      "초소형차단기 & 회로보호기",
+      "RCBO RKJ-b (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/%5BRCBO%5D_RKJ-b_Leaflet_KO_C015W1-02-202504.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "D417547",
+    "name": "SI ELCB (불요동작 방지형 누전차단기)",
+    "categoryCode": "AAA014003",
+    "categoryPath": [
+      "저압기기(LV)",
+      "누전차단기 (ELCB)",
+      "SI ELCB (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/%5BSI_ELCB%5D_KO_C02041-03-202604.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "D418200",
+    "name": "적층형 조립식 분전반",
+    "categoryCode": "AAA010002",
+    "categoryPath": [
+      "Power Distribution",
+      "LV SWGR & MCC",
+      "적층형 조립식 분전반 (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/%5B%EB%B6%84%EC%A0%84%EB%B0%98%5D_%EC%A0%81%EC%B8%B5%ED%98%95_%EC%A1%B0%EB%A6%BD%EC%8B%9D_KO_C83091-04-202605.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "D418438",
+    "name": "Beyond X PowerONE (전력설비 일체형 통합솔루션)",
+    "categoryCode": "AAA010",
+    "categoryPath": [
+      "Power Distribution",
+      "Beyond X PowerONE (자료실 카탈로그)"
+    ],
+    "url": "https://www.ls-electric.com/ko/cat/Beyond_X_PowerONE_KO_C820J1-01-202404.pdf",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
     "id": "D420271",
     "name": "MV CTTS",
     "categoryCode": "AAA010",
@@ -2965,6 +3108,21 @@
       "Modular Scalable Platform"
     ],
     "url": "https://www.ls-electric.com/products/category/Smart_Power_Solution/ESS/Modular_Scalable_Platform",
+    "source": "en",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "EN-P01300",
+    "name": "Meta-MEC MMS",
+    "categoryCode": "AAA014006",
+    "categoryPath": [
+      "영문 사이트",
+      "Low Voltage",
+      "MMS"
+    ],
+    "url": "https://www.ls-electric.com/products/view/Smart_Power_Solution/Low_Voltage/MMS/Meta-MEC_MMS",
     "source": "en",
     "business": "power",
     "discontinued": false,
@@ -3263,6 +3421,86 @@
     "docs": []
   },
   {
+    "id": "SSQ-836",
+    "name": "SSC (경제형 소프트 스타터)",
+    "categoryCode": "BBB008001",
+    "categoryPath": [
+      "Solution Square",
+      "소프트 스타터",
+      "SSC"
+    ],
+    "url": "https://sol.ls-electric.com/kr/ko/product/category/836",
+    "source": "ssq",
+    "business": "automation",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "SSQ-290",
+    "name": "SSM (표준형 소프트 스타터)",
+    "categoryCode": "BBB008001",
+    "categoryPath": [
+      "Solution Square",
+      "소프트 스타터",
+      "SSM"
+    ],
+    "url": "https://sol.ls-electric.com/kr/ko/product/category/290",
+    "source": "ssq",
+    "business": "automation",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "SSQ-886",
+    "name": "E 모터 (APM-E 서보 모터)",
+    "categoryCode": "BBB002003",
+    "categoryPath": [
+      "Solution Square",
+      "모션&Servo",
+      "서보 모터",
+      "E 모터"
+    ],
+    "url": "https://sol.ls-electric.com/kr/ko/product/category/886",
+    "source": "ssq",
+    "business": "automation",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "SSQ-312",
+    "name": "Smart I/O EtherCAT (XEL-BSSCT, 증설형)",
+    "categoryCode": "BBB001005",
+    "categoryPath": [
+      "Solution Square",
+      "PLC",
+      "스마트 I/O",
+      "증설형",
+      "EtherCAT"
+    ],
+    "url": "https://sol.ls-electric.com/kr/ko/product/category/312",
+    "source": "ssq",
+    "business": "automation",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "SSQ-831",
+    "name": "XGT OPC UA 통신 모듈 (XGL-EOPCT)",
+    "categoryCode": "BBB001009",
+    "categoryPath": [
+      "Solution Square",
+      "PLC",
+      "XGT",
+      "통신 모듈",
+      "OPC UA"
+    ],
+    "url": "https://sol.ls-electric.com/kr/ko/product/category/831",
+    "source": "ssq",
+    "business": "automation",
+    "discontinued": false,
+    "docs": []
+  },
+  {
     "id": "US-1671",
     "name": "UL67 Panelboard (LPB-1·2·3)",
     "categoryCode": "",
@@ -3272,6 +3510,186 @@
       "UL67 Panelboard"
     ],
     "url": "https://www.lselectricamerica.com/product/1671/ul-67-panelboard",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1666",
+    "name": "Susol UL Smart MCCB",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "Molded Case Circuit Breaker"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1666/susol-ul-smart-mccb",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1667",
+    "name": "Susol UL MCCB (up to 1000V)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "Molded Case Circuit Breaker"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1667/susol-ul-mccb-up-to-1000-v",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1672",
+    "name": "RPP (Remote Power Panel, Beyond X)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "Remote Power Panel"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1672/rpp",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1673",
+    "name": "UL 891 Switchboard",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "UL 891 Switchboard"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1673/ul-891-switchboard",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1674",
+    "name": "UL 1558 Switchgear (Susol UL LV SWGR)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "UL 1558 Switchgear"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1674/ul-1558-switchgear",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1684",
+    "name": "SP100 (VFD Bypass Package)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Automation",
+      "Variable Frequency Drive"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1684/sp100",
+    "source": "us",
+    "business": "automation",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1683",
+    "name": "H100 Plus (VFD for HVAC, fan & pump)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Automation",
+      "Variable Frequency Drive"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1683/h100-plus",
+    "source": "us",
+    "business": "automation",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1691",
+    "name": "UL/ANSI Metal Clad Switchgear (5~38kV)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "Metal Clad Switchgear"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1691/metal-clad-switchgear",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1692",
+    "name": "Metal Enclosed Load Interrupter Switchgear (4.76~38kV)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "Metal Enclosed Switchgear"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1692/metal-enclosed-load-interrupter-switchgear",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1693",
+    "name": "Padmount Transformer",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "Padmount Transformer"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1693/padmount-transformer",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1698",
+    "name": "Dead Tank Circuit Breaker (245·362kV)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "Gas Insulated Switchgear"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1698/dead-tank-circuit-breaker",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1702",
+    "name": "DC MCCB/Disconnect (1500V DC, up to 600A)",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "DC Molded Case Circuit Breaker/Disconnect (up to 600 A)"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1702/dc-mccb-disconnect-1500-v-dc-up-to-600-a",
     "source": "us",
     "business": "power",
     "discontinued": false,
@@ -3655,6 +4073,19 @@
     "docs": []
   },
   {
+    "id": "AAA013",
+    "name": "ESS (에너지 저장 시스템: PMS·PCS·BMS)",
+    "categoryCode": "AAA013",
+    "categoryPath": [
+      "ESS"
+    ],
+    "url": "https://www.ls-electric.com/ko/product/category/AAA013",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
     "id": "AAA014006",
     "name": "Metasol MMS (모터보호용 배선용차단기)",
     "categoryCode": "AAA014006",
@@ -3759,6 +4190,19 @@
     "docs": []
   },
   {
+    "id": "AAA017002",
+    "name": "Susol DC MCCB·개폐기 (TSD·UTD, DC1500V)",
+    "categoryCode": "AAA017002",
+    "categoryPath": [
+      "DC 전력기기"
+    ],
+    "url": "https://www.ls-electric.com/ko/product/category/AAA017002",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
     "id": "AAA017003",
     "name": "DC MC (직류 전자접촉기)",
     "categoryCode": "AAA017003",
@@ -3811,6 +4255,20 @@
     "docs": []
   },
   {
+    "id": "P01228",
+    "name": "고전압 DC Relay",
+    "categoryCode": "AAA017006",
+    "categoryPath": [
+      "DC 전력기기",
+      "DC 릴레이 (Relay)"
+    ],
+    "url": "https://www.ls-electric.com/ko/product/view/P01228",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
     "id": "AAA018001",
     "name": "DAU (데이터수집장치)",
     "categoryCode": "AAA018001",
@@ -3850,6 +4308,19 @@
     "docs": []
   },
   {
+    "id": "AAA018004",
+    "name": "센서 (Thermal CAM·무선 온도 센서·TRIO·GIMAC-TU)",
+    "categoryCode": "AAA018004",
+    "categoryPath": [
+      "스마트 기기"
+    ],
+    "url": "https://www.ls-electric.com/ko/product/category/AAA018004",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
     "id": "AAA018005",
     "name": "표시장치 (판넬·감시반 디스플레이)",
     "categoryCode": "AAA018005",
@@ -3857,6 +4328,19 @@
       "스마트 기기"
     ],
     "url": "https://www.ls-electric.com/ko/product/category/AAA018005",
+    "source": "ko",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "AAA018006",
+    "name": "통신장치 (Ethernet Converter·T Connection Module)",
+    "categoryCode": "AAA018006",
+    "categoryPath": [
+      "스마트 기기"
+    ],
+    "url": "https://www.ls-electric.com/ko/product/category/AAA018006",
     "source": "ko",
     "business": "power",
     "discontinued": false,

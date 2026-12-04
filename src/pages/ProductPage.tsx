@@ -128,7 +128,7 @@ export default function ProductPage() {
 
       {/* 담당·일정 (사내 정보) — 제품 정보가 없으면 기기 종류 정보 */}
       <div className="pg-card">
-        <MgmtSection productId={product.id} equipmentId={eq?.id} />
+        <MgmtSection productId={product.id} equipmentId={eq?.id} showEmpty select={`products:${product.id}`} />
       </div>
 
       <ProductSpecs product={product} />

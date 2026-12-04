@@ -74,7 +74,7 @@ test.describe('사고 시뮬레이션', () => {
     await page.goto('./#/?sim=1');
     // 2회선 ALTS 시나리오: 택1 선택이 ALTS 로, LBS 는 미설치
     await tid(page, 'sim-scenario-alts').click();
-    await expect(tid(page, 'sim-alt-0')).toHaveValue('n-alts');
+    await expect(tid(page, 'sim-alt-1')).toHaveValue('n-alts'); // 0번 묶음은 주상·지상변압기 (2026-12-04);
     await expect(tid(page, 'diagram-node-n-lbs')).toHaveAttribute('data-sim', 'unused');
     await expect(tid(page, 'diagram-node-n-alts')).not.toHaveAttribute('data-sim', 'dead');
     // 상용 피더 차단기(참조 타일 n-feeder-cb)를 열면 ALTS 가 예비 피더로 절체 (2026-12-03: 예비 쪽만 끊기면 절체 아님)

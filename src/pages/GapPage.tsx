@@ -42,7 +42,7 @@ const SEGMENTS: { key: string; label: string; covs: Coverage[] }[] = [
   { key: 'developing', label: '개발 중', covs: ['developing'] },
   { key: 'other', label: '계열사·패널 구성품', covs: ['affiliate', 'sourced'] },
   { key: 'partial', label: '일부 보유', covs: ['partial'] },
-  { key: 'missing', label: '미보유', covs: ['missing'] },
+  { key: 'missing', label: '해당 없음/미보유', covs: ['missing'] },
 ];
 
 interface Group {

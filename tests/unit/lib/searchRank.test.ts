@@ -64,7 +64,6 @@ describe('검색 별칭 (2026-11-18 사용자 결정: 브랜드는 검색 별칭
     ['XGT', 'plc'],
     ['Metasol MMS', 'mms'],
     ['Susol DC', 'dc-devices'],
-    ['SSM', 'soft-starter'],
     ['E TAG', 'smart-device'],
     ['GIMAC-TU', 'smart-device'],
     ['XG5000', 'plc'],
@@ -74,6 +73,10 @@ describe('검색 별칭 (2026-11-18 사용자 결정: 브랜드는 검색 별칭
     ['감속기', 'gearbox'],
   ])('"%s" → 1위 기기 %s', (q, eq) => {
     expect(label(rank(q)[0])).toBe(`eq:${eq}`);
+  });
+  it('"SSM" → Solution Square 제품 SSM(SSQ-290)이 1위, 소프트 스타터 기기도 결과에 (2026-12-04 제품 추가)', () => {
+    expect(label(rank('SSM')[0])).toBe('p:SSQ-290');
+    expect(eqIds('SSM')).toContain('soft-starter');
   });
   it.each([
     ['GIMAC', ['power-meter']],

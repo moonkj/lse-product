@@ -54,7 +54,13 @@ describe('사고 시뮬레이션', () => {
     const r = simulate(g, S('n-lbs'), S());
     expect(r.nodes.get('n-alts')).toBe('unused');
     expect(r.nodes.get('n-mof')).toBe('dead');
-    expect(altGroups(g).map((x) => x.options.map((o) => o.node))).toEqual([['n-lbs', 'n-alts'], ['n-vc', 'n-mv-drive'], ['n-ms', 'n-drive', 'n-soft']]);
+    expect(altGroups(g).map((x) => x.options.map((o) => o.node))).toEqual([
+      ['n-pole-tr', 'n-pad-tr'], // 2026-12-04 지상변압기 자리 추가
+      ['n-lbs', 'n-alts'],
+      ['n-vc', 'n-mv-drive', 'n-mv-soft'], // 고압 소프트 스타터 추가
+      ['n-ms', 'n-drive', 'n-soft'],
+      ['ep-pcs-out', 'n-ren-tr'], // PV·ESS 22.9kV 연계 추가
+    ]);
     // 전동기 기동을 인버터로 고르면 MS·소프트스타터는 미설치, 전동기 사고는 인버터만 끊음
     const m = simulate(g, S(), S('n-motor'), { alt: ['n-drive'] });
     expect(m.tripped).toEqual(['n-drive']);

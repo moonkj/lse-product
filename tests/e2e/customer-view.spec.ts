@@ -74,7 +74,6 @@ test.describe('고객 보기', () => {
     await expect(tid(page, 'counter-gap')).toHaveCount(0);
     await expect(tid(page, 'counter-verdict')).toHaveCount(0);
     await expect(tid(page, 'counter-gap-jump')).toHaveCount(0);
-    await expect(tid(page, 'counter-hit-ups')).toHaveCount(0);
     await expect(tid(page, 'counter-product').first()).toBeVisible();
     await expect(tid(page, 'counter-results')).not.toContainText('미보유');
   });

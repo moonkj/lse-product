@@ -1,5 +1,5 @@
 /**
- * 담당자별 보기 (/#/people, 2026-12-04) — 잠김·고객 보기에선 이름이 안 보이고, 열면 전체 표 → 이름 찾기 → 한 사람의 할 일·항목
+ * 담당자별 보기 (/#/people, 2026-12-04) — 잠김·고객 보기에선 이름이 안 보이고, 열면 이름 찾기(전체 표 없음) → 한 사람의 할 일·항목
  * 실제 암호 파일 대신 '이 탭에서 연 상태'(sessionStorage lse-mgmt-open)에 가짜 데이터를 넣어 확인. 이름은 URL 에 들어가지 않아야 함.
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -13,7 +13,7 @@ const DATA = {
   v: 1,
   editors: [{ id: 'kim000000001', name: '김테스트 (SST팀)' }],
   equipment: {
-    sst: {
+    rectifier: {
       strategy: { name: '홍테스트', team: '전력상품전략팀' },
       productTeam: { team: 'SST 개발팀', owner: { name: '김테스트M' } },
       stage: 'development',
@@ -41,17 +41,15 @@ test('잠겨 있으면 이름 없이 사내 정보 열기만', async ({ page }) 
   await expect(page.getByTestId('people-page')).not.toContainText('테스트');
 });
 
-test('전체 표 → 이름 일부로 찾기 → 할 일·담당 항목, 이름은 주소에 안 들어감', async ({ page }) => {
+test('이름 일부로 찾기 → 할 일·담당 항목, 전체 표 없음, 이름은 주소에 안 들어감', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await open(page);
   await page.goto('./#/people');
-  const all = page.getByTestId('people-overview');
-  await expect(all).toBeVisible();
-  await expect(all.getByTestId('people-row')).toHaveText(['김테스트', '이테스트', '홍테스트']); // 기본 이름순 (등수 없음)
-  await expect(all.locator('tr', { hasText: '김테스트' })).toContainText('1건 지연');
-  await expect(page.getByTestId('people-delayed-total')).toContainText('1건'); // 같은 항목은 한 번만
+  // 전체 담당자 표는 없고 찾기 안내만 (2026-12-04 사용자)
+  await expect(page.getByTestId('people-hint')).toBeVisible();
+  await expect(page.getByTestId('people-overview')).toHaveCount(0);
+  await expect(page.getByTestId('people-page')).not.toContainText('홍테스트');
   expect((await new AxeBuilder({ page }).include('[data-testid="people-page"]').analyze()).violations.map((v) => v.id)).toEqual([]);
-  await page.screenshot({ path: test.info().outputPath('overview.png') });
 
   // 콤보박스: 일부만 → ↓ Enter
   const q = page.getByTestId('people-search');
@@ -84,7 +82,7 @@ test('전체 표 → 이름 일부로 찾기 → 할 일·담당 항목, 이름�
   expect((await new AxeBuilder({ page }).include('[data-testid="people-page"]').analyze()).violations.map((v) => v.id)).toEqual([]);
   await page.screenshot({ path: test.info().outputPath('person-mobile.png'), fullPage: true });
   await one.getByTestId('people-back').click();
-  await expect(page.getByTestId('people-overview')).toBeVisible();
+  await expect(page.getByTestId('people-hint')).toBeVisible();
 });
 
 test('고객 보기에서는 열리지 않음', async ({ page }) => {
@@ -95,7 +93,22 @@ test('고객 보기에서는 열리지 않음', async ({ page }) => {
 
 test('담당·일정 영역·개발 일정에서 담당자별 보기로', async ({ page }) => {
   await open(page);
-  await page.goto('./#/equipment/sst');
+  await page.goto('./#/equipment/rectifier');
   await page.getByTestId('mgmt-people-link').first().click();
-  await expect(page.getByTestId('people-overview')).toBeVisible();
+  await expect(page.getByTestId('people-hint')).toBeVisible();
+});
+
+test('담당·일정은 제품 정보에서 (담당자 수정 버튼), 자사 제품이 있는 기기 전체 화면에는 없음', async ({ page }) => {
+  await open(page);
+  await page.goto('./#/product/P01062');
+  const sec = page.getByTestId('mgmt-section');
+  await expect(sec).toBeVisible();
+  await expect(sec.getByTestId('mgmt-owner-edit')).toBeVisible();
+  await expect(sec).not.toContainText('관리자 화면에서 입력');
+  await page.goto('./#/equipment/vcb');
+  await expect(page.getByTestId('equipment-role-text')).toBeVisible();
+  await expect(page.getByTestId('mgmt-section')).toHaveCount(0);
+  // 자사 제품이 없는 개발 중 기기(정류기)는 기기 화면에서 그대로 (SST 는 2026-12-04 Smart DC Solution 연결)
+  await page.goto('./#/equipment/rectifier');
+  await expect(page.getByTestId('mgmt-section')).toBeVisible();
 });

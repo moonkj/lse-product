@@ -35,12 +35,12 @@ describe('경쟁 대응 매칭', () => {
     // 구체적인 '초고압 변압기'가 있으면 일반어 '변압기'(유입변압기)는 뺀다
     expect(eqs('효성중공업, 765kV 초고압 변압기·GIS 수주')).not.toContain('oil-tr');
   });
-  it('프로젝트성: 데이터센터 수주 → 데이터센터 묶음(단선도 예시), UPS 는 미보유로 표시됨', () => {
+  it('프로젝트성: 데이터센터 수주 → 데이터센터 묶음(단선도 예시), UPS 는 일부 보유(PowerONE)로 표시됨', () => {
     const r = matchText('Eaton wins hyperscale data center UPS and switchgear order');
     expect(r.projects.map((p) => p.id)).toContain('datacenter');
     expect(r.projects[0].preset).toBe('datacenter');
     expect(eqs('Eaton wins hyperscale data center UPS and switchgear order')).toEqual(expect.arrayContaining(['ups', 'mv-swgr']));
-    expect(getData().equipmentTypeById.get('ups')!.coverage).toBe('missing');
+    expect(getData().equipmentTypeById.get('ups')!.coverage).toBe('partial');
   });
   it('짧은 약어는 단어로만: groups·startups 의 "ups" 는 UPS 가 아님', () => {
     expect(eqs('Industry groups back startups')).not.toContain('ups');

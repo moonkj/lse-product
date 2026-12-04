@@ -11,13 +11,13 @@ describe('대응 불가·제한 상세', () => {
     expect(gapDetail('없는기기')).toBeUndefined();
   });
 
-  it('UPS(미보유): 대응 불가 · 이유(gapNote) · 조달·개발 방안 · 확인할 사양 · 같은 계통 자사 기기 · 근거', () => {
-    const g = gapDetail('ups')!;
+  it('리클로저(해당 없음/미보유): 대응 불가 · 조달·개발 방안 · 같은 계통 자사 기기 · 근거 / UPS 는 PowerONE 으로 일부 보유 (2026-12-04)', () => {
+    expect(gapDetail('ups')!.level).toBe('partial');
+    const g = gapDetail('recloser')!;
     expect(g.level).toBe('none');
-    expect(g.reason).toContain('UPS');
+    expect(g.reason).toBeTruthy();
     expect(g.options.join(' ')).toMatch(/조달/);
     expect(g.options.join(' ')).toMatch(/개발/);
-    expect(g.checkSpec).toMatch(/배터리/);
     expect(g.neighbors.length).toBeGreaterThan(0);
     const data = getData();
     for (const n of g.neighbors) expect(['owned', 'partial']).toContain(data.equipmentTypeById.get(n.eq)!.coverage);
@@ -46,7 +46,7 @@ describe('대응 불가·제한 상세', () => {
   });
 
   it('목록: 중복 제거, 보유 기기 제외, 어려운 순서', () => {
-    const l = gapList(['relay-tx', 'acb', 'ups', 'ups', 'sst', 'generator']);
-    expect(l.map((g) => g.eq)).toEqual(['ups', 'generator', 'sst', 'relay-tx']);
+    const l = gapList(['relay-tx', 'acb', 'recloser', 'recloser', 'sst', 'generator']);
+    expect(l.map((g) => g.eq)).toEqual(['recloser', 'generator', 'sst', 'relay-tx']);
   });
 });

@@ -86,7 +86,8 @@
     "productIds": [
       "AAA003001",
       "AAA003002",
-      "AAA003003"
+      "AAA003003",
+      "D421195"
     ]
   },
   {
@@ -301,7 +302,8 @@
       "AAA009002",
       "AAA009003",
       "AAA009004",
-      "AAA009005"
+      "AAA009005",
+      "D415208"
     ]
   },
   {
@@ -399,7 +401,9 @@
       "D421413",
       "D420271",
       "AAA010005",
-      "AAA010006"
+      "AAA010006",
+      "D418438",
+      "D418205"
     ]
   },
   {
@@ -437,7 +441,8 @@
       "P01245",
       "P02204",
       "P01102",
-      "D421413"
+      "D421413",
+      "D418200"
     ]
   },
   {
@@ -566,7 +571,10 @@
       "ESS"
     ],
     "url": "https://www.ls-electric.com/ko/product/category/AAA013",
-    "productIds": []
+    "productIds": [
+      "AAA013",
+      "D418439"
+    ]
   },
   {
     "code": "AAA014",
@@ -659,7 +667,8 @@
     "parentCode": "AAA014",
     "productIds": [
       "P01027",
-      "P01028"
+      "P01028",
+      "D417547"
     ]
   },
   {
@@ -676,7 +685,8 @@
       "P03088",
       "P02208",
       "P02209",
-      "P01059"
+      "P01059",
+      "D419483"
     ]
   },
   {
@@ -817,7 +827,8 @@
       "P01062",
       "P02216",
       "P01065",
-      "P01064"
+      "P01064",
+      "P03089"
     ]
   },
   {
@@ -984,7 +995,9 @@
       "AAA017003",
       "AAA017004",
       "AAA017005",
-      "AAA017006"
+      "AAA017006",
+      "AAA017002",
+      "D418441"
     ]
   },
   {
@@ -1009,7 +1022,9 @@
     ],
     "url": "https://www.ls-electric.com/ko/product/category/AAA017002",
     "parentCode": "AAA017",
-    "productIds": []
+    "productIds": [
+      "AAA017002"
+    ]
   },
   {
     "code": "AAA017003",
@@ -1060,7 +1075,8 @@
     "url": "https://www.ls-electric.com/ko/product/category/AAA017006",
     "parentCode": "AAA017",
     "productIds": [
-      "AAA017006"
+      "AAA017006",
+      "P01228"
     ]
   },
   {
@@ -1075,7 +1091,9 @@
       "AAA018002",
       "AAA018003",
       "AAA018005",
-      "AAA018007"
+      "AAA018007",
+      "AAA018004",
+      "AAA018006"
     ]
   },
   {
@@ -1126,7 +1144,9 @@
     ],
     "url": "https://www.ls-electric.com/ko/product/category/AAA018004",
     "parentCode": "AAA018",
-    "productIds": []
+    "productIds": [
+      "AAA018004"
+    ]
   },
   {
     "code": "AAA018005",
@@ -1150,7 +1170,9 @@
     ],
     "url": "https://www.ls-electric.com/ko/product/category/AAA018006",
     "parentCode": "AAA018",
-    "productIds": []
+    "productIds": [
+      "AAA018006"
+    ]
   },
   {
     "code": "AAA018007",

@@ -32,25 +32,6 @@ function hasGapCandidate(): boolean {
   return getData().equipmentTypes.some((eq) => gapConfidence(eq) === 'candidate');
 }
 
-/** 계통 연결 정정 후 설계팀 검수 전까지 표시. 툴팁·스크린리더에 review.note */
-function ReviewBadge({ review }: { review?: Diagram['review'] }) {
-  if (!review || review.status === 'approved') return null;
-  const detail = [review.note, review.changedAt ? t('변경일 {date}', { date: review.changedAt }) : ''].filter(Boolean).join(' · ');
-  return (
-    <span
-      className="dtool__review"
-      data-testid="diagram-review-badge"
-      title={detail || undefined}
-      tabIndex={0}
-      role="note"
-      aria-label={`${t('계통 초안 — 설계 검토 전')}${detail ? ` · ${detail}` : ''}`}
-    >
-      {/* '검수 대기'는 고객에게 미완성처럼 읽혀 '초안'으로 (2026-11-23 UX 토론) — 자세한 사정은 title 툴팁 */}
-      <span aria-hidden="true">✎</span> {t('초안')}
-    </span>
-  );
-}
-
 function ZoomControls({ total }: { total: number }) {
   const scale = useView((s) => s.scale);
   const pct = Math.round(scale * 100);
@@ -171,7 +152,7 @@ function PrintButton() {
 }
 
 /** 계통도 위 툴바 — 보기 세그먼트 + 줌 컨트롤 + Gap 모드 배너 (도구줄 44px 한 줄, 디자이너 토론 P0-5·6) */
-export default function DiagramToolbar({ mode, total, review }: Props) {
+export default function DiagramToolbar({ mode, total }: Props) {
   // 휴대폰(≤900px): 확대·축소·인쇄·흐름·보기 옵션 줄을 '도구'로 접어 계통도 높이 확보 (2026-11-23 UX 토론). 손가락으로 확대·이동은 그대로
   const [toolsOpen, setToolsOpen] = useState(false);
   return (
@@ -202,7 +183,7 @@ export default function DiagramToolbar({ mode, total, review }: Props) {
         </button>
         <ZoomControls total={total} />
         <PrintButton />
-        <ReviewBadge review={review} />
+        {/* 계통 검수 상태 "초안" 배지는 두지 않음 (2026-12-04 사용자) — 검수 상태는 관리자 화면에서 */}
         <CurrentHint />
         {/* 오른쪽 끝 슬롯 — 리더 통합 시 <FlowToggle />(D 담당, ⚡ 흐름)·<SupplyPill />(E 담당, 수급 알약)을 이 안에 넣는다 */}
         <div className="dtool__end" data-testid="dtool-end">

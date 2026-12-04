@@ -59,7 +59,7 @@ export const COVERAGE_SHORT_LABELS: Record<Coverage, string> = tTable({
   affiliate: '계열사@@short',
   sourced: '패널 구성품@@short',
   developing: '개발 중',
-  missing: '미보유',
+  missing: '해당 없음/미보유',
   na: '해당 없음',
 });
 
