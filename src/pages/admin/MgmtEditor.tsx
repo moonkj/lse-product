@@ -7,6 +7,7 @@
  * 관리자 화면은 운영 담당 전용 — 한국어만.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getSourceData } from '../../data/load';
 import { COVERAGE_LABELS } from '../../lib/schema';
 import { MIN_PASSWORD_LEN, type AnyEncFile } from '../../lib/mgmt/crypto';
@@ -14,6 +15,7 @@ import { encryptFull, encryptPatch, keysFor, partKey, type MgmtPatch } from '../
 import { editorIdOf, fetchLatest, makeCode, publishMgmt } from '../../lib/mgmt/remote';
 import type { PublishResult } from '../../lib/admin/publish';
 import PublishDialog from './PublishDialog';
+import { adminCodes, adminSession, ownerSession } from '../../lib/admin/session';
 import {
   CUSTOM_KIND,
   CUSTOM_KIND_LABEL,
@@ -27,6 +29,7 @@ import {
   emptyMgmt,
   loadEncFile,
   nextMilestone,
+  liveMilestones,
   shownStatus,
   progressOf,
   weightedProgress,
@@ -127,6 +130,8 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
   const [codePw, setCodePw] = useState('');
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [codeMsg, setCodeMsg] = useState('');
+  // 제품 담당자: 서버가 열람 비밀번호를 주지 않을 때만 직접 묻기
+  const [needPw, setNeedPw] = useState(false);
   useEffect(() => {
     setImportOpen(false);
     setImportMsg('');
@@ -139,7 +144,28 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
     void (async () => {
       const pub = await loadPublished();
       setPub(pub);
-      const pw = rememberedPassword();
+      // 2026-12-04: 관리자는 입장 때, 담당자는 수정 코드로 서버에서 열람 비밀번호를 받아 묻지 않고 열기
+      let pw = rememberedPassword();
+      let fromServer = false;
+      if (!owner) {
+        const s = adminSession();
+        if (s?.view) [pw, fromServer] = [s.view, true];
+        if (s?.view && !pub && !hasDraft(slot)) {
+          setPassword(s.view);
+          setFile(emptyMgmt());
+          setPhase('open');
+          setExists(false);
+          return;
+        }
+      } else if (editorIdOf(code)) {
+        const r = await ownerSession(code);
+        if (r.ok && r.view) [pw, fromServer] = [r.view, true];
+        else if (r.ok) setNeedPw(true);
+        else {
+          pw = null;
+          setError(r.error);
+        }
+      }
       if (pw && (!owner || editorIdOf(code))) {
         try {
           const r = await openWith(pw, pub, slot);
@@ -152,7 +178,12 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
             setNotice('다른 곳에서 더 최근에 사이트에 반영한 내용이 있습니다. 지금 보이는 것은 이 PC에서 작성 중인 내용입니다 — 반영하면 그 내용을 덮어씁니다.');
           setPhase('open');
         } catch (err) {
-          if (!(err instanceof Error && err.message === 'owner')) {
+          if (fromServer && !(err instanceof Error && err.message === 'owner')) {
+            setNeedPw(true);
+            setError(
+              '서버에 등록한 사내 열람 비밀번호로 열리지 않습니다(관리자 화면에서 바꿨다면 Cloudflare의 MGMT_VIEW_PASSWORD도 같이 바꿔야 함). 지금 열람 비밀번호를 직접 넣어 주세요.',
+            );
+          } else if (!(err instanceof Error && err.message === 'owner')) {
             forgetPassword();
             setRemembered(false);
             setError('이 PC에 기억한 비밀번호로 열리지 않습니다(다른 곳에서 바꿨을 수 있음). 지금 열람 비밀번호를 넣어 주세요.');
@@ -169,6 +200,36 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
     const h = setTimeout(() => void saveDraft(file, password, dirty, base, slot).catch(() => undefined), 600);
     return () => clearTimeout(h);
   }, [phase, file, password, dirty, base, slot]);
+
+  // 담당자별 보기의 '완료 누르러 가기' → 그 항목을 골라 일정 화면으로 (2026-12-04)
+  const loc = useLocation();
+  const nav = useNavigate();
+  const want = (loc.state as { select?: string } | null)?.select;
+  useEffect(() => {
+    if (phase !== 'open' || !want || !file) return;
+    const i = want.indexOf(':');
+    const k = want.slice(0, i) as 'equipment' | 'products' | 'custom';
+    const id = want.slice(i + 1);
+    nav('.', { replace: true, state: null }); // 새로 고침·뒤로 가기 때 또 고르지 않게
+    if (!can(k, id)) {
+      setNotice('그 항목은 이 수정 코드로 맡은 항목이 아닙니다 — 관리자에게 담당 지정을 요청하세요.');
+      return;
+    }
+    setKind(k === 'custom' ? 'equipment' : k);
+    setSel({ kind: k, id });
+    setSection('schedule');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, want]);
+
+  // 관리자: 담당자별 수정 코드를 늘 보여 줌 (2026-12-04 사용자: 한 번 받으면 사라져 안 보임) — 코드는 서명이라 언제 받아도 같음
+  const edKey = owner ? '' : (file?.editors.map((x) => x.id).join(',') ?? '');
+  useEffect(() => {
+    if (phase !== 'open' || !edKey || !adminSession()) return;
+    const missing = edKey.split(',').filter((id) => !codes[id]);
+    if (!missing.length) return;
+    void adminCodes(missing).then((r) => (r.ok ? setCodes((c) => ({ ...c, ...r.codes })) : setCodeMsg(r.error)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edKey, phase]);
 
   /** 저장소 최신본 (배포 전이라도) — 서버에 못 닿으면 사이트에 들어 있는 것 */
   async function loadPublished(): Promise<AnyEncFile | null> {
@@ -190,6 +251,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
 
   /** 사이트에 반영 — 처음·v1·열람 비밀번호를 바꿨으면 통째로, 아니면 바뀐 항목만 (다른 사람이 고친 항목을 덮어쓰지 않음) */
   async function send(secret: string, message: string): Promise<PublishResult> {
+    const session = adminSession();
     if (!file) return { ok: false, error: '열린 내용이 없습니다' };
     try {
       let payload: { full: Awaited<ReturnType<typeof encryptFull>> } | { patch: MgmtPatch };
@@ -204,7 +266,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
         }
         payload = { patch };
       }
-      const r = await publishMgmt(owner ? { code: secret } : { password: secret }, payload, message);
+      const r = await publishMgmt(owner ? { code: secret || code } : session ? { token: session.token } : { password: secret }, payload, message);
       if (r.ok) {
         const now = new Date().toISOString();
         setPub('full' in payload ? payload.full : ({ ...(pub as AnyEncFile), updatedAt: now } as AnyEncFile));
@@ -309,8 +371,8 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
         <h2>{owner ? '담당·일정 — 제품 담당자 수정' : '담당·일정'}</h2>
         {owner && (
           <p className="admin-feat__desc">
-            관리자가 맡긴 기기·제품의 담당·일정을 직접 고칩니다. <b>사내 열람 비밀번호</b>와 관리자에게 받은 <b>수정 코드</b>를 넣으세요. 맡은 항목만 보이고 고칠 수 있으며,
-            '사이트에 반영'을 누르면 약 4분 뒤 모두에게 보입니다.
+            관리자가 맡긴 기기·제품의 담당·일정을 직접 고칩니다. 관리자에게 받은 <b>수정 코드</b>를 넣으세요. 맡은 항목만 보이고 고칠 수 있으며, '사이트에 반영'을 누르면 약 4분 뒤
+            모두에게 보입니다.
           </p>
         )}
         {!owner && (
@@ -330,15 +392,26 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
               setError('');
               setBusy(true);
               try {
+                let pw = password;
+                if (owner) {
+                  const sr = await ownerSession(code);
+                  if (!sr.ok) throw new Error(sr.error);
+                  if (!pw && sr.view) pw = sr.view;
+                  if (!pw) {
+                    setNeedPw(true);
+                    throw new Error('사내 열람 비밀번호도 넣어 주세요 (서버에 아직 등록되지 않음)');
+                  }
+                }
                 if (exists) {
                   const p = await loadPublished();
                   setPub(p);
-                  const r = await openWith(password, p, slot);
+                  const r = await openWith(pw, p, slot);
                   if (owner && !ownerReady(p, r.file)) {
                     setBusy(false);
                     return;
                   }
                   if (owner && remember) rememberCode(code.trim());
+                  setPassword(pw);
                   setFile(r.file);
                   setBase(r.base);
                   setDirty(r.dirty);
@@ -350,7 +423,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
                   setFile(emptyMgmt());
                 }
                 setPassword2('');
-                if (remember) {
+                if (remember && password) {
                   rememberPassword(password);
                   setRemembered(true);
                 }
@@ -362,14 +435,18 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
             }}
           >
             <p>
-              {exists
-                ? '등록된 정보가 있습니다. 사내 열람 비밀번호로 열어 편집합니다 — 한 번 넣고 이 PC에서 기억하면 다음부터는 바로 열립니다.'
-                : `아직 등록된 정보가 없습니다. 사내 열람 비밀번호(${MIN_PASSWORD_LEN}자 이상)를 정해 새로 만듭니다 — 이 비밀번호를 담당자들에게 따로 알려 주세요.`}
+              {owner
+                ? '수정 코드를 넣고 열기를 누르세요. 이 PC에서 기억하면 다음부터는 바로 열립니다.'
+                : exists
+                  ? '등록된 정보가 있습니다. 사내 열람 비밀번호로 열어 편집합니다 — 한 번 넣고 이 PC에서 기억하면 다음부터는 바로 열립니다.'
+                  : `아직 등록된 정보가 없습니다. 사내 열람 비밀번호(${MIN_PASSWORD_LEN}자 이상)를 정해 새로 만듭니다 — 이 비밀번호를 담당자들에게 따로 알려 주세요.`}
             </p>
-            <label>
-              사내 열람 비밀번호{' '}
-              <input type="password" autoComplete="new-password" value={password} onChange={(ev) => setPassword(ev.target.value)} data-testid="admin-mgmt-password" />
-            </label>
+            {(!owner || needPw) && (
+              <label>
+                사내 열람 비밀번호{' '}
+                <input type="password" autoComplete="new-password" value={password} onChange={(ev) => setPassword(ev.target.value)} data-testid="admin-mgmt-password" />
+              </label>
+            )}
             {owner && (
               <label>
                 수정 코드{' '}
@@ -383,9 +460,9 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
             )}
             <label className="admin-mgmt__remember">
               <input type="checkbox" checked={remember} onChange={(ev) => setRemember(ev.target.checked)} data-testid="admin-mgmt-remember" /> 이 PC에서 기억
-              {owner ? '(비밀번호·수정 코드)' : ''} — 다음부터 묻지 않음 (여럿이 쓰는 PC에서는 끄세요)
+              {owner ? '(수정 코드)' : ''} — 다음부터 묻지 않음 (여럿이 쓰는 PC에서는 끄세요)
             </label>
-            <button type="submit" className="btn btn--primary" disabled={!password || busy || (owner && !code.trim())} data-testid="admin-mgmt-open">
+            <button type="submit" className="btn btn--primary" disabled={busy || (owner ? !code.trim() || (needPw && !password) : !password)} data-testid="admin-mgmt-open">
               {exists ? '열기' : '새로 만들기'}
             </button>
             {error && (
@@ -409,8 +486,8 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
         <div className="admin-mgmt__pwbox">
           <p className="admin-feat__desc">
             담당자를 추가하고 각 항목의 '2. 담당·참여자'에서 고칠 수 있는 담당자를 고른 뒤 사이트에 반영하세요. 담당자에게는 <b>수정 코드</b>와 열람 비밀번호를 사내 메신저로 따로
-            전합니다. 담당자는 사이트의 담당·일정 영역에서 '✏️ 담당자 수정'으로 맡은 항목만 고칩니다. 막으려면 담당자를 지우고 반영하세요. 관리자 비밀번호를 바꾸면 모든 수정 코드가
-            바뀝니다.
+            전합니다(수정 코드만 있으면 됨 — 열람 비밀번호는 서버가 알아서 넣음). 담당자는 사이트의 담당·일정 영역에서 '✏️ 담당자 수정'으로 맡은 항목만 고칩니다. 코드는 늘 여기
+            보입니다. 막으려면 담당자를 지우고 반영하세요. 관리자 비밀번호를 바꾸면 모든 수정 코드가 바뀝니다.
           </p>
           <ul className="admin-mgmt__editors">
             {eds.map((ed) => (
@@ -423,6 +500,8 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
                       복사
                     </button>
                   </>
+                ) : adminSession() ? (
+                  <small>수정 코드 불러오는 중…</small>
                 ) : (
                   <button
                     type="button"
@@ -471,7 +550,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
               담당자 추가
             </button>
           </form>
-          {eds.length > 0 && (
+          {eds.length > 0 && !adminSession() && (
             <label>
               관리자 비밀번호 (수정 코드 받기용){' '}
               <input type="password" autoComplete="off" value={codePw} onChange={(ev) => setCodePw(ev.target.value)} data-testid="admin-mgmt-codepw" />
@@ -540,6 +619,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
               defaultMessage={owner ? '담당·일정 갱신 (제품 담당자)' : '담당·일정 갱신 (암호화)'}
               passwordLabel={owner ? '수정 코드' : '관리자 비밀번호'}
               initialPassword={owner ? code : ''}
+              askSecret={owner ? !code.trim() : !adminSession()}
               hideMessage={owner}
               send={send}
               onClose={() => setPublishing(false)}
@@ -1281,6 +1361,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
                           {e.milestones.map((m, i, arr) => {
                             const set = (p: Partial<Milestone>) => setMs(arr.map((x, j) => (j === i ? { ...x, ...p } : x)));
                             const s = shownStatus(m);
+                            const live = liveMilestones(arr)[i];
                             return (
                               <div key={m.id} className={`admin-mgmt__msrow is-${s}`} data-testid="admin-mgmt-ms-row">
                                 <span className="admin-mgmt__msno">{i + 1}</span>
@@ -1312,17 +1393,49 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
                                   </select>
                                 </label>
                                 <label>
-                                  진행률 {m.status === 'done' ? 100 : (m.progress ?? 0)}%
+                                  진행률 {live.progress ?? 0}%{m.status !== 'done' && !m.progressManual && live.progress !== undefined ? ' (날짜 기준 자동)' : ''}
                                   <input
                                     type="range"
                                     min={0}
                                     max={100}
-                                    step={10}
-                                    value={m.status === 'done' ? 100 : (m.progress ?? 0)}
-                                    disabled={m.status === 'done'}
+                                    step={5}
+                                    value={live.progress ?? 0}
+                                    disabled={m.status === 'done' || !m.progressManual}
                                     onChange={(ev) => set({ progress: Number(ev.target.value) })}
+                                    data-testid="admin-mgmt-ms-progress"
                                   />
                                 </label>
+                                {m.status !== 'done' && (
+                                  <label className="admin-mgmt__check">
+                                    <input
+                                      type="checkbox"
+                                      checked={!!m.progressManual}
+                                      onChange={(ev) =>
+                                        set(ev.target.checked ? { progressManual: true, progress: live.progress ?? 0 } : { progressManual: undefined, progress: undefined })
+                                      }
+                                    />{' '}
+                                    직접 입력
+                                  </label>
+                                )}
+                                {m.status === 'done' ? (
+                                  <button
+                                    type="button"
+                                    className="btn btn--secondary btn--sm"
+                                    onClick={() => set({ status: 'doing', doneAt: undefined })}
+                                    data-testid="admin-mgmt-ms-undone"
+                                  >
+                                    완료 취소
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="btn btn--sm btn--primary"
+                                    onClick={() => set({ status: 'done', doneAt: m.doneAt ?? todayIso().slice(0, 7) })}
+                                    data-testid="admin-mgmt-ms-done"
+                                  >
+                                    ✓ 완료
+                                  </button>
+                                )}
                                 {m.status === 'done' && (
                                   <label>
                                     완료 <input type="month" value={(m.doneAt ?? '').slice(0, 7)} onChange={(ev) => set({ doneAt: ymOrUndef(ev.target.value) })} />
@@ -1346,7 +1459,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
                                 <label className="admin-mgmt__wide2">
                                   메모 <input value={m.note ?? ''} onChange={(ev) => set({ note: ev.target.value || undefined })} />
                                 </label>
-                                {s === 'delayed' && <span className="admin-mgmt__stat is-bad">목표 시기 지남</span>}
+                                {s === 'delayed' && <span className="admin-mgmt__stat is-bad">목표 시기 지남 — 끝났으면 '완료'를 누르세요 (안 누르면 지연으로 보임)</span>}
                                 <span className="admin-mgmt__msbtns">
                                   <button
                                     type="button"

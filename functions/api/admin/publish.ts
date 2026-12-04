@@ -2,7 +2,8 @@
  * Cloudflare Pages Function — POST /api/admin/publish (https://lse-grid-map.pages.dev/api/admin/publish)
  *
  * 관리자 화면의 "사이트에 반영": 고친 데이터 파일을 GitHub 저장소 main 에 한 커밋으로 올린다 → deploy.yml 이 자동 배포(약 3~4분).
- * - 비밀번호: Pages Secret ADMIN_PASSWORD 와 같아야 한다 (틀리면 1초 늦게 401 — 무작정 대입 늦추기).
+ * - 인증: { password } = Pages Secret ADMIN_PASSWORD, 또는 { token } = 관리자 입장 때 /api/mgmt/session 이 준 12시간짜리 표
+ *   (2026-12-04 사용자: 입장 비밀번호 하나로 반영까지). 틀리면 1초 늦게 401, 같은 IP 가 10분에 10번 틀리면 잠시 막음.
  * - GitHub 토큰: Pages Secret ADMIN_GH_TOKEN (fine-grained, 이 저장소 Contents 읽기·쓰기만). 브라우저에는 절대 보내지 않는다.
  * - 올릴 수 있는 파일은 src/data 의 정해진 5개뿐(ALLOWED, 데이터센터 계통도 포함). 각 파일은 JSON 으로 읽혀야 하고 2MB 이하.
  * - 두 Secret 은 deploy.yml 이 GitHub Secret 에서 `wrangler pages secret put` 으로 등록.
@@ -49,8 +50,72 @@ export function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+// ── 관리자 인증 (2026-12-04) ──
+// 입장 비밀번호(ADMIN_PASSWORD)가 짧아도 표·수정 코드는 GitHub 토큰까지 섞은 키로 서명 → 공개된 표·코드로 비밀번호를 거꾸로 알아낼 수 없음
+
+export const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const FAIL_LIMIT = 10;
+const FAIL_WINDOW_S = 600;
+
+export const b64url = (u: Uint8Array) =>
+  btoa(String.fromCharCode(...u))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+export async function hmac(secret: string, msg: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg))));
+}
+
+interface AuthEnv {
+  ADMIN_PASSWORD?: string;
+  ADMIN_GH_TOKEN?: string;
+}
+const signKey = (env: AuthEnv, use: string) => `${use}\u0000${env.ADMIN_GH_TOKEN ?? ''}\u0000${env.ADMIN_PASSWORD ?? ''}`;
+/** 수정 코드 서명 키 — 관리자 비밀번호나 토큰을 바꾸면 모든 코드가 바뀜 */
+export const codeKey = (env: AuthEnv) => signKey(env, 'code');
+
+export async function makeToken(env: AuthEnv, now = Date.now()): Promise<{ token: string; exp: number }> {
+  const exp = now + TOKEN_TTL_MS;
+  return { token: `${exp}.${await hmac(signKey(env, 'session'), `lse-admin:${exp}`)}`, exp };
+}
+export async function checkToken(env: AuthEnv, token: unknown, now = Date.now()): Promise<boolean> {
+  if (typeof token !== 'string' || !env.ADMIN_PASSWORD || !env.ADMIN_GH_TOKEN) return false;
+  const i = token.indexOf('.');
+  const exp = Number(token.slice(0, i));
+  if (i < 1 || !Number.isFinite(exp) || exp < now) return false;
+  return safeEqual(token, `${exp}.${await hmac(signKey(env, 'session'), `lse-admin:${exp}`)}`);
+}
+/** { password } 또는 { token } 이 맞으면 관리자 */
+export async function isAdmin(env: AuthEnv, body: { password?: unknown; token?: unknown }): Promise<boolean> {
+  if (!env.ADMIN_PASSWORD) return false;
+  if (typeof body.password === 'string' && safeEqual(body.password, env.ADMIN_PASSWORD)) return true;
+  return checkToken(env, body.token);
+}
+
+// 같은 IP 가 계속 틀리면 잠시 막기 (Cloudflare 캐시를 메모로 — 지역별·대략적, 없으면 건너뜀)
+const failKey = (request: Request) => `https://lse-ratelimit.invalid/fail/${encodeURIComponent(request.headers.get('CF-Connecting-IP') ?? 'unknown')}`;
+const cacheStore = (): Cache | undefined => (typeof caches !== 'undefined' ? (caches as unknown as { default?: Cache }).default : undefined);
+export async function blocked(request: Request): Promise<boolean> {
+  const c = cacheStore();
+  if (!c) return false;
+  const r = await c.match(failKey(request)).catch(() => undefined);
+  return !!r && Number(await r.text()) >= FAIL_LIMIT;
+}
+export async function noteFail(request: Request): Promise<void> {
+  await new Promise((r) => setTimeout(r, WRONG_PASSWORD_DELAY_MS));
+  const c = cacheStore();
+  if (!c) return;
+  const r = await c.match(failKey(request)).catch(() => undefined);
+  const n = (r ? Number(await r.text()) : 0) + 1;
+  await c.put(failKey(request), new Response(String(n), { headers: { 'Cache-Control': `max-age=${FAIL_WINDOW_S}` } })).catch(() => undefined);
+}
+export const BLOCKED_MSG = '여러 번 틀려 잠시 막았습니다 — 10분 뒤 다시 해 주세요';
+
 interface Body {
   password?: unknown;
+  token?: unknown;
   message?: unknown;
   files?: unknown;
 }
@@ -131,9 +196,13 @@ export async function onRequest(ctx: PublishContext): Promise<Response> {
   } catch {
     return json({ error: '요청 형식이 잘못됐습니다' }, 400);
   }
-  if (typeof body.password !== 'string' || !safeEqual(body.password, env.ADMIN_PASSWORD)) {
-    await new Promise((r) => setTimeout(r, WRONG_PASSWORD_DELAY_MS));
-    return json({ error: '관리자 비밀번호가 맞지 않습니다' }, 401);
+  if (await blocked(request)) return json({ error: BLOCKED_MSG }, 429);
+  if (!(await isAdmin(env, body))) {
+    await noteFail(request);
+    return json(
+      { error: body.token !== undefined && body.password === undefined ? '관리자 입장이 만료됐습니다 — 관리자 화면에 다시 들어와 주세요' : '관리자 비밀번호가 맞지 않습니다' },
+      401,
+    );
   }
   const files = checkFiles(body.files);
   if (typeof files === 'string') return json({ error: files }, 400);

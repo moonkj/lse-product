@@ -2,8 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyPatch, checkCode, codeFor, onRequest, type FileV2 } from '../../../functions/api/mgmt/publish';
 import { onRequest as codeRequest } from '../../../functions/api/mgmt/code';
+import { onRequest as sessionRequest } from '../../../functions/api/mgmt/session';
+import { checkToken, codeKey, makeToken } from '../../../functions/api/admin/publish';
+import { editorIdOf } from '../../../src/lib/mgmt/remote';
 
-const env = { ADMIN_PASSWORD: 'admin-pw-123', ADMIN_GH_TOKEN: 'ghp_secret' };
+const env = { ADMIN_PASSWORD: '482913', ADMIN_GH_TOKEN: 'ghp_secret', MGMT_VIEW_PASSWORD: 'viewing-pass-2026!' };
 const blob = (s: string) => ({ iv: 'AAAAAAAAAAAAAAAA', ct: btoa(s) });
 const cur = (): FileV2 => ({
   v: 2,
@@ -42,12 +45,31 @@ describe('수정 코드', () => {
     expect(await checkCode('admin-pw-123', 'garbage')).toBeNull();
   });
 
+  it('서명에 - 가 들어간 코드도 맞게 읽음 (2026-12-04 실제 오류)', async () => {
+    // 서명에 '-' 가 나오는 담당자 id 를 찾아 확인
+    let id = '';
+    let code = '';
+    for (let n = 0; n < 500 && !code; n++) {
+      id = `ed${String(n).padStart(10, '0')}`;
+      const c = await codeFor('admin-pw-123', id);
+      if (c.slice(id.length + 1).includes('-')) code = c;
+    }
+    expect(code).not.toBe('');
+    expect(await checkCode('admin-pw-123', code)).toBe(id);
+    expect(await checkCode('admin-pw-123', ` ${code} `)).toBe(id);
+    expect(editorIdOf(code)).toBe(id);
+  });
+
   it('/api/mgmt/code: 관리자 비밀번호가 맞아야', async () => {
     const p = codeRequest({ request: req({ password: 'nope', editorId: 'kim000000001' }, 'POST', 'code'), env });
     await vi.runAllTimersAsync();
     expect((await p).status).toBe(401);
-    const ok = await codeRequest({ request: req({ password: 'admin-pw-123', editorId: 'kim000000001' }, 'POST', 'code'), env });
-    expect((await ok.json()).code).toBe(await codeFor('admin-pw-123', 'kim000000001'));
+    const ok = await codeRequest({ request: req({ password: env.ADMIN_PASSWORD, editorId: 'kim000000001' }, 'POST', 'code'), env });
+    expect((await ok.json()).code).toBe(await codeFor(codeKey(env), 'kim000000001'));
+    // 입장 표로 여러 담당자 코드를 한꺼번에 (화면에 늘 보여 줌)
+    const { token } = await makeToken(env);
+    const many = await codeRequest({ request: req({ token, editorIds: ['kim000000001', 'lee000000001', '../x'] }, 'POST', 'code'), env });
+    expect(Object.keys((await many.json()).codes)).toEqual(['kim000000001', 'lee000000001']);
   });
 });
 
@@ -96,7 +118,7 @@ describe('/api/mgmt/publish', () => {
 
   it('담당자 정상: 최신본을 읽어 합치고 sha 로 올림, 커밋에 이름 없음', async () => {
     fetchMock.mockResolvedValueOnce(ghFile(cur())).mockResolvedValueOnce(res({ commit: { sha: 'c9' } }));
-    const code = await codeFor(env.ADMIN_PASSWORD, 'kim000000001');
+    const code = await codeFor(codeKey(env), 'kim000000001');
     const r = await onRequest({ request: req({ code, patch: { salt: 'c2FsdHNhbHQ=', parts: { 'equipment:sst': blob('new') } } }), env });
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ ok: true, sha: 'c9', url: 'https://github.com/moonkj/lse-product/commit/c9' });
@@ -125,10 +147,50 @@ describe('/api/mgmt/publish', () => {
   });
 
   it('통째로 바꾸기는 관리자만 · GET 은 최신 파일', async () => {
-    const code = await codeFor(env.ADMIN_PASSWORD, 'kim000000001');
+    const code = await codeFor(codeKey(env), 'kim000000001');
     expect((await onRequest({ request: req({ code, full: cur() }), env })).status).toBe(403);
     fetchMock.mockResolvedValueOnce(ghFile(cur()));
     const g = await onRequest({ request: req(null, 'GET'), env });
     expect((await g.json()).file).toEqual(cur());
   });
+});
+
+describe('관리자 입장 표 · /api/mgmt/session (2026-12-04 입장 비밀번호 하나로)', () => {
+  it('표: 서명 맞고 기한 안이면 통과, 조작·만료·비밀번호 변경이면 무효', async () => {
+    const now = 1_800_000_000_000;
+    const { token, exp } = await makeToken(env, now);
+    expect(exp).toBe(now + 12 * 3600_000);
+    expect(await checkToken(env, token, now + 1000)).toBe(true);
+    expect(await checkToken(env, token, exp + 1)).toBe(false);
+    expect(await checkToken(env, token.replace(/^\d+/, String(exp + 999_999)), now)).toBe(false);
+    expect(await checkToken({ ...env, ADMIN_PASSWORD: '000000' }, token, now)).toBe(false);
+  });
+
+  it('짧은 입장 비밀번호로는 수정 코드를 거꾸로 맞출 수 없음 (GitHub 토큰까지 섞은 키)', async () => {
+    const code = await codeFor(codeKey(env), 'kim000000001');
+    expect(code).not.toBe(await codeFor(env.ADMIN_PASSWORD, 'kim000000001'));
+    expect(await checkCode(codeKey({ ...env, ADMIN_GH_TOKEN: 'other' }), code)).toBeNull();
+  });
+
+  it('입장 → 표 + 열람 비밀번호, 수정 코드 → 열람 비밀번호, 틀리면 401', async () => {
+    vi.useRealTimers();
+    const a = await sessionRequest({ request: req({ password: env.ADMIN_PASSWORD }, 'POST', 'session'), env });
+    const ab = await a.json();
+    expect(ab.role).toBe('admin');
+    expect(ab.view).toBe('viewing-pass-2026!');
+    expect(await checkToken(env, ab.token)).toBe(true);
+    // 표로 반영 (비밀번호 대신)
+    fetchMock.mockResolvedValueOnce(ghFile(cur())).mockResolvedValueOnce(res({ commit: { sha: 'c11' } }));
+    const pub = await onRequest({ request: req({ token: ab.token, patch: { salt: 'c2FsdHNhbHQ=', parts: { 'equipment:vcb': blob('v') } } }), env });
+    expect(pub.status).toBe(200);
+    const o = await sessionRequest({ request: req({ code: ` ${await codeFor(codeKey(env), 'kim000000001')} ` }, 'POST', 'session'), env });
+    expect(await o.json()).toEqual({ role: 'owner', editorId: 'kim000000001', view: 'viewing-pass-2026!' });
+    expect((await sessionRequest({ request: req({ password: '111111' }, 'POST', 'session'), env })).status).toBe(401);
+    expect((await sessionRequest({ request: req({ code: 'kim000000001-xxxxxxxxxxxxxxxxxxxxxx' }, 'POST', 'session'), env })).status).toBe(401);
+    // 열람 비밀번호 미등록이면 view null (화면이 직접 물음), 설정 안 됐으면 503
+    expect(
+      (await (await sessionRequest({ request: req({ password: env.ADMIN_PASSWORD }, 'POST', 'session'), env: { ...env, MGMT_VIEW_PASSWORD: undefined } })).json()).view,
+    ).toBeNull();
+    expect((await sessionRequest({ request: req({ password: 'x' }, 'POST', 'session'), env: {} })).status).toBe(503);
+  }, 15000);
 });

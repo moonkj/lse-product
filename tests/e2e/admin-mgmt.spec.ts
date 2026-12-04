@@ -8,10 +8,13 @@ import { applyPatch, checkCode, codeFor } from '../../functions/api/mgmt/publish
 /**
  * 담당·일정 서버(/api/mgmt/*)를 흉내 — 실제 사이트·저장소를 건드리지 않음. 합치기 규칙은 실제 서버 코드(applyPatch) 그대로.
  * 처음엔 파일 없음(서버가 원본 — 사이트에 들어 있는 암호 파일보다 우선).
+ * 2026-12-04: 관리자 입장 표(token) · 수정 코드만으로 열람 비밀번호를 주는 /session 도 흉내 (view 가 null 이면 서버에 열람 비밀번호 미등록)
  */
 const ADMIN_PW = 'admin-pass-e2e';
-function fakeServer(context: BrowserContext) {
-  const st: { file: unknown; posts: Record<string, unknown>[] } = { file: null, posts: [] };
+const TOKEN = 'e2e-token';
+const CODE_KEY = 'e2e-code-key';
+type Server = { file: unknown; posts: Record<string, unknown>[]; view: string | null };
+function fakeServer(context: BrowserContext, st: Server = { file: null, posts: [], view: null }) {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
   const reply = (status: number, body: unknown) => ({ status, headers: { ...cors, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   void context.route('https://lse-grid-map.pages.dev/api/mgmt/**', async (route) => {
@@ -19,13 +22,21 @@ function fakeServer(context: BrowserContext) {
     if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     if (r.method() === 'GET') return route.fulfill(reply(200, { file: st.file }));
     const body = r.postDataJSON() as Record<string, unknown>;
+    const admin = body.password === ADMIN_PW || body.token === TOKEN;
+    const id = typeof body.code === 'string' ? await checkCode(CODE_KEY, body.code) : null;
+    if (r.url().endsWith('/session')) {
+      if (body.password !== undefined)
+        return route.fulfill(admin ? reply(200, { role: 'admin', token: TOKEN, exp: Date.now() + 3600_000, view: st.view }) : reply(401, { error: '비밀번호가 맞지 않습니다' }));
+      return route.fulfill(id ? reply(200, { role: 'owner', editorId: id, view: st.view }) : reply(401, { error: '수정 코드가 맞지 않습니다' }));
+    }
     if (r.url().endsWith('/code')) {
-      if (body.password !== ADMIN_PW) return route.fulfill(reply(401, { error: '관리자 비밀번호가 맞지 않습니다' }));
-      return route.fulfill(reply(200, { code: await codeFor(ADMIN_PW, String(body.editorId)) }));
+      if (!admin) return route.fulfill(reply(401, { error: '관리자 비밀번호가 맞지 않습니다' }));
+      const ids = (body.editorIds as string[] | undefined) ?? [String(body.editorId)];
+      const codes = Object.fromEntries(await Promise.all(ids.map(async (x) => [x, await codeFor(CODE_KEY, x)])));
+      return route.fulfill(reply(200, body.editorIds ? { codes } : { code: codes[String(body.editorId)] }));
     }
     st.posts.push(body);
-    const id = typeof body.code === 'string' ? await checkCode(ADMIN_PW, body.code) : null;
-    const who = body.password === ADMIN_PW ? ({ admin: true } as const) : id ? { editorId: id } : null;
+    const who = admin ? ({ admin: true } as const) : id ? { editorId: id } : null;
     if (!who) return route.fulfill(reply(401, { error: '비밀번호·코드가 맞지 않습니다' }));
     const now = new Date().toISOString();
     if (body.full) st.file = { ...(body.full as object), updatedAt: now };
@@ -38,6 +49,9 @@ function fakeServer(context: BrowserContext) {
   });
   return st;
 }
+/** 관리자 입장한 탭 (서버가 준 표 — view 는 서버에 등록된 열람 비밀번호) */
+const adminIn = (page: import('@playwright/test').Page, view: string | null = null) =>
+  page.addInitScript((v) => sessionStorage.setItem('lse-admin-session', JSON.stringify({ token: 'e2e-token', exp: Date.now() + 3600_000, view: v })), view);
 test.beforeEach(({ context }) => {
   fakeServer(context);
 });
@@ -47,7 +61,7 @@ const tid = (page: import('@playwright/test').Page, id: string) => page.getByTes
 
 test('담당·일정: 상세 입력·신규 기기 추가·미리 보기', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await adminIn(page);
   await page.goto('./#/admin');
   await tid(page, 'admin-tab-mgmt').click();
   // 처음: 열람 비밀번호 정해 새로 만들기 (12자 미만은 거부)
@@ -107,7 +121,7 @@ test('담당·일정: 상세 입력·신규 기기 추가·미리 보기', async
 
 test('담당·일정: 한 번 정하면 다시 묻지 않음 · 비밀번호 바꾸기 · 잊기', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await adminIn(page);
   await page.goto('./#/admin');
   await tid(page, 'admin-tab-mgmt').click();
   await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
@@ -152,7 +166,7 @@ test('담당·일정: 한 번 정하면 다시 묻지 않음 · 비밀번호 바
 
 test('담당·일정: 넓은 창 전체를 쓰고, 1~6 메뉴를 바꿔도 편집 영역 크기가 그대로', async ({ page }) => {
   await page.setViewportSize({ width: 2000, height: 1240 });
-  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await adminIn(page);
   await page.goto('./#/admin');
   await tid(page, 'admin-tab-mgmt').click();
   await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
@@ -178,7 +192,7 @@ test('담당·일정: 넓은 창 전체를 쓰고, 1~6 메뉴를 바꿔도 편�
 
 test('담당·일정: 과제요약서를 넣으면 항목·예정 일정을 찾아 고른 것만 넣음', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await adminIn(page);
   await page.goto('./#/admin');
   await tid(page, 'admin-tab-mgmt').click();
   await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
@@ -229,15 +243,13 @@ test('담당·일정: 과제요약서를 넣으면 항목·예정 일정을 찾�
 test('담당·일정: 관리자가 담당자를 지정하면 제품 담당자가 수정 코드로 맡은 항목만 고침', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
   await ctx.unrouteAll();
-  const server = fakeServer(ctx);
+  // 서버에 열람 비밀번호가 등록돼 있음 → 관리자는 입장만으로, 담당자는 수정 코드만으로 열림 (2026-12-04)
+  const server = fakeServer(ctx, { file: null, posts: [], view: 'viewing-pass-2026!' });
   const page = await ctx.newPage();
-  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await adminIn(page, 'viewing-pass-2026!');
   await page.goto('./#/admin');
   await tid(page, 'admin-tab-mgmt').click();
-  await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
-  await tid(page, 'admin-mgmt-password2').fill('viewing-pass-2026!');
-  await tid(page, 'admin-mgmt-remember').uncheck();
-  await tid(page, 'admin-mgmt-open').click();
+  await expect(tid(page, 'admin-mgmt-password')).toHaveCount(0);
 
   // 담당자 추가 → SST 에 지정, VCB 는 지정 안 함
   await page.locator('[data-testid="admin-mgmt-editors"] summary').click();
@@ -252,10 +264,10 @@ test('담당·일정: 관리자가 담당자를 지정하면 제품 담당자가
   await tid(page, 'admin-mgmt-sec-basic').click();
   await tid(page, 'admin-mgmt-summary').fill('VCB 개요');
 
-  // 수정 코드 받기 (관리자 비밀번호 필요)
+  // 수정 코드는 비밀번호 없이 늘 보임
   await page.locator('[data-testid="admin-mgmt-editors"] summary').click();
-  await tid(page, 'admin-mgmt-codepw').fill(ADMIN_PW);
-  await page.locator('[data-testid^="admin-mgmt-getcode-"]').click();
+  await expect(tid(page, 'admin-mgmt-codepw')).toHaveCount(0);
+  await expect(page.locator('[data-testid^="admin-mgmt-code-"]')).toBeVisible();
   const code = (await page.locator('[data-testid^="admin-mgmt-code-"]').textContent())!.trim();
   expect(code).toMatch(/^[a-z0-9]{12}-[A-Za-z0-9_-]{22}$/);
   await page.screenshot({ path: SHOT + 'admin-mgmt-editors.png' });
@@ -263,7 +275,7 @@ test('담당·일정: 관리자가 담당자를 지정하면 제품 담당자가
 
   // 관리자 반영 (처음이라 통째로)
   await tid(page, 'admin-mgmt-publish').click();
-  await tid(page, 'admin-publish-password').fill(ADMIN_PW);
+  await expect(tid(page, 'admin-publish-password')).toHaveCount(0); // 입장 표로 반영
   await tid(page, 'admin-publish-submit').click();
   await expect(tid(page, 'admin-publish-done')).toBeVisible();
   expect(server.posts[0].full).toBeTruthy();
@@ -275,27 +287,13 @@ test('담당·일정: 관리자가 담당자를 지정하면 제품 담당자가
 
   // 제품 담당자 — 다른 PC (새 브라우저 상태, 같은 서버)
   const ctx2 = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-  const st2 = server; // 같은 서버 상태 (관리자가 올린 파일)를 이어서 씀
-  await ctx2.route('https://lse-grid-map.pages.dev/api/mgmt/**', async (route) => {
-    const r = route.request();
-    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' };
-    if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    if (r.method() === 'GET') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ file: st2.file }) });
-    const body = r.postDataJSON() as Record<string, unknown>;
-    st2.posts.push(body);
-    const id = typeof body.code === 'string' ? await checkCode(ADMIN_PW, body.code) : null;
-    if (!id) return route.fulfill({ status: 401, headers: cors, contentType: 'application/json', body: JSON.stringify({ error: '수정 코드가 맞지 않습니다' }) });
-    const next = applyPatch(st2.file, body.patch, { editorId: id }, new Date().toISOString());
-    if (Array.isArray(next)) return route.fulfill({ status: next[0], headers: cors, contentType: 'application/json', body: JSON.stringify({ error: next[1] }) });
-    st2.file = next;
-    return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ ok: true, sha: 'e2e2', url: 'https://github.com/x' }) });
-  });
+  fakeServer(ctx2, server); // 같은 서버 상태 (관리자가 올린 파일)를 이어서 씀
   const p2 = await ctx2.newPage();
   await p2.goto('./#/mgmt-edit');
-  await tid(p2, 'admin-mgmt-password').fill('viewing-pass-2026!');
+  await expect(tid(p2, 'admin-mgmt-password')).toHaveCount(0); // 수정 코드만
   await tid(p2, 'owner-code').fill('aaaaaaaaaaaa-wrong');
   await tid(p2, 'admin-mgmt-open').click();
-  await expect(p2.getByRole('alert')).toContainText('맡은 항목이 없습니다');
+  await expect(p2.getByRole('alert')).toContainText('수정 코드가 맞지 않습니다');
   await tid(p2, 'owner-code').fill(code);
   await tid(p2, 'admin-mgmt-open').click();
   // 맡은 항목(SST)만 보이고, 추가·지우기·비밀번호 바꾸기·담당자 관리 없음
@@ -309,7 +307,7 @@ test('담당·일정: 관리자가 담당자를 지정하면 제품 담당자가
   await tid(p2, 'admin-mgmt-summary').fill('담당자가 고친 개요');
   await p2.screenshot({ path: SHOT + 'owner-edit.png' });
   await tid(p2, 'admin-mgmt-publish').click();
-  await expect(tid(p2, 'admin-publish-password')).toHaveValue(code); // 수정 코드가 미리 들어 있음
+  await expect(tid(p2, 'admin-publish-password')).toHaveCount(0); // 수정 코드로 바로
   await tid(p2, 'admin-publish-submit').click();
   await expect(tid(p2, 'admin-publish-done')).toBeVisible();
   const last = server.posts.at(-1) as { patch: { parts: Record<string, unknown>; editors?: unknown } };
@@ -319,8 +317,6 @@ test('담당·일정: 관리자가 담당자를 지정하면 제품 담당자가
   // 관리자 화면을 다시 열면 담당자가 고친 내용 + 관리자 내용(VCB) 그대로
   await page.reload();
   await tid(page, 'admin-tab-mgmt').click();
-  await tid(page, 'admin-mgmt-password').fill('viewing-pass-2026!');
-  await tid(page, 'admin-mgmt-open').click();
   await tid(page, 'admin-mgmt-item-sst').click();
   await expect(tid(page, 'admin-mgmt-summary')).toHaveValue('담당자가 고친 개요');
   await tid(page, 'admin-mgmt-item-vcb').click();

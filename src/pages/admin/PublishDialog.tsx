@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PUBLISH_ETA_MIN, publishFiles, type PublishResult } from '../../lib/admin/publish';
+import { adminSession } from '../../lib/admin/session';
 
 interface Props {
   /** 반영할 파일 이름 → 내용 (검사를 통과한 것만 넘긴다) */
@@ -14,13 +15,27 @@ interface Props {
   passwordLabel?: string;
   initialPassword?: string;
   hideMessage?: boolean;
+  /** 비밀번호를 묻지 않음 (관리자 입장 표·담당자 수정 코드가 이미 있을 때, 2026-12-04) — 기본: 관리자 입장 표가 있으면 묻지 않음 */
+  askSecret?: boolean;
 }
 
 /**
  * "사이트에 반영" 확인 창 — 관리자 비밀번호 + 변경 요약을 받아 저장소에 커밋한다 (2026-11-23 사용자: 관리자 탭에서 제품맵 수정이 바로 반영돼야 함).
  * 비밀번호는 이 창이 닫히면 버린다 (저장하지 않음).
  */
-export default function PublishDialog({ files, defaultMessage, onClose, onDone, send, passwordLabel = '관리자 비밀번호', initialPassword = '', hideMessage = false }: Props) {
+export default function PublishDialog({
+  files,
+  defaultMessage,
+  onClose,
+  onDone,
+  send,
+  passwordLabel = '관리자 비밀번호',
+  initialPassword = '',
+  hideMessage = false,
+  askSecret,
+}: Props) {
+  const session = adminSession();
+  const ask = askSecret ?? !session;
   const ref = useRef<HTMLDialogElement>(null);
   const [password, setPassword] = useState(initialPassword);
   const [message, setMessage] = useState(defaultMessage);
@@ -35,9 +50,9 @@ export default function PublishDialog({ files, defaultMessage, onClose, onDone, 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password || busy) return;
+    if ((ask && !password) || busy) return;
     setBusy(true);
-    const r = send ? await send(password, message) : await publishFiles(files, password, message);
+    const r = send ? await send(password, message) : await publishFiles(files, !ask && session ? { token: session.token } : { password }, message);
     setBusy(false);
     setResult(r);
     if (r.ok) {
@@ -77,18 +92,20 @@ export default function PublishDialog({ files, defaultMessage, onClose, onDone, 
                 <input type="text" value={message} maxLength={200} onChange={(e) => setMessage(e.target.value)} data-testid="admin-publish-message" />
               </label>
             )}
-            <label className="apub__field">
-              <span>{passwordLabel}</span>
-              <input
-                type="password"
-                value={password}
-                autoComplete="current-password"
-                required
-                autoFocus
-                onChange={(e) => setPassword(e.target.value)}
-                data-testid="admin-publish-password"
-              />
-            </label>
+            {ask && (
+              <label className="apub__field">
+                <span>{passwordLabel}</span>
+                <input
+                  type="password"
+                  value={password}
+                  autoComplete="current-password"
+                  required
+                  autoFocus
+                  onChange={(e) => setPassword(e.target.value)}
+                  data-testid="admin-publish-password"
+                />
+              </label>
+            )}
             {result && !result.ok && (
               <p className="apub__error" role="alert" data-testid="admin-publish-error">
                 {result.error}
@@ -98,7 +115,7 @@ export default function PublishDialog({ files, defaultMessage, onClose, onDone, 
               <button type="button" className="abtn" onClick={() => ref.current?.close()} disabled={busy}>
                 취소
               </button>
-              <button type="submit" className="abtn abtn--primary" disabled={busy || !password} data-testid="admin-publish-submit">
+              <button type="submit" className="abtn abtn--primary" disabled={busy || (ask && !password)} data-testid="admin-publish-submit">
                 {busy ? '반영 중…' : '반영'}
               </button>
             </div>

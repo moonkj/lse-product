@@ -37,6 +37,9 @@ export default function DevSchedule() {
       <h3 id="mgmt-sch-h" className="mgmt__h">
         {t('개발 일정')} <span className="mgmt__tag">{t('사내 정보')}</span>
         {delayed > 0 && <span className="mgmt-chip is-delayed">{t('지연 {n}', { n: delayed })}</span>}
+        <Link to="/people" className="mgmt__edit" data-testid="dev-schedule-people">
+          👥 {t('담당자별 보기')}
+        </Link>
       </h3>
       {rows.length === 0 ? (
         <p className="mgmt__muted">{t('마일스톤이 등록된 항목이 없습니다. 관리자 화면의 담당·일정 탭에서 입력합니다.')}</p>

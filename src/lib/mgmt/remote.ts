@@ -21,7 +21,7 @@ export async function fetchLatest(base = MGMT_API): Promise<AnyEncFile | null | 
 }
 
 export async function publishMgmt(
-  auth: { password: string } | { code: string },
+  auth: { password: string } | { token: string } | { code: string },
   payload: { full: EncFileV2 } | { patch: MgmtPatch },
   message: string,
   base = MGMT_API,
@@ -51,10 +51,10 @@ export async function makeCode(password: string, editorId: string, base = MGMT_A
   }
 }
 
-/** 수정 코드 앞부분 = 담당자 id */
+/** 수정 코드 앞부분 = 담당자 id (id 에는 '-' 가 없고 서명에는 있을 수 있어 첫 '-' 에서 자름) */
 export const editorIdOf = (code: string): string | null => {
   const c = code.trim();
-  const i = c.lastIndexOf('-');
+  const i = c.indexOf('-');
   const id = i > 0 ? c.slice(0, i) : '';
   return /^[a-z0-9]{6,32}$/.test(id) ? id : null;
 };

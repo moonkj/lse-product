@@ -1,0 +1,54 @@
+/* 담당자별 보기 (2026-12-04) — 데스크톱은 표, 좁은 화면(≤640px)은 행을 카드로 */
+.people__title { font-size: var(--fs-xl, 22px); font-weight: var(--fw-bold, 700); }
+.people__lead { margin: 0; color: var(--color-text-muted); }
+.people__h { font-size: var(--fs-lg, 18px); font-weight: var(--fw-bold, 700); margin: 0 0 8px; }
+.people__h small { font-size: 13px; font-weight: 400; color: var(--color-text-muted); }
+.people__h3 { font-size: var(--fs-md, 16px); margin: 16px 0 6px !important; }
+.people__head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+
+.people__search { position: relative; display: flex; flex-direction: column; gap: 4px; max-width: 480px; }
+.people__search label { font-weight: 700; }
+.people__search input { min-height: 40px; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; font: inherit; }
+.people__options { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin: 2px 0 0; padding: 4px; list-style: none; max-height: 320px; overflow: auto;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / 12%); }
+.people__options li { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.people__options li small { color: var(--color-text-muted); }
+.people__options li.is-active, .people__options li:hover { background: var(--color-surface-2); }
+
+.people__scroll { overflow-x: auto; }
+.people__table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.people__table th, .people__table td { padding: 8px 10px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.people__table thead th { font-size: 12px; color: var(--color-text-muted); white-space: nowrap; }
+.people__table thead th button { all: unset; cursor: pointer; font-weight: 700; }
+.people__table thead th button:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.people__table td.is-bad, .people__stats li.is-bad, .people__todo li.is-bad b { color: var(--cov-missing-text, #b42318); font-weight: 700; }
+.people__table tr.is-late > th a { color: var(--cov-missing-text, #b42318); }
+.people__name { all: unset; cursor: pointer; font-weight: 700; color: var(--color-brand); text-decoration: underline; }
+.people__name:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.people__teams { color: var(--color-text-muted); font-size: 12px; }
+.people__sub { display: block; font-size: 12px; color: var(--color-text-muted); font-weight: 400; }
+.people__roles { display: flex; flex-wrap: wrap; gap: 4px; }
+.people__role.is-strategy, .people__role.is-product { border-color: var(--color-brand); }
+.people__pct { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.people__bar { display: inline-block; width: 64px; height: 6px; border-radius: 3px; background: var(--color-border); overflow: hidden; }
+.people__bar i { display: block; height: 100%; background: var(--color-brand); }
+
+.people__stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.people__stats li { padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); }
+.people__stats b { font-size: 20px; margin-right: 4px; }
+.people__todo { padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-2); }
+.people__todo h3 { font-size: 15px; margin: 0 0 6px !important; }
+.people__todo ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.people__member { margin-top: 12px; }
+.people__member summary { cursor: pointer; font-weight: 700; }
+
+@media (max-width: 640px) {
+  .people__items thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .people__items, .people__items tbody, .people__items tr, .people__items th, .people__items td { display: block; }
+  .people__items tr { padding: 10px 0; border-bottom: 1px solid var(--color-border); }
+  .people__items th, .people__items td { border: 0; padding: 2px 0; }
+  .people__items td[data-label]::before { content: attr(data-label) ' · '; color: var(--color-text-muted); font-size: 12px; }
+}
+@media print {
+  .people__search, .people__head button { display: none; }
+}

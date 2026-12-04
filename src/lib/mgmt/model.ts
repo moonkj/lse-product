@@ -46,8 +46,10 @@ export const MilestoneSchema = z.object({
     .optional(),
   /** 이 단계 담당자 */
   owner: z.string().optional(),
-  /** 진행률 0~100 */
+  /** 진행률 0~100 — progressManual 일 때만 그대로 쓰고, 아니면 날짜로 자동 계산 (liveMilestones) */
   progress: z.number().min(0).max(100).optional(),
+  /** 진행률을 직접 입력 (2026-12-04 — 기본은 날짜로 자동) */
+  progressManual: z.boolean().optional(),
   /** 산출물 (예: 시제품 3대, 인증서) */
   deliverable: z.string().optional(),
 });
@@ -163,26 +165,49 @@ export const emptyMgmt = (): MgmtFile => ({ v: 1, editors: [], equipment: {}, pr
 export const customUnder = (data: MgmtFile | null, equipmentId: string): [string, CustomItem][] =>
   Object.entries(data?.custom ?? {}).filter(([, c]) => c.equipmentId === equipmentId);
 
-/** 진행률: 마일스톤 진행률(%)이 있으면 그 평균, 없으면 완료 수 / 전체 */
-export function weightedProgress(e: MgmtEntry | undefined): number | undefined {
+/** 진행률: 마일스톤 진행률(날짜로 자동 계산한 값 포함) 평균, 날짜·진행률이 하나도 없으면 완료 수 / 전체 */
+export function weightedProgress(e: MgmtEntry | undefined, now = new Date()): number | undefined {
   if (!e || !e.milestones.length) return undefined;
-  if (e.milestones.some((m) => m.progress !== undefined))
-    return e.milestones.reduce((s, m) => s + (m.status === 'done' ? 100 : (m.progress ?? 0)), 0) / (e.milestones.length * 100);
-  return e.milestones.filter((m) => m.status === 'done').length / e.milestones.length;
+  const live = liveMilestones(e.milestones, now);
+  if (live.some((m) => m.progress !== undefined)) return live.reduce((s, m) => s + (m.status === 'done' ? 100 : (m.progress ?? 0)), 0) / (live.length * 100);
+  return live.filter((m) => m.status === 'done').length / live.length;
 }
 
 /** 개발 중 기기의 기본 마일스톤 틀 (날짜 없이 '예정') */
 export const MILESTONE_TEMPLATE = ['개발 착수', '시제품', '인증·시험', '양산·출시'];
 
 // ── 계산 ──
-const ym = (d: string) => d.slice(0, 7);
-const todayYm = (now: Date) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+/** 기간의 시작·끝 시각 (YYYY-MM 은 그 달 1일 0시 ~ 말일 끝, YYYY-MM-DD 는 그 날) */
+const periodStart = (d: string) => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, d.length > 7 ? Number(d.slice(8, 10)) : 1).getTime();
+const periodEnd = (d: string) =>
+  (d.length > 7 ? new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)) + 1) : new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)), 1)).getTime() - 1;
 
-/** 화면 표시 상태: 날짜가 지났는데 끝나지 않았으면 '지연' */
+/**
+ * 진행률 자동 (2026-12-04 사용자: "자동으로 변경하고 다만 완료버튼 추가해서 100%됐을때 … 완료버튼을 누르지 않으면 지연")
+ *  - 시작(없으면 앞 단계 목표) ~ 목표 사이에서 오늘 위치로 진행률을 계산. 목표가 지나면 100%.
+ *  - 100%가 돼도 '완료'는 사람이 누름 — 안 누르면 shownStatus 가 '지연'.
+ *  - 완료·보류·직접 입력(progressManual) 단계는 그대로.
+ */
+export function liveMilestones(ms: Milestone[], now = new Date()): Milestone[] {
+  const t = now.getTime();
+  return ms.map((m, i) => {
+    if (m.status === 'done') return { ...m, progress: 100 };
+    if (m.status === 'hold' || m.progressManual || !m.date) return m;
+    const end = periodEnd(m.date);
+    if (t > end) return { ...m, status: 'doing', progress: 100 };
+    const prev = ms[i - 1]?.date;
+    const start = m.start ? periodStart(m.start) : prev ? periodEnd(prev) + 1 : undefined;
+    if (start === undefined || start >= end) return { ...m, progress: undefined };
+    if (t < start) return { ...m, status: 'planned', progress: 0 };
+    return { ...m, status: 'doing', progress: Math.min(99, Math.max(1, Math.round(((t - start) / (end - start)) * 100))) };
+  });
+}
+
+/** 화면 표시 상태: 목표 시기가 지났는데 '완료'를 누르지 않았으면 '지연' */
 export type ShownStatus = MilestoneStatus | 'delayed';
 export function shownStatus(m: Milestone, now = new Date()): ShownStatus {
   if (m.status === 'done' || m.status === 'hold') return m.status;
-  if (m.date && ym(m.date) < todayYm(now)) return 'delayed';
+  if (m.date && now.getTime() > periodEnd(m.date)) return 'delayed';
   return m.status;
 }
 
@@ -190,7 +215,7 @@ export function shownStatus(m: Milestone, now = new Date()): ShownStatus {
 export const nextMilestone = (e: MgmtEntry | undefined): Milestone | undefined => e?.milestones.find((m) => m.status !== 'done');
 
 /** 진행률 (0–1): 직접 넣은 개발 진행도가 있으면 그것, 없으면 마일스톤으로 계산 */
-export const progressOf = (e: MgmtEntry | undefined): number | undefined => (e?.progress !== undefined ? e.progress / 100 : weightedProgress(e));
+export const progressOf = (e: MgmtEntry | undefined, now = new Date()): number | undefined => (e?.progress !== undefined ? e.progress / 100 : weightedProgress(e, now));
 
 // ── 불러오기·열기 ──
 // 암호화 파일은 있을 때만 (없으면 아직 등록된 정보 없음) — 필요할 때만 받음
@@ -235,6 +260,9 @@ export const useMgmt = create<MgmtState>((set, get) => ({
       let pw: string | null = null;
       try {
         pw = localStorage.getItem('lse-mgmt-pw');
+        // 관리자 입장한 탭이면 서버가 준 열람 비밀번호로 (2026-12-04 — src/lib/admin/session.ts 와 같은 저장 키)
+        const s = JSON.parse(sessionStorage.getItem('lse-admin-session') ?? 'null') as { exp?: number; view?: string | null } | null;
+        if (s?.view && (s.exp ?? 0) > Date.now()) pw = s.view;
       } catch {
         /* 무시 */
       }

@@ -36,7 +36,7 @@ async function gotoAdmin(page: Page) {
     }
   });
   // 입장 확인(AdminGate) 통과 상태로 — 비밀번호 확인 자체는 아래 별도 테스트
-  await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+  await page.addInitScript(() => sessionStorage.setItem('lse-admin-session', JSON.stringify({ token: 'e2e-token', exp: Date.now() + 3600_000, view: null })));
   await page.goto('./#/admin');
   await expect(tid(page, 'admin-page')).toBeVisible();
 }
@@ -106,13 +106,21 @@ test.describe('E2E-ADM 관리자 모드', () => {
 
   test('ADM-5 헤더 관리자 탭 → 편집 → 사이트에 반영(비밀번호 틀림 → 안내, 맞으면 반영 요청 완료)', async ({ page }) => {
     // 반영 API 는 가짜 응답 (실제 저장소에 커밋하지 않음)
+    // 2026-12-04: 관리자 입장 표(token)로 반영 — 비밀번호를 다시 묻지 않음. 첫 요청은 표 만료(401)로 흉내
+    let calls = 0;
     await page.route('**/api/admin/publish', async (route) => {
-      const body = route.request().postDataJSON() as { password: string; files: Record<string, string> };
-      if (body.password !== 'right-pw') return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: '관리자 비밀번호가 맞지 않습니다' }) });
+      const body = route.request().postDataJSON() as { token?: string; password?: string; files: Record<string, string> };
+      expect(body.password).toBeUndefined();
+      if (calls++ === 0 || body.token !== 'e2e-token')
+        return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: '관리자 입장이 만료됐습니다 — 관리자 화면에 다시 들어와 주세요' }) });
       expect(Object.keys(body.files)).toEqual(expect.arrayContaining(['equipment-types.json', 'diagram.json']));
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, sha: 'abc', url: 'https://github.com/moonkj/lse-product/commit/abc' }) });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, sha: 'abc', url: 'https://github.com/moonkj/lse-product/commit/abc' }),
+      });
     });
-    await page.addInitScript(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
+    await page.addInitScript(() => sessionStorage.setItem('lse-admin-session', JSON.stringify({ token: 'e2e-token', exp: Date.now() + 3600_000, view: null })));
     await page.goto('./#/');
     await tid(page, 'admin-link').click();
     await expect(page.getByRole('heading', { name: '계통도 관리자 모드' })).toBeVisible();
@@ -138,10 +146,9 @@ test.describe('E2E-ADM 관리자 모드', () => {
     await tid(page, 'admin-publish').click();
     const dlg = tid(page, 'admin-publish-dialog');
     await expect(dlg).toBeVisible();
-    await tid(page, 'admin-publish-password').fill('wrong');
+    await expect(tid(page, 'admin-publish-password')).toHaveCount(0);
     await tid(page, 'admin-publish-submit').click();
-    await expect(tid(page, 'admin-publish-error')).toContainText('비밀번호가 맞지 않습니다');
-    await tid(page, 'admin-publish-password').fill('right-pw');
+    await expect(tid(page, 'admin-publish-error')).toContainText('만료');
     await tid(page, 'admin-publish-submit').click();
     await expect(tid(page, 'admin-publish-done')).toContainText('분 뒤');
     await expect(dlg.getByRole('link', { name: /변경 기록/ })).toHaveAttribute('href', /commit\/abc/);
@@ -167,7 +174,7 @@ test.describe('E2E-ADM 관리자 모드', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(tid(page, 'admin-tab-changes')).not.toHaveText('변경 내역 0');
     await tid(page, 'admin-publish').click();
-    await tid(page, 'admin-publish-password').fill('pw');
+    await expect(tid(page, 'admin-publish-password')).toHaveCount(0); // 입장 표로 반영 (2026-12-04)
     await tid(page, 'admin-publish-submit').click();
     await expect(tid(page, 'admin-publish-done')).toBeVisible();
     expect(sent).toEqual(['diagram-dc.json']);
@@ -176,9 +183,7 @@ test.describe('E2E-ADM 관리자 모드', () => {
   test('ADM-3 모선 범위 밖 기기를 모선에 연결 → 거부 메시지, 연결선 추가 안 됨', async ({ page }) => {
     const bus = diagram.nodes.find((n) => n.id === 'bus-380')!;
     const linked = new Set(diagram.edges.filter((e) => e.from === bus.id || e.to === bus.id).flatMap((e) => [e.from, e.to]));
-    const far = diagram.nodes.find(
-      (n) => !n.kind && !n.ref && n.y > bus.y && !linked.has(n.id) && Math.abs(n.x - bus.x) > (bus.width ?? 0) / 2 + 60,
-    );
+    const far = diagram.nodes.find((n) => !n.kind && !n.ref && n.y > bus.y && !linked.has(n.id) && Math.abs(n.x - bus.x) > (bus.width ?? 0) / 2 + 60);
     test.skip(!far, '모선 범위 밖 기기 없음');
     await gotoAdmin(page);
     await tid(page, 'admin-connect-mode').click();
@@ -305,33 +310,41 @@ test.describe('E2E-ADM-SPEC 사양 검수 (v1.2)', () => {
     await expect(tid(page, 'admin-spec-variant-e2e-opt')).toHaveCount(0);
   });
 
-test.describe('관리자 입장 확인 · 기능 설정 (2026-11-27)', () => {
-  test('비밀번호가 틀리면 못 들어가고, 맞으면 관리자 화면 · 기능 설정에서 계통 구성 사고 시뮬레이션을 미리 켜면 버튼이 보임', async ({ page }) => {
-    await page.goto('./#/admin');
-    await expect(page.getByTestId('admin-gate')).toBeVisible();
-    await expect(page.getByTestId('admin-page')).toHaveCount(0);
-    await page.getByTestId('admin-gate-input').fill('wrong-pass');
-    await page.getByTestId('admin-gate-submit').click();
-    await expect(page.getByRole('alert')).toContainText('맞지 않습니다');
-    // 맞는 비밀번호는 저장소(공개)에 적지 않음 — 맞혔을 때와 같은 잠금 해제 값으로 대신 (2026-12-03)
-    await page.evaluate(() => sessionStorage.setItem('lse-admin-unlocked', '771a6d337b353dee'));
-    await page.reload();
-    await expect(page.getByTestId('admin-page')).toBeVisible();
+  test.describe('관리자 입장 확인 · 기능 설정 (2026-11-27)', () => {
+    test('비밀번호가 틀리면 못 들어가고, 맞으면 관리자 화면 · 기능 설정에서 계통 구성 사고 시뮬레이션을 미리 켜면 버튼이 보임', async ({ page }) => {
+      // 입장 확인은 서버(/api/mgmt/session) — 가짜 서버로 (2026-12-04, 화면 코드에는 비밀번호·해시 없음)
+      await page.route('**/api/mgmt/session', (route) => {
+        const ok = (route.request().postDataJSON() as { password?: string }).password === 'gate-e2e-pass';
+        return route.fulfill({
+          status: ok ? 200 : 401,
+          contentType: 'application/json',
+          body: JSON.stringify(ok ? { role: 'admin', token: 'e2e-token', exp: Date.now() + 3600_000, view: null } : { error: '비밀번호가 맞지 않습니다' }),
+        });
+      });
+      await page.goto('./#/admin');
+      await expect(page.getByTestId('admin-gate')).toBeVisible();
+      await expect(page.getByTestId('admin-page')).toHaveCount(0);
+      await page.getByTestId('admin-gate-input').fill('wrong-pass');
+      await page.getByTestId('admin-gate-submit').click();
+      await expect(page.getByRole('alert')).toContainText('맞지 않습니다');
+      await page.getByTestId('admin-gate-input').fill('gate-e2e-pass');
+      await page.getByTestId('admin-gate-submit').click();
+      await expect(page.getByTestId('admin-page')).toBeVisible();
 
-    // 기본: 계통 구성 화면에 사고 시뮬레이션 버튼 없음
-    await page.goto('./#/builder');
-    await expect(page.getByTestId('draw-canvas')).toBeVisible();
-    await expect(page.getByTestId('draw-sim')).toHaveCount(0);
+      // 기본: 계통 구성 화면에 사고 시뮬레이션 버튼 없음
+      await page.goto('./#/builder');
+      await expect(page.getByTestId('draw-canvas')).toBeVisible();
+      await expect(page.getByTestId('draw-sim')).toHaveCount(0);
 
-    // 관리자 기능 설정 → 이 브라우저에서만 미리 보기
-    await page.goto('./#/admin');
-    await expect(page.getByTestId('admin-page')).toBeVisible(); // 같은 탭에선 다시 묻지 않음
-    await page.getByTestId('admin-tab-features').click();
-    await page.getByTestId('admin-feature-drawSim').check();
-    await expect(page.getByTestId('admin-feature-publish')).toBeEnabled();
-    await page.getByTestId('admin-feature-preview-drawSim').click();
-    await page.goto('./#/builder');
-    await expect(page.getByTestId('draw-sim')).toBeVisible();
+      // 관리자 기능 설정 → 이 브라우저에서만 미리 보기
+      await page.goto('./#/admin');
+      await expect(page.getByTestId('admin-page')).toBeVisible(); // 같은 탭에선 다시 묻지 않음
+      await page.getByTestId('admin-tab-features').click();
+      await page.getByTestId('admin-feature-drawSim').check();
+      await expect(page.getByTestId('admin-feature-publish')).toBeEnabled();
+      await page.getByTestId('admin-feature-preview-drawSim').click();
+      await page.goto('./#/builder');
+      await expect(page.getByTestId('draw-sim')).toBeVisible();
+    });
   });
-});
 });

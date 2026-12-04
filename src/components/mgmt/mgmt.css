@@ -12,7 +12,7 @@
 .mgmt__dl dt { color: var(--color-text-muted); font-weight: 700; font-size: 12px; }
 .mgmt__dl dd { margin: 0; }
 .mgmt__sub { margin: 10px 0 6px; font-size: 13px; }
-.mgmt-tl { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(110px, 1fr); gap: 0; overflow-x: auto; }
+.mgmt-tl { list-style: none; margin: 0; padding: 4px 0 4px 4px; /* 진행 중 점의 바깥 고리(3px)가 가로 스크롤 상자에 잘리지 않게 (2026-12-04) */ display: grid; grid-auto-flow: column; grid-auto-columns: minmax(110px, 1fr); gap: 0; overflow-x: auto; }
 .mgmt-tl__step { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 18px 8px 0 0; }
 .mgmt-tl__step::before { content: ''; position: absolute; top: 6px; left: 0; right: 0; height: 2px; background: var(--color-border); }
 .mgmt-tl__dot { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--color-border); background: var(--color-surface); }
@@ -27,6 +27,7 @@
 .mgmt-tl__step.is-hold .mgmt-tl__dot { border-style: dashed; }
 .mgmt-tl--compact { grid-auto-columns: minmax(90px, 1fr); }
 .mgmt-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: 12px; font-weight: 700; }
+.mgmt-tl__warn { color: var(--cov-missing-text, #b42318); font-weight: 600; }
 .mgmt-chip.is-delayed { border-color: var(--cov-missing); color: var(--cov-missing-text, #b42318); }
 @media (max-width: 640px) { .mgmt__dl { grid-template-columns: 1fr; } .mgmt-tl { grid-auto-flow: row; } }
 @media print { .mgmt { display: none; } }

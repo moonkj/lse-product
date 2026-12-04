@@ -30,6 +30,8 @@ const ProductsPage = lazy(loaders.products);
 const MarketPage = lazy(loaders.market);
 const BuilderPage = lazy(loaders.builder);
 const CounterPage = lazy(loaders.counter);
+// 담당자별 보기 (사내 정보, 2026-12-04) — 사내 사용자만 쓰므로 미리 받지 않음
+const PeoplePage = lazy(() => import('./pages/PeoplePage'));
 
 /**
  * 첫 화면을 그린 뒤 한가할 때 페이지 조각을 미리 받아 둔다 (2026-11-23 사용자: 기기 상세로 넘어갈 때 가끔 "불러오지 못했습니다"가 깜빡임).
@@ -93,6 +95,7 @@ export default function App() {
         <Route path="market" element={<MarketPage />} />
         <Route path="builder" element={<BuilderPage />} />
         <Route path="counter" element={<CounterPage />} />
+        <Route path="people" element={<PeoplePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

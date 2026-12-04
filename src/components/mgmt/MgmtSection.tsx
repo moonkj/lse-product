@@ -15,6 +15,7 @@ import {
   STAGE_LABEL,
   customUnder,
   entryFor,
+  liveMilestones,
   nextMilestone,
   progressOf,
   shownStatus,
@@ -32,7 +33,7 @@ export function MilestoneTimeline({ milestones, compact = false }: { milestones:
   if (!milestones.length) return <p className="mgmt__muted">{t('등록된 마일스톤이 없습니다.')}</p>;
   return (
     <ol className={`mgmt-tl${compact ? ' mgmt-tl--compact' : ''}`} data-testid="mgmt-timeline">
-      {milestones.map((m) => {
+      {liveMilestones(milestones).map((m) => {
         const s = shownStatus(m);
         const when = m.status === 'done' && m.doneAt ? m.doneAt : m.start && m.date ? `${m.start} → ${m.date}` : (m.date ?? t('시기 미정'));
         return (
@@ -42,6 +43,7 @@ export function MilestoneTimeline({ milestones, compact = false }: { milestones:
             <span className="mgmt-tl__meta">
               {when} · <b>{t(STATUS_LABEL[s])}</b>
               {m.progress !== undefined && m.status !== 'done' ? ` · ${m.progress}%` : ''}
+              {s === 'delayed' && <span className="mgmt-tl__warn"> · {t('완료 처리 안 됨')}</span>}
             </span>
             {m.progress !== undefined && m.status !== 'done' && (
               <span className="mgmt-tl__bar" aria-hidden="true">
@@ -60,7 +62,7 @@ export function MilestoneTimeline({ milestones, compact = false }: { milestones:
 
 /** 목록용 한 줄: 다음 마일스톤·진행률 */
 export function NextMilestoneChip({ entry }: { entry?: MgmtEntry }) {
-  const n = nextMilestone(entry);
+  const n = entry ? nextMilestone({ ...entry, milestones: liveMilestones(entry.milestones) }) : undefined;
   const p = progressOf(entry);
   if (!entry || (!n && p === undefined)) return null;
   const s = n ? shownStatus(n) : 'done';
@@ -222,7 +224,7 @@ function CustomCard({ item }: { item: CustomItem }) {
   );
 }
 
-function UnlockForm() {
+export function UnlockForm() {
   const unlock = useMgmt((s) => s.unlock);
   const error = useMgmt((s) => s.error);
   const [pw, setPw] = useState('');
@@ -275,6 +277,11 @@ export default function MgmtSection({ equipmentId, productId, showEmpty = false 
         {status === 'open' && (
           <Link to="/mgmt-edit" className="mgmt__edit" data-testid="mgmt-owner-edit" title={t('관리자에게 받은 수정 코드로 맡은 항목을 직접 고칩니다')}>
             ✏️ {t('담당자 수정')}
+          </Link>
+        )}
+        {status === 'open' && (
+          <Link to="/people" className="mgmt__edit" data-testid="mgmt-people-link">
+            👥 {t('담당자별 보기')}
           </Link>
         )}
       </h3>

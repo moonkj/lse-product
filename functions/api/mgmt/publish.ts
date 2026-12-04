@@ -2,13 +2,13 @@
  * Cloudflare Pages Function — /api/mgmt/publish  (담당·일정 반영, 2026-12-04 사용자: "관리자도 되고 제품 담당자도" 수정)
  *
  * GET  : 지금 저장소에 있는 담당·일정 암호 파일(공개 저장소의 그 파일 그대로) — 편집 화면이 배포를 기다리지 않고 최신본에서 시작
- * POST : { password } 관리자 또는 { code } 제품 담당자 + { full } 통째(관리자만) 또는 { patch } 바뀐 조각만
+ * POST : { password }·{ token } 관리자 또는 { code } 제품 담당자 + { full } 통째(관리자만) 또는 { patch } 바뀐 조각만
  *  - 서버는 내용을 풀지 못한다(열람 비밀번호를 모름). 평문 editors 표로 "담당자가 맡은 항목만 고쳤는지"만 확인
  *  - 조각 단위로 지금 저장소 파일에 합쳐 올림 → 여러 사람이 다른 항목을 동시에 고쳐도 덮어쓰지 않음
- *  - 수정 코드 = 담당자 id + HMAC(ADMIN_PASSWORD) — 서버에 따로 저장하지 않음. 관리자 비밀번호를 바꾸면 모든 코드가 무효
+ *  - 수정 코드 = 담당자 id + HMAC(codeKey: 관리자 비밀번호 + GitHub 토큰) — 서버에 따로 저장하지 않음. 둘 중 하나를 바꾸면 모든 코드가 무효
  *  - 커밋 메시지에 담당자 이름을 넣지 않음 (공개 저장소)
  */
-import { safeEqual } from '../admin/publish';
+import { BLOCKED_MSG, blocked, codeKey, hmac, isAdmin, noteFail, safeEqual } from '../admin/publish';
 
 interface Env {
   ADMIN_PASSWORD?: string;
@@ -36,7 +36,6 @@ type Who = { admin: true } | { editorId: string };
 
 export const MGMT_PATH = 'src/data/product-mgmt.enc.json';
 const MAX_BYTES = 2_000_000;
-const WRONG_DELAY_MS = 1_000;
 const GH = 'https://api.github.com';
 const KEY_RE = /^(meta|(equipment|products|custom):[A-Za-z0-9_.-]{1,80})$/;
 const ID_RE = /^[a-z0-9]{6,32}$/;
@@ -52,19 +51,14 @@ const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS } });
 
 // ── 수정 코드 ──
-const b64url = (u: Uint8Array) =>
-  btoa(String.fromCharCode(...u))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
 export async function codeFor(secret: string, editorId: string): Promise<string> {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`lse-mgmt-editor:${editorId}`)));
-  return `${editorId}-${b64url(sig).slice(0, 22)}`;
+  return `${editorId}-${(await hmac(secret, `lse-mgmt-editor:${editorId}`)).slice(0, 22)}`;
 }
 /** 맞으면 담당자 id, 아니면 null */
 export async function checkCode(secret: string, code: string): Promise<string | null> {
-  const i = code.lastIndexOf('-');
+  // 담당자 id 에는 '-' 가 없고 뒤의 서명(base64url)에는 '-' 가 들어갈 수 있음 → 첫 '-' 에서 자름
+  code = code.trim();
+  const i = code.indexOf('-');
   if (i < 0) return null;
   const id = code.slice(0, i);
   if (!ID_RE.test(id)) return null;
@@ -203,21 +197,25 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
   }
   if (request.method !== 'POST') return json({ error: 'GET·POST 만 받습니다' }, 405);
 
-  let body: { password?: unknown; code?: unknown; full?: unknown; patch?: unknown; message?: unknown };
+  let body: { password?: unknown; token?: unknown; code?: unknown; full?: unknown; patch?: unknown; message?: unknown };
   try {
     body = await request.json();
   } catch {
     return json({ error: '요청 형식이 잘못됐습니다' }, 400);
   }
+  if (await blocked(request)) return json({ error: BLOCKED_MSG }, 429);
   let who: Who | null = null;
-  if (typeof body.password === 'string' && safeEqual(body.password, env.ADMIN_PASSWORD)) who = { admin: true };
+  if (await isAdmin(env, body)) who = { admin: true };
   else if (typeof body.code === 'string') {
-    const id = await checkCode(env.ADMIN_PASSWORD, body.code.trim());
+    const id = await checkCode(codeKey(env), body.code);
     if (id) who = { editorId: id };
   }
   if (!who) {
-    await new Promise((r) => setTimeout(r, WRONG_DELAY_MS));
-    return json({ error: typeof body.code === 'string' ? '수정 코드가 맞지 않습니다' : '관리자 비밀번호가 맞지 않습니다' }, 401);
+    await noteFail(request);
+    return json(
+      { error: typeof body.code === 'string' ? '수정 코드가 맞지 않습니다' : '관리자 입장이 만료됐거나 비밀번호가 맞지 않습니다 — 관리자 화면에 다시 들어와 주세요' },
+      401,
+    );
   }
   if (body.full !== undefined && !('admin' in who)) return json({ error: '통째로 바꾸기는 관리자만 할 수 있습니다' }, 403);
   if (body.full === undefined && body.patch === undefined) return json({ error: '반영할 내용이 없습니다' }, 400);

@@ -1,0 +1,101 @@
+/**
+ * 담당자별 보기 (/#/people, 2026-12-04) — 잠김·고객 보기에선 이름이 안 보이고, 열면 전체 표 → 이름 찾기 → 한 사람의 할 일·항목
+ * 실제 암호 파일 대신 '이 탭에서 연 상태'(sessionStorage lse-mgmt-open)에 가짜 데이터를 넣어 확인. 이름은 URL 에 들어가지 않아야 함.
+ */
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const now = new Date();
+const ym = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+const past = ym(new Date(now.getFullYear(), now.getMonth() - 2, 1));
+const soon = new Date(now.getTime() + 5 * 86_400_000).toISOString().slice(0, 10);
+const DATA = {
+  v: 1,
+  editors: [{ id: 'kim000000001', name: '김테스트 (SST팀)' }],
+  equipment: {
+    sst: {
+      strategy: { name: '홍테스트', team: '전력상품전략팀' },
+      productTeam: { team: 'SST 개발팀', owner: { name: '김테스트M' } },
+      stage: 'development',
+      health: 'at-risk',
+      editorIds: ['kim000000001'],
+      milestones: [
+        { id: 'a', label: 'G1 완료', date: past, status: 'doing', owner: '김테스트' },
+        { id: 'b', label: 'G2 착수', date: soon, status: 'planned', owner: '김테스트' },
+      ],
+      members: [{ name: '이테스트', role: '설계' }],
+      risks: [{ id: 'r1', text: '인증 일정', level: 'high', status: 'open', owner: '김테스트' }],
+      links: [],
+    },
+    vcb: { strategy: { name: '홍테스트' }, milestones: [], members: [{ name: '김테스트', role: '검토' }], risks: [], links: [] },
+  },
+  products: {},
+  custom: {},
+};
+const open = (page: Page) => page.addInitScript((d) => sessionStorage.setItem('lse-mgmt-open', JSON.stringify(d)), DATA);
+
+test('잠겨 있으면 이름 없이 사내 정보 열기만', async ({ page }) => {
+  await page.goto('./#/people');
+  await expect(page.getByTestId('people-page')).toBeVisible();
+  await expect(page.getByTestId('people-search')).toHaveCount(0);
+  await expect(page.getByTestId('people-page')).not.toContainText('테스트');
+});
+
+test('전체 표 → 이름 일부로 찾기 → 할 일·담당 항목, 이름은 주소에 안 들어감', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await open(page);
+  await page.goto('./#/people');
+  const all = page.getByTestId('people-overview');
+  await expect(all).toBeVisible();
+  await expect(all.getByTestId('people-row')).toHaveText(['김테스트', '이테스트', '홍테스트']); // 기본 이름순 (등수 없음)
+  await expect(all.locator('tr', { hasText: '김테스트' })).toContainText('1건 지연');
+  await expect(page.getByTestId('people-delayed-total')).toContainText('1건'); // 같은 항목은 한 번만
+  expect((await new AxeBuilder({ page }).include('[data-testid="people-page"]').analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('overview.png') });
+
+  // 콤보박스: 일부만 → ↓ Enter
+  const q = page.getByTestId('people-search');
+  await q.fill('김테');
+  await expect(page.getByTestId('people-option')).toHaveCount(1);
+  await q.press('ArrowDown');
+  await q.press('Enter');
+  const one = page.getByTestId('people-person');
+  await expect(page.locator('#people-one-h')).toBeFocused(); // 고른 뒤 제목으로 초점
+  await expect(one.getByRole('heading', { name: /김테스트/ })).toBeVisible();
+  await expect(one).toContainText('SST팀');
+  const todo = page.getByTestId('people-todo');
+  await expect(todo).toContainText('G1 완료');
+  await expect(todo).toContainText('끝났으면 완료를 눌러 주세요');
+  await expect(todo.getByRole('link', { name: '완료 누르러 가기' })).toHaveAttribute('href', /mgmt-edit/);
+  await expect(todo).toContainText('D-');
+  await expect(todo).toContainText('인증 일정');
+  const items = one.getByTestId('people-items').first();
+  await expect(items.locator('tbody tr')).toHaveCount(1); // 담당 1건 (참여만은 접어 둠)
+  await expect(items).toContainText('제품 담당');
+  await expect(items).toContainText('마일스톤 담당');
+  await expect(one.locator('details summary')).toContainText('참여만 하는 항목 1건');
+  expect(page.url()).not.toContain(encodeURIComponent('김'));
+  expect(page.url()).not.toContain('김');
+  expect((await new AxeBuilder({ page }).include('[data-testid="people-page"]').analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('person.png'), fullPage: true });
+
+  // 모바일: 카드처럼 (표 의미는 role 로 유지 — axe 로 확인)
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect((await new AxeBuilder({ page }).include('[data-testid="people-page"]').analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('person-mobile.png'), fullPage: true });
+  await one.getByTestId('people-back').click();
+  await expect(page.getByTestId('people-overview')).toBeVisible();
+});
+
+test('고객 보기에서는 열리지 않음', async ({ page }) => {
+  await open(page);
+  await page.goto('./#/people?cv=1');
+  await expect(page.getByTestId('people-page')).toHaveCount(0);
+});
+
+test('담당·일정 영역·개발 일정에서 담당자별 보기로', async ({ page }) => {
+  await open(page);
+  await page.goto('./#/equipment/sst');
+  await page.getByTestId('mgmt-people-link').first().click();
+  await expect(page.getByTestId('people-overview')).toBeVisible();
+});
