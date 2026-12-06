@@ -4613,11 +4613,6 @@
     "coverage": "developing",
     "lseCategoryCodes": [],
     "abbr": "SST",
-    "searchAliases": [
-      "Solid State Transformer",
-      "반도체변압기",
-      "SST"
-    ],
     "productIds": [
       "D418441"
     ]
