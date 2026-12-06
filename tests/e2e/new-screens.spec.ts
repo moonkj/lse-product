@@ -16,7 +16,7 @@ test.describe('보기 전환 · 단계별 보기', () => {
     await expect(tid(page, 'stage-view')).toBeVisible();
     for (const id of ['L1', 'L2', 'L3', 'REN', 'L4', 'L5', 'L6', 'L7']) await expect(tid(page, `stage-col-${id}`)).toBeVisible();
     await expect(tid(page, 'stage-monitoring')).toBeVisible();
-    await expect(page.locator('.scard')).toHaveCount(79); // 국내 표준 계통도에 있는 기기만 (단계별도 계통 선택을 따름, 2026-11-23)
+    await expect(page.locator('.scard')).toHaveCount(80); // 국내 표준 계통도에 있는 기기만 (단계별도 계통 선택을 따름, 2026-11-23)
 
     await tid(page, 'stage-card-panelboard').click();
     await expect(page).toHaveURL(/node=n-panel/);

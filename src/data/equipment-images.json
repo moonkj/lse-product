@@ -335,6 +335,14 @@
     "bytes": 67218,
     "thumb": "images/equipment/thumb/mv-soft-starter.png"
   },
+  "mv-statcom": {
+    "file": "images/equipment/mv-statcom.png",
+    "productId": "AAA009002",
+    "productName": "FACTS (유연송전시스템)",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/%5BFACTS%5D_KO_C84611-02-202602.pdf",
+    "bytes": 93982,
+    "thumb": "images/equipment/thumb/mv-statcom.png"
+  },
   "mv-swgr": {
     "file": "images/equipment/mv-swgr.png",
     "productId": "P01097",

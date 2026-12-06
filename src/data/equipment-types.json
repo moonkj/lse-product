@@ -1450,6 +1450,58 @@
     ]
   },
   {
+    "id": "mv-statcom",
+    "name": "고압 무효전력 보상장치 (STATCOM)",
+    "layer": "L4",
+    "voltage": "22.9kV",
+    "category": "system",
+    "description": "전력반도체로 무효전력을 빠르게 주고받아 수용가·신재생 연계점의 전압과 역률을 안정시키는 설비.",
+    "overview": {
+      "summary": "IGBT 기반 전압형 컨버터(MMC)가 무효전력을 연속으로 조절해 22.9kV 모선의 전압 변동·플리커를 줄이고 역률을 맞춤. 콘덴서 뱅크보다 응답이 빠르고 단계 없이 보상함.",
+      "points": [
+        {
+          "label": "역할",
+          "text": "22.9kV 모선에 병렬로 연결해 대형 전동기 기동, 전기로·용접기 같은 변동 부하, 태양광·풍력 연계로 생기는 전압 변동과 플리커를 보상."
+        },
+        {
+          "label": "동작 원리",
+          "text": "모듈형 멀티레벨 컨버터(MMC)가 계통 전압보다 높거나 낮은 전압을 만들어 무효전력을 공급·흡수. 전압 강하 때도 출력 전류를 유지해 콘덴서보다 보상 효과가 큼."
+        },
+        {
+          "label": "선정 포인트",
+          "text": "보상 용량(Mvar), 연계 전압, 응답 속도, 고조파 기준, 설치 형태(건물·컨테이너·판넬), 냉각 방식, 부지 면적을 확인."
+        },
+        {
+          "label": "자사 제품군",
+          "text": "Beyond X STATCOM을 공급. 컨테이너 타입 C-STATCOM은 45ft 컨테이너 1뱅크 최대 50Mvar로 신재생 연계·좁은 부지에 적합하고, 저압·12kV 이하는 판넬 타입(Beyond X PQUP)으로 대응. 송전급 대용량은 유연송전시스템(FACTS) 자리에 표시."
+        }
+      ],
+      "basis": "catalog",
+      "sources": [
+        {
+          "title": "[FACTS] 카탈로그",
+          "url": "https://www.ls-electric.com/ko/cat/%5BFACTS%5D_KO_C84611-02-202602.pdf"
+        }
+      ]
+    },
+    "learnPoints": [
+      "전력반도체로 무효전력을 단계 없이 빠르게 보상한다",
+      "전압 변동·플리커가 큰 수용가와 신재생 연계점에 쓴다"
+    ],
+    "coverage": "owned",
+    "lseCategoryCodes": [],
+    "productIds": [
+      "AAA009002"
+    ],
+    "abbr": "STATCOM",
+    "searchAliases": [
+      "STATCOM",
+      "C-STATCOM",
+      "Container STATCOM",
+      "무효전력 보상장치"
+    ]
+  },
+  {
     "id": "vcb",
     "name": "진공차단기",
     "layer": "L4",

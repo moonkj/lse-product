@@ -65,6 +65,7 @@
     "e100": { "voltage": "22.9 kV" },
     "e101": { "voltage": "Trip" },
     "e017": { "label": "Distribution transformer, either-or: pole-mounted (overhead) / pad-mounted (underground)" },
-    "e104": { "label": "Distribution transformer, either-or: pole-mounted (overhead) / pad-mounted (underground)", "voltage": "22.9 kV" }
+    "e104": { "label": "Distribution transformer, either-or: pole-mounted (overhead) / pad-mounted (underground)", "voltage": "22.9 kV" },
+    "e108": { "label": "Reactive power compensation" }
   }
 }

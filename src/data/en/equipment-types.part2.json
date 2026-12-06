@@ -677,6 +677,21 @@
     },
     "learnPoints": ["Starts MV motors by raising the voltage gradually", "Used instead of an MV drive when speed control is not needed"]
   },
+  "mv-statcom": {
+    "name": "MV reactive power compensator (STATCOM)",
+    "description": "Power-electronic system that rapidly supplies and absorbs reactive power to stabilize voltage and power factor at customer and renewable connection points.",
+    "overview": {
+      "summary": "An IGBT-based voltage-source converter (MMC) continuously controls reactive power to reduce voltage fluctuation and flicker on the 22.9 kV bus and correct the power factor. It responds faster than capacitor banks and compensates without steps.",
+      "points": [
+        { "label": "Role", "text": "Connected in parallel to the 22.9 kV bus to compensate voltage fluctuation and flicker caused by large motor starts, fluctuating loads such as arc furnaces and welders, and solar or wind connections." },
+        { "label": "How it works", "text": "A modular multilevel converter (MMC) produces a voltage above or below the grid voltage to supply or absorb reactive power. It keeps its output current during voltage dips, so it compensates more effectively than capacitors." },
+        { "label": "Selection points", "text": "Check compensation capacity (Mvar), connection voltage, response speed, harmonic requirements, installation type (building, container, or panel), cooling method, and site area." },
+        { "label": "LS ELECTRIC lineup", "text": "Supplies Beyond X STATCOM. The container-type C-STATCOM delivers up to 50 Mvar per bank in a 45 ft container, suited to renewable connections and tight sites; LV and up to 12 kV are covered by the panel type (Beyond X PQUP). Transmission-scale systems are shown at the flexible AC transmission system (FACTS) position." }
+      ],
+      "sources": [{ "title": "[FACTS] Catalog" }]
+    },
+    "learnPoints": ["Compensates reactive power quickly and steplessly with power electronics", "Used at customers with large voltage fluctuation or flicker and at renewable connection points"]
+  },
   "sscb": {
     "name": "Solid-state circuit breaker (SSCB)",
     "description": "Circuit breaker that uses power semiconductors instead of mechanical contacts to interrupt DC fault current extremely fast.",
