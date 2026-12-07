@@ -197,3 +197,17 @@ describe('정격 검색 (2026-12-03 P0) — 정격 토큰은 사양으로 비교
     expect(label(rs('TS250')[0])).toBe('o:P01900:ts250');
   });
 });
+
+describe('다른 계통도에만 있는 기기도 검색 (2026-12-07 정류기)', () => {
+  it.each(['rec', 'rectifier', 'Rectifier', '정류기'])('"%s" → 데이터센터 정류기', (q) => {
+    const top = rank(q).find((r) => r.kind === 'equipment');
+    expect(top && label(top)).toBe('eq:rectifier');
+    expect(top?.kind === 'equipment' && top.node.id.startsWith('dc-')).toBe(true);
+  });
+  it('같은 기기는 지금 계통도 노드를 쓴다', () => {
+    const top = rank('VCB')[0];
+    expect(top.kind === 'equipment' && top.node.id.startsWith('dc-')).toBe(false);
+    const dcTop = rankSearch('VCB', buildSearchIndexes('dc'), optIndex)[0];
+    expect(dcTop.kind === 'equipment' && dcTop.node.id.startsWith('dc-')).toBe(true);
+  });
+});

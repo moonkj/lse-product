@@ -1,3 +1,4 @@
+import { gridOfNode } from './grid';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getDiagramModel } from './model';
@@ -107,6 +108,10 @@ export function useSetViewMode() {
 export function homeSearchWithNode(currentSearch: string, nodeId: string, onHome: boolean): string {
   const next = new URLSearchParams(onHome ? currentSearch : '');
   next.set('node', nodeId);
+  // 노드가 속한 계통도로 (검색은 다른 계통도에만 있는 기기도 찾는다 — searchRank.searchNodes)
+  const g = gridOfNode(nodeId);
+  if (g === 'std') next.delete('grid');
+  else next.set('grid', g);
   return `?${next.toString()}`;
 }
 

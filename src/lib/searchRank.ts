@@ -15,6 +15,7 @@
 import Fuse from 'fuse.js';
 import { getData, getSourceData, peekSpecs, type SpecsMap } from '../data/load';
 import { getDiagramModel, type NodeItem } from './diagram/model';
+import { GRID_IDS, getActiveGrid, type GridId } from './diagram/grid';
 import { equipmentForProduct, productsForEquipment } from './pages/catalog';
 import { modelTokens, normalizeModel, productNameExact, searchOptions, splitRatingQuery, OPTION_SCORE, type OptionDoc } from './search';
 import { parseSpecs, searchBySpec } from './counter/spec';
@@ -75,8 +76,27 @@ export interface SearchIndexes {
   aliases: AliasDoc[];
 }
 
-export function buildSearchIndexes(): SearchIndexes {
-  const model = getDiagramModel();
+/**
+ * 검색 대상 기기 노드 — 지금 계통도 노드 + 다른 계통도에만 있는 기기 노드 (2026-12-07: 데이터센터 전용 정류기가
+ * 국내 표준 화면에서 검색 안 됨). 같은 기기는 지금 계통도 노드를 쓴다. 다른 계통 노드를 고르면 그 계통으로 넘어간다.
+ */
+function searchNodes(grid: GridId): NodeItem[] {
+  const own = getDiagramModel(undefined, grid).nodes;
+  const seen = new Set(own.map((n) => n.eq.id));
+  const out = [...own];
+  for (const g of GRID_IDS) {
+    if (g === grid) continue;
+    for (const n of getDiagramModel(undefined, g).nodes) {
+      if (seen.has(n.eq.id)) continue;
+      seen.add(n.eq.id);
+      out.push(n);
+    }
+  }
+  return out;
+}
+
+export function buildSearchIndexes(grid: GridId = getActiveGrid()): SearchIndexes {
+  const model = { nodes: searchNodes(grid) };
   // 영어 화면: 표시는 영어, 한국어 원문 이름도 색인에 넣어 한국어 질의가 계속 맞게 (2026-12-02 영문판)
   const data = getData();
   const src = getSourceData();

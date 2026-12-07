@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { getData, loadSpecs, peekSpecs, type SpecsMap } from '../../data/load';
 import { COVERAGE_LABELS, abbrShown } from '../../lib/labels';
 import { layerTitle } from '../../lib/diagram/model';
+import { useGrid } from '../../lib/diagram/grid';
 import { homeSearchWithNode, type FocusState } from '../../lib/diagram/url';
 import { buildOptionIndex, optionHref } from '../../lib/search';
 import { buildSearchIndexes, rankSearch, type SearchResult as Result } from '../../lib/searchRank';
@@ -61,7 +62,8 @@ export default function SearchBox() {
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
-  const idx = useMemo(buildSearchIndexes, []);
+  const grid = useGrid();
+  const idx = useMemo(() => buildSearchIndexes(grid), [grid]);
   const opt = useOptionIndex();
   const listId = useId();
   // 고객 보기: 미보유·일부 보유 같은 라인업 공백 라벨은 숨기고 보유·계열사 보유만 표시 (2026-12-03)
