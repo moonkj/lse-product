@@ -1,5 +1,5 @@
 {
-  "_note": "미국(UL) 계통도에 보이는 미국 시장 제품 — US-* 제품(LS ELECTRIC America 페이지)은 자동 포함. 여기 목록은 국내·글로벌 제품 중 UL 인증 또는 LS ELECTRIC America 판매가 확인된 것 (근거가 약한 항목은 뺌). 2026-12-07 조사: lselectricamerica.com 제품 페이지, 공식 카탈로그 UL 표기(UL489·UL1077·UL347·UL1741 SA·UL Open/Type1 형번 등) 전수 확인, 서보 L7 계열은 UL 파일 E479434",
+  "_note": "미국(UL) 계통도에 보이는 미국 시장 제품 — US-* 제품(LS ELECTRIC America 페이지)은 자동 포함. 여기 목록은 국내·글로벌 제품 중 UL 인증 또는 LS ELECTRIC America 판매가 확인된 것 (근거가 약한 항목은 뺌). 2026-12-07 조사: lselectricamerica.com 제품 페이지, 공식 카탈로그 UL 표기(UL489·UL1077·UL347·UL1741 SA·UL Open/Type1 형번 등) 전수 확인, 서보 L7 계열은 UL 파일 E479434. GIPAM3000 은 회사 UL 파일 E486452 (사용자 제공)",
   "us": [
     "AAA001003",
     "AAA005001",
@@ -67,6 +67,7 @@
     "P01228",
     "P01247",
     "P01248",
+    "P01249",
     "P01260",
     "P01263",
     "P01300",
