@@ -197,6 +197,9 @@ test.describe('라인업 현황 시장 기준: 국내 / 미국(UL) (2026-12-07)'
     const mcc = page.getByTestId('gap-item-mcc');
     await expect(mcc).toContainText('미국 UL 시장 제품 미대응');
     await expect(mcc.getByRole('link', { name: '계통도에서 보기' })).toHaveAttribute('href', /grid=us&node=us-mcc/);
+    // 계층 이름은 미국 계통도와 같게, 메모 없는 미보유도 이유 한 줄 (2026-12-08)
+    await expect(page.getByTestId('gap-layer-L4')).toContainText('수전·중압 배전');
+    await expect(page.getByTestId('gap-item-recloser')).toContainText('자사 제품군에 없는 기기');
     await page.getByTestId('gap-market-ko').click();
     await expect(page).not.toHaveURL(/market=/);
     await expect(page.getByTestId('gap-basis')).toContainText('전체 기기 기준');

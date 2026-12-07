@@ -12,7 +12,7 @@ import {
   type Layer,
   type Product,
 } from '../schema';
-import { CATEGORY_LABELS, CATEGORY_ORDER, COVERAGE_ORDER, confidenceLabel, gapConfidence } from '../labels';
+import { CATEGORY_LABELS, CATEGORY_ORDER, COVERAGE_ORDER, confidenceLabel, coverageReason, gapConfidence } from '../labels';
 import { edgeKind, isBus, type EdgeKind } from '../diagram/geometry';
 import { hopsAcrossBus } from '../diagram/topology';
 import { gridOfNode } from '../diagram/grid';
@@ -178,7 +178,8 @@ export function buildMatrix(equipment: EquipmentType[]): MatrixRow[] {
 
 /** 공백 목록 메모 칸: gapNote, 없으면 계열사명 */
 export function gapMemo(eq: EquipmentType): string {
-  return eq.gapNote ?? eq.affiliateName ?? '';
+  // 2026-12-08: 메모 없는 미보유도 계통도·상세와 같은 이유 문구 (coverageReason)
+  return eq.gapNote ?? eq.affiliateName ?? coverageReason(eq) ?? '';
 }
 
 export function csvCell(raw: string): string {

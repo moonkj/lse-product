@@ -119,3 +119,23 @@ test('담당·일정은 제품 정보에서 (담당자 수정 버튼), 자사 �
   await page.goto('./#/equipment/rectifier');
   await expect(page.getByTestId('mgmt-section')).toBeVisible();
 });
+
+test('관리자 기능 설정에서 과제 진행 정보를 끄면 담당·일정·개발 일정·담당자별 보기가 모두 숨음 (2026-12-08)', async ({ page }) => {
+  await open(page);
+  await page.goto('./#/equipment/rectifier');
+  await expect(page.getByTestId('mgmt-section')).toBeVisible();
+  // 관리자 '이 브라우저에서만 미리 보기'로 끈 상태
+  await page.evaluate(() => localStorage.setItem('lse-features-preview', JSON.stringify({ mgmtInfo: false })));
+  await page.reload();
+  await expect(page.getByTestId('equipment-role-text')).toBeVisible();
+  await expect(page.getByTestId('mgmt-section')).toHaveCount(0);
+  await page.goto('./#/product/P01062');
+  await expect(page.getByTestId('product-page').or(page.locator('h1')).first()).toBeVisible();
+  await expect(page.getByTestId('mgmt-section')).toHaveCount(0);
+  await page.goto('./#/?node=n-vcb');
+  await expect(page.getByTestId('detail-panel')).toBeVisible();
+  await expect(page.getByTestId('detail-panel').getByTestId('mgmt-section')).toHaveCount(0);
+  await page.goto('./#/people');
+  await expect(page.getByTestId('people-page')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/people/);
+});

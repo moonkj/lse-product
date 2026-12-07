@@ -9,7 +9,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { getData } from '../data/load';
 import { t } from '../lib/i18n';
-import { useCustomerView } from '../lib/audience';
+import { useMgmtHidden } from '../lib/mgmt/visibility';
 import { announce } from '../lib/announce';
 import { pageTitle } from '../lib/labels';
 import { CUSTOM_KIND_LABEL, HEALTH_LABEL, STAGE_LABEL, useMgmt, type CustomItem } from '../lib/mgmt/model';
@@ -33,7 +33,7 @@ function itemName(i: PersonItem): { name: string; to: string; sub?: string } {
 const dday = (d: number) => (d === 0 ? 'D-day' : d > 0 ? `D-${d}` : `D+${-d}`);
 
 export default function PeoplePage() {
-  const customer = useCustomerView();
+  const customer = useMgmtHidden();
   const status = useMgmt((s) => s.status);
   const file = useMgmt((s) => s.data);
   const check = useMgmt((s) => s.check);

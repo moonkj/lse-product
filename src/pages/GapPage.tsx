@@ -75,6 +75,8 @@ export default function GapPage() {
   }, [data]);
   const growth = useMemo(() => growthByEquipment(MarketGrowthSchema.parse(localized(growthJson, 'market-growth'))), []);
   const layerVoltage = useMemo(() => new Map((us ? data.diagramUs : data.diagram).layers.map((l) => [l.id, l.voltage])), [data, us]);
+  // 미국 기준이면 계층 이름도 미국 계통도와 같게 (2026-12-08 — 수전 변전 → 수전·중압 배전 등)
+  const layerName = useMemo(() => new Map<string, string>(us && data.diagramUs ? data.diagramUs.layers.map((l) => [l.id, l.label]) : []), [data, us]);
   const totals = useMemo(() => countCoverage(equipment), [equipment]);
   const rate = ownedRate(totals);
   const [filter, setFilter] = useState<Filter>('all');
@@ -252,7 +254,7 @@ export default function GapPage() {
                 data-testid={`gap-layer-${r.id}`}
               >
                 <span className="gx-layer__name">
-                  {isMainLayer(r.id) && <b>{r.id}</b>} {LAYER_LABELS[r.id]}
+                  {isMainLayer(r.id) && <b>{r.id}</b>} {layerName.get(r.id) ?? LAYER_LABELS[r.id]}
                   {isMainLayer(r.id) && layerVoltage.get(r.id) && <small> {layerVoltage.get(r.id)}</small>}
                 </span>
                 <span className="gx-bar" aria-hidden="true">
@@ -277,7 +279,7 @@ export default function GapPage() {
 
       {/* ②-2 보유율 히트맵 (2026-12-01) */}
       {/* 히트맵 칸을 누르면 상세는 히트맵 바로 아래 — 전체 목록은 그 계층으로만 거르고 스크롤하지 않음 */}
-      <GapHeatmap equipment={equipment} onPick={(l) => setLayer(l)} active={layer} />
+      <GapHeatmap equipment={equipment} onPick={(l) => setLayer(l)} active={layer} layerName={layerName} />
 
       {/* ③ 무엇을 볼까 */}
       <section className="pg-card gx-card" aria-labelledby="gx-list-h" ref={listRef}>

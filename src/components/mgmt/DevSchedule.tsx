@@ -6,14 +6,14 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getData } from '../../data/load';
 import { t } from '../../lib/i18n';
-import { useCustomerView } from '../../lib/audience';
+import { useMgmtHidden } from '../../lib/mgmt/visibility';
 import { CUSTOM_KIND_LABEL, nextMilestone, progressOf, shownStatus, useMgmt, type MgmtEntry } from '../../lib/mgmt/model';
 import { HealthBadges, MilestoneTimeline } from './MgmtSection';
 import MgmtSection from './MgmtSection';
 import './mgmt.css';
 
 export default function DevSchedule() {
-  const customer = useCustomerView();
+  const customer = useMgmtHidden();
   const status = useMgmt((s) => s.status);
   const file = useMgmt((s) => s.data);
   const check = useMgmt((s) => s.check);

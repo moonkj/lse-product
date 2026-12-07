@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { t } from '../../lib/i18n';
-import { useCustomerView } from '../../lib/audience';
+import { useMgmtHidden } from '../../lib/mgmt/visibility';
 import {
   CUSTOM_KIND_LABEL,
   HEALTH_LABEL,
@@ -272,7 +272,7 @@ export default function MgmtSection({
   select?: string;
   onlyWithEntry?: boolean;
 }) {
-  const customer = useCustomerView();
+  const customer = useMgmtHidden();
   const status = useMgmt((s) => s.status);
   const data = useMgmt((s) => s.data);
   const check = useMgmt((s) => s.check);
@@ -334,7 +334,7 @@ export default function MgmtSection({
 
 /** 목록·경쟁 대응용: 그 기기(제품)의 다음 마일스톤 — 열려 있을 때만 (잠겨 있거나 없으면 아무것도 안 그림) */
 export function NextMilestoneFor({ equipmentId, productId }: { equipmentId?: string; productId?: string }) {
-  const customer = useCustomerView();
+  const customer = useMgmtHidden();
   const data = useMgmt((s) => s.data);
   const check = useMgmt((s) => s.check);
   useEffect(() => {

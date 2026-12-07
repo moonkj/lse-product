@@ -10,6 +10,10 @@ export type FeatureKey = keyof typeof site;
 
 export const FEATURE_INFO: Record<FeatureKey, { label: string; desc: string }> = {
   drawSim: { label: '단선도 그리기 — 사고 시뮬레이션', desc: '단선도 그리기 도구줄에 ⚠ 사고 시뮬레이션 버튼을 보여 줍니다.' },
+  mgmtInfo: {
+    label: '과제 진행 정보 (담당·일정)',
+    desc: '기기·제품 화면의 담당·일정, 다음 마일스톤, 개발 일정, 담당자별 보기를 보여 줍니다. 끄면 사이트 어디에도 나오지 않습니다(관리자 화면의 담당·일정 탭은 그대로).',
+  },
 };
 
 export const SITE_FEATURES: Record<FeatureKey, boolean> = { ...site };

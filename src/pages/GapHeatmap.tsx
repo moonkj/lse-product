@@ -16,7 +16,7 @@ import lineupJson from '../data/competitor-lineup.json';
 import { t } from '../lib/i18n';
 import { stageOf } from '../lib/stages';
 import { localized } from '../lib/i18n/overlay';
-import { LAYERS, LAYER_LABELS, type EquipmentCategory, type EquipmentType, type Layer } from '../lib/schema';
+import { LAYERS, LAYER_LABELS as STD_LAYER_LABELS, type EquipmentCategory, type EquipmentType, type Layer } from '../lib/schema';
 
 const CATS = Object.keys(CATEGORY_LABELS) as EquipmentCategory[];
 
@@ -59,7 +59,19 @@ export function heatColors(r: number): { bg: string; fg: string } {
 }
 export const heatColor = (r: number): string => heatColors(r).bg;
 
-export default function GapHeatmap({ equipment, onPick, active }: { equipment: readonly EquipmentType[]; onPick: (l: Layer) => void; active: Layer | null }) {
+export default function GapHeatmap({
+  equipment,
+  onPick,
+  active,
+  layerName,
+}: {
+  equipment: readonly EquipmentType[];
+  onPick: (l: Layer) => void;
+  active: Layer | null;
+  /** 시장별 계층 이름 (미국 기준이면 미국 계통도 이름) — 없으면 표준 이름 */
+  layerName?: ReadonlyMap<string, string>;
+}) {
+  const nameOf = (l: Layer) => layerName?.get(l) ?? STD_LAYER_LABELS[l];
   const grid = useMemo(() => {
     const m = new Map<string, { owned: number; total: number; names: string[]; items: EquipmentType[]; rival: number }>();
     for (const e of equipment) {
@@ -107,7 +119,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
             {rows.map((l) => (
               <tr key={l} className={active === l ? 'is-active' : undefined}>
                 <th scope="row">
-                  {isMainLayer(l) && <b>{l}</b>} {LAYER_LABELS[l]}
+                  {isMainLayer(l) && <b>{l}</b>} {nameOf(l)}
                 </th>
                 {cats.map((c) => {
                   const v = grid.get(`${l}|${c}`);
@@ -126,7 +138,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
                           setPicked(on ? null : { l, c });
                           if (!on) onPick(l);
                         }}
-                        aria-label={`${Math.round(r * 100)}% ${t('{n}종', { n: v.total })}${v.rival ? t(', 경쟁사 대비 미대응 {n}종', { n: v.rival }) : ''} — ${LAYER_LABELS[l]} ${CATEGORY_LABELS[c]}: ${v.names.join(', ')}`}
+                        aria-label={`${Math.round(r * 100)}% ${t('{n}종', { n: v.total })}${v.rival ? t(', 경쟁사 대비 미대응 {n}종', { n: v.rival }) : ''} — ${nameOf(l)} ${CATEGORY_LABELS[c]}: ${v.names.join(', ')}`}
                         data-testid={`gap-heat-${l}-${c}`}
                       >
                         {Math.round(r * 100)}%<small>{t('{n}종', { n: v.total })}</small>
@@ -145,7 +157,7 @@ export default function GapHeatmap({ equipment, onPick, active }: { equipment: r
           </tbody>
         </table>
       </div>
-      {picked && pickedCell && <HeatDetail layer={picked.l} cat={picked.c} items={pickedCell.items} ratio={pickedCell.owned / pickedCell.total} onClose={() => setPicked(null)} />}
+      {picked && pickedCell && <HeatDetail layer={picked.l} layerLabel={nameOf(picked.l)} cat={picked.c} items={pickedCell.items} ratio={pickedCell.owned / pickedCell.total} onClose={() => setPicked(null)} />}
       <div className="gx-heat__scale" aria-hidden="true">
         <span>0%</span>
         <i style={{ background: `linear-gradient(90deg, ${heatColor(0)}, ${heatColor(0.5)}, ${heatColor(1)})` }} />
@@ -162,17 +174,17 @@ function productsHref(layer: Layer): string {
 }
 
 /** 고른 칸의 보유 제품 · 보유가 필요한 기기 */
-function HeatDetail({ layer, cat, items, ratio, onClose }: { layer: Layer; cat: EquipmentCategory; items: EquipmentType[]; ratio: number; onClose: () => void }) {
+function HeatDetail({ layer, layerLabel, cat, items, ratio, onClose }: { layer: Layer; layerLabel: string; cat: EquipmentCategory; items: EquipmentType[]; ratio: number; onClose: () => void }) {
   const owned = items.filter((e) => e.coverage === 'owned' || e.coverage === 'partial');
   const need = items.filter((e) => e.coverage !== 'owned');
   const rivalCount = need.filter((e) => rivalsOf(e.id).length > 0).length;
   return (
-    <div className="gx-heat__detail" data-testid="gap-heat-detail" role="region" aria-label={t('{layer} {cat} 상세', { layer: LAYER_LABELS[layer], cat: CATEGORY_LABELS[cat] })}>
+    <div className="gx-heat__detail" data-testid="gap-heat-detail" role="region" aria-label={t('{layer} {cat} 상세', { layer: layerLabel, cat: CATEGORY_LABELS[cat] })}>
       <div className="gx-heat__detail-head">
         <h3>
           <span className="gx-heat__detail-swatch" style={{ background: heatColor(ratio) }} aria-hidden="true" />
           {isMainLayer(layer) ? `${layer} ` : ''}
-          {LAYER_LABELS[layer]} · {CATEGORY_LABELS[cat]} <b>{Math.round(ratio * 100)}%</b> <small>({t('{n}종', { n: items.length })})</small>
+          {layerLabel} · {CATEGORY_LABELS[cat]} <b>{Math.round(ratio * 100)}%</b> <small>({t('{n}종', { n: items.length })})</small>
         </h3>
         <button type="button" className="gx-heat__detail-close" onClick={onClose} data-testid="gap-heat-detail-close">
           {t('닫기')}
