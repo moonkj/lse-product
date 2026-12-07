@@ -258,7 +258,20 @@ export function UnlockForm() {
 
 /** 기기·제품 화면용 섹션 */
 /** select: 담당자 수정 화면에서 바로 고를 항목 ('products:P01062' 처럼). 2026-12-04 사용자: 담당·일정은 제품 정보에서 보고, 담당자 수정 버튼으로 바로 고침 */
-export default function MgmtSection({ equipmentId, productId, showEmpty = false, select }: { equipmentId?: string; productId?: string; showEmpty?: boolean; select?: string }) {
+/** onlyWithEntry: 연 상태에서 이 항목 정보(또는 신규 기기)가 있을 때만 — 자사 제품이 있는 기기에도 기기 단위 일정이 있으면 보이게 (2026-12-07 SST) */
+export default function MgmtSection({
+  equipmentId,
+  productId,
+  showEmpty = false,
+  select,
+  onlyWithEntry = false,
+}: {
+  equipmentId?: string;
+  productId?: string;
+  showEmpty?: boolean;
+  select?: string;
+  onlyWithEntry?: boolean;
+}) {
   const customer = useCustomerView();
   const status = useMgmt((s) => s.status);
   const data = useMgmt((s) => s.data);
@@ -271,6 +284,7 @@ export default function MgmtSection({ equipmentId, productId, showEmpty = false,
   const { entry, from } = entryFor(data, { equipmentId, productId });
   // 제품 화면에서는 직접 추가한 기기 목록을 보이지 않음 (기기 종류 화면·상세 패널에서)
   const customs = equipmentId && !productId ? customUnder(data, equipmentId) : [];
+  if (onlyWithEntry && (status !== 'open' || (!entry && customs.length === 0))) return null;
   return (
     <section className="mgmt internal-only" aria-labelledby="mgmt-h" data-testid="mgmt-section">
       <h3 id="mgmt-h" className="mgmt__h">

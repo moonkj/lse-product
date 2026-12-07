@@ -1,3 +1,4 @@
+import GapNoteText from '../components/common/GapNoteText';
 import DevSchedule from '../components/mgmt/DevSchedule';
 import { NextMilestoneFor } from '../components/mgmt/MgmtSection';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -305,7 +306,7 @@ export default function GapPage() {
                               </span>
                             )}
                           </p>
-                          {memo && <p className="gx-item__memo">{memo}</p>}
+                          {memo && <p className="gx-item__memo"><GapNoteText text={memo} /></p>}
                           {/* 개발 중: 다음 마일스톤 (사내 정보가 열려 있을 때만) */}
                           {e.coverage === 'developing' && <NextMilestoneFor equipmentId={e.id} />}
                         </div>

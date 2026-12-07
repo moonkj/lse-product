@@ -1,3 +1,4 @@
+import GapNoteText from '../common/GapNoteText';
 import annualJson from '../../data/market-annual.json';
 import {
   MIX_KEYS,
@@ -141,7 +142,7 @@ function IndicatorCard({ ind }: { ind: Indicator }) {
         </ul>
       )}
       </details>
-      {ind.gapNote && <p className="mai-card__gap">{ind.gapNote}</p>}
+      {ind.gapNote && <p className="mai-card__gap"><GapNoteText text={ind.gapNote} /></p>}
       <DataTable caption={`${ind.label} (${ind.unit})`} rows={tableRows(ind)} digits={digits} />
     </section>
   );

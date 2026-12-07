@@ -91,8 +91,8 @@ export default function EquipmentPage() {
             <EquipmentOverview eq={eq} testId="equipment-role-text" />
           </div>
 
-          {/* 담당·일정 (사내 정보) — 제품별로 보므로 자사 제품이 없는 기기(개발 중 등)만 (2026-12-04 사용자) */}
-          {products.length === 0 && <MgmtSection equipmentId={eq.id} showEmpty select={`equipment:${eq.id}`} />}
+          {/* 담당·일정 (사내 정보) — 제품별로 보므로 자사 제품이 없는 기기(개발 중 등)만, 제품이 있어도 기기 단위 일정이 입력돼 있으면 표시 (2026-12-04·12-07 사용자) */}
+          <MgmtSection equipmentId={eq.id} showEmpty={products.length === 0} select={`equipment:${eq.id}`} onlyWithEntry={products.length > 0} />
 
           {eq.affiliateName && (
             <p className="pg-note pg-note--affiliate">

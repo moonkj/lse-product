@@ -109,8 +109,9 @@ export function buildProductRows(data: AppData, specs?: SpecsMap): ProductRow[] 
   });
 }
 
-export type SortKey = 'system' | 'name' | 'specs';
-export const SORT_LABELS: Record<SortKey, string> = tTable({ system: '계통 순서', name: '이름순', specs: '사양 있는 제품 먼저' });
+// '사양 있는 제품 먼저'는 2026-12-07 사용자 요청으로 뺌 (옛 링크 ?sort=specs 는 계통 순서로)
+export type SortKey = 'system' | 'name';
+export const SORT_LABELS: Record<SortKey, string> = tTable({ system: '계통 순서', name: '이름순' });
 
 export interface ProductFilters {
   q: string;
@@ -163,7 +164,7 @@ export function parseProductFilters(params: URLSearchParams): ProductFilters {
     ul: params.get('ul') === '1',
     specsOnly: false,
     showDiscontinued: false,
-    sort: sort === 'name' || sort === 'specs' ? sort : 'system',
+    sort: sort === 'name' ? 'name' : 'system',
   };
 }
 
@@ -251,7 +252,6 @@ export function filterProducts(rows: readonly ProductRow[], f: ProductFilters, s
   // 정격 검색이면 충족 제품을 맨 앞에 (같은 묶음 안은 고른 정렬)
   const okFirst = (a: ProductRow, b: ProductRow) => (rating ? Number(rating.okIds.has(b.product.id)) - Number(rating.okIds.has(a.product.id)) : 0);
   if (f.sort === 'name') out.sort((a, b) => okFirst(a, b) || byName(a, b));
-  else if (f.sort === 'specs') out.sort((a, b) => okFirst(a, b) || Number(b.hasSpecs) - Number(a.hasSpecs) || a.order - b.order || byName(a, b));
   else out.sort((a, b) => okFirst(a, b) || a.order - b.order || byName(a, b));
   return out;
 }

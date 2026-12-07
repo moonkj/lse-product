@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { docsByProductId, equipmentThumbUrl, productImageUrl, useData } from '../data/load';
 import { pageTitle } from '../lib/labels';
 import { announce } from '../lib/announce';
-import { downloadText } from '../lib/pages/catalog';
 import { specLabel, specValueText } from '../lib/pages/compare';
 import {
   BUSINESS_LABELS,
@@ -12,7 +11,6 @@ import {
   STAGE_FILTER_LABELS,
   VOLTAGE_LABELS,
   VOLTAGE_ORDER,
-  buildProductCsv,
   buildProductRows,
   facetCounts,
   filterProducts,
@@ -126,7 +124,7 @@ function ProductCard({ row, specs, ratingOk }: { row: ProductRow; specs?: SpecsM
 
 /**
  * 제품 조회 (/products) — 이름·형식명·옵션명 검색 + 필터(사업·단계·전압·출처·UL·사양·단종) + 정렬, 주소가 원본.
- * 카드: 사진·출처·대표 사양 3개·연결 기기·비교 담기(최대 4, 기존 비교 화면)·카탈로그. 지금 결과 CSV 내보내기.
+ * 카드: 사진·출처·대표 사양 3개·연결 기기·비교 담기(최대 4, 기존 비교 화면)·카탈로그. CSV 내보내기는 2026-12-07 사용자 요청으로 뺌.
  */
 export default function ProductsPage() {
   const data = useData();
@@ -225,7 +223,7 @@ export default function ProductsPage() {
             <legend className="pfil__legend">{t('조건')}</legend>
             <label className="pfil__opt">
               <input type="checkbox" checked={filters.ul} onChange={() => update({ ul: !filters.ul })} data-testid="pfil-ul" />
-              <span className="pfil__opt-label">{t('북미 UL 제품만')}</span>
+              <span className="pfil__opt-label">{t('북미 UL 제품')}</span>
             </label>
           </fieldset>
         </aside>
@@ -256,15 +254,6 @@ export default function ProductsPage() {
                 ))}
               </select>
             </label>
-            <button
-              type="button"
-              className="pres__csv"
-              data-testid="products-csv"
-              disabled={result.length === 0}
-              onClick={() => downloadText(t('제품조회_{n}개.csv', { n: result.length }), buildProductCsv(result))}
-            >
-              {t('CSV 내보내기')}
-            </button>
           </div>
           <p className="pres__count" data-testid="products-count">
             <b>{t('{n}개', { n: result.length })}</b> {t('제품 · 전체 {total}개 중', { total: rows.length })}

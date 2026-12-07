@@ -93,3 +93,6 @@ img.eq-photo {
 
 /* 헤더는 본문 위 층 — 검색·QR 팝업이 아래 본문(단계별 도구 줄 등)에 가리지 않게. 화면 전환은 AppLayout 에서 본문만 짧게 페이드 */
 .app-header { position: relative; z-index: 55; }
+
+/* 공백 메모의 미대응 구절 — 진하게 (2026-12-07 사용자) */
+.gap-miss { color: var(--color-text); font-weight: 700; }

@@ -1,3 +1,4 @@
+import GapNoteText from '../../components/common/GapNoteText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getSourceData, type AppData } from '../../data/load';
@@ -840,7 +841,7 @@ export default function AdminPage() {
                 {previewEq.layer} {LAYER_LABELS[previewEq.layer]} · {previewEq.voltage} · {COVERAGE_LABELS[previewEq.coverage]}
               </p>
               <p>{previewEq.description}</p>
-              {previewEq.gapNote && <p className="admin__pgap">{previewEq.gapNote}</p>}
+              {previewEq.gapNote && <p className="admin__pgap"><GapNoteText text={previewEq.gapNote} /></p>}
             </div>
           )}
           {toast && (

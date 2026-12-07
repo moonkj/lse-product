@@ -68,8 +68,7 @@
 .pres__search-icon { fill: none; stroke: var(--color-text-muted); stroke-width: 2; flex: none; }
 .pres__search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--color-text); font: inherit; font-size: 15px; }
 .pres__sort { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.pres__sort select,
-.pres__csv {
+.pres__sort select {
   height: 44px;
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border-strong);
@@ -79,8 +78,6 @@
   font: inherit;
   font-size: 14px;
 }
-.pres__csv { cursor: pointer; }
-.pres__csv:hover:not(:disabled) { background: var(--color-surface-2); }
 .pres__count { margin: 0; font-size: 14px; color: var(--color-text-soft); }
 .pres__note { color: var(--color-text-muted); }
 .pres__empty {

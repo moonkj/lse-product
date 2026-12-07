@@ -444,8 +444,8 @@ export default function DetailPanel() {
           )}
 
           {/* ③ 자사 제품 목록 */}
-          {/* 담당·일정 (사내 정보) — 제품별로 보므로 기기 전체에서는 자사 제품이 없는 기기(개발 중 등)만 (2026-12-04 사용자) */}
-          {products.length === 0 && <MgmtSection equipmentId={eq.id} select={`equipment:${eq.id}`} />}
+          {/* 담당·일정 (사내 정보) — 제품별로 보므로 기기 전체에서는 자사 제품이 없는 기기(개발 중 등)만, 제품이 있어도 기기 단위 일정이 입력돼 있으면 표시 (2026-12-04·12-07 사용자) */}
+          <MgmtSection equipmentId={eq.id} select={`equipment:${eq.id}`} onlyWithEntry={products.length > 0} />
           <section className="dp-section" aria-labelledby="dp-products-title">
             <h3 id="dp-products-title" className="dp-label">
               {products.length > 0 ? t('자사 제품 · {n}개', { n: products.length }) : relatedCount > 0 ? t('관련 제품 · {n}개', { n: relatedCount }) : t('자사 제품')}

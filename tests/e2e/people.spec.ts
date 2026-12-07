@@ -98,16 +98,23 @@ test('담당·일정 영역·개발 일정에서 담당자별 보기로', async 
   await expect(page.getByTestId('people-hint')).toBeVisible();
 });
 
-test('담당·일정은 제품 정보에서 (담당자 수정 버튼), 자사 제품이 있는 기기 전체 화면에는 없음', async ({ page }) => {
+test('담당·일정은 제품 정보에서 (담당자 수정 버튼), 자사 제품이 있는 기기 전체 화면에는 기기 단위 일정이 있을 때만', async ({ page }) => {
   await open(page);
   await page.goto('./#/product/P01062');
   const sec = page.getByTestId('mgmt-section');
   await expect(sec).toBeVisible();
   await expect(sec.getByTestId('mgmt-owner-edit')).toBeVisible();
   await expect(sec).not.toContainText('관리자 화면에서 입력');
-  await page.goto('./#/equipment/vcb');
+  // 자사 제품이 있고 기기 단위 일정이 없는 기기는 없음
+  await page.goto('./#/equipment/acb');
   await expect(page.getByTestId('equipment-role-text')).toBeVisible();
   await expect(page.getByTestId('mgmt-section')).toHaveCount(0);
+  // 자사 제품이 있어도 기기 단위 일정이 입력돼 있으면 보임 (2026-12-07 SST — Smart DC Solution 연결 뒤 일정이 안 보이던 문제)
+  await page.goto('./#/equipment/vcb');
+  await expect(page.getByTestId('equipment-role-text')).toBeVisible();
+  await expect(page.getByTestId('mgmt-section')).toBeVisible();
+  await page.goto('./#/?node=n-vcb');
+  await expect(page.getByTestId('detail-panel').getByTestId('mgmt-section')).toBeVisible();
   // 자사 제품이 없는 개발 중 기기(정류기)는 기기 화면에서 그대로 (SST 는 2026-12-04 Smart DC Solution 연결)
   await page.goto('./#/equipment/rectifier');
   await expect(page.getByTestId('mgmt-section')).toBeVisible();
