@@ -509,7 +509,8 @@ test.describe('E2E-5 접근성·반응형', () => {
   test('계층 점프: L5 클릭 → L5 밴드가 화면 안으로 이동, 내비에 현재 계층 표시', async ({ page }) => {
     await gotoHome(page);
     await tid(page, 'layer-nav-L5').click();
-    await expect(tid(page, 'layer-band-L5')).toBeInViewport({ ratio: 0.5 });
+    // 2026-12-07 타일 폭 210(계통도 가로 ×1.4): 읽히는 배율(64%)에서 밴드 폭이 화면보다 넓어 절반 가까이만 보임 → 0.4
+    await expect(tid(page, 'layer-band-L5')).toBeInViewport({ ratio: 0.4 });
     await expect(tid(page, 'layer-nav-L5')).toHaveAttribute('aria-current', 'true');
   });
 

@@ -9,7 +9,7 @@
  *
  * 합성 계통도 (1200 × 2100, 밴드 L1~L7 각 300px):
  *   n1..n7 (기기 e1..e7, x=300, y=150+300i) 세로 직선 사슬 e01..e06
- *   L6 모선 bus6 (700,1560) 길이 400 (x 500~900) → n8(600,1700)·n9(800,1700) 수직 연결 (points)
+ *   L6 모선 bus6 (980,1560) 길이 560 (x 700~1260) → n8(840,1700)·n9(1120,1700) 수직 연결 (points). 2026-12-07 타일 폭 150→210 으로 가로 좌표 ×1.4
  *
  * v0.8 (개선 R5 권장 R2): 분기별 위반 6개(DI-35 타일·DI-39 중심 거리·DI-40 끝점/참조·DI-43 노드 2개·DI-44a 모선·DI-44b 끝 점) 추가.
  *   "모든 규칙 검증됨" 메타 테스트는 실제 실행된 위반 케이스가 보고한 규칙 ID(verify) 를 모아 RULES 와 대조한다.
@@ -43,11 +43,11 @@ const eq = (id: string, layer: EquipmentType['layer'], over: Partial<EquipmentTy
 
 function base(): Fixture {
   const layers = (['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'] as const).map((id, i) => ({ id, label: `${id} 밴드`, voltage: '', y: i * 300, height: 300 }));
-  const chain: DiagramNode[] = [1, 2, 3, 4, 5, 6, 7].map((i) => ({ id: `n${i}`, equipmentTypeId: `e${i}`, x: 300, y: 150 + 300 * (i - 1) }));
+  const chain: DiagramNode[] = [1, 2, 3, 4, 5, 6, 7].map((i) => ({ id: `n${i}`, equipmentTypeId: `e${i}`, x: 420, y: 150 + 300 * (i - 1) }));
   const edges: DiagramEdge[] = [1, 2, 3, 4, 5, 6].map((i) => ({ id: `e0${i}`, from: `n${i}`, to: `n${i + 1}`, kind: 'power' }));
   edges.push(
-    { id: 'e07', from: 'bus6', to: 'n8', points: [{ x: 600, y: 1560 }, { x: 600, y: 1640 }] },
-    { id: 'e08', from: 'bus6', to: 'n9', points: [{ x: 800, y: 1560 }, { x: 800, y: 1640 }] },
+    { id: 'e07', from: 'bus6', to: 'n8', points: [{ x: 840, y: 1560 }, { x: 840, y: 1640 }] },
+    { id: 'e08', from: 'bus6', to: 'n9', points: [{ x: 1120, y: 1560 }, { x: 1120, y: 1640 }] },
   );
   return {
     categories: [{ code: 'AAA001', name: '차단기', path: ['차단기'], url: 'https://www.ls-electric.com/ko/product/category/AAA001', productIds: ['P00001'] }],
@@ -69,15 +69,15 @@ function base(): Fixture {
       eq('e9', 'L6', { voltage: '380V' }),
     ],
     diagram: {
-      width: 1200,
+      width: 1680,
       height: 2100,
       review: { status: 'pending', changedAt: TODAY },
       layers,
       nodes: [
         ...chain,
-        { id: 'bus6', kind: 'bus', label: '380V 모선', layer: 'L6', x: 700, y: 1560, width: 400 },
-        { id: 'n8', equipmentTypeId: 'e8', x: 600, y: 1700 },
-        { id: 'n9', equipmentTypeId: 'e9', x: 800, y: 1700 },
+        { id: 'bus6', kind: 'bus', label: '380V 모선', layer: 'L6', x: 980, y: 1560, width: 560 },
+        { id: 'n8', equipmentTypeId: 'e8', x: 840, y: 1700 },
+        { id: 'n9', equipmentTypeId: 'e9', x: 1120, y: 1700 },
       ],
       edges,
     },
@@ -147,7 +147,7 @@ describe('UT-10 공용 무결성 검사 — 기준 데이터', () => {
 describe('UT-10 T2 R3 관리자 실패 시나리오 → 규칙 ID', () => {
   it('DI-46 모선 끝에서 가로로 출발하는 모선 연결선', () => {
     const r = check((f) => {
-      edge(f, 'e08').points = [{ x: 900, y: 1560 }, { x: 960, y: 1560 }, { x: 960, y: 1700 }, { x: 875, y: 1700 }];
+      edge(f, 'e08').points = [{ x: 1260, y: 1560 }, { x: 1344, y: 1560 }, { x: 1344, y: 1700 }, { x: 1225, y: 1700 }];
     });
     expect(errRules(r)).toEqual(['DI-46']);
     expect(r.errors[0].message).toContain('수직');
@@ -156,7 +156,7 @@ describe('UT-10 T2 R3 관리자 실패 시나리오 → 규칙 ID', () => {
   });
   it('DI-46 모선 범위 밖 점에서 출발 / points 없음', () => {
     const out = check((f) => {
-      edge(f, 'e08').points = [{ x: 950, y: 1560 }, { x: 950, y: 1600 }, { x: 800, y: 1600 }, { x: 800, y: 1640 }];
+      edge(f, 'e08').points = [{ x: 1330, y: 1560 }, { x: 1330, y: 1600 }, { x: 1120, y: 1600 }, { x: 1120, y: 1640 }];
     });
     expect(errRules(out)).toContain('DI-46');
     expect(out.errors.some((i) => i.rule === 'DI-46' && i.message.includes('모선 위가 아닙니다'))).toBe(true);
@@ -170,10 +170,10 @@ describe('UT-10 T2 R3 관리자 실패 시나리오 → 규칙 ID', () => {
   });
   it('DI-39 모선이 기기 타일과 겹침', () => {
     const r = check((f) => {
-      f.diagram.nodes.push({ id: 'bus-x', kind: 'bus', label: '겹침 모선', layer: 'L7', x: 300, y: 1950, width: 300 });
+      f.diagram.nodes.push({ id: 'bus-x', kind: 'bus', label: '겹침 모선', layer: 'L7', x: 420, y: 1950, width: 420 });
       f.diagram.edges.push(
-        { id: 'e20', from: 'bus-x', to: 'n7', points: [{ x: 300, y: 1950 }, { x: 300, y: 1892 }] },
-        { id: 'e21', from: 'bus-x', to: 'n6', points: [{ x: 300, y: 1950 }, { x: 300, y: 1708 }] },
+        { id: 'e20', from: 'bus-x', to: 'n7', points: [{ x: 420, y: 1950 }, { x: 420, y: 1892 }] },
+        { id: 'e21', from: 'bus-x', to: 'n6', points: [{ x: 420, y: 1950 }, { x: 420, y: 1708 }] },
       );
     });
     expect(r.errors.filter((i) => i.rule === 'DI-39').map((i) => i.message).join('\n')).toContain('노드 겹침');
@@ -191,7 +191,7 @@ describe('UT-10 T2 R3 관리자 실패 시나리오 → 규칙 ID', () => {
   });
   it('DI-43 참조 타일 라벨 없음 (라벨 있으면 통과)', () => {
     const addRef = (label?: string) => (f: Fixture) => {
-      f.diagram.nodes.push({ id: 'n1-ref', equipmentTypeId: 'e1', ref: true, x: 900, y: 150, ...(label ? { label } : {}) });
+      f.diagram.nodes.push({ id: 'n1-ref', equipmentTypeId: 'e1', ref: true, x: 1260, y: 150, ...(label ? { label } : {}) });
       f.diagram.edges.push({ id: 'e10', from: 'n1-ref', to: 'n2' });
     };
     expect(check(addRef('2차측')).errors).toEqual([]);
@@ -240,8 +240,8 @@ describe('UT-10 T2 R3 관리자 실패 시나리오 → 규칙 ID', () => {
   it('DI-45a 전력선 두 개가 같은 가로선 위에서 겹침 (공통 끝 노드 없음)', () => {
     const r = check((f) => {
       f.equipmentTypes.push(eq('e10', 'L7'));
-      f.diagram.nodes.push({ id: 'n10', equipmentTypeId: 'e10', x: 500, y: 1950 });
-      // n8→n7: (600,1760)→(600,1855)→(300,1855)→(300,1890) / n9→n10: (800,1760)→(800,1855)→(500,1855)→(500,1890) — y=1855 근처에서 x 500~600 겹침
+      f.diagram.nodes.push({ id: 'n10', equipmentTypeId: 'e10', x: 700, y: 1950 });
+      // n8→n7: (840,1760)→(840,1855)→(420,1855)→(420,1890) / n9→n10: (1120,1760)→(1120,1855)→(700,1855)→(700,1890) — y=1855 근처에서 x 700~840 겹침
       f.diagram.edges.push({ id: 'e11', from: 'n8', to: 'n7' }, { id: 'e12', from: 'n9', to: 'n10' });
     });
     expect(errRules(r)).toEqual(['DI-45a']);
@@ -251,7 +251,7 @@ describe('UT-10 T2 R3 관리자 실패 시나리오 → 규칙 ID', () => {
   it('DI-45a 신호선 교차는 오류 아님', () => {
     const r = check((f) => {
       f.equipmentTypes.push(eq('e10', 'L7'));
-      f.diagram.nodes.push({ id: 'n10', equipmentTypeId: 'e10', x: 500, y: 1950 });
+      f.diagram.nodes.push({ id: 'n10', equipmentTypeId: 'e10', x: 700, y: 1950 });
       f.diagram.edges.push({ id: 'e11', from: 'n8', to: 'n7', kind: 'signal' }, { id: 'e12', from: 'n9', to: 'n10' });
     });
     expect(r.errors).toEqual([]);
@@ -259,7 +259,7 @@ describe('UT-10 T2 R3 관리자 실패 시나리오 → 규칙 ID', () => {
   it('DI-44a 연결선이 다른 타일을 관통', () => {
     const r = check((f) => {
       f.equipmentTypes.push(eq('e11', 'L3', { category: 'system' })); // system → 연결선 없어도 DI-40 은 SOFT
-      f.diagram.nodes.push({ id: 'n11', equipmentTypeId: 'e11', x: 300, y: 900 }); // n3→n4 세로선 위
+      f.diagram.nodes.push({ id: 'n11', equipmentTypeId: 'e11', x: 420, y: 900 }); // n3→n4 세로선 위
     });
     expect(errRules(r)).toEqual(['DI-44a']);
     expect(r.errors[0].refs.edgeId).toBe('e03');
@@ -328,23 +328,23 @@ describe('UT-10 규칙별 위반 → 해당 ID (HARD)', () => {
       node(f, 'n1').ref = true;
       node(f, 'n1').label = '참조';
     }],
-    ['DI-35', (f) => (node(f, 'bus6').width = 1300)],
-    ['DI-36', (f) => (node(f, 'n9').x = 1170)],
+    ['DI-35', (f) => (node(f, 'bus6').width = 1820)],
+    ['DI-36', (f) => (node(f, 'n9').x = 1638)],
     ['DI-37', (f) => (f.diagram.layers[1].y = 250)],
     ['DI-38', (f) => {
       const [a, b] = [f.diagram.layers[0], f.diagram.layers[1]];
       [a.y, b.y] = [b.y, a.y];
     }],
-    ['DI-39', (f) => (node(f, 'n9').x = 610)],
+    ['DI-39', (f) => (node(f, 'n9').x = 854)],
     ['DI-40', (f) => {
       f.equipmentTypes.push(eq('e12', 'L7'));
-      f.diagram.nodes.push({ id: 'n12', equipmentTypeId: 'e12', x: 900, y: 1950 });
+      f.diagram.nodes.push({ id: 'n12', equipmentTypeId: 'e12', x: 1260, y: 1950 });
     }],
     ['DI-41', (f) => (f.diagram.edges = f.diagram.edges.filter((e) => e.id !== 'e04'))],
-    ['DI-42', (f) => f.diagram.edges.push({ id: 'e31', from: 'n1', to: 'n3', points: [{ x: 360, y: 150 }, { x: 420, y: 150 }, { x: 420, y: 750 }, { x: 360, y: 750 }] })],
+    ['DI-42', (f) => f.diagram.edges.push({ id: 'e31', from: 'n1', to: 'n3', points: [{ x: 504, y: 150 }, { x: 588, y: 150 }, { x: 588, y: 750 }, { x: 504, y: 750 }] })],
     ['DI-43', (f) => f.equipmentTypes.push(eq('e13', 'L7'))],
     ['DI-43b', (f) => (f.diagram.review = { status: 'approved' })],
-    ['DI-44b', (f) => (edge(f, 'e01').points = [{ x: 300, y: 210 }, { x: 310, y: 390 }])],
+    ['DI-44b', (f) => (edge(f, 'e01').points = [{ x: 420, y: 210 }, { x: 434, y: 390 }])],
     ['DI-81', (f) => (f.images.ghost = { ...f.images.e1 })],
     ['DI-83', (f) => (f.images.e1.productId = 'P99999')],
     ['DI-84', (f) => (f.images.e1.sourceUrl = 'https://example.com/e1.png')],
@@ -361,7 +361,7 @@ describe('UT-10 v0.8 분기별 위반 (권장 R2 — 규칙 안의 다른 분기
   const msgs = (r: CheckResult, rule: string) => r.errors.filter((i) => i.rule === rule).map((i) => i.message);
 
   it('DI-35 기기 타일이 자기 계층 밴드 밖 (모선 width 분기와 별개)', () => {
-    // e8 을 L7 기기로 바꿈 → n8(600,1700)은 L6 밴드(1500~1800) 안 = L7 밴드 밖. bus6(L6)→n8(L7)은 인접 계층이라 DI-42 아님
+    // e8 을 L7 기기로 바꿈 → n8(840,1700)은 L6 밴드(1500~1800) 안 = L7 밴드 밖. bus6(L6)→n8(L7)은 인접 계층이라 DI-42 아님
     const r = check((f) => (equip(f, 'e8').layer = 'L7'));
     expect(errRules(r)).toEqual(['DI-35']);
     expect(r.errors[0].refs.nodeId).toBe('n8');
@@ -372,10 +372,10 @@ describe('UT-10 v0.8 분기별 위반 (권장 R2 — 규칙 안의 다른 분기
   it('DI-39 노드 중심 거리 24px 미만 (겹침 없이 — 모선 두 개가 위아래 20px)', () => {
     // 모선 반높이 4 → 세로 간격 20 - 8 = 12 > 0 이라 "겹침" 분기는 안 탐. 중심 거리 20 < 24 만 걸림
     const r = check((f) => {
-      f.diagram.nodes.push({ id: 'bus6b', kind: 'bus', label: '보조 모선', layer: 'L6', x: 700, y: 1540, width: 400 });
+      f.diagram.nodes.push({ id: 'bus6b', kind: 'bus', label: '보조 모선', layer: 'L6', x: 980, y: 1540, width: 560 });
       f.diagram.edges.push(
-        { id: 'e40', from: 'bus6b', to: 'n6', points: [{ x: 600, y: 1540 }, { x: 600, y: 1520 }, { x: 300, y: 1520 }, { x: 300, y: 1508 }] },
-        { id: 'e41', from: 'bus6b', to: 'n5', points: [{ x: 520, y: 1540 }, { x: 520, y: 1350 }, { x: 360, y: 1350 }] },
+        { id: 'e40', from: 'bus6b', to: 'n6', points: [{ x: 840, y: 1540 }, { x: 840, y: 1520 }, { x: 420, y: 1520 }, { x: 420, y: 1508 }] },
+        { id: 'e41', from: 'bus6b', to: 'n5', points: [{ x: 728, y: 1540 }, { x: 728, y: 1350 }, { x: 504, y: 1350 }] },
       );
     });
     const m = msgs(r, 'DI-39');
@@ -387,8 +387,8 @@ describe('UT-10 v0.8 분기별 위반 (권장 R2 — 규칙 안의 다른 분기
   it('DI-40 끝점·참조 타일에 연결선 0 (기기 노드 분기와 별개)', () => {
     const r = check((f) => {
       f.diagram.nodes.push(
-        { id: 'ep1', kind: 'endpoint', label: '외부 계통', layer: 'L1', x: 900, y: 150 },
-        { id: 'n1-ref', equipmentTypeId: 'e1', ref: true, label: '참조', x: 900, y: 450 },
+        { id: 'ep1', kind: 'endpoint', label: '외부 계통', layer: 'L1', x: 1260, y: 150 },
+        { id: 'n1-ref', equipmentTypeId: 'e1', ref: true, label: '참조', x: 1260, y: 450 },
       );
     });
     expect(errRules(r)).toEqual(['DI-40']);
@@ -399,8 +399,8 @@ describe('UT-10 v0.8 분기별 위반 (권장 R2 — 규칙 안의 다른 분기
 
   it('DI-43 같은 기기의 (참조 아닌) 기기 노드 2개 (배치 안 됨 분기와 별개)', () => {
     const r = check((f) => {
-      f.diagram.nodes.push({ id: 'n1b', equipmentTypeId: 'e1', x: 900, y: 150 });
-      f.diagram.edges.push({ id: 'e42', from: 'n1b', to: 'n2', points: [{ x: 900, y: 208 }, { x: 900, y: 450 }, { x: 360, y: 450 }] });
+      f.diagram.nodes.push({ id: 'n1b', equipmentTypeId: 'e1', x: 1260, y: 150 });
+      f.diagram.edges.push({ id: 'e42', from: 'n1b', to: 'n2', points: [{ x: 1260, y: 208 }, { x: 1260, y: 450 }, { x: 504, y: 450 }] });
     });
     const m = msgs(r, 'DI-43');
     expect(m).toHaveLength(1);
@@ -410,11 +410,11 @@ describe('UT-10 v0.8 분기별 위반 (권장 R2 — 규칙 안의 다른 분기
   });
 
   it('DI-44a 연결선이 모선을 지나감 (모선 여유 분기)', () => {
-    // L5 새 기기 n10(700,1350) → n8(600,1700): x=700 세로선이 bus6(y=1560, x 500~900)을 관통
+    // L5 새 기기 n10(980,1350) → n8(840,1700): x=980 세로선이 bus6(y=1560, x 700~1260)을 관통
     const r = check((f) => {
       f.equipmentTypes.push(eq('e10', 'L5'));
-      f.diagram.nodes.push({ id: 'n10', equipmentTypeId: 'e10', x: 700, y: 1350 });
-      f.diagram.edges.push({ id: 'e43', from: 'n10', to: 'n8', points: [{ x: 700, y: 1408 }, { x: 700, y: 1600 }, { x: 600, y: 1600 }, { x: 600, y: 1640 }] });
+      f.diagram.nodes.push({ id: 'n10', equipmentTypeId: 'e10', x: 980, y: 1350 });
+      f.diagram.edges.push({ id: 'e43', from: 'n10', to: 'n8', points: [{ x: 980, y: 1408 }, { x: 980, y: 1600 }, { x: 840, y: 1600 }, { x: 840, y: 1640 }] });
     });
     const hit = r.errors.filter((i) => i.rule === 'DI-44a');
     expect(hit.map((i) => i.refs.edgeId)).toEqual(['e43']);
@@ -424,7 +424,7 @@ describe('UT-10 v0.8 분기별 위반 (권장 R2 — 규칙 안의 다른 분기
 
   it('DI-44b 끝 점이 도착 노드 가장자리 밖 (직교 경로 — 사선 분기와 별개)', () => {
     // n2 위 가장자리 y = 450 - 60 = 390. 끝 점 380 → 10px 모자람
-    const r = check((f) => (edge(f, 'e01').points = [{ x: 300, y: 210 }, { x: 300, y: 380 }]));
+    const r = check((f) => (edge(f, 'e01').points = [{ x: 420, y: 210 }, { x: 420, y: 380 }]));
     const m = msgs(r, 'DI-44b');
     expect(m).toHaveLength(1);
     expect(m[0]).toContain('끝 점이');
@@ -448,7 +448,7 @@ describe('UT-10 규칙별 위반 → 해당 ID (SOFT 경고, 오류 아님)', ()
       })],
     ['DI-27h', (f) =>
       Object.assign(equip(f, 'e1'), { coverage: 'missing', lseCategoryCodes: [], gapNote: 'x', gapAssessment: { ...gapCandidate, verifiedBy: 'hong@example.com' } })],
-    ['DI-39', (f) => (node(f, 'n9').x = 770)], // n8 과 간격 20px (< 30), 타일 폭 150
+    ['DI-39', (f) => (node(f, 'n9').x = 1078)], // n8 과 간격 28px (< 30), 타일 폭 210
     ['DI-43b', (f) => delete f.diagram.review],
     ['DI-51', (f) => (equip(f, 'e9').name = equip(f, 'e8').name)],
     ['DI-52', (f) => (equip(f, 'e1').description = '대외비 자료')],
@@ -465,7 +465,7 @@ describe('UT-10 규칙별 위반 → 해당 ID (SOFT 경고, 오류 아님)', ()
   it('DI-40 (SOFT) R-05 목록 밖 연결선 없는 system 기기', () => {
     const r = check((f) => {
       f.equipmentTypes.push(eq('e14', 'L7', { category: 'system' }));
-      f.diagram.nodes.push({ id: 'n14', equipmentTypeId: 'e14', x: 900, y: 1950 });
+      f.diagram.nodes.push({ id: 'n14', equipmentTypeId: 'e14', x: 1260, y: 1950 });
     });
     expect(r.errors).toEqual([]);
     expect(warnRules(r)).toContain('DI-40');

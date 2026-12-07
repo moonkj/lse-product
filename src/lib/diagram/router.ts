@@ -2,7 +2,7 @@
  * 연결선 경로 계산 — 계통도 연결선 기하의 단일 출처 (개선 R4: 화면 model.ts·관리자·무결성 검사가 모두 사용).
  * scripts/build-diagram-data.py 의 default_route / path_hits / astar_route TypeScript 포팅 (순수 함수, 같은 상수·같은 힙 순서).
  *
- * - 노드 크기·여유 상수는 geometry.ts (타일·참조 타일 120×116, 끝점 120×44, 모선 width×8)
+ * - 노드 크기·여유 상수는 geometry.ts (타일·참조 타일 TILE_W×TILE_H, 끝점 120×44, 모선 width×8)
  * - 모선 연결 (개선 R4, DI-46): 모선 위 점(기기 x)에서 **수직**으로만 잇는다.
  *   기기가 모선 범위 밖이면 'bus-range', 수직 경로가 다른 노드에 막히면 'bus-blocked' 로 실패 (A* 우회 안 함)
  * - 그 밖의 연결: 기본 직교 경로가 노드를 지나가면 A* 우회 경로

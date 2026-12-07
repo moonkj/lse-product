@@ -247,7 +247,7 @@ describe('스키마·판정 함수 자기검증', () => {
     const tile = (id: string, x: number, y: number): DNode => ({ id, equipmentTypeId: 'vcb', x, y });
     const bus: DNode = { id: 'b', kind: 'bus', x: 300, y: 300, width: 200, label: 'b', layer: 'L4' };
     const pts = defaultRoute(boxOf(tile('a', 100, 100)), boxOf(tile('c', 500, 100)))!;
-    expect(pts).toEqual([{ x: 175, y: 100 }, { x: 425, y: 100 }]);
+    expect(pts).toEqual([{ x: 205, y: 100 }, { x: 395, y: 100 }]); // 타일 반폭 105 (TILE_W 210)
     expect(segHitsNode(pts[0], pts[1], tile('m', 300, 100))).toBe(true);
     expect(segHitsNode(pts[0], pts[1], tile('m', 300, 161 + 1))).toBe(false);
     expect(segHitsNode({ x: 300, y: 200 }, { x: 300, y: 400 }, bus)).toBe(true); // 모선을 세로로 관통

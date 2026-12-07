@@ -66,7 +66,7 @@ describe('UT-11 라우터 기본 동작 (합성)', () => {
 
   it('boxOf: 모선 반폭은 정수 나눗셈 (width 301 → 150)', () => {
     expect(boxOf(bus('b', 500, 300, 301))).toMatchObject({ kind: 'bus', hw: 150, hh: 4 });
-    expect(boxOf({ id: 'r', ref: true, x: 0, y: 0 })).toMatchObject({ kind: 'ref', hw: 75, hh: 60 });
+    expect(boxOf({ id: 'r', ref: true, x: 0, y: 0 })).toMatchObject({ kind: 'ref', hw: 105, hh: 60 });
     expect(boxOf({ id: 'p', kind: 'endpoint', x: 0, y: 0 })).toMatchObject({ kind: 'endpoint', hw: 60, hh: 22 });
   });
 
@@ -137,8 +137,8 @@ describe('UT-11 관리자 draft 가 모선 규칙 위반 편집을 거부 (현�
     const d = draft();
     const mccb = d.diagram.nodes.find((n) => n.id === 'n-mccb')!;
     const b = d.diagram.nodes.find((n) => n.id === 'bus-380')!;
-    expect(moveNode(d, 'n-mccb', 100, mccb.y).error).toMatch(/옮길 수 없습니다.*모선 범위 밖/);
-    expect(moveNode(d, 'bus-380', b.x + 300, b.y).error).toMatch(/옮길 수 없습니다.*모선 범위 밖/);
+    expect(moveNode(d, 'n-mccb', 140, mccb.y).error).toMatch(/옮길 수 없습니다.*모선 범위 밖/);
+    expect(moveNode(d, 'bus-380', b.x + 420, b.y).error).toMatch(/옮길 수 없습니다.*모선 범위 밖/);
     expect(updateNode(d, 'bus-380', { width: 61 }).error).toMatch(/모선 길이를 바꿀 수 없습니다/);
   });
 });

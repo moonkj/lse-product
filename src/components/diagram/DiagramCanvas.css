@@ -289,7 +289,7 @@
 /* ── 노드 (사진 타일 150×120 — 2026-11-20 사진 잘림 개선으로 키움, 2026-11-19 색·타일 고도화 E3·E5) ─────────────────────────────── */
 .dnode {
   position: absolute;
-  width: 150px;
+  width: 210px; /* 2026-12-07 150 → 210: 영문 이름·설명 말줄임 없이 (geometry.ts TILE_W) */
   height: 120px;
   padding: 5px 5px 2px;
   display: flex;
@@ -325,13 +325,13 @@
 .dnode[data-confidence='candidate'] { border-style: solid; } /* 판정 후보/확정 구분 표시 없앰 (2026-11-19) */
 .dnode[data-confidence='confirmed'] { border-style: solid; }
 
-/* 사진 판 140×66 가로형 (E3 P0) — 사진·심볼 공통. 흰 타일 위에서도 판 경계가 보이는 옅은 회색(다크는 한 단계 낮춘 흰색 + 테두리) */
+/* 사진 판 200×54 가로형 (타일 폭 - 10) (E3 P0) — 사진·심볼 공통. 흰 타일 위에서도 판 경계가 보이는 옅은 회색(다크는 한 단계 낮춘 흰색 + 테두리) */
 .dnode__plate {
   position: relative;
   flex: none;
   display: grid;
   place-items: center;
-  width: 140px;
+  width: 200px;
   height: 54px; /* 2026-12-01: 66 → 54 — 아래 기기 이름·제품명 글자를 1.25~1.3배로 키운 만큼 */
   padding: 3px 20px; /* 좌우 20px = 우상단 상태 배지(18px)가 사진을 가리지 않게, 가운데 정렬 유지 */
   border: 1px solid var(--tile-plate-border);
