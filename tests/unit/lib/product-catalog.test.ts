@@ -42,7 +42,8 @@ describe('제품 조회', () => {
     const ul = rows.filter((r) => r.ul).map((r) => r.product.id);
     expect(ul).toContain('US-1671');
     expect(ul).toContain('P01183'); // H100 — UL 인증 확인된 국내 제품
-    expect(ul).not.toContain('P01021'); // Susol MCCB (IEC)
+    expect(ul).toContain('P01021'); // Susol MCCB — 1000V·UL489 트립유닛 (IEC/UL 겸용)
+    expect(ul).not.toContain('P01255'); // GIMAC1000 — UL 근거 없음 (IEC60255·IEC61000-4)
     expect(rows.filter((r) => r.ul).every((r) => isUsMarketProduct(r.product))).toBe(true);
   });
 

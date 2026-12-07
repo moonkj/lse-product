@@ -66,7 +66,7 @@ test.describe('제품 조회 /products', () => {
     await tid(page, 'pfil-ul').click(); // 주소로 상태를 그리는 체크박스 — check() 의 즉시 확인 대신 아래에서 기다림
     await expect(tid(page, 'pfil-ul')).toBeChecked();
     await expect(page).toHaveURL(/ul=1/);
-    await expect(tid(page, 'pcard-P01021')).toHaveCount(0);
+    await expect(tid(page, 'pcard-P01255')).toHaveCount(0);
 
     await page.goto('./#/products?ul=1');
     await expect(tid(page, 'pfil-ul')).toBeChecked();
