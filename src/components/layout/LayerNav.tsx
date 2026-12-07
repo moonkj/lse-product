@@ -10,7 +10,7 @@ import type { JumpState } from '../diagram/DiagramCanvas';
 import './LayerNav.css';
 import { useLiquidPill } from '../../lib/useLiquidPill';
 import { GRID_LABELS, getActiveGrid } from '../../lib/diagram/grid';
-import { t } from '../../lib/i18n';
+import { currentLang, t } from '../../lib/i18n';
 import { useCustomerView } from '../../lib/audience';
 
 /** 내비 짧은 이름 — 전압은 둘째 줄(데이터 voltage)로 내려 한 줄 유지 (5라운드 합의) */
@@ -18,6 +18,17 @@ const SHORT: Partial<Record<Layer, string>> = {
   L1: '초고압',
   L7: '분전반·부하',
   REN: '신재생·저장',
+};
+/** 미국(UL) 계통 사이드바 짧은 이름 — 계층 줄이 낮아 긴 이름(특히 영어)이 넘침 (2026-12-07) */
+const SHORT_US: Partial<Record<Layer, { ko: string; en: string }>> = {
+  L1: { ko: '발전·송전', en: 'Generation' },
+  L2: { ko: '송변전', en: 'Substation' },
+  L3: { ko: '배전', en: 'Distribution' },
+  L4: { ko: '수전', en: 'Service entrance' },
+  L5: { ko: '변압', en: 'Transformer' },
+  L6: { ko: '저압 배전', en: 'LV distribution' },
+  L7: { ko: '분전반·부하', en: 'Panels & loads' },
+  REN: { ko: '신재생·저장', en: 'Renewables' },
 };
 /** 연계 묶음 칩 아이콘 (E3) */
 const SIDE_ICON: Partial<Record<Layer, string>> = { MON: '▣', REN: '☀' };
@@ -273,8 +284,10 @@ export default function LayerNav() {
     const isFocus = onHome && focus === l.id;
     const isVisible = onHome && visible.has(l.id);
     // 짧은 이름은 국내 표준 계통도용 — 다른 계통(데이터센터)은 그 계통도의 계층 이름 그대로
-    const short = getActiveGrid() === 'std' ? SHORT[l.id] : undefined;
-    const name = short !== undefined ? t(short) : l.label;
+    const grid = getActiveGrid();
+    const short = grid === 'std' ? SHORT[l.id] : undefined;
+    const shortUs = grid === 'us' ? SHORT_US[l.id] : undefined;
+    const name = shortUs ? shortUs[currentLang() === 'en' ? 'en' : 'ko'] : short !== undefined ? t(short) : l.label;
     const main = isMainLayer(l.id);
     const h = main && rowHeights ? rowHeights[idx] : undefined;
     const cls = [
@@ -324,7 +337,8 @@ export default function LayerNav() {
               <span className="layer-nav__count">{`${s.owned}/${s.total}`}</span>
               {/* 공백 알약 — 0이면 자리만. 읽기는 아래 보조 설명이 맡음 */}
               <span className={`layer-nav__gap${s.gaps > 0 ? ' has-gap' : ''}`} aria-hidden="true" data-testid="layer-nav-gap">
-                {s.gaps > 0 ? t('보완 필요 {n}', { n: s.gaps }) : ''}
+                {/* 영어는 'Not in lineup N'이 길어 이름 칸이 좁아짐 → 사이드바만 'Gap N' (2026-12-07) */}
+                {s.gaps > 0 ? (currentLang() === 'en' ? `Gap ${s.gaps}` : t('보완 필요 {n}', { n: s.gaps })) : ''}
               </span>
               <CoverageBar counts={coverage.get(l.id)!} className="layer-nav__bar" />
               <span className="visually-hidden">{` · ${l.label}, ${t('보유 {owned} / 전체 {total}, 보완 필요 {gaps}', { owned: s.owned, total: s.total, gaps: s.gaps })}`}</span>

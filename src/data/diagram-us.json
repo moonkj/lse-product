@@ -1,6 +1,6 @@
 {
   "width": 2500,
-  "height": 5950,
+  "height": 5160,
   "review": {
     "status": "pending",
     "changedAt": "2026-12-07",
@@ -14,7 +14,7 @@
       "x": 0,
       "width": 2200,
       "y": 0,
-      "height": 960
+      "height": 460
     },
     {
       "id": "L2",
@@ -22,34 +22,34 @@
       "voltage": "138/69kV",
       "x": 0,
       "width": 2200,
-      "y": 960,
-      "height": 500
+      "y": 460,
+      "height": 400
     },
     {
       "id": "L3",
       "label": "배전 (전력회사)",
-      "voltage": "12.47·13.8·34.5kV",
+      "voltage": "13.8kV 등",
       "x": 0,
       "width": 2200,
-      "y": 1460,
-      "height": 690
+      "y": 860,
+      "height": 500
     },
     {
       "id": "L4",
       "label": "수전·중압 배전",
-      "voltage": "13.8kV (12.47·34.5kV) · 4.16kV",
+      "voltage": "13.8kV · 4.16kV",
       "x": 0,
       "width": 2200,
-      "y": 2150,
+      "y": 1360,
       "height": 1560
     },
     {
       "id": "L5",
       "label": "변압",
-      "voltage": "13.8kV → 480Y/277V",
+      "voltage": "13.8kV → 480V",
       "x": 0,
       "width": 2200,
-      "y": 3710,
+      "y": 2920,
       "height": 440
     },
     {
@@ -58,7 +58,7 @@
       "voltage": "480Y/277V",
       "x": 0,
       "width": 1750,
-      "y": 4150,
+      "y": 3360,
       "height": 1000
     },
     {
@@ -67,16 +67,16 @@
       "voltage": "1500V DC → 480V AC",
       "x": 1750,
       "width": 450,
-      "y": 4150,
+      "y": 3360,
       "height": 1000
     },
     {
       "id": "L7",
       "label": "분전반·부하",
-      "voltage": "480Y/277V · 208Y/120V",
+      "voltage": "480V · 208Y/120V",
       "x": 0,
       "width": 2200,
-      "y": 5150,
+      "y": 4360,
       "height": 800
     },
     {
@@ -86,7 +86,7 @@
       "x": 2200,
       "width": 300,
       "y": 0,
-      "height": 5950
+      "height": 5160
     }
   ],
   "nodes": [
@@ -94,37 +94,37 @@
       "id": "us-mv-swgr",
       "equipmentTypeId": "mv-swgr",
       "x": 300,
-      "y": 2400
+      "y": 1610
     },
     {
       "id": "us-lbs",
       "equipmentTypeId": "lbs",
       "x": 650,
-      "y": 2400
+      "y": 1610
     },
     {
       "id": "us-ctpt",
       "equipmentTypeId": "ct-pt",
       "x": 650,
-      "y": 2580
+      "y": 1790
     },
     {
       "id": "us-meter",
       "equipmentTypeId": "meter",
       "x": 900,
-      "y": 2580
+      "y": 1790
     },
     {
       "id": "us-vcb",
       "equipmentTypeId": "vcb",
       "x": 650,
-      "y": 2760
+      "y": 1970
     },
     {
       "id": "us-relay",
       "equipmentTypeId": "protection-relay",
       "x": 900,
-      "y": 2760
+      "y": 1970
     },
     {
       "id": "us-bus-mv",
@@ -132,14 +132,14 @@
       "label": "13.8kV 모선",
       "layer": "L4",
       "x": 1000,
-      "y": 2920,
+      "y": 2130,
       "width": 1300
     },
     {
       "id": "us-fdr-tr",
       "equipmentTypeId": "vcb",
       "x": 550,
-      "y": 3080,
+      "y": 2290,
       "ref": true,
       "label": "변압기 피더"
     },
@@ -147,7 +147,7 @@
       "id": "us-fdr-mv",
       "equipmentTypeId": "vcb",
       "x": 1400,
-      "y": 3080,
+      "y": 2290,
       "ref": true,
       "label": "4.16kV 피더"
     },
@@ -155,7 +155,7 @@
       "id": "us-tr-mv",
       "equipmentTypeId": "oil-tr",
       "x": 1400,
-      "y": 3280,
+      "y": 2490,
       "ref": true,
       "label": "13.8kV→4.16kV 변압기"
     },
@@ -163,13 +163,13 @@
       "id": "us-mv-drive",
       "equipmentTypeId": "mv-drive",
       "x": 1250,
-      "y": 3480
+      "y": 2690
     },
     {
       "id": "us-mv-soft",
       "equipmentTypeId": "mv-soft-starter",
       "x": 1550,
-      "y": 3480
+      "y": 2690
     },
     {
       "id": "us-mv-motor",
@@ -177,37 +177,37 @@
       "label": "4.16kV 전동기",
       "layer": "L4",
       "x": 1400,
-      "y": 3640
+      "y": 2850
     },
     {
       "id": "us-oil-tr",
       "equipmentTypeId": "oil-tr",
       "x": 400,
-      "y": 3930
+      "y": 3140
     },
     {
       "id": "us-cast-tr",
       "equipmentTypeId": "cast-tr",
       "x": 700,
-      "y": 3930
+      "y": 3140
     },
     {
       "id": "us-lv-swgr",
       "equipmentTypeId": "lv-swgr",
       "x": 200,
-      "y": 4300
+      "y": 3510
     },
     {
       "id": "us-acb",
       "equipmentTypeId": "acb",
       "x": 550,
-      "y": 4300
+      "y": 3510
     },
     {
       "id": "us-pmeter",
       "equipmentTypeId": "power-meter",
       "x": 850,
-      "y": 4300
+      "y": 3510
     },
     {
       "id": "us-bus-480",
@@ -215,44 +215,44 @@
       "label": "480Y/277V 모선",
       "layer": "L6",
       "x": 900,
-      "y": 4450,
+      "y": 3660,
       "width": 1600
     },
     {
       "id": "us-spd",
       "equipmentTypeId": "spd",
       "x": 150,
-      "y": 4620
+      "y": 3830
     },
     {
       "id": "us-mccb",
       "equipmentTypeId": "mccb",
       "x": 380,
-      "y": 4620
+      "y": 3830
     },
     {
       "id": "us-ats",
       "equipmentTypeId": "lv-ats",
       "x": 610,
-      "y": 4620
+      "y": 3830
     },
     {
       "id": "us-gen",
       "equipmentTypeId": "emergency-gen",
       "x": 840,
-      "y": 4620
+      "y": 3830
     },
     {
       "id": "us-mcc",
       "equipmentTypeId": "mcc",
       "x": 1070,
-      "y": 4620
+      "y": 3830
     },
     {
       "id": "us-fdr-pv",
       "equipmentTypeId": "mccb",
       "x": 1600,
-      "y": 4620,
+      "y": 3830,
       "ref": true,
       "label": "PV·ESS 연계 차단기"
     },
@@ -260,7 +260,7 @@
       "id": "us-dry-tr",
       "equipmentTypeId": "cast-tr",
       "x": 380,
-      "y": 4830,
+      "y": 4040,
       "ref": true,
       "label": "건식 변압기 480V→208Y/120V"
     },
@@ -268,7 +268,7 @@
       "id": "us-mccb-208",
       "equipmentTypeId": "mccb",
       "x": 380,
-      "y": 5030,
+      "y": 4240,
       "ref": true,
       "label": "208V 주차단기"
     },
@@ -276,49 +276,49 @@
       "id": "us-pv",
       "equipmentTypeId": "pv",
       "x": 1980,
-      "y": 4260
+      "y": 3470
     },
     {
       "id": "us-dc-sw",
       "equipmentTypeId": "dc-devices",
       "x": 1980,
-      "y": 4440
+      "y": 3650
     },
     {
       "id": "us-pcs",
       "equipmentTypeId": "pcs",
       "x": 1980,
-      "y": 4620
+      "y": 3830
     },
     {
       "id": "us-ess",
       "equipmentTypeId": "ess",
       "x": 1980,
-      "y": 4830
+      "y": 4040
     },
     {
       "id": "us-microgrid",
       "equipmentTypeId": "microgrid",
       "x": 1850,
-      "y": 5030
+      "y": 4240
     },
     {
       "id": "us-ehouse",
       "equipmentTypeId": "modular-substation",
       "x": 2100,
-      "y": 5030
+      "y": 4240
     },
     {
       "id": "us-panel",
       "equipmentTypeId": "panelboard",
       "x": 380,
-      "y": 5300
+      "y": 4510
     },
     {
       "id": "us-panel-em",
       "equipmentTypeId": "panelboard",
       "x": 610,
-      "y": 5300,
+      "y": 4510,
       "ref": true,
       "label": "비상 분전반"
     },
@@ -326,13 +326,13 @@
       "id": "us-mcb",
       "equipmentTypeId": "mcb-rcbo",
       "x": 260,
-      "y": 5500
+      "y": 4710
     },
     {
       "id": "us-ev",
       "equipmentTypeId": "ev-charger",
       "x": 500,
-      "y": 5500
+      "y": 4710
     },
     {
       "id": "us-load",
@@ -340,191 +340,191 @@
       "label": "조명·콘센트 120V",
       "layer": "L7",
       "x": 260,
-      "y": 5710
+      "y": 4920
     },
     {
       "id": "us-mms",
       "equipmentTypeId": "mms",
       "x": 840,
-      "y": 5300
+      "y": 4510
     },
     {
       "id": "us-drive",
       "equipmentTypeId": "lv-drive",
       "x": 1070,
-      "y": 5300
+      "y": 4510
     },
     {
       "id": "us-soft",
       "equipmentTypeId": "soft-starter",
       "x": 1300,
-      "y": 5300
+      "y": 4510
     },
     {
       "id": "us-ms",
       "equipmentTypeId": "ms",
       "x": 840,
-      "y": 5500
+      "y": 4710
     },
     {
       "id": "us-empr",
       "equipmentTypeId": "empr",
       "x": 610,
-      "y": 5730
+      "y": 4940
     },
     {
       "id": "us-motor",
       "equipmentTypeId": "motor",
       "x": 1070,
-      "y": 5750
+      "y": 4960
     },
     {
       "id": "us-plc",
       "equipmentTypeId": "plc",
       "x": 1600,
-      "y": 5500
+      "y": 4710
     },
     {
       "id": "us-hmi",
       "equipmentTypeId": "hmi",
       "x": 1850,
-      "y": 5500
+      "y": 4710
     },
     {
       "id": "us-servo",
       "equipmentTypeId": "servo",
       "x": 1600,
-      "y": 5750
+      "y": 4960
     },
     {
       "id": "us-scada",
       "equipmentTypeId": "scada",
       "x": 2350,
-      "y": 2550
+      "y": 1760
     },
     {
       "id": "us-xems",
       "equipmentTypeId": "xems",
       "x": 2350,
-      "y": 3050
+      "y": 2260
     },
     {
       "id": "us-care",
       "equipmentTypeId": "care",
       "x": 2350,
-      "y": 3550
+      "y": 2760
     },
     {
       "id": "us-utility-gen",
       "equipmentTypeId": "generator",
-      "x": 650,
-      "y": 110
+      "x": 200,
+      "y": 190
     },
     {
       "id": "us-gcb",
       "equipmentTypeId": "gcb",
-      "x": 650,
-      "y": 290
+      "x": 450,
+      "y": 190
     },
     {
       "id": "us-step-up",
       "equipmentTypeId": "step-up-tr",
-      "x": 650,
-      "y": 470
+      "x": 700,
+      "y": 190
     },
     {
       "id": "us-la-ehv",
       "equipmentTypeId": "la-ehv",
-      "x": 950,
-      "y": 470
+      "x": 700,
+      "y": 370
     },
     {
       "id": "us-ehv-gis",
       "equipmentTypeId": "ehv-gis",
-      "x": 650,
-      "y": 650
+      "x": 950,
+      "y": 190
     },
     {
       "id": "us-ctpt-ehv",
       "equipmentTypeId": "ct-pt-ehv",
       "x": 950,
-      "y": 650
+      "y": 370
     },
     {
       "id": "us-relay-tx",
       "equipmentTypeId": "relay-tx",
-      "x": 1250,
-      "y": 650
+      "x": 1200,
+      "y": 370
     },
     {
       "id": "us-tline",
       "equipmentTypeId": "transmission-line",
-      "x": 650,
-      "y": 840
+      "x": 1500,
+      "y": 190
     },
     {
       "id": "us-gis-hv",
       "equipmentTypeId": "gis-154",
-      "x": 650,
-      "y": 1070
+      "x": 1500,
+      "y": 580
     },
     {
       "id": "us-sas",
       "equipmentTypeId": "sas",
-      "x": 950,
-      "y": 1070
+      "x": 1800,
+      "y": 580
     },
     {
       "id": "us-substation",
       "equipmentTypeId": "substation",
-      "x": 1250,
-      "y": 1070
+      "x": 1150,
+      "y": 620
     },
     {
       "id": "us-main-tr",
       "equipmentTypeId": "main-tr",
-      "x": 650,
-      "y": 1290
+      "x": 1500,
+      "y": 780
     },
     {
       "id": "us-dline",
       "equipmentTypeId": "dist-line",
-      "x": 650,
-      "y": 1590
+      "x": 1500,
+      "y": 980
     },
     {
       "id": "us-recloser",
       "equipmentTypeId": "recloser",
       "x": 650,
-      "y": 1780
+      "y": 1180
     },
     {
       "id": "us-pad-tr",
       "equipmentTypeId": "pad-tr",
-      "x": 950,
-      "y": 1780
+      "x": 1500,
+      "y": 1180
     },
     {
       "id": "us-small-load",
       "kind": "endpoint",
       "label": "소규모 상업 수용가 480V",
       "layer": "L3",
-      "x": 950,
-      "y": 1970
+      "x": 1500,
+      "y": 1310
     },
     {
       "id": "us-pole-tr",
       "equipmentTypeId": "pole-tr",
-      "x": 1250,
-      "y": 1780
+      "x": 1850,
+      "y": 1180
     },
     {
       "id": "us-home",
       "kind": "endpoint",
       "label": "주택 120/240V",
       "layer": "L3",
-      "x": 1250,
-      "y": 1970
+      "x": 1850,
+      "y": 1310
     }
   ],
   "edges": [
@@ -567,11 +567,11 @@
       "points": [
         {
           "x": 650,
-          "y": 2830
+          "y": 2040
         },
         {
           "x": 650,
-          "y": 2920
+          "y": 2130
         }
       ]
     },
@@ -583,11 +583,11 @@
       "points": [
         {
           "x": 550,
-          "y": 2920
+          "y": 2130
         },
         {
           "x": 550,
-          "y": 3010
+          "y": 2220
         }
       ]
     },
@@ -599,11 +599,11 @@
       "points": [
         {
           "x": 1400,
-          "y": 2920
+          "y": 2130
         },
         {
           "x": 1400,
-          "y": 3010
+          "y": 2220
         }
       ]
     },
@@ -683,11 +683,11 @@
       "points": [
         {
           "x": 550,
-          "y": 4370
+          "y": 3580
         },
         {
           "x": 550,
-          "y": 4450
+          "y": 3660
         }
       ]
     },
@@ -700,11 +700,11 @@
       "points": [
         {
           "x": 150,
-          "y": 4450
+          "y": 3660
         },
         {
           "x": 150,
-          "y": 4550
+          "y": 3760
         }
       ]
     },
@@ -717,11 +717,11 @@
       "points": [
         {
           "x": 380,
-          "y": 4450
+          "y": 3660
         },
         {
           "x": 380,
-          "y": 4550
+          "y": 3760
         }
       ]
     },
@@ -733,11 +733,11 @@
       "points": [
         {
           "x": 610,
-          "y": 4450
+          "y": 3660
         },
         {
           "x": 610,
-          "y": 4550
+          "y": 3760
         }
       ]
     },
@@ -757,11 +757,11 @@
       "points": [
         {
           "x": 1070,
-          "y": 4450
+          "y": 3660
         },
         {
           "x": 1070,
-          "y": 4550
+          "y": 3760
         }
       ]
     },
@@ -773,11 +773,11 @@
       "points": [
         {
           "x": 1600,
-          "y": 4450
+          "y": 3660
         },
         {
           "x": 1600,
-          "y": 4550
+          "y": 3760
         }
       ]
     },

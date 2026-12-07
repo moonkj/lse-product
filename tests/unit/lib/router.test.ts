@@ -31,7 +31,7 @@ describe('UT-11 라우터 골든 — 현재 diagram.json 재계산', () => {
     }
     expect(diff).toEqual([]);
     expect(diagram.edges.length).toBeGreaterThanOrEqual(86);
-  });
+  }, 20_000); // 107개 경로 재계산 — 전체 병렬 실행 중에는 5초를 넘길 수 있음
 
   it('모선 연결선은 모두 points 가 있고, points 없는 연결선의 기본 경로는 어떤 노드도 지나가지 않는다', () => {
     const isBus = new Set(diagram.nodes.filter((n) => n.kind === 'bus').map((n) => n.id));

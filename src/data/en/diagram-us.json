@@ -10,15 +10,15 @@
     },
     "L3": {
       "label": "Utility distribution",
-      "voltage": "12.47 · 13.8 · 34.5 kV"
+      "voltage": "13.8 kV etc."
     },
     "L4": {
       "label": "Service entrance & MV distribution",
-      "voltage": "13.8 kV (12.47 · 34.5 kV) · 4.16 kV"
+      "voltage": "13.8 kV · 4.16 kV"
     },
     "L5": {
       "label": "Transformation",
-      "voltage": "13.8 kV → 480Y/277 V"
+      "voltage": "13.8 kV → 480 V"
     },
     "L6": {
       "label": "LV distribution",
@@ -30,7 +30,7 @@
     },
     "L7": {
       "label": "Panelboards & loads",
-      "voltage": "480Y/277 V · 208Y/120 V"
+      "voltage": "480 V · 208Y/120 V"
     },
     "MON": {
       "label": "Monitoring & control",
@@ -48,7 +48,7 @@
       "label": "4.16 kV feeder"
     },
     "us-tr-mv": {
-      "label": "13.8 kV→4.16 kV transformer"
+      "label": "13.8→4.16 kV transformer"
     },
     "us-mv-motor": {
       "label": "4.16 kV motor"
@@ -57,10 +57,10 @@
       "label": "480Y/277 V bus"
     },
     "us-fdr-pv": {
-      "label": "PV · ESS interconnection breaker"
+      "label": "PV · ESS tie breaker"
     },
     "us-dry-tr": {
-      "label": "Dry-type transformer 480 V→208Y/120 V"
+      "label": "Dry-type TR 480 V→208Y/120 V"
     },
     "us-mccb-208": {
       "label": "208 V main breaker"
