@@ -33,7 +33,7 @@
     "ep-mv-in": { "label": "← From PV/ESS (22.9 kV)" },
     "n-mccb-ev": { "label": "Fast charger feeder" },
     "n-evc-fast": { "label": "Fast charger (dedicated feeder)" },
-    "n-ren-meter": { "label": "DC metering & insulation monitoring" }
+    "n-ren-meter": { "label": "DC metering & insulation check" }
   },
   "edges": {
     "e001": { "voltage": "Generator voltage" },

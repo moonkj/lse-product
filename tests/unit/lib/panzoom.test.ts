@@ -34,26 +34,26 @@ afterEach(() => {
 });
 
 describe('계통도 폭 (diagram.json)', () => {
-  it('주 계층 ×1.3 + 감시·신재생 열 700, 2026-12-07 타일 폭 210(x ×1.4) → 폭 4214, 가로:세로 0.68 이상', () => {
-    expect(diagram.width).toBe(4214);
+  it('주 계층 ×1.3 + 감시·신재생 열 700 → 폭 3010, 가로:세로 0.55 이상 (2026-12-07 타일 높이 140 — 세로 ×7/6)', () => {
+    expect(diagram.width).toBe(3010);
     const side = diagram.layers.filter((l) => l.id === 'MON' || l.id === 'REN');
-    expect(side.every((l) => l.width === 980 && l.x === 3234)).toBe(true);
-    expect(diagram.width / diagram.height).toBeGreaterThan(0.68);
+    expect(side.every((l) => l.width === 700 && l.x === 2310)).toBe(true);
+    expect(diagram.width / diagram.height).toBeGreaterThan(0.55);
   });
 });
 
 describe('PanZoom.fitWidth (폭 맞춤)', () => {
-  it('배율 = (화면 폭 − 64) / 계통도 폭: 1440 화면(캔버스 ≈1188) 27%, 1920(≈1668) 38%', () => {
+  it('배율 = (화면 폭 − 64) / 계통도 폭: 1440 화면(캔버스 ≈1188) 37%, 1920(≈1668) 53%', () => {
     const a = setup(1188, 764);
     cleanup = () => a.pz.destroy();
     a.pz.fitWidth();
-    expect(Math.round(a.pz.scale * 100)).toBe(27);
+    expect(Math.round(a.pz.scale * 100)).toBe(37);
     expect(a.vp.scrollTop).toBe(0);
     a.pz.destroy();
     const b = setup(1668, 900);
     cleanup = () => b.pz.destroy();
     b.pz.fitWidth();
-    expect(Math.round(b.pz.scale * 100)).toBe(38);
+    expect(Math.round(b.pz.scale * 100)).toBe(53);
   });
 
   it('아주 넓은 화면에서도 100% 를 넘지 않음', () => {

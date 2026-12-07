@@ -1,6 +1,6 @@
 {
-  "width": 3500,
-  "height": 2580,
+  "width": 2500,
+  "height": 3010,
   "review": {
     "status": "pending",
     "changedAt": "2026-11-23",
@@ -12,54 +12,54 @@
       "label": "수전설비",
       "voltage": "22.9kV 2회선",
       "x": 0,
-      "width": 3080,
+      "width": 2200,
       "y": 0,
-      "height": 860
+      "height": 1003
     },
     {
       "id": "L5",
       "label": "변압·변환",
       "voltage": "22.9kV → 380V AC / 800V DC (SST · 변압기+정류기)",
       "x": 0,
-      "width": 3080,
-      "y": 860,
-      "height": 460
+      "width": 2200,
+      "y": 1003,
+      "height": 537
     },
     {
       "id": "L6",
       "label": "AC 배전",
       "voltage": "380/220V · 기존 방식",
       "x": 0,
-      "width": 1750,
-      "y": 1320,
-      "height": 700
+      "width": 1250,
+      "y": 1540,
+      "height": 817
     },
     {
       "id": "REN",
       "label": "DC 배전",
       "voltage": "800V DC · 차세대",
-      "x": 1750,
-      "width": 1330,
-      "y": 1320,
-      "height": 700
+      "x": 1250,
+      "width": 950,
+      "y": 1540,
+      "height": 817
     },
     {
       "id": "L7",
       "label": "랙·IT 부하",
       "voltage": "AC 380/220V · 800V DC",
       "x": 0,
-      "width": 3080,
-      "y": 2020,
-      "height": 560
+      "width": 2200,
+      "y": 2357,
+      "height": 653
     },
     {
       "id": "MON",
       "label": "감시·제어",
       "voltage": "통신",
-      "x": 3080,
-      "width": 420,
+      "x": 2200,
+      "width": 300,
       "y": 0,
-      "height": 2580
+      "height": 3010
     }
   ],
   "nodes": [
@@ -68,323 +68,323 @@
       "kind": "endpoint",
       "label": "한전 22.9kV 1회선",
       "layer": "L4",
-      "x": 700,
-      "y": 70
+      "x": 500,
+      "y": 82
     },
     {
       "id": "dc-kepco-b",
       "kind": "endpoint",
       "label": "한전 22.9kV 2회선",
       "layer": "L4",
-      "x": 1120,
-      "y": 70
+      "x": 800,
+      "y": 82
     },
     {
       "id": "dc-alts",
       "equipmentTypeId": "alts",
-      "x": 910,
-      "y": 200
+      "x": 650,
+      "y": 233
     },
     {
       "id": "dc-mof",
       "equipmentTypeId": "mof",
-      "x": 910,
-      "y": 360
+      "x": 650,
+      "y": 420
     },
     {
       "id": "dc-vcb",
       "equipmentTypeId": "vcb",
-      "x": 910,
-      "y": 520
+      "x": 650,
+      "y": 607
     },
     {
       "id": "dc-relay",
       "equipmentTypeId": "protection-relay",
-      "x": 1260,
-      "y": 520
+      "x": 900,
+      "y": 607
     },
     {
       "id": "dc-bus-229",
       "kind": "bus",
       "label": "22.9kV 모선",
       "layer": "L4",
-      "x": 1519,
-      "y": 650,
-      "width": 2506
+      "x": 1085,
+      "y": 758,
+      "width": 1790
     },
     {
       "id": "dc-fcb-tr",
       "equipmentTypeId": "vcb",
-      "x": 630,
-      "y": 780,
+      "x": 450,
+      "y": 910,
       "ref": true,
       "label": "TR 피더"
     },
     {
       "id": "dc-fcb-sst",
       "equipmentTypeId": "vcb",
-      "x": 1890,
-      "y": 780,
+      "x": 1350,
+      "y": 910,
       "ref": true,
       "label": "SST 1 피더"
     },
     {
       "id": "dc-fcb-sst2",
       "equipmentTypeId": "vcb",
-      "x": 2170,
-      "y": 780,
+      "x": 1550,
+      "y": 910,
       "ref": true,
       "label": "SST 2 피더"
     },
     {
       "id": "dc-fcb-sstr",
       "equipmentTypeId": "vcb",
-      "x": 2450,
-      "y": 780,
+      "x": 1750,
+      "y": 910,
       "ref": true,
       "label": "예비 SST 피더"
     },
     {
       "id": "dc-tr",
       "equipmentTypeId": "cast-tr",
-      "x": 630,
-      "y": 1010
+      "x": 450,
+      "y": 1178
     },
     {
       "id": "dc-sst",
       "equipmentTypeId": "sst",
-      "x": 1890,
-      "y": 1010
+      "x": 1350,
+      "y": 1178
     },
     {
       "id": "dc-sst-2",
       "equipmentTypeId": "sst",
-      "x": 2170,
-      "y": 1010,
+      "x": 1550,
+      "y": 1178,
       "ref": true,
       "label": "SST 2"
     },
     {
       "id": "dc-sst-r",
       "equipmentTypeId": "sst",
-      "x": 2450,
-      "y": 1010,
+      "x": 1750,
+      "y": 1178,
       "ref": true,
       "label": "예비 SST (N+1)"
     },
     {
       "id": "dc-acb",
       "equipmentTypeId": "acb",
-      "x": 630,
-      "y": 1430
+      "x": 450,
+      "y": 1668
     },
     {
       "id": "dc-bus-380",
       "kind": "bus",
       "label": "380V 모선",
       "layer": "L6",
-      "x": 868,
-      "y": 1550,
-      "width": 1400
+      "x": 620,
+      "y": 1808,
+      "width": 1000
     },
     {
       "id": "dc-ats",
       "equipmentTypeId": "lv-ats",
-      "x": 630,
-      "y": 1700
+      "x": 450,
+      "y": 1983
     },
     {
       "id": "dc-gen",
       "equipmentTypeId": "emergency-gen",
-      "x": 1050,
-      "y": 1700
+      "x": 750,
+      "y": 1983
     },
     {
       "id": "dc-ups",
       "equipmentTypeId": "ups",
-      "x": 630,
-      "y": 1880
+      "x": 450,
+      "y": 2193
     },
     {
       "id": "dc-bus-800",
       "kind": "bus",
       "label": "800V DC 모선",
       "layer": "REN",
-      "x": 2401,
-      "y": 1420,
-      "width": 1162
+      "x": 1715,
+      "y": 1657,
+      "width": 830
     },
     {
       "id": "dc-sscb",
       "equipmentTypeId": "sscb",
-      "x": 2030,
-      "y": 1620
+      "x": 1450,
+      "y": 1890
     },
     {
       "id": "dc-dcb",
       "equipmentTypeId": "dc-devices",
-      "x": 2450,
-      "y": 1620
+      "x": 1750,
+      "y": 1890
     },
     {
       "id": "dc-dcdc",
       "equipmentTypeId": "dc-dc",
-      "x": 2702,
-      "y": 1620
+      "x": 1930,
+      "y": 1890
     },
     {
       "id": "dc-ess",
       "equipmentTypeId": "ess",
-      "x": 2702,
-      "y": 1820
+      "x": 1930,
+      "y": 2123
     },
     {
       "id": "dc-rpp",
       "equipmentTypeId": "panelboard",
-      "x": 462,
-      "y": 2180
+      "x": 330,
+      "y": 2543
     },
     {
       "id": "dc-rack-ac",
       "equipmentTypeId": "it-rack",
-      "x": 1050,
-      "y": 2180,
+      "x": 750,
+      "y": 2543,
       "ref": true,
       "label": "AC 랙"
     },
     {
       "id": "dc-rack",
       "equipmentTypeId": "it-rack",
-      "x": 2030,
-      "y": 2180
+      "x": 1450,
+      "y": 2543
     },
     {
       "id": "dc-rack-dc2",
       "equipmentTypeId": "it-rack",
-      "x": 2450,
-      "y": 2180,
+      "x": 1750,
+      "y": 2543,
       "ref": true,
       "label": "DC 랙 B"
     },
     {
       "id": "dc-fcb-rect",
       "equipmentTypeId": "vcb",
-      "x": 2772,
-      "y": 780,
+      "x": 1980,
+      "y": 910,
       "ref": true,
       "label": "정류기 피더"
     },
     {
       "id": "dc-tr-rect",
       "equipmentTypeId": "cast-tr",
-      "x": 2772,
-      "y": 960,
+      "x": 1980,
+      "y": 1120,
       "ref": true,
       "label": "정류기용 변압기"
     },
     {
       "id": "dc-rect",
       "equipmentTypeId": "rectifier",
-      "x": 2772,
-      "y": 1170
+      "x": 1980,
+      "y": 1365
     },
     {
       "id": "dc-meter",
       "equipmentTypeId": "meter",
-      "x": 1260,
-      "y": 360
+      "x": 900,
+      "y": 420
     },
     {
       "id": "dc-mv-swgr",
       "equipmentTypeId": "mv-swgr",
-      "x": 420,
-      "y": 360
+      "x": 300,
+      "y": 420
     },
     {
       "id": "dc-lv-swgr",
       "equipmentTypeId": "lv-swgr",
-      "x": 210,
-      "y": 1430
+      "x": 150,
+      "y": 1668
     },
     {
       "id": "dc-pmeter",
       "equipmentTypeId": "power-meter",
-      "x": 980,
-      "y": 1430
+      "x": 700,
+      "y": 1668
     },
     {
       "id": "dc-spd",
       "equipmentTypeId": "spd",
-      "x": 280,
-      "y": 1700
+      "x": 200,
+      "y": 1983
     },
     {
       "id": "dc-mcc",
       "equipmentTypeId": "mcc",
-      "x": 1519,
-      "y": 1700
+      "x": 1085,
+      "y": 1983
     },
     {
       "id": "dc-busway",
       "equipmentTypeId": "busway",
-      "x": 980,
-      "y": 1880
+      "x": 700,
+      "y": 2193
     },
     {
       "id": "dc-branch",
       "equipmentTypeId": "branch-mccb",
-      "x": 756,
-      "y": 2180
+      "x": 540,
+      "y": 2543
     },
     {
       "id": "dc-smart",
       "equipmentTypeId": "smart-device",
-      "x": 168,
-      "y": 2180
+      "x": 120,
+      "y": 2543
     },
     {
       "id": "dc-drive",
       "equipmentTypeId": "lv-drive",
-      "x": 1372,
-      "y": 2180
+      "x": 980,
+      "y": 2543
     },
     {
       "id": "dc-soft",
       "equipmentTypeId": "soft-starter",
-      "x": 1666,
-      "y": 2180
+      "x": 1190,
+      "y": 2543
     },
     {
       "id": "dc-motor",
       "equipmentTypeId": "motor",
-      "x": 1519,
-      "y": 2420
+      "x": 1085,
+      "y": 2823
     },
     {
       "id": "dc-pmeter-dc",
       "equipmentTypeId": "power-meter",
       "ref": true,
       "label": "DC 모선 계측·절연감시",
-      "x": 2968,
-      "y": 1620
+      "x": 2120,
+      "y": 1890
     },
     {
       "id": "dc-scada",
       "equipmentTypeId": "scada",
-      "x": 3290,
-      "y": 300
+      "x": 2350,
+      "y": 350
     },
     {
       "id": "dc-xems",
       "equipmentTypeId": "xems",
-      "x": 3290,
-      "y": 700
+      "x": 2350,
+      "y": 817
     },
     {
       "id": "dc-care",
       "equipmentTypeId": "care",
-      "x": 3290,
-      "y": 1100
+      "x": 2350,
+      "y": 1283
     }
   ],
   "edges": [
@@ -425,12 +425,12 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 910,
-          "y": 580
+          "x": 650,
+          "y": 677
         },
         {
-          "x": 910,
-          "y": 650
+          "x": 650,
+          "y": 758
         }
       ]
     },
@@ -441,12 +441,12 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 630,
-          "y": 650
+          "x": 450,
+          "y": 758
         },
         {
-          "x": 630,
-          "y": 720
+          "x": 450,
+          "y": 840
         }
       ]
     },
@@ -463,12 +463,12 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 1890,
-          "y": 650
+          "x": 1350,
+          "y": 758
         },
         {
-          "x": 1890,
-          "y": 720
+          "x": 1350,
+          "y": 840
         }
       ]
     },
@@ -485,12 +485,12 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 2170,
-          "y": 650
+          "x": 1550,
+          "y": 758
         },
         {
-          "x": 2170,
-          "y": 720
+          "x": 1550,
+          "y": 840
         }
       ]
     },
@@ -507,12 +507,12 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 2450,
-          "y": 650
+          "x": 1750,
+          "y": 758
         },
         {
-          "x": 2450,
-          "y": 720
+          "x": 1750,
+          "y": 840
         }
       ]
     },
@@ -535,12 +535,12 @@
       "voltage": "380V",
       "points": [
         {
-          "x": 630,
-          "y": 1490
+          "x": 450,
+          "y": 1738
         },
         {
-          "x": 630,
-          "y": 1550
+          "x": 450,
+          "y": 1808
         }
       ]
     },
@@ -551,12 +551,12 @@
       "voltage": "380V",
       "points": [
         {
-          "x": 630,
-          "y": 1550
+          "x": 450,
+          "y": 1808
         },
         {
-          "x": 630,
-          "y": 1640
+          "x": 450,
+          "y": 1913
         }
       ]
     },
@@ -594,12 +594,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 1890,
-          "y": 1070
+          "x": 1350,
+          "y": 1248
         },
         {
-          "x": 1890,
-          "y": 1420
+          "x": 1350,
+          "y": 1657
         }
       ]
     },
@@ -610,12 +610,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 2170,
-          "y": 1070
+          "x": 1550,
+          "y": 1248
         },
         {
-          "x": 2170,
-          "y": 1420
+          "x": 1550,
+          "y": 1657
         }
       ]
     },
@@ -626,12 +626,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 2450,
-          "y": 1070
+          "x": 1750,
+          "y": 1248
         },
         {
-          "x": 2450,
-          "y": 1420
+          "x": 1750,
+          "y": 1657
         }
       ]
     },
@@ -642,12 +642,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 2030,
-          "y": 1420
+          "x": 1450,
+          "y": 1657
         },
         {
-          "x": 2030,
-          "y": 1560
+          "x": 1450,
+          "y": 1820
         }
       ]
     },
@@ -658,12 +658,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 2450,
-          "y": 1420
+          "x": 1750,
+          "y": 1657
         },
         {
-          "x": 2450,
-          "y": 1560
+          "x": 1750,
+          "y": 1820
         }
       ]
     },
@@ -675,12 +675,12 @@
       "flow": "bi",
       "points": [
         {
-          "x": 2702,
-          "y": 1420
+          "x": 1930,
+          "y": 1657
         },
         {
-          "x": 2702,
-          "y": 1560
+          "x": 1930,
+          "y": 1820
         }
       ]
     },
@@ -710,12 +710,12 @@
       "voltage": "22.9kV",
       "points": [
         {
-          "x": 2772,
-          "y": 650
+          "x": 1980,
+          "y": 758
         },
         {
-          "x": 2772,
-          "y": 720
+          "x": 1980,
+          "y": 840
         }
       ]
     },
@@ -738,12 +738,12 @@
       "voltage": "800V DC",
       "points": [
         {
-          "x": 2772,
-          "y": 1230
+          "x": 1980,
+          "y": 1435
         },
         {
-          "x": 2772,
-          "y": 1420
+          "x": 1980,
+          "y": 1657
         }
       ]
     },
@@ -767,12 +767,12 @@
       "flow": "none",
       "points": [
         {
-          "x": 280,
-          "y": 1550
+          "x": 200,
+          "y": 1808
         },
         {
-          "x": 280,
-          "y": 1640
+          "x": 200,
+          "y": 1913
         }
       ]
     },
@@ -784,12 +784,12 @@
       "label": "냉방·기계 부하",
       "points": [
         {
-          "x": 1519,
-          "y": 1550
+          "x": 1085,
+          "y": 1808
         },
         {
-          "x": 1519,
-          "y": 1640
+          "x": 1085,
+          "y": 1913
         }
       ]
     },
@@ -852,12 +852,12 @@
       "kind": "signal",
       "points": [
         {
-          "x": 2968,
-          "y": 1420
+          "x": 2120,
+          "y": 1657
         },
         {
-          "x": 2968,
-          "y": 1560
+          "x": 2120,
+          "y": 1820
         }
       ]
     }

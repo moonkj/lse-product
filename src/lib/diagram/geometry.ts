@@ -5,9 +5,9 @@
  */
 import type { DiagramEdge, DiagramNodeKind } from '../schema';
 
-/** 기기 사진 타일 (참조 타일 포함) — diagram.json 좌표 = 타일 중심. 2026-11-20 120×116 → 150×120, 2026-12-07 150 → 210 (영문 이름·설명이 말줄임 없이 — 계통도 가로 좌표 ×1.4) */
-export const TILE_W = 210;
-export const TILE_H = 120;
+/** 기기 사진 타일 (참조 타일 포함) — diagram.json 좌표 = 타일 중심. 2026-11-20 120×116 → 150×120 (사진 잘림 개선), 2026-12-07 높이 120 → 140 (영문 설명 3줄 — 계통도 세로 좌표 ×7/6, 가로로 넓히면 계통도가 너무 퍼져 사용자 결정) */
+export const TILE_W = 150;
+export const TILE_H = 140;
 /** 끝점 라벨 상자 */
 export const ENDPOINT_W = 120;
 export const ENDPOINT_H = 44;
