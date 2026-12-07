@@ -141,6 +141,19 @@ export function confidenceLabel(coverage: Coverage, conf: GapAssessment['confide
 export const assessmentTitle = (coverage: Coverage) => (coverage === 'sourced' ? t('구성품 판정') : t('보완 판정'));
 
 /** 주 계층(L1~L7) 여부 — 감시·신재생(MON/REN) 제외 */
+/**
+ * 일부 보유·미보유인 이유 한 줄 — 호버 카드·상세 패널 공용 (2026-12-07 사용자: 배지만 있고 왜 그런지 안 보임).
+ * 기기 메모(gapNote)가 있으면 그것, 미보유인데 메모가 없으면 판정 근거(공식 제품 목록)로 대신한다.
+ */
+export function coverageReason(eq: Pick<EquipmentType, 'coverage' | 'gapNote'>): string | undefined {
+  if (eq.coverage !== 'partial' && eq.coverage !== 'missing') return undefined;
+  if (eq.gapNote) return eq.gapNote;
+  return eq.coverage === 'missing' ? t('자사 제품군에 없는 기기 — 공식 홈페이지 제품 목록 기준') : undefined;
+}
+
+/** 이유 줄 앞 머리말 — 무엇의 이유인지 분명히 (2026-12-07 사용자: 이유만 있으면 헷갈림) */
+export const coverageReasonLabel = (c: Coverage) => (c === 'missing' ? t('미보유 이유') : t('일부 보유 이유'));
+
 export const isMainLayer = (l: Layer | string): l is Exclude<Layer, 'MON' | 'REN'> => /^L[1-7]$/.test(l);
 
 /** 공통 문서 제목 */

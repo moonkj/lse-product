@@ -41,6 +41,13 @@ test.describe('비주얼라이제이션', () => {
     await ats.scrollIntoViewIfNeeded();
     await ats.hover();
     await expect(tid(page, 'hover-reason')).toContainText('630A');
+    await expect(tid(page, 'hover-reason')).toContainText('일부 보유 이유');
+    // 상세 패널에도 같은 이유 (2026-12-07)
+    await page.goto('./#/?node=n-ats');
+    await expect(tid(page, 'detail-reason')).toContainText('630A');
+    // 기기 페이지 — 메모 없는 미보유는 판정 근거로
+    await page.goto('./#/equipment/la-ehv');
+    await expect(tid(page, 'equipment-reason')).toContainText('미보유 이유');
   });
 
   test('발표 모드·계층 투어: 보기 옵션 → 시작, 다음, 끝내기', async ({ page }) => {

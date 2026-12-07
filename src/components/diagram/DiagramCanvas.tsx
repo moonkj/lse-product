@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from '
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useData } from '../../data/load';
 import type { Layer } from '../../lib/schema';
-import { getDiagramModel, layerAt, type DiagramModel } from '../../lib/diagram/model';
+import { getDiagramModel, layerAt, tabOrder, type DiagramModel } from '../../lib/diagram/model';
 import { TILE_H, TILE_W } from '../../lib/diagram/geometry';
 import { PanZoom, type Rect } from '../../lib/diagram/panzoom';
 import { getDiagramController, getSavedView, registerDiagramController, saveView, useView, viewStore } from '../../lib/diagram/view';
@@ -294,6 +294,7 @@ interface Pin {
 export default function DiagramCanvas() {
   const data = useData();
   const model = getDiagramModel(data);
+  const orderedTiles = useMemo(() => tabOrder(model), [model]);
   const mode = useViewMode();
   const selectedId = useSelectedNodeId();
   const selectNode = useSelectNode();
@@ -692,11 +693,9 @@ export default function DiagramCanvas() {
               {/* 흐름은 모선 위·타일 아래 (2026-11-19 사용자: 흐름이 검은 모선 아래로 지나감) */}
               <FlowLayer />
               <EndpointNodes endpoints={model.endpoints} />
-              {model.nodes.map((n) => (
-                <DiagramNode key={n.id} item={n} mode={mode} selected={n.id === selectedId} onActivate={onActivate} sim={sim?.nodes.get(n.id)} simStep={sim?.step.get(n.id)} />
-              ))}
-              {model.refs.map((n) => (
-                <DiagramNode key={n.id} item={n} mode={mode} selected={n.id === selectedId} onActivate={onActivate} />
+              {/* 기기·참조 타일을 화면 읽는 순서로 — Tab 이동 순서 (tabOrder) */}
+              {orderedTiles.map((n) => (
+                <DiagramNode key={n.id} item={n} mode={mode} selected={n.id === selectedId} onActivate={onActivate} sim={n.ref ? undefined : sim?.nodes.get(n.id)} simStep={n.ref ? undefined : sim?.step.get(n.id)} />
               ))}
               <AltBadges badges={model.altBadges} activeEdges={selectedEdges} />
               <MarketBadges model={model} />

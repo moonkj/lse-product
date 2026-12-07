@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-
 import type { Coverage, Product } from '../../lib/schema';
 import { docsByProductId, resolveProducts } from '../../data/load';
 import { CATEGORY_LABELS, COVERAGE_LABELS, abbrShown, gapConfidence, isGapCoverage } from '../../lib/labels';
+import CoverageReason from '../common/CoverageReason';
 import { getDiagramModel, layerTitle } from '../../lib/diagram/model';
 import { productsForEquipment } from '../../lib/pages/catalog';
 import { getActiveGrid } from '../../lib/diagram/grid';
@@ -411,6 +412,8 @@ export default function DetailPanel() {
           ×
         </button>
       </div>
+      {/* 일부 보유·미보유 이유 (2026-12-07 사용자) — 접힌 시트에도 보이게 머리글 바로 아래. 고객 보기에서는 뺌 */}
+      <CoverageReason eq={eq} testId="detail-reason" />
 
       {compact ? (
         // 접힌 시트 = 요약만: 머리글 + 설명 1~2줄 + 펼치기. 나머지 섹션은 렌더하지 않아 반쯤 잘린 채 누를 수 있는 요소가 없다

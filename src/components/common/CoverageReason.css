@@ -1,0 +1,22 @@
+/* 일부 보유·미보유 이유 줄 — 상세 패널·기기 페이지 공용 (2026-12-07) */
+.dp-reason {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--cov-partial);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-surface-2, rgba(0, 0, 0, 0.03));
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.dp-reason__label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.dp-reason--missing {
+  border-left-color: var(--cov-missing, #c0392b);
+}

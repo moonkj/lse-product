@@ -10,7 +10,7 @@ import { productImageUrl, resolveProducts } from '../../data/load';
 import type { DiagramModel } from '../../lib/diagram/model';
 import { useView } from '../../lib/diagram/view';
 import { TILE_H, TILE_W } from '../../lib/diagram/geometry';
-import { COVERAGE_LABELS, eqLabel } from '../../lib/labels';
+import { COVERAGE_LABELS, coverageReason, coverageReasonLabel, eqLabel } from '../../lib/labels';
 import { marketCounts } from '../../lib/market/feed';
 import './viz.css';
 
@@ -107,9 +107,10 @@ export function HoverPreview({ model, hostRef }: { model: DiagramModel; hostRef:
   const n = model.nodeById.get(hover.id);
   if (!n) return null;
   const products = resolveProducts(n.eq).slice(0, 3);
+  const reason = coverageReason(n.eq);
   const vw = window.innerWidth;
   const left = Math.min(hover.x, vw - 290);
-  const top = Math.min(Math.max(8, hover.y), window.innerHeight - (n.eq.gapNote && (n.coverage === 'partial' || n.coverage === 'missing') ? 300 : 220));
+  const top = Math.min(Math.max(8, hover.y), window.innerHeight - (reason ? 320 : 240));
   return (
     <div className="dhover" style={{ left, top }} role="tooltip" data-testid="hover-preview">
       <div className="dhover__head">
@@ -132,9 +133,10 @@ export function HoverPreview({ model, hostRef }: { model: DiagramModel; hostRef:
         <p className="dhover__none">{t('자사 개별 제품 없음')}</p>
       )}
       {/* 일부 보유·미보유는 왜 그런지 한 줄 (2026-12-07 사용자: 배지는 '일부 보유'인데 이유가 안 보임). 고객 보기에서는 CSS 로 숨김 */}
-      {(n.coverage === 'partial' || n.coverage === 'missing') && n.eq.gapNote && (
+      {reason && (
         <p className="dhover__reason" data-testid="hover-reason">
-          {n.eq.gapNote}
+          <b className="dhover__reason-label">{coverageReasonLabel(n.coverage)}</b>
+          {reason}
         </p>
       )}
       <p className="dhover__hint">{t('눌러서 상세 보기')}</p>

@@ -15,6 +15,7 @@ import EquipmentVisual from '../components/pages/EquipmentVisual';
 import MarketCard from '../components/market/MarketCard';
 import ProductVisual from '../components/pages/ProductVisual';
 import { CATEGORY_LABELS, abbrShown, isGapCoverage, pageTitle } from '../lib/labels';
+import CoverageReason from '../components/common/CoverageReason';
 import { diagramHref, layerStyle, nodeForEquipment, productsForEquipment } from '../lib/pages/catalog';
 import NotFoundPage from './NotFoundPage';
 import { useCustomerView } from '../lib/audience';
@@ -85,6 +86,8 @@ export default function EquipmentPage() {
             )}
             <Tag>{showRelated ? t('관련 제품 {n}개', { n: relatedCount }) : t('자사 제품 {n}개', { n: products.length })}</Tag>
           </div>
+          {/* 일부 보유·미보유 이유 (2026-12-07 사용자) — 고객 보기에서는 뺌 */}
+          <CoverageReason eq={eq} testId="equipment-reason" />
 
           <div className="pg-role">
             <span className="pg-role__label">{t('계통에서 하는 일')}</span>

@@ -126,6 +126,34 @@ export interface DiagramModel {
 
 type LayerRects = DiagramModel['layerRect'];
 
+/**
+ * Tab 순서 = 화면 읽는 순서 (2026-12-07 사용자: Tab 으로 기기 이동이 순서대로 안 됨 — 데이터 순서·참조 타일이 맨 뒤였음).
+ * 계층 순서(주 계층 L1→L7, 그다음 옆 칸 계층) → 계층 안에서는 위 줄부터, 같은 줄(줄 첫 타일과 세로 100 이내 — 엇갈려 놓인 타일 포함)은 왼쪽부터.
+ */
+export function tabOrder(model: Pick<DiagramModel, 'layers' | 'nodes' | 'refs'>): NodeItem[] {
+  const rank = new Map(model.layers.map((l, i) => [l.id, (isSideLayer(l.id) ? 100 : 0) + i]));
+  const byLayer = new Map<number, NodeItem[]>();
+  for (const n of [...model.nodes, ...model.refs]) {
+    const r = rank.get(n.layer) ?? 999;
+    (byLayer.get(r) ?? byLayer.set(r, []).get(r)!).push(n);
+  }
+  const out: NodeItem[] = [];
+  for (const r of [...byLayer.keys()].sort((a, b) => a - b)) {
+    const items = byLayer.get(r)!.sort((a, b) => a.y - b.y || a.x - b.x);
+    let row: NodeItem[] = [];
+    const flush = () => out.push(...row.sort((a, b) => a.x - b.x));
+    for (const n of items) {
+      if (row.length && n.y - row[0].y > 100) {
+        flush();
+        row = [];
+      }
+      row.push(n);
+    }
+    flush();
+  }
+  return out;
+}
+
 const isSideLayer = (l: Layer) => l === 'MON' || l === 'REN';
 
 /** 가장 긴 선분의 가운데 (택1 배지 위치) */
