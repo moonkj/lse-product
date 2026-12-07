@@ -38,6 +38,7 @@
 .dhover__pic i { font-size: 10px; color: var(--color-text-muted); font-style: normal; }
 .dhover__name { font-size: 11px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .dhover__none { margin: 8px 0 0; color: var(--color-text-muted); }
+.dhover__reason { margin: 8px 0 0; padding-top: 6px; border-top: 1px solid var(--color-border); font-size: 13px; line-height: 1.4; color: var(--color-text); word-break: keep-all; overflow-wrap: anywhere; }
 .dhover__hint { margin: 6px 0 0; font-size: 11px; color: var(--color-text-muted); }
 @media (prefers-reduced-motion: reduce) { .dhover { animation: none; } }
 @media print { .dmarket, .dhover { display: none; } }

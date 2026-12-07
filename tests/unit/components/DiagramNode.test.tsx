@@ -59,7 +59,7 @@ describe('CT-03 DiagramNode', () => {
     expect(svg).not.toBeNull();
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(node()).toHaveClass('dnode--symbol');
-    expect(node()).toHaveTextContent('자사 제품 없음'); // 미보유 캡션 (디자인 규칙)
+    expect(node()).not.toHaveTextContent('자사 제품 없음'); // 미보유도 다른 타일처럼 기기 이름만 (2026-12-07)
   });
 
   it.each(COVERAGES)('%s: role=button·tabindex=0, aria-label = 화면 글자로 시작 + 기기명·커버리지 (WCAG 2.5.3), data-coverage, 아이콘 병행', (c) => {

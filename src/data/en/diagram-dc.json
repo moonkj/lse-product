@@ -22,7 +22,7 @@
     "dc-rack-dc2": { "label": "DC rack B" },
     "dc-fcb-rect": { "label": "Rectifier feeder" },
     "dc-tr-rect": { "label": "Rectifier transformer" },
-    "dc-pmeter-dc": { "label": "DC bus metering & insulation monitoring" }
+    "dc-pmeter-dc": { "label": "DC bus metering & IMD" }
   },
   "edges": {
     "dc-e014": { "label": "Emergency generator during outage" },

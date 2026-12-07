@@ -33,8 +33,14 @@ test.describe('비주얼라이제이션', () => {
     await tile.hover();
     await expect(tid(page, 'hover-preview')).toBeVisible();
     await expect(tid(page, 'hover-preview')).toContainText('ACB');
+    await expect(tid(page, 'hover-reason')).toHaveCount(0); // 보유 기기는 이유 줄 없음
     await page.mouse.move(5, 5);
     await expect(tid(page, 'hover-preview')).toHaveCount(0);
+    // 일부 보유(ATS): 왜 일부인지 한 줄 (2026-12-07)
+    const ats = tid(page, 'diagram-node-n-ats');
+    await ats.scrollIntoViewIfNeeded();
+    await ats.hover();
+    await expect(tid(page, 'hover-reason')).toContainText('630A');
   });
 
   test('발표 모드·계층 투어: 보기 옵션 → 시작, 다음, 끝내기', async ({ page }) => {

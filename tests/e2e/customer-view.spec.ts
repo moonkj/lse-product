@@ -26,7 +26,7 @@ test.describe('고객 보기', () => {
     // 내부 보기: 미보유 캡션과 보완 배지가 있음 (비교 기준)
     const missing = page.locator('.dnode[data-coverage="missing"]');
     const nMissing = await missing.count();
-    if (nMissing > 0) await expect(page.locator('.dnode__caption', { hasText: '자사 제품 없음' }).first()).toBeAttached();
+    await expect(page.locator('.dnode__caption', { hasText: '자사 제품 없음' })).toHaveCount(0); // 내부 보기도 기기 이름만 (2026-12-07)
     await expect(tid(page, 'layer-nav-gap').first()).toBeAttached();
     // 시장 신호(입찰 배지)를 켠 채로 고객 보기로 바꿈
     await tid(page, 'view-options').click();

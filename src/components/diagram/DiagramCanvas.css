@@ -451,7 +451,7 @@
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
-  line-height: 16px;
+  line-height: 1.2; /* 2026-12-07 16px → 1.2: 18px 글자에 16px 줄 높이라 두 줄이 겹쳤음 ('송전선로·/전력케이블') */
 }
 
 /* 커버리지 배지: 타일 **안쪽** 위·오른쪽 4px (2026-11-19 사용자 여러 번 지적 — 모서리 밖에 걸쳐 계층 경계선과 겹침).
@@ -1585,6 +1585,7 @@ html[data-audience='customer'] .dhover__cov--missing,
 html[data-audience='customer'] .dhover__cov--partial,
 html[data-audience='customer'] .dhover__cov--developing,
 html[data-audience='customer'] .dhover__none,
+html[data-audience='customer'] .dhover__reason,
 html[data-audience='customer'] .dprint-head__legend,
 html[data-audience='customer'] .mplan,
 html[data-audience='customer'] .mplan-dock {

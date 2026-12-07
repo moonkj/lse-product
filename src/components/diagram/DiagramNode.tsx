@@ -35,7 +35,7 @@ const SIM_LABEL: Partial<Record<SimNodeState, string>> = tTable({ dead: '정전'
 
 function DiagramNode({ item, mode, selected, onActivate, sim, simStep }: Props) {
   const { id, eq, coverage } = item;
-  // 고객 보기 (2026-12-03): 공백 표시(빨강 테두리·'자사 제품 없음'·Gap 모드 강조) 대신 중립 표시
+  // 고객 보기 (2026-12-03): 공백 표시(빨강 테두리·Gap 모드 강조) 대신 중립 표시
   const cv = useCustomerView();
   const neutral = cv && isCustomerNeutral(coverage);
   const gapMode = mode === 'gap' && !cv;
@@ -51,7 +51,8 @@ function DiagramNode({ item, mode, selected, onActivate, sim, simStep }: Props) 
   let caption = item.subtitle;
   if (ref) caption = item.refLabel ? t('참조 · {label}', { label: item.refLabel }) : t('참조');
   else if (cv) caption = customerCoverageCaption(coverage) ?? item.subtitle;
-  else if (missing) caption = gapMode ? `${item.subtitle ? `${item.subtitle} · ` : ''}${t('보완 필요@@node')}` : t('자사 제품 없음');
+  // 미보유도 다른 타일처럼 기기 이름을 보인다 (2026-12-07 사용자: '자사 제품 없음' 대신 똑같이) — 미보유는 빨강 테두리·✕ 배지·aria-label 로 전달
+  else if (missing && gapMode) caption = `${item.subtitle ? `${item.subtitle} · ` : ''}${t('보완 필요@@node')}`;
   const covLabel = ref ? undefined : cv ? (customerCoverageCaption(coverage) ?? (neutral ? undefined : COVERAGE_LABELS[coverage])) : COVERAGE_LABELS[coverage];
 
   return (

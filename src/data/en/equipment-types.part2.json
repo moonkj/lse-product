@@ -32,7 +32,7 @@
     "learnPoints": ["Smart MCC supports remote monitoring and control over communication"]
   },
   "panelboard": {
-    "name": "Panelboard / distribution board",
+    "name": "Panelboard",
     "description": "Enclosure that groups branch circuit breakers per floor or zone to divide lighting and receptacle circuits.",
     "overview": {
       "summary": "Enclosure that takes an LV feeder at the floor or zone level and divides it into final branch circuits for lighting, receptacles, and small power loads, housing a range of small circuit breakers.",
