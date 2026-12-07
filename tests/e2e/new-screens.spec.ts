@@ -304,7 +304,7 @@ test.describe('UX 2차 묶음 (2026-11-23)', () => {
   test('제품 조회: 0개 필터는 누를 수 없음, 고른 조건 칩 → 하나씩 풀기·모두 지우기', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./#/products?stage=L4&ul=1');
-    await expect(page.getByTestId('pfil-stage-L2')).toBeDisabled();
+    await expect(page.getByTestId('pfil-business-automation')).toBeDisabled();
     const chips = page.getByTestId('products-chips');
     await expect(chips).toContainText('L4 수전설비');
     await expect(chips).toContainText('북미 UL');

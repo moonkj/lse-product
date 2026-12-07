@@ -8,6 +8,7 @@ import type { EquipmentType, Layer, Product, ProductSource, ProductSpecs, SpecIt
 import { normalizeModel, splitRatingQuery } from '../search';
 import { MONITORING_LABEL, MONITORING_LAYER, STAGE_DEFS, stageOf } from '../stages';
 import { csvCell } from './catalog';
+import { isUsMarketProduct } from '../diagram/market';
 import { specLabel } from './compare';
 import { parseSpecs, searchBySpec, type SpecRequest } from '../counter/spec';
 import { currentLang, t, tTable } from '../i18n';
@@ -89,7 +90,8 @@ export function buildProductRows(data: AppData, specs?: SpecsMap): ProductRow[] 
       equipment,
       stages,
       voltages,
-      ul: source === 'us' || /\bUL\b/.test(p.name),
+      // 북미 UL 제품 = 미국(UL) 계통도와 같은 미국 시장 제품 기준 (US-* + product-markets.json, 2026-12-07)
+      ul: isUsMarketProduct(p),
       hasSpecs: !!sp,
       specs: sp,
       eqKeys: [

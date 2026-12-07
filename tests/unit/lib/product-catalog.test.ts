@@ -1,3 +1,4 @@
+import { isUsMarketProduct } from '../../../src/lib/diagram/market';
 /** 제품 조회 (/products) 필터·검색·CSV — src/lib/pages/productCatalog.ts */
 import { describe, expect, it } from 'vitest';
 import { getData } from '../../../src/data/load';
@@ -35,6 +36,14 @@ describe('제품 조회', () => {
     expect(r.voltages).toContain('lv');
     expect(r.source).toBe('us');
     expect(r.ul).toBe(true);
+  });
+
+  it('북미 UL 제품 = 미국 시장 제품 기준 (미국(UL) 계통도와 같은 목록)', () => {
+    const ul = rows.filter((r) => r.ul).map((r) => r.product.id);
+    expect(ul).toContain('US-1671');
+    expect(ul).toContain('P01183'); // H100 — UL 인증 확인된 국내 제품
+    expect(ul).not.toContain('P01021'); // Susol MCCB (IEC)
+    expect(rows.filter((r) => r.ul).every((r) => isUsMarketProduct(r.product))).toBe(true);
   });
 
   it('검색: 띄어 쓴 낱말은 모두 포함, 대소문자·기호 무시, 기기 별칭(브랜드)은 다른 제품에 번지지 않음', () => {
