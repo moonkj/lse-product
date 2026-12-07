@@ -24,7 +24,7 @@ export interface PublishContext {
 }
 
 // product-mgmt.enc.json: 담당·일정 (사내 열람 비밀번호로 암호화된 파일, 2026-12-03)
-export const ALLOWED = ['equipment-types.json', 'diagram.json', 'diagram-dc.json', 'equipment-images.json', 'specs.json', 'features.json', 'product-mgmt.enc.json'] as const;
+export const ALLOWED = ['equipment-types.json', 'diagram.json', 'diagram-dc.json', 'diagram-us.json', 'equipment-images.json', 'specs.json', 'features.json', 'product-mgmt.enc.json'] as const;
 export const MAX_FILE_BYTES = 2_000_000;
 const DATA_DIR = 'src/data/';
 const GH = 'https://api.github.com';

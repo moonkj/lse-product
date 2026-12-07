@@ -25,7 +25,8 @@ export { CATEGORY_LABELS, CATEGORY_ORDER, COVERAGE_ORDER } from '../labels';
 /** 계통도 화면으로 가는 링크 (메인 화면은 ?node=, ?mode= 쿼리로 상태 복원) */
 export function diagramHref(nodeId?: string, mode?: 'gap'): string {
   const q = new URLSearchParams();
-  if (gridOfNode(nodeId) === 'dc') q.set('grid', 'dc'); // 데이터센터 계통도 노드
+  const g = gridOfNode(nodeId);
+  if (g !== 'std') q.set('grid', g); // 데이터센터·미국(UL) 계통도 노드
   if (mode) q.set('mode', mode);
   if (nodeId) q.set('node', nodeId);
   const s = q.toString();
@@ -56,7 +57,7 @@ function getDerived(data: AppData = getData()): Derived {
     }
   }
   const nodeByEquipmentId = new Map<string, DiagramNode>();
-  // 국내 표준 계통도 먼저, 거기 없는 기기(SST 등)는 데이터센터 계통도 노드
+  // 국내 표준 계통도 먼저, 거기 없는 기기(SST 등)는 데이터센터 계통도 노드 (미국(UL) 계통도는 대표 노드로 쓰지 않음 — 같은 기기를 국내 계통에서 보여 줌)
   for (const n of [...data.diagram.nodes, ...(data.diagramDc?.nodes ?? [])]) {
     // 참조 타일(ref)은 같은 기기의 재등장 — 대표 노드는 원래 타일
     if (n.equipmentTypeId && !n.ref && !nodeByEquipmentId.has(n.equipmentTypeId)) nodeByEquipmentId.set(n.equipmentTypeId, n);
@@ -65,7 +66,7 @@ function getDerived(data: AppData = getData()): Derived {
     equipmentByProductId,
     productsByEquipmentId,
     nodeByEquipmentId,
-    nodeById: new Map([...data.diagram.nodes, ...(data.diagramDc?.nodes ?? [])].map((n) => [n.id, n])),
+    nodeById: new Map([...data.diagram.nodes, ...(data.diagramDc?.nodes ?? []), ...(data.diagramUs?.nodes ?? [])].map((n) => [n.id, n])),
   };
   derivedFor = data;
   return derived;

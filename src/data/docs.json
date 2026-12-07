@@ -8544,6 +8544,24 @@
           "updatedAt": "2026-10-01"
         }
       ]
+    },
+    "US-1677": {
+      "source": "us",
+      "deepLink": "https://www.lselectricamerica.com/product/1677/thermal-overload-relay#product-downloads",
+      "docs": []
+    },
+    "US-1727": {
+      "source": "us",
+      "deepLink": "https://www.lselectricamerica.com/product/1727/scada#product-downloads",
+      "docs": [
+        {
+          "type": "catalog",
+          "title": "GridSol Care SCADA",
+          "url": "https://www.ls-electric.com/ko/cat/%5BSCADA%5D_EN_C87512-01-202112.pdf",
+          "lang": "en",
+          "updatedAt": "2026-08-27"
+        }
+      ]
     }
   }
 }

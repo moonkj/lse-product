@@ -24,6 +24,7 @@ import categoriesJson from './categories.json';
 import equipmentTypesJson from './equipment-types.json';
 import diagramJson from './diagram.json';
 import diagramDcJson from './diagram-dc.json';
+import diagramUsJson from './diagram-us.json';
 import docsJson from './docs.json';
 import equipmentImagesJson from './equipment-images.json';
 import productImagesJson from './product-images.json';
@@ -48,6 +49,8 @@ export interface AppData {
   diagram: Diagram;
   /** 데이터센터(국내) 계통도 (diagram-dc.json, 계통 종류 ?grid=dc) */
   diagramDc: Diagram;
+  /** 미국(UL) 계통도 (diagram-us.json, 계통 종류 ?grid=us) — 2026-12-07 */
+  diagramUs: Diagram;
   docsGeneratedAt: string;
   productById: Map<string, Product>;
   categoryByCode: Map<string, Category>;
@@ -83,6 +86,7 @@ export function getData(want: Lang = currentLang()): AppData {
   const equipmentTypes = parseOrThrow(EquipmentTypesSchema, loc(equipmentTypesJson, 'equipment-types', lang), 'equipment-types.json');
   const diagram = parseOrThrow(DiagramSchema, loc(diagramJson, 'diagram', lang), 'diagram.json');
   const diagramDc = parseOrThrow(DiagramSchema, loc(diagramDcJson, 'diagram-dc', lang), 'diagram-dc.json');
+  const diagramUs = parseOrThrow(DiagramSchema, loc(diagramUsJson, 'diagram-us', lang), 'diagram-us.json');
   const docs = parseOrThrow(DocsFileSchema, docsJson, 'docs.json');
   const images = parseOrThrow(EquipmentImagesSchema, equipmentImagesJson, 'equipment-images.json');
   const productImages = parseOrThrow(ProductImagesSchema, productImagesJson, 'product-images.json');
@@ -94,6 +98,7 @@ export function getData(want: Lang = currentLang()): AppData {
     equipmentTypes,
     diagram,
     diagramDc,
+    diagramUs,
     docsGeneratedAt: docs.generatedAt,
     productById: new Map(products.map((p) => [p.id, p])),
     categoryByCode: new Map(categories.map((c) => [c.code, c])),
@@ -118,6 +123,7 @@ function buildEnglish(ko: AppData): AppData {
   const equipmentTypes = overlay(ko.equipmentTypes, enOverlay('equipment-types'));
   const diagram = overlay(ko.diagram, enOverlay('diagram'));
   const diagramDc = overlay(ko.diagramDc, enOverlay('diagram-dc'));
+  const diagramUs = overlay(ko.diagramUs, enOverlay('diagram-us'));
   const familiesOv = enOverlay('families') as { families?: unknown } | undefined;
   const families = overlay(Object.fromEntries(ko.familyByEquipmentId), familiesOv?.families);
   return {
@@ -127,6 +133,7 @@ function buildEnglish(ko: AppData): AppData {
     equipmentTypes,
     diagram,
     diagramDc,
+    diagramUs,
     productById: new Map(products.map((p) => [p.id, p])),
     categoryByCode: new Map(categories.map((c) => [c.code, c])),
     equipmentTypeById: new Map(equipmentTypes.map((e) => [e.id, e])),

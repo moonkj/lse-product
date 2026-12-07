@@ -5,6 +5,7 @@ import { edgeKind, isPowerLike, type EdgeKind } from './geometry';
 import { boxOf, defaultRoute, type Pt, type RouteBox } from './router';
 import { busRelation, hopsAcrossBus } from './topology';
 import { diagramOf, getActiveGrid, type GridId } from './grid';
+import { dataForGrid } from './market';
 
 /**
  * 일반 계통도 화면 모델 — diagram.json + equipment-types.json 에서 화면에 그릴 노드·연결선·이웃·집계를 만든다.
@@ -355,7 +356,8 @@ const cached = new Map<GridId, { data: AppData; model: DiagramModel }>();
 export function getDiagramModel(data: AppData = getData(), grid: GridId = getActiveGrid()): DiagramModel {
   const hit = cached.get(grid);
   if (hit?.data === data) return hit.model;
-  const model = computeDiagramModel(grid === 'std' ? data : { ...data, diagram: diagramOf(data, grid) });
+  // 미국(UL) 계통은 기기 정보가 미국 시장 제품 기준 사본 (market.ts)
+  const model = computeDiagramModel(grid === 'std' ? data : { ...dataForGrid(data, grid), diagram: diagramOf(data, grid) });
   cached.set(grid, { data, model });
   return model;
 }

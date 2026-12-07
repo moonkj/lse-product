@@ -3,6 +3,9 @@ import type { EquipmentFamily, EquipmentType } from '../../lib/schema';
 import { resolveCategories, useData } from '../../data/load';
 import ExternalLink from './ExternalLink';
 import { t } from '../../lib/i18n';
+import { getActiveGrid } from '../../lib/diagram/grid';
+import { usEquipment } from '../../lib/diagram/market';
+import GapNoteText from './GapNoteText';
 import './EmptyProducts.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -107,9 +110,18 @@ interface Props {
  */
 export default function EmptyProducts({ eq, testIdPrefix, className, listClassName, linkClassName }: Props) {
   const categories = resolveCategories(eq);
-  const family = useData().familyByEquipmentId.get(eq.id);
+  const data = useData();
+  const family = data.familyByEquipmentId.get(eq.id);
+  // 미국(UL) 계통: 국내 제품은 있으나 미국 시장 제품이 없어 미보유가 된 기기 — 이유를 밝힌다 (market.ts)
+  const us = getActiveGrid() === 'us' ? usEquipment(data).get(eq.id) : undefined;
   let body;
-  if (eq.coverage === 'missing') body = <p>{t('자사 제품 미보유')}</p>;
+  if (eq.coverage === 'missing' && us?.downgraded)
+    body = (
+      <p data-testid={`${testIdPrefix}-us-gap`}>
+        <GapNoteText text={t('미국 UL 시장 제품 미대응 — 국내 제품 {n}종은 UL 인증·미국 판매가 확인되지 않음', { n: us.total })} />
+      </p>
+    );
+  else if (eq.coverage === 'missing') body = <p>{t('자사 제품 미보유')}</p>;
   else if (eq.coverage === 'affiliate') body = <p>{t('계열사 제품으로 공급합니다.')}</p>;
   else if (eq.coverage === 'sourced')
     body = <p>{t('패널 구성품 — 수배전반에 타사 제품을 넣어 함께 공급합니다.')}</p>;

@@ -70,10 +70,10 @@ const SUPPLY_TEXT: Record<string, string> = {
   unknown: '자사 공식 제품 메뉴에 없습니다.',
 };
 
-/** 계통도(일반·데이터센터) 연결선으로 이어진 기기 id */
+/** 계통도(일반·데이터센터·미국) 연결선으로 이어진 기기 id */
 function linkedEquipment(eq: string, data: AppData): string[] {
   const out: string[] = [];
-  for (const d of [data.diagram, data.diagramDc]) {
+  for (const d of [data.diagram, data.diagramDc, data.diagramUs].filter(Boolean)) {
     const eqOf = new Map(d.nodes.map((n) => [n.id, (n as { equipmentTypeId?: string }).equipmentTypeId]));
     for (const e of d.edges) {
       const a = eqOf.get(e.from);

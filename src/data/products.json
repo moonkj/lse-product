@@ -4423,5 +4423,35 @@
     "business": "automation",
     "discontinued": false,
     "docs": []
+  },
+  {
+    "id": "US-1677",
+    "name": "Thermal Overload Relay",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "Overload Relay"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1677/thermal-overload-relay",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
+  },
+  {
+    "id": "US-1727",
+    "name": "SCADA",
+    "categoryCode": "",
+    "categoryPath": [
+      "LS ELECTRIC America",
+      "Power Distribution",
+      "SCADA"
+    ],
+    "url": "https://www.lselectricamerica.com/product/1727/scada",
+    "source": "us",
+    "business": "power",
+    "discontinued": false,
+    "docs": []
   }
 ]

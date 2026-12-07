@@ -1,0 +1,791 @@
+{
+  "width": 2500,
+  "height": 3800,
+  "review": {
+    "status": "pending",
+    "changedAt": "2026-12-07",
+    "note": "미국 수용가 계통(ANSI·UL) 초안 — 13.8kV 수전, 480Y/277V 배전, 208Y/120V 분전. 미국 시장 제품 기준, 설계 검토 전"
+  },
+  "layers": [
+    {
+      "id": "L4",
+      "label": "수전·중압 배전",
+      "voltage": "13.8kV (12.47·34.5kV) · 4.16kV",
+      "x": 0,
+      "width": 2200,
+      "y": 0,
+      "height": 1560
+    },
+    {
+      "id": "L5",
+      "label": "변압",
+      "voltage": "13.8kV → 480Y/277V",
+      "x": 0,
+      "width": 2200,
+      "y": 1560,
+      "height": 440
+    },
+    {
+      "id": "L6",
+      "label": "저압 배전",
+      "voltage": "480Y/277V",
+      "x": 0,
+      "width": 1750,
+      "y": 2000,
+      "height": 1000
+    },
+    {
+      "id": "REN",
+      "label": "신재생·저장 연계",
+      "voltage": "1500V DC → 480V AC",
+      "x": 1750,
+      "width": 450,
+      "y": 2000,
+      "height": 1000
+    },
+    {
+      "id": "L7",
+      "label": "분전반·부하",
+      "voltage": "480Y/277V · 208Y/120V",
+      "x": 0,
+      "width": 2200,
+      "y": 3000,
+      "height": 800
+    },
+    {
+      "id": "MON",
+      "label": "감시·제어",
+      "voltage": "통신",
+      "x": 2200,
+      "width": 300,
+      "y": 0,
+      "height": 3800
+    }
+  ],
+  "nodes": [
+    {
+      "id": "us-utility",
+      "kind": "endpoint",
+      "label": "전력회사 13.8kV 인입",
+      "layer": "L4",
+      "x": 650,
+      "y": 82
+    },
+    {
+      "id": "us-mv-swgr",
+      "equipmentTypeId": "mv-swgr",
+      "x": 300,
+      "y": 250
+    },
+    {
+      "id": "us-lbs",
+      "equipmentTypeId": "lbs",
+      "x": 650,
+      "y": 250
+    },
+    {
+      "id": "us-ctpt",
+      "equipmentTypeId": "ct-pt",
+      "x": 650,
+      "y": 430
+    },
+    {
+      "id": "us-meter",
+      "equipmentTypeId": "meter",
+      "x": 900,
+      "y": 430
+    },
+    {
+      "id": "us-vcb",
+      "equipmentTypeId": "vcb",
+      "x": 650,
+      "y": 610
+    },
+    {
+      "id": "us-relay",
+      "equipmentTypeId": "protection-relay",
+      "x": 900,
+      "y": 610
+    },
+    {
+      "id": "us-bus-mv",
+      "kind": "bus",
+      "label": "13.8kV 모선",
+      "layer": "L4",
+      "x": 1000,
+      "y": 770,
+      "width": 1300
+    },
+    {
+      "id": "us-fdr-tr",
+      "equipmentTypeId": "vcb",
+      "x": 550,
+      "y": 930,
+      "ref": true,
+      "label": "변압기 피더"
+    },
+    {
+      "id": "us-fdr-mv",
+      "equipmentTypeId": "vcb",
+      "x": 1400,
+      "y": 930,
+      "ref": true,
+      "label": "4.16kV 피더"
+    },
+    {
+      "id": "us-tr-mv",
+      "equipmentTypeId": "oil-tr",
+      "x": 1400,
+      "y": 1130,
+      "ref": true,
+      "label": "13.8kV→4.16kV 변압기"
+    },
+    {
+      "id": "us-mv-drive",
+      "equipmentTypeId": "mv-drive",
+      "x": 1250,
+      "y": 1330
+    },
+    {
+      "id": "us-mv-soft",
+      "equipmentTypeId": "mv-soft-starter",
+      "x": 1550,
+      "y": 1330
+    },
+    {
+      "id": "us-mv-motor",
+      "kind": "endpoint",
+      "label": "4.16kV 전동기",
+      "layer": "L4",
+      "x": 1400,
+      "y": 1490
+    },
+    {
+      "id": "us-oil-tr",
+      "equipmentTypeId": "oil-tr",
+      "x": 400,
+      "y": 1780
+    },
+    {
+      "id": "us-cast-tr",
+      "equipmentTypeId": "cast-tr",
+      "x": 700,
+      "y": 1780
+    },
+    {
+      "id": "us-lv-swgr",
+      "equipmentTypeId": "lv-swgr",
+      "x": 200,
+      "y": 2150
+    },
+    {
+      "id": "us-acb",
+      "equipmentTypeId": "acb",
+      "x": 550,
+      "y": 2150
+    },
+    {
+      "id": "us-pmeter",
+      "equipmentTypeId": "power-meter",
+      "x": 850,
+      "y": 2150
+    },
+    {
+      "id": "us-bus-480",
+      "kind": "bus",
+      "label": "480Y/277V 모선",
+      "layer": "L6",
+      "x": 900,
+      "y": 2300,
+      "width": 1600
+    },
+    {
+      "id": "us-spd",
+      "equipmentTypeId": "spd",
+      "x": 150,
+      "y": 2470
+    },
+    {
+      "id": "us-mccb",
+      "equipmentTypeId": "mccb",
+      "x": 380,
+      "y": 2470
+    },
+    {
+      "id": "us-ats",
+      "equipmentTypeId": "lv-ats",
+      "x": 610,
+      "y": 2470
+    },
+    {
+      "id": "us-gen",
+      "equipmentTypeId": "emergency-gen",
+      "x": 840,
+      "y": 2470
+    },
+    {
+      "id": "us-mcc",
+      "equipmentTypeId": "mcc",
+      "x": 1070,
+      "y": 2470
+    },
+    {
+      "id": "us-fdr-pv",
+      "equipmentTypeId": "mccb",
+      "x": 1600,
+      "y": 2470,
+      "ref": true,
+      "label": "PV·ESS 연계 차단기"
+    },
+    {
+      "id": "us-dry-tr",
+      "equipmentTypeId": "cast-tr",
+      "x": 380,
+      "y": 2680,
+      "ref": true,
+      "label": "건식 변압기 480V→208Y/120V"
+    },
+    {
+      "id": "us-mccb-208",
+      "equipmentTypeId": "mccb",
+      "x": 380,
+      "y": 2880,
+      "ref": true,
+      "label": "208V 주차단기"
+    },
+    {
+      "id": "us-pv",
+      "equipmentTypeId": "pv",
+      "x": 1980,
+      "y": 2110
+    },
+    {
+      "id": "us-dc-sw",
+      "equipmentTypeId": "dc-devices",
+      "x": 1980,
+      "y": 2290
+    },
+    {
+      "id": "us-pcs",
+      "equipmentTypeId": "pcs",
+      "x": 1980,
+      "y": 2470
+    },
+    {
+      "id": "us-ess",
+      "equipmentTypeId": "ess",
+      "x": 1980,
+      "y": 2680
+    },
+    {
+      "id": "us-microgrid",
+      "equipmentTypeId": "microgrid",
+      "x": 1850,
+      "y": 2880
+    },
+    {
+      "id": "us-ehouse",
+      "equipmentTypeId": "modular-substation",
+      "x": 2100,
+      "y": 2880
+    },
+    {
+      "id": "us-panel",
+      "equipmentTypeId": "panelboard",
+      "x": 380,
+      "y": 3150
+    },
+    {
+      "id": "us-panel-em",
+      "equipmentTypeId": "panelboard",
+      "x": 610,
+      "y": 3150,
+      "ref": true,
+      "label": "비상 분전반"
+    },
+    {
+      "id": "us-mcb",
+      "equipmentTypeId": "mcb-rcbo",
+      "x": 260,
+      "y": 3350
+    },
+    {
+      "id": "us-ev",
+      "equipmentTypeId": "ev-charger",
+      "x": 500,
+      "y": 3350
+    },
+    {
+      "id": "us-load",
+      "kind": "endpoint",
+      "label": "조명·콘센트 120V",
+      "layer": "L7",
+      "x": 260,
+      "y": 3560
+    },
+    {
+      "id": "us-mms",
+      "equipmentTypeId": "mms",
+      "x": 840,
+      "y": 3150
+    },
+    {
+      "id": "us-drive",
+      "equipmentTypeId": "lv-drive",
+      "x": 1070,
+      "y": 3150
+    },
+    {
+      "id": "us-soft",
+      "equipmentTypeId": "soft-starter",
+      "x": 1300,
+      "y": 3150
+    },
+    {
+      "id": "us-ms",
+      "equipmentTypeId": "ms",
+      "x": 840,
+      "y": 3350
+    },
+    {
+      "id": "us-empr",
+      "equipmentTypeId": "empr",
+      "x": 610,
+      "y": 3580
+    },
+    {
+      "id": "us-motor",
+      "equipmentTypeId": "motor",
+      "x": 1070,
+      "y": 3600
+    },
+    {
+      "id": "us-plc",
+      "equipmentTypeId": "plc",
+      "x": 1600,
+      "y": 3350
+    },
+    {
+      "id": "us-hmi",
+      "equipmentTypeId": "hmi",
+      "x": 1850,
+      "y": 3350
+    },
+    {
+      "id": "us-servo",
+      "equipmentTypeId": "servo",
+      "x": 1600,
+      "y": 3600
+    },
+    {
+      "id": "us-scada",
+      "equipmentTypeId": "scada",
+      "x": 2350,
+      "y": 400
+    },
+    {
+      "id": "us-xems",
+      "equipmentTypeId": "xems",
+      "x": 2350,
+      "y": 900
+    },
+    {
+      "id": "us-care",
+      "equipmentTypeId": "care",
+      "x": 2350,
+      "y": 1400
+    }
+  ],
+  "edges": [
+    {
+      "id": "us-e001",
+      "from": "us-utility",
+      "to": "us-lbs",
+      "voltage": "13.8kV"
+    },
+    {
+      "id": "us-e002",
+      "from": "us-lbs",
+      "to": "us-ctpt",
+      "voltage": "13.8kV"
+    },
+    {
+      "id": "us-e003",
+      "from": "us-ctpt",
+      "to": "us-vcb",
+      "voltage": "13.8kV"
+    },
+    {
+      "id": "us-e004",
+      "from": "us-ctpt",
+      "to": "us-meter",
+      "kind": "signal"
+    },
+    {
+      "id": "us-e005",
+      "from": "us-vcb",
+      "to": "us-relay",
+      "kind": "signal"
+    },
+    {
+      "id": "us-e006",
+      "from": "us-vcb",
+      "to": "us-bus-mv",
+      "voltage": "13.8kV",
+      "points": [
+        {
+          "x": 650,
+          "y": 680
+        },
+        {
+          "x": 650,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "us-e007",
+      "from": "us-bus-mv",
+      "to": "us-fdr-tr",
+      "voltage": "13.8kV",
+      "points": [
+        {
+          "x": 550,
+          "y": 770
+        },
+        {
+          "x": 550,
+          "y": 860
+        }
+      ]
+    },
+    {
+      "id": "us-e008",
+      "from": "us-bus-mv",
+      "to": "us-fdr-mv",
+      "voltage": "13.8kV",
+      "points": [
+        {
+          "x": 1400,
+          "y": 770
+        },
+        {
+          "x": 1400,
+          "y": 860
+        }
+      ]
+    },
+    {
+      "id": "us-e009",
+      "from": "us-fdr-mv",
+      "to": "us-tr-mv",
+      "voltage": "13.8kV"
+    },
+    {
+      "id": "us-e010",
+      "from": "us-tr-mv",
+      "to": "us-mv-drive",
+      "voltage": "4.16kV"
+    },
+    {
+      "id": "us-e011",
+      "from": "us-tr-mv",
+      "to": "us-mv-soft",
+      "voltage": "4.16kV"
+    },
+    {
+      "id": "us-e012",
+      "from": "us-mv-drive",
+      "to": "us-mv-motor",
+      "kind": "alt",
+      "label": "4.16kV 전동기 기동 택1: 고압 인버터 / 고압 소프트스타터",
+      "voltage": "4.16kV"
+    },
+    {
+      "id": "us-e013",
+      "from": "us-mv-soft",
+      "to": "us-mv-motor",
+      "kind": "alt",
+      "label": "4.16kV 전동기 기동 택1: 고압 인버터 / 고압 소프트스타터",
+      "voltage": "4.16kV"
+    },
+    {
+      "id": "us-e014",
+      "from": "us-fdr-tr",
+      "to": "us-oil-tr",
+      "kind": "alt",
+      "label": "변압기 택1: 패드마운트(유입) / 건식(유닛 변전설비)",
+      "voltage": "13.8kV"
+    },
+    {
+      "id": "us-e015",
+      "from": "us-fdr-tr",
+      "to": "us-cast-tr",
+      "kind": "alt",
+      "label": "변압기 택1: 패드마운트(유입) / 건식(유닛 변전설비)",
+      "voltage": "13.8kV"
+    },
+    {
+      "id": "us-e016",
+      "from": "us-oil-tr",
+      "to": "us-acb",
+      "voltage": "480V"
+    },
+    {
+      "id": "us-e017",
+      "from": "us-cast-tr",
+      "to": "us-acb",
+      "voltage": "480V"
+    },
+    {
+      "id": "us-e018",
+      "from": "us-acb",
+      "to": "us-pmeter",
+      "kind": "signal"
+    },
+    {
+      "id": "us-e019",
+      "from": "us-acb",
+      "to": "us-bus-480",
+      "voltage": "480V",
+      "points": [
+        {
+          "x": 550,
+          "y": 2220
+        },
+        {
+          "x": 550,
+          "y": 2300
+        }
+      ]
+    },
+    {
+      "id": "us-e020",
+      "from": "us-bus-480",
+      "to": "us-spd",
+      "voltage": "480V",
+      "flow": "none",
+      "points": [
+        {
+          "x": 150,
+          "y": 2300
+        },
+        {
+          "x": 150,
+          "y": 2400
+        }
+      ]
+    },
+    {
+      "id": "us-e021",
+      "from": "us-bus-480",
+      "to": "us-mccb",
+      "voltage": "480V",
+      "label": "UL 489 피더",
+      "points": [
+        {
+          "x": 380,
+          "y": 2300
+        },
+        {
+          "x": 380,
+          "y": 2400
+        }
+      ]
+    },
+    {
+      "id": "us-e022",
+      "from": "us-bus-480",
+      "to": "us-ats",
+      "voltage": "480V",
+      "points": [
+        {
+          "x": 610,
+          "y": 2300
+        },
+        {
+          "x": 610,
+          "y": 2400
+        }
+      ]
+    },
+    {
+      "id": "us-e023",
+      "from": "us-gen",
+      "to": "us-ats",
+      "voltage": "480V",
+      "label": "정전 시 비상발전기"
+    },
+    {
+      "id": "us-e024",
+      "from": "us-bus-480",
+      "to": "us-mcc",
+      "voltage": "480V",
+      "label": "전동기 부하",
+      "points": [
+        {
+          "x": 1070,
+          "y": 2300
+        },
+        {
+          "x": 1070,
+          "y": 2400
+        }
+      ]
+    },
+    {
+      "id": "us-e025",
+      "from": "us-bus-480",
+      "to": "us-fdr-pv",
+      "voltage": "480V",
+      "points": [
+        {
+          "x": 1600,
+          "y": 2300
+        },
+        {
+          "x": 1600,
+          "y": 2400
+        }
+      ]
+    },
+    {
+      "id": "us-e026",
+      "from": "us-mccb",
+      "to": "us-dry-tr",
+      "voltage": "480V"
+    },
+    {
+      "id": "us-e027",
+      "from": "us-dry-tr",
+      "to": "us-mccb-208",
+      "voltage": "208V"
+    },
+    {
+      "id": "us-e028",
+      "from": "us-mccb-208",
+      "to": "us-panel",
+      "voltage": "208Y/120V"
+    },
+    {
+      "id": "us-e029",
+      "from": "us-ats",
+      "to": "us-panel-em",
+      "voltage": "480Y/277V"
+    },
+    {
+      "id": "us-e030",
+      "from": "us-panel",
+      "to": "us-mcb",
+      "voltage": "120V"
+    },
+    {
+      "id": "us-e031",
+      "from": "us-panel",
+      "to": "us-ev",
+      "voltage": "208V",
+      "label": "Level 2 충전"
+    },
+    {
+      "id": "us-e032",
+      "from": "us-mcb",
+      "to": "us-load",
+      "voltage": "120V"
+    },
+    {
+      "id": "us-e033",
+      "from": "us-mcc",
+      "to": "us-mms",
+      "voltage": "480V"
+    },
+    {
+      "id": "us-e034",
+      "from": "us-mcc",
+      "to": "us-drive",
+      "voltage": "480V"
+    },
+    {
+      "id": "us-e035",
+      "from": "us-mcc",
+      "to": "us-soft",
+      "voltage": "480V"
+    },
+    {
+      "id": "us-e036",
+      "from": "us-mms",
+      "to": "us-ms",
+      "voltage": "480V"
+    },
+    {
+      "id": "us-e037",
+      "from": "us-ms",
+      "to": "us-motor",
+      "kind": "alt",
+      "label": "전동기 기동 택1: 직입(MMS+MS) / 인버터 / 소프트스타터"
+    },
+    {
+      "id": "us-e038",
+      "from": "us-drive",
+      "to": "us-motor",
+      "kind": "alt",
+      "label": "전동기 기동 택1: 직입(MMS+MS) / 인버터 / 소프트스타터"
+    },
+    {
+      "id": "us-e039",
+      "from": "us-soft",
+      "to": "us-motor",
+      "kind": "alt",
+      "label": "전동기 기동 택1: 직입(MMS+MS) / 인버터 / 소프트스타터"
+    },
+    {
+      "id": "us-e040",
+      "from": "us-empr",
+      "to": "us-ms",
+      "kind": "signal"
+    },
+    {
+      "id": "us-e041",
+      "from": "us-plc",
+      "to": "us-drive",
+      "kind": "signal"
+    },
+    {
+      "id": "us-e042",
+      "from": "us-hmi",
+      "to": "us-plc",
+      "kind": "signal"
+    },
+    {
+      "id": "us-e043",
+      "from": "us-plc",
+      "to": "us-servo",
+      "kind": "signal"
+    },
+    {
+      "id": "us-e044",
+      "from": "us-pv",
+      "to": "us-dc-sw",
+      "voltage": "1500V DC"
+    },
+    {
+      "id": "us-e045",
+      "from": "us-dc-sw",
+      "to": "us-pcs",
+      "voltage": "1500V DC"
+    },
+    {
+      "id": "us-e046",
+      "from": "us-ess",
+      "to": "us-pcs",
+      "voltage": "1500V DC",
+      "flow": "bi"
+    },
+    {
+      "id": "us-e047",
+      "from": "us-pcs",
+      "to": "us-fdr-pv",
+      "voltage": "480V",
+      "flow": "bi"
+    }
+  ]
+}

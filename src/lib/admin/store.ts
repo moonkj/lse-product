@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import equipmentTypesJson from '../../data/equipment-types.json';
 import diagramJson from '../../data/diagram.json';
 import diagramDcJson from '../../data/diagram-dc.json';
+import diagramUsJson from '../../data/diagram-us.json';
 import equipmentImagesJson from '../../data/equipment-images.json';
 import { cloneDraft, signature, syncReview, type Draft } from './draft';
 import { todayIso } from '../labels';
@@ -14,6 +15,8 @@ export const HISTORY_LIMIT = 50;
 export const STORAGE_KEY = 'lse-admin-draft:v1';
 /** 데이터센터(국내) 계통도 초안 (2026-11-23 관리자에서 데이터센터 계통도 편집) */
 export const STORAGE_KEY_DC = 'lse-admin-draft-dc:v1';
+/** 미국(UL) 계통도 초안 */
+export const STORAGE_KEY_US = 'lse-admin-draft-us:v1';
 
 /** 원본 (raw JSON — 키 순서 유지). 형식 검증은 load.ts getData() 가 앱 시작 때 이미 함 */
 export function baseDraft(diagram: unknown = diagramJson): Draft {
@@ -124,3 +127,5 @@ function makeAdminStore(diagram: unknown, storageKey: string) {
 export const useAdminStore = makeAdminStore(diagramJson, STORAGE_KEY);
 /** 데이터센터(국내) 계통도 — 기기 정보는 국내 표준 스토어 것을 쓴다(AdminPage 가 덮어씀), 이 스토어는 계통도만 */
 export const useAdminStoreDc = makeAdminStore(diagramDcJson, STORAGE_KEY_DC);
+
+export const useAdminStoreUs = makeAdminStore(diagramUsJson, STORAGE_KEY_US);

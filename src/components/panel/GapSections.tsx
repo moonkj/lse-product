@@ -2,7 +2,7 @@ import { t } from '../../lib/i18n';
 import { Link } from 'react-router-dom';
 import { isGapCoverage } from '../../lib/labels';
 import { getDiagramModel, layerTitle, type NodeItem } from '../../lib/diagram/model';
-import { productsForEquipment } from '../../lib/pages/catalog';
+import { resolveProducts } from '../../data/load';
 import EquipmentVisual from '../pages/EquipmentVisual';
 
 /** Gap 모드 전용: 인접 노드 중 보유 기기 + 같은 계층의 공백 */
@@ -20,7 +20,7 @@ export default function GapSections({ node, onSelect }: { node: NodeItem; onSele
         {owned.length > 0 ? (
           <ul className="dp-related">
             {owned.map((n) => {
-              const first = productsForEquipment(n.node.eq.id)[0];
+              const first = resolveProducts(n.node.eq)[0];
               return (
                 <li key={n.node.id}>
                   <button type="button" className="dp-related__item" onClick={() => onSelect(n.node.id)}>

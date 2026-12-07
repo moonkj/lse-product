@@ -7,6 +7,7 @@ import { checkDataset, checkEquipment, type Issue as RuleIssue } from '../integr
 import { todayIso } from '../labels';
 import type { Draft } from './draft';
 import diagramDcJson from '../../data/diagram-dc.json';
+import diagramUsJson from '../../data/diagram-us.json';
 
 export { koIssue } from '../integrity';
 
@@ -36,13 +37,13 @@ const toAdmin = (level: Issue['level']) => (i: RuleIssue): Issue => ({
 });
 
 /** 초안 전체 검사 (DI 규칙과 같은 기준) */
-export function validateDraft(draft: Draft, ref: RefData, today = todayIso(), dcDiagram: unknown = diagramDcJson): Issue[] {
+export function validateDraft(draft: Draft, ref: RefData, today = todayIso(), dcDiagram: unknown = diagramDcJson, usDiagram: unknown = diagramUsJson): Issue[] {
   const r = checkDataset({
     equipmentTypes: draft.equipmentTypes,
     diagram: draft.diagram,
     images: draft.images,
     // 데이터센터 계통도(관리자 데이터센터 초안 또는 원본)도 함께 — 그쪽에만 있는 기기(SST 등)가 "배치 안 됨"으로 잡히지 않게
-    extraDiagrams: { 'diagram-dc.json': dcDiagram },
+    extraDiagrams: { 'diagram-dc.json': dcDiagram, 'diagram-us.json': usDiagram },
     categories: ref.categories,
     products: ref.products,
     today,

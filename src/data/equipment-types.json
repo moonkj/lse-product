@@ -3212,6 +3212,9 @@
       "전자접촉기",
       "thermal overload relay",
       "열동계전기"
+    ],
+    "productIds": [
+      "US-1677"
     ]
   },
   {
@@ -4314,7 +4317,8 @@
       "DCS"
     ],
     "productIds": [
-      "D421195"
+      "D421195",
+      "US-1727"
     ]
   },
   {

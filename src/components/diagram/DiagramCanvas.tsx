@@ -49,6 +49,8 @@ export interface JumpState extends FocusState {
 
 /** 모바일 첫 화면: L4 수전설비 주회로(VCB 열) 확대 — 2026-11-19 좌표 변경(x ×1.3, L2·L3 여백 −150), 2026-12-07 타일 높이 140(y ×7/6) 뒤에도 같은 영역 */
 const INITIAL_MOBILE: Rect = { x: 930, y: 1738, w: 480, h: 490 };
+/** 미국(UL) 계통 모바일 첫 화면: 480Y/277V 주차단기(ACB)·모선·피더 MCCB (2026-12-07) */
+const INITIAL_MOBILE_US: Rect = { x: 300, y: 2080, w: 480, h: 490 };
 /**
  * 데스크톱 첫 화면 (2026-11-19 사용자 승인): 맨 위(L1)부터.
  * 폭 맞춤 배율이 INITIAL_FIT_MIN 이상이면 폭 맞춤(가운데·맨 위), 아니면 INITIAL_SCALE 로 계통도 왼쪽 위를 화면 왼쪽 위(여백 INITIAL_MARGIN)에.
@@ -415,7 +417,7 @@ export default function DiagramCanvas() {
     if (init.jumpTo && layerRect(init.jumpTo)) {
       pz.fitRect(layerRect(init.jumpTo)!, 1);
       pinLayer(init.jumpTo);
-    } else if (init.isMobile) pz.fitRect(INITIAL_MOBILE, 1);
+    } else if (init.isMobile) pz.fitRect(getActiveGrid() === 'us' ? INITIAL_MOBILE_US : INITIAL_MOBILE, 1);
     else if (pz.fitWidthScale() >= INITIAL_FIT_MIN) pz.fitWidth();
     else pz.placeAt(0, 0, INITIAL_MARGIN, INITIAL_MARGIN, INITIAL_SCALE);
 

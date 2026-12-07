@@ -4,6 +4,7 @@ import { getDiagramModel } from '../../lib/diagram/model';
 import { requestPanelFocus, useSelectedNodeId, useSelectNode, useViewMode, useMediaQuery, MOBILE_QUERY } from '../../lib/diagram/url';
 import { buildStageBoard, stageSetupFor, type StageColumn, type StageRow } from '../../lib/stages';
 import { diagramOf, useGrid } from '../../lib/diagram/grid';
+import { dataForGrid } from '../../lib/diagram/market';
 import GridSelect from '../diagram/GridSelect';
 import { COVERAGE_LABELS, type EquipmentType } from '../../lib/schema';
 import { abbrShown, isGapCoverage } from '../../lib/labels';
@@ -146,7 +147,7 @@ export default function StageView() {
   // 계통 선택 반영 (2026-11-23 UX 토론): 지금 계통도에 그려진 기기만, 층 이름은 그 계통도 이름으로. 빈 열·줄은 숨김
   const grid = useGrid();
   const board = useMemo(() => {
-    const data = getData();
+    const data = dataForGrid(getData(), grid); // 미국(UL)은 미국 시장 제품 기준 보유
     const diagram = diagramOf(data, grid);
     const onMap = new Set(diagram.nodes.map((n) => n.equipmentTypeId).filter(Boolean));
     const { defs, rows } = stageSetupFor(grid, diagram.layers);

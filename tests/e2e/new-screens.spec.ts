@@ -57,7 +57,7 @@ test.describe('제품 조회 /products', () => {
     await page.goto('./#/');
     await tid(page, 'products-link').click();
     await expect(tid(page, 'products-title')).toHaveText('제품 조회');
-    await expect(tid(page, 'products-count')).toContainText('전체 315개');
+    await expect(tid(page, 'products-count')).toContainText('전체 317개');
 
     await tid(page, 'products-search').fill('susol mccb');
     await expect(page).toHaveURL(/q=susol/);
@@ -122,7 +122,7 @@ test.describe('계통 종류: 데이터센터(국내) (2026-11-23)', () => {
     await expect(page.getByTestId('diagram')).toBeVisible();
     const sel = page.getByTestId('grid-select');
     await expect(sel).toHaveValue('std');
-    await expect(sel.locator('option')).toHaveText(['국내 표준', '데이터센터(국내)']);
+    await expect(sel.locator('option')).toHaveText(['국내 표준', '데이터센터(국내)', '미국(UL)']);
     await sel.selectOption('dc');
     await expect(page).toHaveURL(/grid=dc/);
     await expect(page.getByTestId('diagram-node-dc-sst')).toBeVisible();
@@ -150,6 +150,36 @@ test.describe('계통 종류: 데이터센터(국내) (2026-11-23)', () => {
     await expect(page).toHaveURL(/grid=dc/);
     await expect(page).toHaveURL(/node=dc-sst/);
     await expect(page.getByTestId('grid-select')).toHaveValue('dc');
+  });
+});
+
+test.describe('계통 종류: 미국(UL) (2026-12-07)', () => {
+  test('미국(UL) 계통도: 13.8kV 수전·480Y/277V, 미국 시장 제품만, 미국 제품 없는 기기는 미대응 이유, 단계별 줄, 접근성 위반 0', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/');
+    await page.getByTestId('grid-select').selectOption('us');
+    await expect(page).toHaveURL(/grid=us/);
+    await expect(page.getByTestId('diagram-node-us-acb')).toBeVisible();
+    await expect(page.getByTestId('diagram-node-n-gen')).toHaveCount(0);
+    await expect(page.getByTestId('layer-nav-summary-basis')).toContainText('미국(UL) 계통 기준');
+
+    await page.getByTestId('diagram-node-us-mccb').click();
+    const panel = page.getByTestId('detail-panel');
+    await expect(panel).toContainText('480Y/277V');
+    await expect(panel).toContainText('Susol UL MCCB');
+    await expect(panel.getByText('Metasol MCCB', { exact: true })).toHaveCount(0);
+
+    await page.goto('./#/?grid=us&node=us-mcc');
+    await expect(page.getByTestId('detail-us-gap')).toContainText('미국 UL 시장 제품 미대응');
+    await expect(page.getByTestId('detail-us-gap').locator('.gap-miss')).toHaveCount(1);
+
+    const axe = await new AxeBuilder({ page }).include('[data-testid="diagram"]').analyze();
+    expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+    await page.goto('./#/?view=stage&grid=us');
+    await expect(page.getByTestId('stage-row-us-supply')).toBeVisible();
+    await expect(page.getByTestId('stage-row-us-load')).toBeVisible();
+    await expect(page.getByTestId('stage-card-mccb')).toBeVisible();
   });
 });
 

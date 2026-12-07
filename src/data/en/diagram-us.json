@@ -1,0 +1,101 @@
+{
+  "layers": {
+    "L4": {
+      "label": "Service entrance & MV distribution",
+      "voltage": "13.8 kV (12.47 · 34.5 kV) · 4.16 kV"
+    },
+    "L5": {
+      "label": "Transformation",
+      "voltage": "13.8 kV → 480Y/277 V"
+    },
+    "L6": {
+      "label": "LV distribution",
+      "voltage": "480Y/277 V"
+    },
+    "REN": {
+      "label": "Renewables & storage",
+      "voltage": "1500 V DC → 480 V AC"
+    },
+    "L7": {
+      "label": "Panelboards & loads",
+      "voltage": "480Y/277 V · 208Y/120 V"
+    },
+    "MON": {
+      "label": "Monitoring & control",
+      "voltage": "Communication"
+    }
+  },
+  "nodes": {
+    "us-utility": {
+      "label": "Utility 13.8 kV service"
+    },
+    "us-bus-mv": {
+      "label": "13.8 kV bus"
+    },
+    "us-fdr-tr": {
+      "label": "Transformer feeder"
+    },
+    "us-fdr-mv": {
+      "label": "4.16 kV feeder"
+    },
+    "us-tr-mv": {
+      "label": "13.8 kV→4.16 kV transformer"
+    },
+    "us-mv-motor": {
+      "label": "4.16 kV motor"
+    },
+    "us-bus-480": {
+      "label": "480Y/277 V bus"
+    },
+    "us-fdr-pv": {
+      "label": "PV · ESS interconnection breaker"
+    },
+    "us-dry-tr": {
+      "label": "Dry-type transformer 480 V→208Y/120 V"
+    },
+    "us-mccb-208": {
+      "label": "208 V main breaker"
+    },
+    "us-panel-em": {
+      "label": "Emergency panelboard"
+    },
+    "us-load": {
+      "label": "Lighting & receptacles 120 V"
+    }
+  },
+  "edges": {
+    "us-e012": {
+      "label": "4.16 kV motor starting, either-or: MV drive / MV soft starter"
+    },
+    "us-e013": {
+      "label": "4.16 kV motor starting, either-or: MV drive / MV soft starter"
+    },
+    "us-e014": {
+      "label": "Transformer, either-or: padmount (oil) / dry-type (unit substation)"
+    },
+    "us-e015": {
+      "label": "Transformer, either-or: padmount (oil) / dry-type (unit substation)"
+    },
+    "us-e021": {
+      "label": "UL 489 feeder"
+    },
+    "us-e023": {
+      "label": "Emergency generator during outage"
+    },
+    "us-e024": {
+      "label": "Motor loads"
+    },
+    "us-e031": {
+      "label": "Level 2 charging"
+    },
+    "us-e037": {
+      "label": "Motor starting, either-or: across-the-line (MMS+MS) / drive / soft starter"
+    },
+    "us-e038": {
+      "label": "Motor starting, either-or: across-the-line (MMS+MS) / drive / soft starter"
+    },
+    "us-e039": {
+      "label": "Motor starting, either-or: across-the-line (MMS+MS) / drive / soft starter"
+    }
+  }
+}

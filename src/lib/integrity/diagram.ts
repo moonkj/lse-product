@@ -26,7 +26,7 @@ export const HIT_CLEAR_TILE = 1;
 export const HIT_CLEAR_BUS = 2;
 
 /** R-05 리더 결정: 패널·일괄설비 그룹 표시용으로 연결선 없이 두는 system 노드 (의도됨) */
-export const KNOWN_ISOLATED_SYSTEM_NODES = ['n-substation', 'n-mv-swgr', 'n-lv-swgr', 'n-modular', 'n-railway', 'dc-mv-swgr', 'dc-lv-swgr'];
+export const KNOWN_ISOLATED_SYSTEM_NODES = ['n-substation', 'n-mv-swgr', 'n-lv-swgr', 'n-modular', 'n-railway', 'dc-mv-swgr', 'dc-lv-swgr', 'us-mv-swgr', 'us-lv-swgr', 'us-microgrid', 'us-ehouse'];
 
 type EqMap = ReadonlyMap<string, EquipmentType>;
 

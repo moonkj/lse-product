@@ -39,8 +39,8 @@ import {
 } from '../../lib/admin/draft';
 import { changesMarkdown, computeChanges } from '../../lib/admin/diff';
 import { koIssue, validateDraft, type Issue } from '../../lib/admin/integrity';
-import { useAdminStore, useAdminStoreDc } from '../../lib/admin/store';
-import { GRID_LABELS, type GridId } from '../../lib/diagram/grid';
+import { useAdminStore, useAdminStoreDc, useAdminStoreUs } from '../../lib/admin/store';
+import { GRID_IDS, GRID_LABELS, type GridId } from '../../lib/diagram/grid';
 import { download } from '../../lib/admin/download';
 import { computeSpecChanges, specChangesSection } from '../../lib/admin/specs';
 import { useSpecsAdminStore } from '../../lib/admin/specsStore';
@@ -85,7 +85,7 @@ function buildModel(data: AppData, draft: Draft): DiagramModel {
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
-const EQ_ONLY_STD = '기기 추가·수정·삭제는 편집 계통을 "국내 표준"으로 바꾼 뒤 할 수 있습니다 (데이터센터는 배치·연결만)';
+const EQ_ONLY_STD = '기기 추가·수정·삭제는 편집 계통을 "국내 표준"으로 바꾼 뒤 할 수 있습니다 (데이터센터·미국은 배치·연결만)';
 
 /** /#/admin — 계통도 편집 (정적 사이트: 이 브라우저에 초안 저장 → JSON 내보내기 → 저장소 커밋) */
 export default function AdminPage() {
@@ -96,15 +96,19 @@ export default function AdminPage() {
   const [grid, setGrid] = useState<GridId>('std');
   const stdStore = useAdminStore();
   const dcStore = useAdminStoreDc();
-  const dcDraft = useMemo(
-    () => ({ ...dcStore.draft, equipmentTypes: stdStore.draft.equipmentTypes, images: stdStore.draft.images }),
-    [dcStore.draft, stdStore.draft.equipmentTypes, stdStore.draft.images],
+  const usStore = useAdminStoreUs();
+  // 보조 계통도(데이터센터·미국) — 기기 정보는 국내 표준 초안 것을 그대로
+  const auxStore = grid === 'us' ? usStore : dcStore;
+  const auxDraft = useMemo(
+    () => ({ ...auxStore.draft, equipmentTypes: stdStore.draft.equipmentTypes, images: stdStore.draft.images }),
+    [auxStore.draft, stdStore.draft.equipmentTypes, stdStore.draft.images],
   );
-  const dcBase = useMemo(
-    () => ({ ...dcStore.base, equipmentTypes: stdStore.draft.equipmentTypes, images: stdStore.draft.images }),
-    [dcStore.base, stdStore.draft.equipmentTypes, stdStore.draft.images],
+  const auxBase = useMemo(
+    () => ({ ...auxStore.base, equipmentTypes: stdStore.draft.equipmentTypes, images: stdStore.draft.images }),
+    [auxStore.base, stdStore.draft.equipmentTypes, stdStore.draft.images],
   );
-  const active = grid === 'dc' ? { ...dcStore, draft: dcDraft, base: dcBase } : stdStore;
+  const auxFile = grid === 'us' ? 'diagram-us.json' : 'diagram-dc.json';
+  const active = grid !== 'std' ? { ...auxStore, draft: auxDraft, base: auxBase } : stdStore;
   const { draft, base, past, future, staleBase, restoredAt, saveStatus, commit, undo, redo, resetToBase } = active;
   const model = useMemo(() => buildModel(data, draft), [data, draft]);
   const changes = useMemo(() => computeChanges(base, draft), [base, draft]);
@@ -344,8 +348,8 @@ export default function AdminPage() {
 
   // ── 검사·내보내기 ──
   const runCheck = () => {
-    // 검사는 늘 두 계통도를 함께 (국내 표준 = 기본, 데이터센터 = 보조)
-    const issues = validateDraft(stdStore.draft, ref, undefined, dcStore.draft.diagram);
+    // 검사는 늘 모든 계통도를 함께 (국내 표준 = 기본, 데이터센터·미국 = 보조)
+    const issues = validateDraft(stdStore.draft, ref, undefined, dcStore.draft.diagram, usStore.draft.diagram);
     setCheck({ issues, at: Date.now() });
     setTab('check');
     return issues;
@@ -356,6 +360,7 @@ export default function AdminPage() {
     if (f === 'equipment-types.json') return toJsonText(draft.equipmentTypes);
     if (f === 'diagram.json') return toJsonText(draft.diagram);
     if (f === 'diagram-dc.json') return toJsonText(dcStore.draft.diagram);
+    if (f === 'diagram-us.json') return toJsonText(usStore.draft.diagram);
     if (f === 'equipment-images.json') return toJsonText(draft.images);
     const md = changesMarkdown(base, draft, changes);
     // 사양 검수 탭에서 고친 내용이 있으면 같은 요약에 사양 절을 붙인다
@@ -375,8 +380,8 @@ export default function AdminPage() {
       return;
     }
     const files =
-      grid === 'dc'
-        ? ['diagram-dc.json', '변경요약.md']
+      grid !== 'std'
+        ? [auxFile, '변경요약.md']
         : ['equipment-types.json', 'diagram.json', ...(imagesChanged ? ['equipment-images.json'] : []), '변경요약.md'];
     files.forEach(downloadFile);
     setExported(files);
@@ -397,8 +402,8 @@ export default function AdminPage() {
       return;
     }
     const files: Record<string, string> =
-      grid === 'dc'
-        ? { 'diagram-dc.json': fileText('diagram-dc.json') }
+      grid !== 'std'
+        ? { [auxFile]: fileText(auxFile) }
         : { 'equipment-types.json': fileText('equipment-types.json'), 'diagram.json': fileText('diagram.json') };
     if (imagesChanged) files['equipment-images.json'] = fileText('equipment-images.json');
     setPublishFiles(files);
@@ -499,7 +504,7 @@ export default function AdminPage() {
                 value={grid}
                 data-testid="admin-grid"
                 onChange={(e) => {
-                  setGrid(e.target.value === 'dc' ? 'dc' : 'std');
+                  setGrid(e.target.value === 'dc' || e.target.value === 'us' ? e.target.value : 'std');
                   setSelection(null);
                   setTool('select');
                   setPlaceEquipmentId(undefined);
@@ -509,7 +514,7 @@ export default function AdminPage() {
                   setExported([]);
                 }}
               >
-                {(['std', 'dc'] as GridId[]).map((g) => (
+                {GRID_IDS.map((g) => (
                   <option key={g} value={g}>
                     {GRID_LABELS[g]}
                   </option>
@@ -609,10 +614,10 @@ export default function AdminPage() {
               <EquipmentList
                 draft={draft}
                 placeEquipmentId={tool === 'place' && placeKind === 'equipment' ? placeEquipmentId : undefined}
-                onAdd={() => (grid === 'dc' ? info(EQ_ONLY_STD) : setLeft({ kind: 'new' }))}
-                onEdit={(id) => (grid === 'dc' ? info(EQ_ONLY_STD) : setLeft({ kind: 'edit', id }))}
+                onAdd={() => (grid !== 'std' ? info(EQ_ONLY_STD) : setLeft({ kind: 'new' }))}
+                onEdit={(id) => (grid !== 'std' ? info(EQ_ONLY_STD) : setLeft({ kind: 'edit', id }))}
                 onPlace={(id) => startPlace(id)}
-                onDelete={(id) => (grid === 'dc' ? info(EQ_ONLY_STD) : onDeleteEquipment(id))}
+                onDelete={(id) => (grid !== 'std' ? info(EQ_ONLY_STD) : onDeleteEquipment(id))}
               />
             ) : (
               <EquipmentForm

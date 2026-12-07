@@ -177,13 +177,20 @@ export const DC_STAGE_ROWS: RowFileEntry[] = [
   { id: 'dc-load', label: '부하', sub: 'IT 서버 랙', stages: ['L7'] },
 ];
 
+/** 미국(UL) 수용가 계통의 단계별 줄 (2026-12-07) — 층 이름·전압은 diagram-us.json */
+export const US_STAGE_ROWS: RowFileEntry[] = [
+  { id: 'us-supply', label: '수전·변압', sub: '13.8kV 수전 → 480Y/277V', stages: ['L4', 'L5'] },
+  { id: 'us-dist', label: '배전', sub: '480Y/277V 배전 · 신재생 연계', stages: ['L6', 'REN'] },
+  { id: 'us-load', label: '부하', sub: '480Y/277V · 208Y/120V 분전·부하', stages: ['L7'] },
+];
+
 /** 계통 종류별 열·줄 정의 — 층 이름·전압은 그 계통도(diagram.layers)에서 */
-export function stageSetupFor(grid: 'std' | 'dc', layers: readonly { id: string; label: string; voltage: string }[]): { defs: StageDef[]; rows: RowFileEntry[] } {
+export function stageSetupFor(grid: 'std' | 'dc' | 'us', layers: readonly { id: string; label: string; voltage: string }[]): { defs: StageDef[]; rows: RowFileEntry[] } {
   // 줄 이름은 지금 언어로 (영어면 src/data/en/stages.json 덮어쓰기·사전), 층 이름·전압은 넘겨받은 계통도 층(getData — 이미 지금 언어)
   const rows: RowFileEntry[] =
     grid === 'std'
       ? (localized(FILE, 'stages') as typeof FILE).rows
-      : DC_STAGE_ROWS.map((r) => ({ ...r, label: t(r.label), sub: t(r.sub) }));
+      : (grid === 'us' ? US_STAGE_ROWS : DC_STAGE_ROWS).map((r) => ({ ...r, label: t(r.label), sub: t(r.sub) }));
   const info = new Map(layers.map((l) => [l.id, l]));
   const defs = rows.flatMap((r) =>
     r.stages.map((id): StageDef => ({ id, code: isMain(id) ? id : '', label: info.get(id)?.label ?? id, voltage: info.get(id)?.voltage ?? '', layers: [id], row: r.id })),

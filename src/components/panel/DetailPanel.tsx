@@ -3,10 +3,11 @@ import { t, tTable } from '../../lib/i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import type { Coverage, Product } from '../../lib/schema';
-import { docsByProductId } from '../../data/load';
+import { docsByProductId, resolveProducts } from '../../data/load';
 import { CATEGORY_LABELS, COVERAGE_LABELS, abbrShown, gapConfidence, isGapCoverage } from '../../lib/labels';
 import { getDiagramModel, layerTitle } from '../../lib/diagram/model';
 import { productsForEquipment } from '../../lib/pages/catalog';
+import { getActiveGrid } from '../../lib/diagram/grid';
 import {
   MOBILE_QUERY,
   PANEL_TITLE_ID,
@@ -339,8 +340,11 @@ export default function DetailPanel() {
   const model = getDiagramModel();
   const mainNodeId = node.ref ? model.nodes.find((n) => n.eq.id === eq.id)?.id : undefined;
   // 참조 타일: 머리글 계층·전압 = 타일이 놓인 자리(밴드)·참조 라벨, 원래 기기 계층은 참조 안내에 "원래 위치"로 (T2 M5)
-  const placeVoltage = node.ref ? (node.refLabel ?? model.layers.find((l) => l.id === node.layer)?.voltage) : eq.voltage;
-  const products = productsForEquipment(eq.id);
+  const layerVoltage = model.layers.find((l) => l.id === node.layer)?.voltage;
+  // 미국(UL) 계통: 기기 전압(국내 값 380/220V 등) 대신 놓인 계층 전압 (480Y/277V 등)
+  const placeVoltage = node.ref ? (node.refLabel ?? layerVoltage) : getActiveGrid() === 'us' ? layerVoltage : eq.voltage;
+  // 미국(UL) 계통: 노드 기기 정보가 미국 시장 제품 기준 사본 → 그 제품만 (market.ts)
+  const products = getActiveGrid() === 'us' ? resolveProducts(eq) : productsForEquipment(eq.id);
   const family = useData().familyByEquipmentId.get(eq.id);
   const relatedCount = family?.products.length ?? 0;
   const anyPhoto = products.slice(0, MAX_PRODUCTS).some((p) => hasProductPhoto(p.id));

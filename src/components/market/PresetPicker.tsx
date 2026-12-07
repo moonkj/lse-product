@@ -37,7 +37,7 @@ function nodeEqMap(): Map<string, string> {
   if (!nodeEqCache) {
     nodeEqCache = new Map();
     const d = getData();
-    for (const n of [...d.diagram.nodes, ...(d.diagramDc?.nodes ?? [])]) if (n.equipmentTypeId) nodeEqCache.set(n.id, n.equipmentTypeId);
+    for (const n of [...d.diagram.nodes, ...(d.diagramDc?.nodes ?? []), ...(d.diagramUs?.nodes ?? [])]) if (n.equipmentTypeId) nodeEqCache.set(n.id, n.equipmentTypeId);
   }
   return nodeEqCache;
 }
