@@ -449,6 +449,8 @@
   "AC 380V (기존) · DC 800V (차세대)": "AC 380 V (existing) · DC 800 V (next-gen)",
   "부하": "Loads",
   "IT 서버 랙": "IT server racks",
+  "전력회사 계통": "Utility grid",
+  "345/230kV 발전·송전 → 138/69kV → 13.8kV 배전": "345/230 kV generation & transmission → 138/69 kV → 13.8 kV distribution",
   "수전·변압": "Service & transformation",
   "13.8kV 수전 → 480Y/277V": "13.8 kV service → 480Y/277 V",
   "480Y/277V 배전 · 신재생 연계": "480Y/277 V distribution · renewables",

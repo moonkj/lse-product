@@ -373,7 +373,8 @@ export function layerAt(model: DiagramModel, x: number, y: number): Layer | null
  */
 function layerLabel(l: Layer): string {
   try {
-    return getData().diagram.layers.find((x) => x.id === l)?.label ?? LAYER_LABELS[l];
+    // 지금 계통도(데이터센터·미국은 그 계통도 계층 이름) — 2026-12-07
+    return diagramOf(getData(), getActiveGrid()).layers.find((x) => x.id === l)?.label ?? LAYER_LABELS[l];
   } catch {
     return LAYER_LABELS[l];
   }

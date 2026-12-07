@@ -1,5 +1,17 @@
 {
   "layers": {
+    "L1": {
+      "label": "Generation & transmission",
+      "voltage": "345/230 kV"
+    },
+    "L2": {
+      "label": "Transmission substation",
+      "voltage": "138/69 kV"
+    },
+    "L3": {
+      "label": "Utility distribution",
+      "voltage": "12.47 · 13.8 · 34.5 kV"
+    },
     "L4": {
       "label": "Service entrance & MV distribution",
       "voltage": "13.8 kV (12.47 · 34.5 kV) · 4.16 kV"
@@ -26,9 +38,6 @@
     }
   },
   "nodes": {
-    "us-utility": {
-      "label": "Utility 13.8 kV service"
-    },
     "us-bus-mv": {
       "label": "13.8 kV bus"
     },
@@ -61,9 +70,18 @@
     },
     "us-load": {
       "label": "Lighting & receptacles 120 V"
+    },
+    "us-small-load": {
+      "label": "Small commercial customer 480 V"
+    },
+    "us-home": {
+      "label": "Residential 120/240 V"
     }
   },
   "edges": {
+    "us-e001": {
+      "label": "Customer service entrance"
+    },
     "us-e012": {
       "label": "4.16 kV motor starting, either-or: MV drive / MV soft starter"
     },
@@ -96,6 +114,12 @@
     },
     "us-e039": {
       "label": "Motor starting, either-or: across-the-line (MMS+MS) / drive / soft starter"
+    },
+    "us-e048": {
+      "voltage": "Generator voltage"
+    },
+    "us-e049": {
+      "voltage": "Generator voltage"
     }
   }
 }

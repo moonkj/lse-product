@@ -15,7 +15,7 @@ export const GRID_LABELS: Record<GridId, string> = tTable({ std: '국내 표준'
 export const GRID_TITLES: Record<GridId, string> = tTable({
   std: '발전·송변전부터 수용가 부하까지 국내 표준 전력계통',
   dc: '22.9kV 수전 데이터센터 — 기존 AC(변압기·UPS) 경로와 차세대 DC(SST·800V DC) 경로',
-  us: '미국 수용가 계통 (ANSI·UL) — 13.8kV 수전부터 480Y/277V·208Y/120V 부하까지, 미국 시장 제품 기준',
+  us: '미국 전력계통 (ANSI·UL) — 발전·송변전·배전(전력회사)부터 13.8kV 수전, 480Y/277V·208Y/120V 부하까지, 미국 시장 제품 기준',
 });
 
 export const parseGrid = (v: string | null | undefined): GridId => (v === 'dc' || v === 'us' ? v : 'std');

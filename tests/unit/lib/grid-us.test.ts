@@ -28,6 +28,18 @@ describe('미국(UL) 계통', () => {
     expect(d.nodes.some((n) => n.ref && n.label?.includes('208Y/120V'))).toBe(true);
   });
 
+  it('전력회사 쪽 L1~L3: 발전·송전 → 송변전 → 배전, 미국 시장 제품(GIS·변압기·발전기용 VCB) 표시', () => {
+    const d = data.diagramUs;
+    expect(d.layers.map((l) => l.id).slice(0, 3)).toEqual(['L1', 'L2', 'L3']);
+    const eqs = new Set(d.nodes.map((n) => n.equipmentTypeId).filter(Boolean));
+    for (const id of ['generator', 'gcb', 'step-up-tr', 'ehv-gis', 'gis-154', 'main-tr', 'dist-line', 'recloser', 'pad-tr', 'pole-tr']) expect(eqs.has(id), id).toBe(true);
+    const adj = usEquipment(data);
+    for (const id of ['gcb', 'ehv-gis', 'gis-154', 'main-tr', 'pad-tr']) expect(adj.get(id)!.us, id).toBeGreaterThan(0);
+    expect(adj.get('recloser')!.eq.coverage).toBe('missing');
+    // 배전선로(리클로저) → 수용가 인입(부하개폐기)
+    expect(d.edges.some((e) => e.from === 'us-recloser' && e.to === 'us-lbs')).toBe(true);
+  });
+
   it('보조 계통도 검사 오류 0', () => {
     const c = new Collector();
     diagramRules(c, data.diagramUs, data.equipmentTypes, { auxiliary: true });

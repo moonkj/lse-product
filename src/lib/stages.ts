@@ -177,8 +177,9 @@ export const DC_STAGE_ROWS: RowFileEntry[] = [
   { id: 'dc-load', label: '부하', sub: 'IT 서버 랙', stages: ['L7'] },
 ];
 
-/** 미국(UL) 수용가 계통의 단계별 줄 (2026-12-07) — 층 이름·전압은 diagram-us.json */
+/** 미국(UL) 계통의 단계별 줄 (2026-12-07, 전력회사 L1~L3 포함) — 층 이름·전압은 diagram-us.json */
 export const US_STAGE_ROWS: RowFileEntry[] = [
+  { id: 'us-grid', label: '전력회사 계통', sub: '345/230kV 발전·송전 → 138/69kV → 13.8kV 배전', stages: ['L1', 'L2', 'L3'] },
   { id: 'us-supply', label: '수전·변압', sub: '13.8kV 수전 → 480Y/277V', stages: ['L4', 'L5'] },
   { id: 'us-dist', label: '배전', sub: '480Y/277V 배전 · 신재생 연계', stages: ['L6', 'REN'] },
   { id: 'us-load', label: '부하', sub: '480Y/277V · 208Y/120V 분전·부하', stages: ['L7'] },

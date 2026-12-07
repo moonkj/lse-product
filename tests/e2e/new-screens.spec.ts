@@ -177,6 +177,7 @@ test.describe('계통 종류: 미국(UL) (2026-12-07)', () => {
     expect(axe.violations.map((v) => v.id)).toEqual([]);
 
     await page.goto('./#/?view=stage&grid=us');
+    await expect(page.getByTestId('stage-row-us-grid')).toBeVisible();
     await expect(page.getByTestId('stage-row-us-supply')).toBeVisible();
     await expect(page.getByTestId('stage-row-us-load')).toBeVisible();
     await expect(page.getByTestId('stage-card-mccb')).toBeVisible();
