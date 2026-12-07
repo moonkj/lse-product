@@ -1,6 +1,19 @@
 /* 라인업 현황 (/gap) — 2026-11-23 전면 재설계: ① 요약 카드 ② 계층별 막대 ③ 우선순위별 기기 목록 ④ 접힌 상세표 */
 
 /* ① 요약 카드 */
+.gx-market {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.gx-market__label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-muted);
+}
+
 .gx-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

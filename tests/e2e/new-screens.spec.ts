@@ -184,6 +184,29 @@ test.describe('계통 종류: 미국(UL) (2026-12-07)', () => {
   });
 });
 
+test.describe('라인업 현황 시장 기준: 국내 / 미국(UL) (2026-12-07)', () => {
+  test('미국(UL) 선택 → 미국 시장 제품 기준 보유율, MCC 미대응 이유·미국 계통도 링크, 국내로 돌아가기, 미국 계통도 사이드바에서 바로 열기', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#/gap');
+    await expect(page.getByTestId('gap-market-ko')).toHaveAttribute('aria-pressed', 'true');
+    const koRate = await page.locator('.gx-kpi__num').first().innerText();
+    await page.getByTestId('gap-market-us').click();
+    await expect(page).toHaveURL(/market=us/);
+    await expect(page.getByTestId('gap-basis')).toContainText('미국(UL) 시장 제품 기준');
+    await expect(page.locator('.gx-kpi__num').first()).not.toHaveText(koRate);
+    const mcc = page.getByTestId('gap-item-mcc');
+    await expect(mcc).toContainText('미국 UL 시장 제품 미대응');
+    await expect(mcc.getByRole('link', { name: '계통도에서 보기' })).toHaveAttribute('href', /grid=us&node=us-mcc/);
+    await page.getByTestId('gap-market-ko').click();
+    await expect(page).not.toHaveURL(/market=/);
+    await expect(page.getByTestId('gap-basis')).toContainText('전체 기기 기준');
+
+    await page.goto('./#/?grid=us');
+    await page.getByTestId('layer-nav-gap-table-link').click();
+    await expect(page).toHaveURL(/gap\?market=us/);
+  });
+});
+
 test.describe('첫 화면 길잡이 (말풍선 3단계, 2026-11-23)', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 

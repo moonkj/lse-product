@@ -430,7 +430,7 @@ export default function LayerNav() {
                 ({t('미보유 {missing} · 일부 {partial}', { missing: model.coverageCounts.missing, partial: model.coverageCounts.partial })})
               </span>
             </span>
-            <Link to="/gap" className="layer-nav__summary-link" data-testid="layer-nav-gap-table-link">
+            <Link to={getActiveGrid() === 'us' ? '/gap?market=us' : '/gap'} className="layer-nav__summary-link" data-testid="layer-nav-gap-table-link">
               {t('라인업 현황')} <span aria-hidden="true">→</span>
             </Link>
           </p>
@@ -438,7 +438,7 @@ export default function LayerNav() {
         )}
         {/* 휴대폰 세로: 헤더의 "계통도 · 공백 표" 메뉴는 검색창 자리를 위해 숨김 → 칩 줄 끝에서 공백 표로 */}
         {!cv && (
-          <Link to="/gap" className="layer-nav__gaplink" data-testid="gap-table-link-mobile">
+          <Link to={getActiveGrid() === 'us' ? '/gap?market=us' : '/gap'} className="layer-nav__gaplink" data-testid="gap-table-link-mobile">
             {t('라인업 현황')} <span aria-hidden="true">→</span>
           </Link>
         )}

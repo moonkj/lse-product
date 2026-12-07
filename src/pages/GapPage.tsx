@@ -2,9 +2,9 @@ import GapNoteText from '../components/common/GapNoteText';
 import DevSchedule from '../components/mgmt/DevSchedule';
 import { NextMilestoneFor } from '../components/mgmt/MgmtSection';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import growthJson from '../data/market-growth.json';
-import { LAYERS, LAYER_LABELS, type Coverage, type EquipmentType, type Layer } from '../lib/schema';
+import { LAYERS, LAYER_LABELS, type Coverage, type EquipmentType, type Layer, type DiagramNode } from '../lib/schema';
 import { useData } from '../data/load';
 import { announce } from '../lib/announce';
 import CoverageBadge from '../components/common/CoverageBadge';
@@ -19,6 +19,7 @@ import { localized } from '../lib/i18n/overlay';
 import './pages.css';
 import './GapPage.css';
 import GapHeatmap from './GapHeatmap';
+import { dataForGrid } from '../lib/diagram/market';
 
 /**
  * 라인업 현황 (/gap) — 2026-11-23 전면 재설계 (사용자: "어떤 구조인지 알아볼 수 없음, 너무 어렵게 표현됨").
@@ -55,9 +56,25 @@ interface Group {
 
 export default function GapPage() {
   const data = useData();
-  const equipment = data.equipmentTypes;
+  // 시장 선택 (2026-12-07): 국내 = 전체 기기 원래 보유 / 미국(UL) = 미국 시장 제품 기준 (미국 계통도와 같은 판정, market.ts)
+  const [params, setParams] = useSearchParams();
+  const us = params.get('market') === 'us';
+  const setMarket = (m: 'ko' | 'us') => {
+    const next = new URLSearchParams(params);
+    if (m === 'us') next.set('market', 'us');
+    else next.delete('market');
+    setParams(next, { replace: true });
+    announce(m === 'us' ? t('미국(UL) 시장 기준') : t('국내 기준'));
+  };
+  const equipment = useMemo(() => (us ? dataForGrid(data, 'us').equipmentTypes : data.equipmentTypes), [data, us]);
+  // 미국 기준이면 '계통도에서 보기'는 미국 계통도 노드로 (없으면 국내 노드)
+  const usNodeByEq = useMemo(() => {
+    const m = new Map<string, DiagramNode>();
+    for (const n of data.diagramUs?.nodes ?? []) if (n.equipmentTypeId && !n.ref && !m.has(n.equipmentTypeId)) m.set(n.equipmentTypeId, n);
+    return m;
+  }, [data]);
   const growth = useMemo(() => growthByEquipment(MarketGrowthSchema.parse(localized(growthJson, 'market-growth'))), []);
-  const layerVoltage = useMemo(() => new Map(data.diagram.layers.map((l) => [l.id, l.voltage])), [data]);
+  const layerVoltage = useMemo(() => new Map((us ? data.diagramUs : data.diagram).layers.map((l) => [l.id, l.voltage])), [data, us]);
   const totals = useMemo(() => countCoverage(equipment), [equipment]);
   const rate = ownedRate(totals);
   const [filter, setFilter] = useState<Filter>('all');
@@ -68,7 +85,9 @@ export default function GapPage() {
     document.title = pageTitle(t('라인업 현황'));
   }, []);
 
+  // 시장 성장 근거는 국내 정부 계획 → 미국 기준에서는 쓰지 않음
   const isUp = (e: EquipmentType) => {
+    if (us) return false;
     const d = growth.get(e.id)?.direction;
     return d === 'up' || d === 'up2';
   };
@@ -99,7 +118,7 @@ export default function GapPage() {
     {
       id: 'review',
       title: t('검토'),
-      desc: t('자사 제품이 없거나 일부만 있는 기기 (시장 성장 근거는 아직 없음)'),
+      desc: us ? t('미국 시장 제품이 없거나 일부만 있는 기기') : t('자사 제품이 없거나 일부만 있는 기기 (시장 성장 근거는 아직 없음)'),
       items: visible.filter((e) => (e.coverage === 'missing' || e.coverage === 'partial') && !isUp(e)).sort(order),
     },
     {
@@ -117,7 +136,7 @@ export default function GapPage() {
   ];
 
   // 필터 결과를 화면낭독기에 알림 (첫 화면 제외)
-  const key = `${filter}|${layer ?? ''}`;
+  const key = `${filter}|${layer ?? ''}|${us ? 'us' : ''}`;
   const lastKey = useRef(key);
   useEffect(() => {
     if (lastKey.current === key) return;
@@ -139,7 +158,7 @@ export default function GapPage() {
 
   const exportCsv = () => {
     const csv = buildGapCsv(visible, (c) => COVERAGE_LABELS[c], (l) => LAYER_LABELS[l]);
-    downloadText(`lse-lineup-${todayIso().replace(/-/g, '')}.csv`, csv);
+    downloadText(`lse-lineup-${us ? 'us-' : ''}${todayIso().replace(/-/g, '')}.csv`, csv);
   };
 
   const gapCount = totals.missing + totals.partial;
@@ -153,6 +172,16 @@ export default function GapPage() {
         lead={t('LS ELECTRIC 제품으로 전력계통 기기를 얼마나 갖췄는지, 무엇을 보완해야 하는지 봅니다.')}
       />
 
+      <div className="gx-market" role="group" aria-label={t('시장 기준')} data-testid="gap-market">
+        <span className="gx-market__label">{t('시장 기준')}</span>
+        <FilterChip pressed={!us} testId="gap-market-ko" onClick={() => setMarket('ko')}>
+          {t('국내')}
+        </FilterChip>
+        <FilterChip pressed={us} testId="gap-market-us" onClick={() => setMarket('us')}>
+          {t('미국(UL)')}
+        </FilterChip>
+      </div>
+
       {/* ① 한눈에 */}
       <section className="gx-kpis" aria-label={t('한눈에 보기')}>
         <div className="gx-kpi gx-kpi--owned">
@@ -165,7 +194,7 @@ export default function GapPage() {
             {t('{total}종 중 {owned}종 보유', { total: rate.total, owned: rate.owned })}
           </p>
           <p className="gx-kpi__basis" data-testid="gap-basis">
-            {t('전체 기기 기준 (데이터센터 포함)')}
+            {us ? t('미국(UL) 시장 제품 기준 · 전체 기기') : t('전체 기기 기준 (데이터센터 포함)')}
             {totals.na > 0 && <span data-testid="gap-na-excluded"> · {t('해당 없음 {n}종 제외', { n: totals.na })}</span>}
           </p>
         </div>
@@ -289,8 +318,8 @@ export default function GapPage() {
                 <p className="gx-group__desc">{g.desc}</p>
                 <ul className="gx-items">
                   {g.items.map((e) => {
-                    const node = nodeForEquipment(e.id);
-                    const gr = growth.get(e.id);
+                    const node = (us && usNodeByEq.get(e.id)) || nodeForEquipment(e.id);
+                    const gr = us ? undefined : growth.get(e.id);
                     const memo = gapMemo(e);
                     return (
                       <li key={e.id} className="gx-item" data-testid={`gap-item-${e.id}`} data-coverage={e.coverage}>
