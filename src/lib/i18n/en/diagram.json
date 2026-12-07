@@ -179,6 +179,7 @@
   "미국(UL)": "United States (UL)",
   "미국 UL 시장 제품 미대응 — 국내 제품 {n}종은 UL 인증·미국 판매가 확인되지 않음": "Not covered in the US UL market — UL listing or US sales is not confirmed for the {n} Korean {n|product|products}",
   "미국 UL 시장 제품 미대응 — 국내 제품은 있으나 UL 인증·미국 판매가 확인되지 않음": "Not covered in the US UL market — Korean products exist, but UL listing or US sales is not confirmed",
+  "미국 계통 최고 전압(345/230kV) 대응 — 765kV 미대응은 미국 계통에 해당 없음": "Covers the top US grid voltage (345/230 kV) — the 765 kV gap does not apply to the US grid",
   "미국 전력계통 (ANSI·UL) — 발전·송변전·배전(전력회사)부터 13.8kV 수전, 480Y/277V·208Y/120V 부하까지, 미국 시장 제품 기준": "US power system (ANSI · UL) — from utility generation, transmission and distribution through 13.8 kV service to 480Y/277 V and 208Y/120 V loads, based on US-market products",
   "발전·송변전부터 수용가 부하까지 국내 표준 전력계통": "Korean standard power system, from generation and transmission to customer loads",
   "22.9kV 수전 데이터센터 — 기존 AC(변압기·UPS) 경로와 차세대 DC(SST·800V DC) 경로": "22.9 kV-fed data center — conventional AC path (transformer, UPS) and next-generation DC path (SST, 800 V DC)",

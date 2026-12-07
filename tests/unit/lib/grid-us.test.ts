@@ -40,6 +40,20 @@ describe('미국(UL) 계통', () => {
     expect(d.edges.some((e) => e.from === 'us-recloser' && e.to === 'us-lbs')).toBe(true);
   });
 
+  it('미국에서만 다르게 보는 기기: 765kV 메모 기기는 보유, 분전반용 차단기는 UL489 제품으로 보유', () => {
+    const adj = usEquipment(data);
+    for (const id of ['step-up-tr', 'ehv-gis']) {
+      expect(data.equipmentTypeById.get(id)!.coverage, id).toBe('partial');
+      expect(adj.get(id)!.eq.coverage, id).toBe('owned');
+      expect(adj.get(id)!.eq.gapNote ?? '', id).not.toContain('765kV 미대응,');
+    }
+    const br = adj.get('branch-mccb')!;
+    expect(br.eq.coverage).toBe('owned');
+    expect(br.eq.productIds).toEqual(expect.arrayContaining(['P01022', 'P02209', 'P03087']));
+    expect(br.eq.productIds).not.toContain('P02208'); // BK63H = UL1077 보조보호기
+    expect(resolveProducts(br.eq, data).every(isUsMarketProduct)).toBe(true);
+  });
+
   it('보조 계통도 검사 오류 0', () => {
     const c = new Collector();
     diagramRules(c, data.diagramUs, data.equipmentTypes, { auxiliary: true });

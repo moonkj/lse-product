@@ -18,6 +18,17 @@ export const isUsMarketProduct = (p: Pick<Product, 'id'>) => p.id.startsWith('US
 /** 미국 계통에서 보유를 다시 따지는 판정 (국내 보유·일부 보유만) */
 const RECHECK = new Set<EquipmentType['coverage']>(['owned', 'partial']);
 
+/**
+ * 미국 계통에서만 다르게 보는 기기 (2026-12-07 사용자 결정)
+ * - fullAtUs: 국내 '일부'의 이유가 765kV 미대응뿐 — 미국 계통 최고 전압은 345/230kV 라 미국 시장 제품이 있으면 보유
+ * - extraUs: 국내 제품만 연결된 기기에 미국에서 같은 역할을 하는 UL 제품을 더함
+ *   (UL67 분전반의 분기 차단기 = UL489 — Susol UL MCCB, BK63HU, UL MCB, L-Series MCB U형. BK63H 는 UL1077 보조보호기라 뺌)
+ */
+const US_FULL_AT_345KV = new Set(['step-up-tr', 'ehv-gis']);
+const US_EXTRA_PRODUCTS: Record<string, string[]> = {
+  'branch-mccb': ['P01022', 'P02209', 'EN-P00025', 'P03087'],
+};
+
 export interface UsAdjusted {
   eq: EquipmentType;
   /** 국내 기준 제품 수 / 미국 시장 제품 수 */
@@ -37,12 +48,24 @@ export function usEquipment(data: AppData): Map<string, UsAdjusted> {
   for (const eq of data.equipmentTypes) {
     const all = resolveProducts(eq, data);
     const us = all.filter(isUsMarketProduct);
+    for (const id of US_EXTRA_PRODUCTS[eq.id] ?? []) {
+      const p = data.productById.get(id);
+      if (p && isUsMarketProduct(p) && !us.includes(p)) us.push(p);
+    }
     const downgraded = RECHECK.has(eq.coverage) && us.length === 0 && all.length > 0;
+    const upgraded = eq.coverage === 'partial' && US_FULL_AT_345KV.has(eq.id) && us.length > 0;
     const copy: EquipmentType = {
       ...eq,
       productIds: us.map((p) => p.id),
       lseCategoryCodes: [],
       excludeProductIds: undefined,
+      ...(upgraded
+        ? {
+            coverage: 'owned' as const,
+            gapNote: t('미국 계통 최고 전압(345/230kV) 대응 — 765kV 미대응은 미국 계통에 해당 없음'),
+            gapAssessment: undefined,
+          }
+        : {}),
       ...(downgraded
         ? {
             coverage: 'missing' as const,
