@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T08:16:59.179Z",
+  "generatedAt": "2026-12-08T23:39:42.622Z",
   "products": {
     "AAA001001": {
       "source": "www",
@@ -96,7 +96,7 @@
     },
     "AAA003001": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA003",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA003001",
       "docs": [
         {
           "type": "catalog",
@@ -116,7 +116,7 @@
     },
     "AAA003002": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA003",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA003002",
       "docs": [
         {
           "type": "catalog",
@@ -129,7 +129,7 @@
     },
     "AAA003003": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA003",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA003003",
       "docs": [
         {
           "type": "catalog",
@@ -162,7 +162,7 @@
     },
     "AAA005001": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA005",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA005001",
       "docs": [
         {
           "type": "catalog",
@@ -201,7 +201,7 @@
     },
     "AAA007001": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA007",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA007001",
       "docs": [
         {
           "type": "catalog",
@@ -214,7 +214,7 @@
     },
     "AAA007002": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA007",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA007002",
       "docs": [
         {
           "type": "catalog",
@@ -227,7 +227,7 @@
     },
     "AAA007003": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA007",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA007003",
       "docs": [
         {
           "type": "catalog",
@@ -307,7 +307,7 @@
     },
     "AAA009003": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA009",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA009003",
       "docs": [
         {
           "type": "catalog",
@@ -869,7 +869,7 @@
     },
     "AAA019001": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=CCC002",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA019001",
       "docs": [
         {
           "type": "catalog",
@@ -882,7 +882,7 @@
     },
     "AAA019002": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=CCC002",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA019002",
       "docs": [
         {
           "type": "catalog",
@@ -1919,7 +1919,7 @@
       "docs": [
         {
           "type": "catalog",
-          "title": "[Susol VCB] for Generator",
+          "title": "[Susol VCB] for Generator Application",
           "url": "https://www.ls-electric.com/ko/cat/%5BSusol_VCB%5D_for_Generator_KO_C050H1-03-202610.pdf",
           "lang": "ko",
           "updatedAt": "2026-10-29"
@@ -3596,6 +3596,13 @@
       "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/199",
       "docs": [
         {
+          "type": "manual",
+          "title": "S100/H100 Conduit 옵션 사용설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/16400732468400/S100_H100%20Conduit%20Option_Installation%20Guide_KOR_v2_200730.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-12-01"
+        },
+        {
           "type": "catalog",
           "title": "H100 카탈로그",
           "url": "https://ssq.ls-electric.com/uploads/document/17936100709070/H100_KO_C55041-31-202611.pdf",
@@ -3617,18 +3624,11 @@
           "updatedAt": "2026-09-30"
         },
         {
-          "type": "manual",
-          "title": "H100 국문 간편본 매뉴얼",
-          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17858059516710/H100_User%20Manual_Kor_V3.0_260422.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-08-05"
-        },
-        {
           "type": "catalog",
           "title": "Drive Solution - 종합 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17642013019120/Drive%20Solution_Catalog_KR_202507.pdf",
           "lang": "ko",
-          "updatedAt": "2026-06-08"
+          "updatedAt": "2026-11-20"
         },
         {
           "type": "datasheet",
@@ -3650,6 +3650,13 @@
       "source": "ssq",
       "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/204",
       "docs": [
+        {
+          "type": "manual",
+          "title": "S100/H100 Conduit 옵션 사용설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/16400732468400/S100_H100%20Conduit%20Option_Installation%20Guide_KOR_v2_200730.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-12-01"
+        },
         {
           "type": "manual",
           "title": "S100 국문 완전본 매뉴얼",
@@ -3686,13 +3693,6 @@
           "updatedAt": "2025-02-19"
         },
         {
-          "type": "manual",
-          "title": "S100 Open-Loop Elevator 사용설명서",
-          "url": "https://ssq.ls-electric.com/uploads/document/17300779287120/S100%20EL_User%20Manual_EN_V1.10.pdf",
-          "lang": "ko",
-          "updatedAt": "2024-10-31"
-        },
-        {
           "type": "catalog",
           "title": "S100 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17070989202140/S100_Catalog_KR_202402.pdf",
@@ -3704,7 +3704,7 @@
           "title": "Drive Solution - 종합 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17642013019120/Drive%20Solution_Catalog_KR_202507.pdf",
           "lang": "ko",
-          "updatedAt": "2026-06-08"
+          "updatedAt": "2026-11-20"
         },
         {
           "type": "catalog",
@@ -3773,7 +3773,7 @@
           "title": "Drive Solution - 종합 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17642013019120/Drive%20Solution_Catalog_KR_202507.pdf",
           "lang": "ko",
-          "updatedAt": "2026-06-08"
+          "updatedAt": "2026-11-20"
         },
         {
           "type": "catalog",
@@ -3910,7 +3910,7 @@
           "title": "Drive Solution - 종합 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17642013019120/Drive%20Solution_Catalog_KR_202507.pdf",
           "lang": "ko",
-          "updatedAt": "2026-06-08"
+          "updatedAt": "2026-11-20"
         }
       ]
     },
@@ -4158,8 +4158,8 @@
       ]
     },
     "P01228": {
-      "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download/",
+      "source": "ssq",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/11",
       "docs": [
         {
           "type": "catalog",
@@ -4481,52 +4481,52 @@
       "docs": [
         {
           "type": "manual",
-          "title": "G100 RAPIEnet+ 사용설명서",
-          "url": "https://ssq.ls-electric.com/uploads/document/17186099727140/G100_RAPIEnet%20Plus_User%20Manual_KR_V3.2_240617.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-11-04"
-        },
-        {
-          "type": "manual",
           "title": "BLE Loader Quick Guide",
           "url": "https://ssq.ls-electric.com/uploads/document/17932557824670/BLE%20Loader_Quick%20Guide_KR_EN_V1.1_260326.pdf",
           "lang": "ko",
-          "updatedAt": "2026-10-29"
+          "updatedAt": "2026-12-08"
         },
         {
           "type": "manual",
-          "title": "G100(C) 완전본 사용설명서",
-          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17908423982280/G100%28C%29_%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_KR_V4.04_261001.pdf",
+          "title": "DBU-LN/HN 제동유닛 사용설명서 (DBU 50ED 사용설명서.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16874876120690/DBU%2050ED%20%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C.pdf",
           "lang": "ko",
-          "updatedAt": "2026-10-01"
+          "updatedAt": "2026-12-02"
+        },
+        {
+          "type": "manual",
+          "title": "DBU-LN/HN 제동유닛 사용설명서 (DBU 10ED 사용설명서.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16874876120691/DBU%2010ED%20%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-12-02"
+        },
+        {
+          "type": "datasheet",
+          "title": "G100 Safety 데이터시트 400V 5.5kW (LSLV0055G100-4EOFNT)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17603083596440/Datasheet_LSLV0055G100-4EOFNT_KR.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-12-02"
+        },
+        {
+          "type": "datasheet",
+          "title": "G100 Safety 데이터시트 400V 7.5kW (LSLV0075G100-4EOFNT)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17603081714340/Datasheet_LSLV0075G100-4EOFNT_KR.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-12-02"
+        },
+        {
+          "type": "datasheet",
+          "title": "G100 Safety 데이터시트 200V 15kW (LSLV0150G100-2EONNT)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17600647576520/Datasheet_LSLV0150G100-2EONNT_KR.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-12-02"
         },
         {
           "type": "catalog",
           "title": "Drive Solution - 종합 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17642013019120/Drive%20Solution_Catalog_KR_202507.pdf",
           "lang": "ko",
-          "updatedAt": "2026-06-08"
-        },
-        {
-          "type": "datasheet",
-          "title": "G100C Datasheet 400V급 2.2kW (LSLV0022G100C-4EONN)",
-          "url": "https://ssq.ls-electric.com/uploads/document/17785465568970/Datasheet_LSLV0022G100C-4EONN_kr_%EC%88%98%EC%A0%95.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-05-12"
-        },
-        {
-          "type": "datasheet",
-          "title": "G100 Datasheet 200V급 22kW (LSLV0220G100-2EONN)",
-          "url": "https://ssq.ls-electric.com/uploads/document/17709479676580/Datasheet_LSLV0220G100-2EONN_KR.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-02-13"
-        },
-        {
-          "type": "datasheet",
-          "title": "G100 Datasheet 200V급 18.5kW (LSLV0185G100-2EONN)",
-          "url": "https://ssq.ls-electric.com/uploads/document/17709479072300/Datasheet_LSLV0185G100-2EONN_KR.pdf",
-          "lang": "ko",
-          "updatedAt": "2026-02-13"
+          "updatedAt": "2026-11-20"
         },
         {
           "type": "catalog",
@@ -4735,7 +4735,7 @@
           "title": "Drive Solution - 종합 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17642013019120/Drive%20Solution_Catalog_KR_202507.pdf",
           "lang": "ko",
-          "updatedAt": "2026-06-08"
+          "updatedAt": "2026-11-20"
         },
         {
           "type": "catalog",
@@ -4783,7 +4783,7 @@
           "title": "Drive Solution - 종합 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17642013019120/Drive%20Solution_Catalog_KR_202507.pdf",
           "lang": "ko",
-          "updatedAt": "2026-06-08"
+          "updatedAt": "2026-11-20"
         },
         {
           "type": "datasheet",
@@ -5427,18 +5427,18 @@
           "updatedAt": "2024-07-12"
         },
         {
-          "type": "datasheet",
-          "title": "GRL-D22A(N) 외 11종 Data Sheet, Discontinued",
-          "url": "https://ssq.ls-electric.com/uploads/document/16395551345610/_SIO-6_%20%EC%84%A4%EC%B9%98%EA%B0%80%EC%9D%B4%EB%93%9C_GRL-D22A%EC%99%B8%2011%EC%A2%85.pdf",
-          "lang": "etc",
-          "updatedAt": "2023-06-08"
-        },
-        {
           "type": "catalog",
           "title": "Smart I/O 카탈로그",
           "url": "https://ssq.ls-electric.com/uploads/document/16389295559810/Smart%20IO_Catalog_KR_202008.pdf",
           "lang": "ko",
           "updatedAt": "2021-12-22"
+        },
+        {
+          "type": "datasheet",
+          "title": "GRL-D22A(N) 외 11종 Data Sheet, Discontinued",
+          "url": "https://ssq.ls-electric.com/uploads/document/16395551345610/_SIO-6_%20%EC%84%A4%EC%B9%98%EA%B0%80%EC%9D%B4%EB%93%9C_GRL-D22A%EC%99%B8%2011%EC%A2%85.pdf",
+          "lang": "etc",
+          "updatedAt": "2023-06-08"
         }
       ]
     },
@@ -5468,18 +5468,18 @@
           "updatedAt": "2024-07-12"
         },
         {
-          "type": "datasheet",
-          "title": "GDL-D22A 외 15종 Data Sheet, Discontinued",
-          "url": "https://ssq.ls-electric.com/uploads/document/16395458028220/_SIO-11_%20%EC%84%A4%EC%B9%98%EA%B0%80%EC%9D%B4%EB%93%9C_GDL-D22A%EC%99%B8%2015%EC%A2%85.pdf",
-          "lang": "etc",
-          "updatedAt": "2023-06-08"
-        },
-        {
           "type": "catalog",
           "title": "Smart I/O 카탈로그",
           "url": "https://ssq.ls-electric.com/uploads/document/16389295559810/Smart%20IO_Catalog_KR_202008.pdf",
           "lang": "ko",
           "updatedAt": "2021-12-22"
+        },
+        {
+          "type": "datasheet",
+          "title": "GDL-D22A 외 15종 Data Sheet, Discontinued",
+          "url": "https://ssq.ls-electric.com/uploads/document/16395458028220/_SIO-11_%20%EC%84%A4%EC%B9%98%EA%B0%80%EC%9D%B4%EB%93%9C_GDL-D22A%EC%99%B8%2015%EC%A2%85.pdf",
+          "lang": "etc",
+          "updatedAt": "2023-06-08"
         }
       ]
     },
@@ -6747,18 +6747,18 @@
           "updatedAt": "2024-07-12"
         },
         {
-          "type": "manual",
-          "title": "LTE라우터 (MXR-40KL) 사용설명서, 단종",
-          "url": "https://ssq.ls-electric.com/uploads/document/16399853838870/%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_MXR-40KL.pdf",
-          "lang": "ko",
-          "updatedAt": "2023-01-02"
-        },
-        {
           "type": "catalog",
           "title": "XBMHP, XBM-H2 카탈로그",
           "url": "https://ssq.ls-electric.com/uploads/document/16388596688440/XBM%20HP%20Leaflet_K_180626.pdf",
           "lang": "ko",
           "updatedAt": "2021-12-22"
+        },
+        {
+          "type": "manual",
+          "title": "LTE라우터 (MXR-40KL) 사용설명서, 단종",
+          "url": "https://ssq.ls-electric.com/uploads/document/16399853838870/%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_MXR-40KL.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-01-02"
         }
       ]
     },
@@ -7213,7 +7213,7 @@
     },
     "P02201": {
       "source": "www",
-      "deepLink": "https://www.ls-electric.com/ko/download?c_code=CCC002",
+      "deepLink": "https://www.ls-electric.com/ko/download?c_code=AAA010001&p_code=P02201",
       "docs": [
         {
           "type": "catalog",
@@ -7924,78 +7924,151 @@
     },
     "SSQ-167-SAR": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/167",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/167",
       "docs": [
         {
           "type": "catalog",
-          "title": "유성감속기 카탈로그",
-          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17490109497440/Precision%20Planetary%20Gearbox_Catalog_KR_202502.pdf",
-          "lang": "ko"
+          "title": "Factory Automation 종합 카탈로그",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17878866626280/Factory%20Automaion_KO_202607.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-08-28"
         },
         {
           "type": "catalog",
           "title": "유성감속기 리플렛",
-          "url": "https://ssq.ls-electric.com/uploads/document/17490117582030/Precision%20Planetary%20Gearbox%20Leaflet_K_202502.pdf"
+          "url": "https://ssq.ls-electric.com/uploads/document/17490117582030/Precision%20Planetary%20Gearbox%20Leaflet_K_202502.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-06-04"
+        },
+        {
+          "type": "catalog",
+          "title": "유성감속기 카탈로그",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17490109497440/Precision%20Planetary%20Gearbox_Catalog_KR_202502.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-06-04"
         }
       ]
     },
     "SSQ-167-SSR": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/167",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/167",
       "docs": [
         {
           "type": "catalog",
-          "title": "유성감속기 카탈로그",
-          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17490109497440/Precision%20Planetary%20Gearbox_Catalog_KR_202502.pdf",
-          "lang": "ko"
+          "title": "Factory Automation 종합 카탈로그",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17878866626280/Factory%20Automaion_KO_202607.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-08-28"
         },
         {
           "type": "catalog",
           "title": "유성감속기 리플렛",
-          "url": "https://ssq.ls-electric.com/uploads/document/17490117582030/Precision%20Planetary%20Gearbox%20Leaflet_K_202502.pdf"
+          "url": "https://ssq.ls-electric.com/uploads/document/17490117582030/Precision%20Planetary%20Gearbox%20Leaflet_K_202502.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-06-04"
+        },
+        {
+          "type": "catalog",
+          "title": "유성감속기 카탈로그",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17490109497440/Precision%20Planetary%20Gearbox_Catalog_KR_202502.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-06-04"
         }
       ]
     },
     "SSQ-216": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/216",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/216",
       "docs": [
+        {
+          "type": "manual",
+          "title": "L7S 서보 드라이브 사용설명서 (사용설명서_XDL-L7S_400V_V1.3.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17924784738290/%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_XDL-L7S_400V_V1.3.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-10-20"
+        },
+        {
+          "type": "manual",
+          "title": "L7S 서보 드라이브 사용설명서 (사용설명서_XDL-L7S_200V_V2.5.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17924784738291/%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_XDL-L7S_200V_V2.5.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-10-20"
+        },
+        {
+          "type": "manual",
+          "title": "XDL-S 시리즈 XDL-L7S 200V 사용설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/16399727927570/%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_XDL-L7S_200V_V2.5.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-02-13"
+        },
+        {
+          "type": "catalog",
+          "title": "Factory Automation 종합 카탈로그",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17878866626280/Factory%20Automaion_KO_202607.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-08-28"
+        },
         {
           "type": "catalog",
           "title": "Xmotion 서보 시스템 카탈로그",
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17425165064480/Xmotion_Mecapion_Catalog_KR_240903%201.pdf",
-          "lang": "ko"
+          "lang": "ko",
+          "updatedAt": "2025-03-21"
         }
       ]
     },
     "SSQ-290": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/download",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/290",
       "docs": [
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_ SSMe User Manual_20210915.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16401469235270/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_%20SSMe%20User%20Manual_20210915.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_SSMi User Manual_20210915.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16401469263800/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%20User%20Manual_20210915.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_SSMi 1200V User Manual_250821.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17557513369530/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%201200V%20User%20Manual_250821.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
         {
           "type": "catalog",
           "title": "소프트스타터 (Soft Starter) 카탈로그",
           "url": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf",
-          "lang": "ko"
-        },
-        {
-          "type": "manual",
-          "title": "소프트 스타터 사용설명서 (SSMe User Manual)",
-          "url": "https://ssq.ls-electric.com/uploads/document/16401469235270/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_%20SSMe%20User%20Manual_20210915.pdf",
-          "lang": "ko"
-        },
-        {
-          "type": "manual",
-          "title": "소프트 스타터 사용설명서 (SSMi User Manual)",
-          "url": "https://ssq.ls-electric.com/uploads/document/16401469263800/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%20User%20Manual_20210915.pdf",
-          "lang": "ko"
+          "lang": "ko",
+          "updatedAt": "2025-03-28"
         }
       ]
     },
     "SSQ-312": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/312",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/312",
       "docs": [
+        {
+          "type": "manual",
+          "title": "EtherCAT 증설어댑터(XEL-BSSCT) 사용설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/17649106788410/XEL-BSSCT_%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_V1.3_KR_20251130.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-12-05"
+        },
+        {
+          "type": "datasheet",
+          "title": "XEL-BSSCT Data Sheet",
+          "url": "https://ssq.ls-electric.com/uploads/document/17207427297910/_SIO-20_%20%EC%84%A4%EC%B9%98%EA%B0%80%EC%9D%B4%EB%93%9C_XEL-BSSCT_10310001664_V1.3.pdf",
+          "lang": "etc",
+          "updatedAt": "2024-07-12"
+        },
         {
           "type": "catalog",
           "title": "Motion_Controller & EtherCAT I/O 카탈로그",
@@ -8007,60 +8080,94 @@
     },
     "SSQ-323": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/323",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/323",
       "docs": [
+        {
+          "type": "manual",
+          "title": "LSMMT 제어기기 사용설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/16992301058240/LSMMT%EC%A0%9C%EC%96%B4%EA%B8%B0%EA%B8%B0_%20LSMMT-E32A_%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_V1.1_202311_KR.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-11-06"
+        },
         {
           "type": "catalog",
           "title": "X-Trak 무빙마그넷 카탈로그",
           "url": "https://ssq.ls-electric.com/uploads/document/16735688226570/X-Trak%20Solution_Catalog_KR_202111.pdf",
-          "lang": "ko"
+          "lang": "ko",
+          "updatedAt": "2023-01-13"
         }
       ]
     },
     "SSQ-324": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/324",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/324",
       "docs": [
+        {
+          "type": "manual",
+          "title": "무빙마그넷 드라이브 사용설명서",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/16992309499180/L7MMT%20%EB%AC%B4%EB%B9%99%EB%A7%88%EA%B7%B8%EB%84%B7%20%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B8%8C%20%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_KR_V1.0_202105.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-11-06"
+        },
         {
           "type": "catalog",
           "title": "X-Trak 무빙마그넷 카탈로그",
           "url": "https://ssq.ls-electric.com/uploads/document/16735688226570/X-Trak%20Solution_Catalog_KR_202111.pdf",
-          "lang": "ko"
+          "lang": "ko",
+          "updatedAt": "2023-01-13"
         }
       ]
     },
     "SSQ-325": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/325",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/325",
       "docs": [
+        {
+          "type": "manual",
+          "title": "무빙마그넷_LSMMT모듈 사용설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/16992294259240/%EB%AC%B4%EB%B9%99%EB%A7%88%EA%B7%B8%EB%84%B7%EB%AA%A8%EB%93%88_LSMMT%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_V1.1_202311_KR.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-11-06"
+        },
         {
           "type": "catalog",
           "title": "X-Trak 무빙마그넷 카탈로그",
           "url": "https://ssq.ls-electric.com/uploads/document/16735688226570/X-Trak%20Solution_Catalog_KR_202111.pdf",
-          "lang": "ko"
+          "lang": "ko",
+          "updatedAt": "2023-01-13"
         }
       ]
     },
     "SSQ-420": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/420",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/420",
       "docs": [
         {
           "type": "catalog",
-          "title": "EdgeHub 카탈로그",
+          "title": "EdgeHub 카탈로그 (GS(GoodSoftware)인증서_(국문)_TTA_20260713-EdgeHub DataWorX.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17852028899810/GS_GoodSoftware_%EC%9D%B8%EC%A6%9D%EC%84%9C__%EA%B5%AD%EB%AC%B8__TTA_20260713-EdgeHub%20DataWorX.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-08-03"
+        },
+        {
+          "type": "catalog",
+          "title": "EdgeHub 카탈로그 (EDGE Hub_KO_202608.pdf)",
           "url": "https://ssq.ls-electric.com/uploads/document/17857364136280/EDGE%20Hub_KO_202608.pdf",
-          "lang": "ko"
+          "lang": "ko",
+          "updatedAt": "2026-08-03"
         }
       ]
     },
     "SSQ-423": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/423",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/423",
       "docs": [
         {
           "type": "catalog",
           "title": "Smart Workbench 제품 카탈로그",
-          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/16780633741940/Smart%20Workbench_catalog_K_202212.pdf"
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/16780633741940/Smart%20Workbench_catalog_K_202212.pdf",
+          "lang": "ko",
+          "updatedAt": "2023-03-06"
         }
       ]
     },
@@ -8093,29 +8200,61 @@
     },
     "SSQ-685": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/685",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/685",
       "docs": [
+        {
+          "type": "manual",
+          "title": "iX7M 시리즈 사용설명서",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17604020259560/%5BLSMecapion%5D%20iX7M_KOR_Ver1.2_251001.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-10-14"
+        },
         {
           "type": "catalog",
           "title": "iX7M 다축 서보 드라이브 카탈로그",
-          "url": "https://ssq.ls-electric.com/uploads/document/17162668947510/%EB%8B%A4%EC%B6%95%20%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B8%8C%20iX7M%EB%B8%8C%EB%A1%9C%EC%85%94%20final0816.pdf"
+          "url": "https://ssq.ls-electric.com/uploads/document/17162668947510/%EB%8B%A4%EC%B6%95%20%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B8%8C%20iX7M%EB%B8%8C%EB%A1%9C%EC%85%94%20final0816.pdf",
+          "lang": "ko",
+          "updatedAt": "2024-05-21"
         }
       ]
     },
     "SSQ-828": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/828",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/828",
       "docs": [
         {
           "type": "catalog",
+          "title": "XGT Panel 카탈로그",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17878866947030/XGT%20Panel_KR_202607.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-08-28"
+        },
+        {
+          "type": "catalog",
           "title": "mPC 카탈로그",
-          "url": "https://ssq.ls-electric.com/uploads/document/17730206374430/Mobile%20PC_K_202407.pdf"
+          "url": "https://ssq.ls-electric.com/uploads/document/17730206374430/Mobile%20PC_K_202407.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-03-09"
+        },
+        {
+          "type": "manual",
+          "title": "LXP-Designer 사용설명서",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17544663455200/LXP-Designer%20User%20Manual_kor.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-06"
+        },
+        {
+          "type": "manual",
+          "title": "mPC 시리즈 사용 설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/17189280292050/XGT%20Panel%20HW%20Manual_%EB%AA%A8%EB%B0%94%EC%9D%BC%20PC_kor_V1.1.pdf",
+          "lang": "ko",
+          "updatedAt": "2024-06-21"
         }
       ]
     },
     "SSQ-831": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/831",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/831",
       "docs": [
         {
           "type": "catalog",
@@ -8123,13 +8262,48 @@
           "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17878867366010/XGT%20Series_KO_202607.pdf",
           "lang": "ko",
           "updatedAt": "2026-08-30"
+        },
+        {
+          "type": "catalog",
+          "title": "Factory Automation 종합 카탈로그",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17878866626280/Factory%20Automaion_KO_202607.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-08-28"
+        },
+        {
+          "type": "manual",
+          "title": "XGT OPC UA (XGL-EOPCT) 사용 설명서",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17793251484010/XGL-EOPCT_T1_Manual_V1.20_202605_KR.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-05-21"
         }
       ]
     },
     "SSQ-836": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/download",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/836",
       "docs": [
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_ SSMe User Manual_20210915.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16401469235270/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_%20SSMe%20User%20Manual_20210915.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_SSMi User Manual_20210915.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/16401469263800/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%20User%20Manual_20210915.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
+        {
+          "type": "manual",
+          "title": "소프트 스타터(Soft Starter) 사용설명서 (소프트스타터_SSMi 1200V User Manual_250821.pdf)",
+          "url": "https://ssq.ls-electric.com/uploads/document/17557513369530/%EC%86%8C%ED%94%84%ED%8A%B8%EC%8A%A4%ED%83%80%ED%84%B0_SSMi%201200V%20User%20Manual_250821.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-08-21"
+        },
         {
           "type": "catalog",
           "title": "소프트스타터 (Soft Starter) 카탈로그",
@@ -8153,7 +8327,7 @@
     },
     "SSQ-846": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/846",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/846",
       "docs": [
         {
           "type": "catalog",
@@ -8165,29 +8339,40 @@
     },
     "SSQ-849": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/849",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/849",
       "docs": [
         {
           "type": "catalog",
           "title": "진동 센서 카탈로그",
-          "url": "https://ssq.ls-electric.com/uploads/document/17521982065790/LSLVSS%20Series_K_Leaflet_202502.pdf"
+          "url": "https://ssq.ls-electric.com/uploads/document/17521982065790/LSLVSS%20Series_K_Leaflet_202502.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-07-11"
+        },
+        {
+          "type": "manual",
+          "title": "진동 센서 사용설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/17479632584340/LS%EB%AA%A8%ED%84%B0%EC%A7%84%EB%8F%99%EC%84%BC%EC%84%9C_%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C_KR_V1.0.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-05-23"
         }
       ]
     },
     "SSQ-858": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/858",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/858",
       "docs": [
         {
           "type": "catalog",
           "title": "IE5 모터 카탈로그",
-          "url": "https://ssq.ls-electric.com/uploads/document/17720587610380/IE5%20Motor_K_20250801.pdf"
+          "url": "https://ssq.ls-electric.com/uploads/document/17720587610380/IE5%20Motor_K_20250801.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-02-25"
         }
       ]
     },
     "SSQ-860": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/860",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/860",
       "docs": [
         {
           "type": "catalog",
@@ -8199,30 +8384,41 @@
     },
     "SSQ-863": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/863",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/863",
       "docs": [
         {
           "type": "catalog",
           "title": "NTS & NPS 시리즈 카탈로그",
-          "url": "https://ssq.ls-electric.com/uploads/document/17527915575550/NTS%20_%20NPS%20Series_K_202507.pdf"
+          "url": "https://ssq.ls-electric.com/uploads/document/17527915575550/NTS%20_%20NPS%20Series_K_202507.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-07-17"
         }
       ]
     },
     "SSQ-864": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/864",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/864",
       "docs": [
         {
           "type": "catalog",
           "title": "NTS & NPS 시리즈 카탈로그",
-          "url": "https://ssq.ls-electric.com/uploads/document/17527915575550/NTS%20_%20NPS%20Series_K_202507.pdf"
+          "url": "https://ssq.ls-electric.com/uploads/document/17527915575550/NTS%20_%20NPS%20Series_K_202507.pdf",
+          "lang": "ko",
+          "updatedAt": "2025-07-17"
         }
       ]
     },
     "SSQ-877": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/877",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/877",
       "docs": [
+        {
+          "type": "manual",
+          "title": "PEGA2 사용 설명서",
+          "url": "https://ssq.ls-electric.com/uploads/document/17878812503660/PEGA2_KOR_Ver1.3_260826.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-08-28"
+        },
         {
           "type": "catalog",
           "title": "Factory Automation 종합 카탈로그",
@@ -8233,8 +8429,15 @@
     },
     "SSQ-878": {
       "source": "ssq",
-      "deepLink": "https://sol.ls-electric.com/kr/ko/product/category/878",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/878",
       "docs": [
+        {
+          "type": "manual",
+          "title": "iX700M 사용 설명서",
+          "url": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17798565526220/%5BLSMecapion%5D%20iX700M_KOR_Ver1.3_260519.pdf",
+          "lang": "ko",
+          "updatedAt": "2026-09-16"
+        },
         {
           "type": "catalog",
           "title": "Factory Automation 종합 카탈로그",
@@ -8242,6 +8445,11 @@
           "lang": "ko"
         }
       ]
+    },
+    "SSQ-886": {
+      "source": "ssq",
+      "deepLink": "https://ssq.ls-electric.com/kr/ko/product/category/886",
+      "docs": []
     },
     "US-1666": {
       "source": "us",
