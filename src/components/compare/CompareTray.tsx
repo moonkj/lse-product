@@ -1,5 +1,5 @@
 import { eqLabel } from '../../lib/labels';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { peekSpecs, useData } from '../../data/load';
 import { COMPARE_MAX, compareHref, compareIdInData, splitCompareId, useCompareStore, type CompareKind } from '../../store/useCompareStore';
@@ -73,6 +73,8 @@ export default function CompareTray() {
   const remove = useCompareStore((s) => s.remove);
   const clear = useCompareStore((s) => s.clear);
   const ref = useRef<HTMLElement>(null);
+  // 휴대폰(≤600px): 담긴 목록·비우기는 접어 한 줄 바로 — 화면의 20~27%를 가리던 문제 (2026-12-08 모바일 검토). 누르면 펼침
+  const [open, setOpen] = useState(false);
   useTrayHeightVar(ref, visible);
   if (!visible) return null;
 
@@ -83,7 +85,7 @@ export default function CompareTray() {
   const ready = items.length >= 2;
 
   return (
-    <section ref={ref} className="cmp-tray" data-testid="compare-tray" data-type={active} aria-label={t('비교 목록')}>
+    <section ref={ref} className="cmp-tray" data-testid="compare-tray" data-type={active} data-open={open || undefined} aria-label={t('비교 목록')}>
       <div className="cmp-tray__head">
         {both ? (
           <div className="cmp-tray__kinds" role="group" aria-label={t('비교 목록 종류')}>
@@ -134,6 +136,16 @@ export default function CompareTray() {
         ))}
       </ul>
       <div className="cmp-tray__actions">
+        <button
+          type="button"
+          className="cmp-tray__more"
+          aria-expanded={open}
+          aria-label={open ? t('담긴 목록 접기') : t('담긴 목록 펼치기')}
+          data-testid="compare-tray-more"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span aria-hidden="true">{open ? '▾' : '▴'}</span>
+        </button>
         <button type="button" className="cmp-tray__clear" data-testid="compare-clear" onClick={() => {
             clear(active);
             announce(t('{kind} 비교 목록을 비웠습니다', { kind: t(KIND_LABEL[active]) }));

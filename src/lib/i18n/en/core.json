@@ -629,5 +629,9 @@
   "내 계정": "My account",
   "{n}레벨": "Level {n}",
   "일반 사용자": "General user",
-  "과제 담당": "Project owner"
+  "과제 담당": "Project owner",
+  "초록 ✓ 표시가 LS ELECTRIC 보유 기기입니다. 누르면 아래에 자사 제품과 카탈로그·선정 포인트가 나옵니다.": "A green ✓ marks equipment in the LS ELECTRIC lineup. Tap it to see our products, catalogs and selection tips below.",
+  "담아 둔 목록을 바로 비교할 수 있습니다": "You can compare the items you saved right away",
+  "담긴 목록 접기": "Collapse saved items",
+  "담긴 목록 펼치기": "Show saved items"
 }

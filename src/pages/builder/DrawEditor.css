@@ -216,7 +216,8 @@
 .drw-empty b { color: var(--color-text); }
 /* 휴대폰: 안내 상자가 좁은 그림 칸 오른쪽에서 잘림 → 양옆 12px 안쪽으로 (페르소나 검토 2026-12-08) */
 @media (max-width: 600px) {
-  .drw-empty { left: 12px; right: 12px; top: 12px; max-width: none; font-size: 13px; }
+  /* 그림 칸 안쪽 상자(.drw-canvas__inner)가 3200px 라 right 로는 잘림 → 화면 폭 기준 너비 (2026-12-08 모바일 검토) */
+  .drw-empty { left: 12px; right: auto; top: 12px; width: calc(100vw - 64px); max-width: 420px; font-size: 13px; }
 }
 
 /* 오른쪽 패널 */
@@ -696,4 +697,9 @@
   /* 고르기·예시 select 를 줄여 되돌리기·다시가 한 줄에 (영문은 글자가 길어 넘침) */
   .drw-bar__pick select { max-width: 112px; }
   .drw-bar__preset select { max-width: 128px; }
+}
+
+/* 휴대폰: 왼쪽 목록이 페이지 스크롤 안에서 또 스크롤되던 것(320px 안에 3000px) → 늘어나게, 페이지 하나로 스크롤 (2026-12-08 모바일 검토) */
+@media (max-width: 600px) {
+  .drw-palette { max-height: none; overflow: visible; }
 }

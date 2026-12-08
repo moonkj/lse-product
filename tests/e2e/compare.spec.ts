@@ -212,6 +212,9 @@ test.describe('E2E-7 비교 기능', () => {
 
     await gotoHome(page);
     await expect(tid(page, 'compare-tray')).toBeVisible();
+    // 휴대폰은 담긴 목록이 접힌 한 줄 바 (2026-12-08) — ▴ 를 눌러 펼침
+    await expect(tid(page, `compare-tray-item-${a.eq.id}`)).toBeHidden();
+    await tid(page, 'compare-tray-more').click();
     await expect(tid(page, `compare-tray-item-${a.eq.id}`)).toBeVisible();
     expect(await noHorizontalOverflow(page)).toBe(true);
 

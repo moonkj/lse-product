@@ -106,3 +106,42 @@ img.eq-photo {
   .m-hide { display: none !important; }
   .m-only { display: revert !important; }
 }
+
+/* ── 휴대폰 손가락 대상 44px (2026-12-08 모바일 페르소나 재검토) ──
+   글줄 안 링크는 배치를 밀지 않도록 안쪽 여백 + 같은 크기 음수 바깥 여백으로 누를 영역만 넓힌다 */
+@media (max-width: 600px) {
+  .pcard__cat a,
+  .eqp-product__meta a,
+  .mmenu__admin {
+    display: inline-block;
+    padding: 14px 8px;
+    margin: -14px -8px;
+  }
+  .msrc,
+  .cnt-chip,
+  .drw-pal-item,
+  [role='tab'][id^='bld-tab-'],
+  .lang-toggle--menu button {
+    min-height: 44px;
+  }
+  .msrc { display: inline-flex; align-items: center; }
+  details > summary { min-height: 44px; padding-top: 11px; padding-bottom: 11px; box-sizing: border-box; }
+  .app-header .search { height: 44px; }
+}
+
+/* 휴대폰 글자 12px 아래 없애기 (2026-12-08 모바일 페르소나 재검토) — 컴포넌트 CSS 보다 뒤에 와도 이기게 :root 를 붙임 */
+@media (max-width: 600px) {
+  :root .scard__cov,
+  :root .scard__abbr,
+  :root .pcard__tag,
+  :root .msrc__level,
+  :root .msrc__asof,
+  :root .gx-heat__rival,
+  :root .gx-heat__cell small { font-size: 12px; }
+  /* 히트맵은 옆으로 밀어 보는 표 — 오른쪽 끝 그림자로 더 있음을 알림 */
+  :root .gx-heat__wrap {
+    background:
+      linear-gradient(to left, var(--color-surface), var(--color-surface)) left / 0 100% no-repeat local,
+      linear-gradient(to left, rgb(0 0 0 / 0.14), transparent) right / 18px 100% no-repeat scroll;
+  }
+}

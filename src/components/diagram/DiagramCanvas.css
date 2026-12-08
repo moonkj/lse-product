@@ -1321,7 +1321,6 @@
 }
 /* 휴대폰: 도구줄 한 줄 — 폭 맞춤·인쇄 숨김 (E2·E5), 타일 부제 키움 (E3) */
 @media (max-width: 600px) {
-  [data-testid='zoom-fit-width'] { display: none; }
   .dnode__caption { font-size: 15px; }
 }
 
@@ -1346,7 +1345,6 @@
   .dtool__clear b { display: none; }
 }
 @container dtool (max-width: 500px) {
-  [data-testid='zoom-fit-width'] { display: none; }
   .dtool__main { column-gap: 4px; padding-left: var(--space-3); padding-right: var(--space-3); }
 }
 @container dtool (min-width: 400px) {
@@ -1373,8 +1371,7 @@
   .dtool__end .dflow-toggle { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; }
 }
 @container dtool (max-width: 700px) {
-  /* 폭 맞춤 버튼 숨김(전체 보기·확대로 대신), 수급 알약은 아이콘 + 예비율만 (단계는 아이콘·색과 버튼 이름으로) */
-  [data-testid='zoom-fit-width'] { display: none; }
+  /* 수급 알약은 아이콘 + 예비율만 (단계는 아이콘·색과 버튼 이름으로) */
   .dtool__end .supply__sep,
   .dtool__end .supply__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; padding: 0; margin: -1px; }
 }
@@ -1413,7 +1410,6 @@
 }
 @container dtool (max-width: 980px) {
   /* 폭 맞춤·인쇄 숨김 (전체 보기·확대로 대신, 인쇄는 넓은 화면에서) */
-  .dtool:not(.dtool--stage) [data-testid='zoom-fit-width'],
   .dtool:not(.dtool--stage) [data-testid='diagram-print'] { display: none; }
 }
 @container dtool (max-width: 900px) {
@@ -1496,7 +1492,6 @@
 }
 /* 해제 칩이 있으면(약 70~130px) 폭 맞춤·인쇄 숨김과 스위치 아이콘화를 더 넓은 폭에서 */
 @container dtool (max-width: 1130px) {
-  .dtool:not(.dtool--stage) .dtool__main:has(.dtool__clear) [data-testid='zoom-fit-width'],
   .dtool:not(.dtool--stage) .dtool__main:has(.dtool__clear) [data-testid='diagram-print'] { display: none; }
 }
 @container dtool (max-width: 1230px) {
@@ -1541,7 +1536,7 @@
 .dtool__more { display: none; }
 @media (max-width: 900px) {
   .dtool__more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
-  .dtool:not([data-tools-open]):not(.dtool--stage) .dtool__main > :is(.dtool__zoom, .dtool__btn:not(.dtool__more), .dtool__review, .dtool__hint, .dtool__clear, .dtool__end) {
+  .dtool:not([data-tools-open]):not(.dtool--stage) .dtool__main > :is(.dtool__zoom, .dtool__btn:not(.dtool__more):not([data-testid='zoom-fit-width']), .dtool__review, .dtool__hint, .dtool__clear, .dtool__end) {
     display: none;
   }
 }
@@ -1618,8 +1613,10 @@ html[data-audience='customer'] .mplan-dock {
 
 /* 범례 끌어서 옮기기 (2026-12-08 사용자) — 바탕·손잡이를 끌면 이동, 손잡이 두 번 누르기 = 처음 자리 */
 .dlegend--movable { cursor: grab; touch-action: auto; }
+
 .dlegend--movable.is-dragging { cursor: grabbing; user-select: none; box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, 0.2)); }
 .dlegend--movable :is(button, a) { cursor: pointer; }
+.dlegend--movable.is-dragging :is(button, a) { cursor: grabbing; }
 .dlegend__grip {
   flex: none;
   display: inline-flex;
@@ -1639,4 +1636,19 @@ html[data-audience='customer'] .mplan-dock {
 .dlegend__grip:hover { color: var(--color-text); }
 @media (pointer: coarse) {
   .dlegend__grip { display: none; }
+}
+
+/* 폭 맞춤 (2026-12-08 사용자: 모바일에서도 폭 맞춤 버튼) — 넓으면 아이콘+글자, 좁은 도구줄·휴대폰은 아이콘만, 휴대폰에서는 '도구'를 접어도 보임 */
+[data-testid='zoom-fit-width'] { display: inline-flex; align-items: center; gap: 4px; }
+.dtool__fit-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+@container dtool (max-width: 980px) {
+  .dtool:not(.dtool--stage) .dtool__fit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+  .dtool:not(.dtool--stage) [data-testid='zoom-fit-width'] { min-width: 44px; padding: 0; justify-content: center; }
+}
+@container dtool (max-width: 1130px) {
+  .dtool:not(.dtool--stage) .dtool__main:has(.dtool__clear) .dtool__fit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+  .dtool:not(.dtool--stage) .dtool__main:has(.dtool__clear) [data-testid='zoom-fit-width'] { min-width: 44px; padding: 0; justify-content: center; }
+}
+@media (max-width: 900px) {
+  [data-testid='zoom-fit-width'] { min-height: 44px; }
 }

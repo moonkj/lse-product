@@ -19,7 +19,7 @@ import { GRID_IDS, getActiveGrid, type GridId } from './diagram/grid';
 import { equipmentForProduct, productsForEquipment } from './pages/catalog';
 import { modelTokens, normalizeModel, productNameExact, searchOptions, splitRatingQuery, OPTION_SCORE, type OptionDoc } from './search';
 import { parseSpecs, searchBySpec } from './counter/spec';
-import { t } from './i18n';
+import { currentLang, t } from './i18n';
 
 export type SearchResult = { score: number } & (
   | { kind: 'equipment'; key: string; node: NodeItem }
@@ -31,6 +31,8 @@ const KIND_ORDER: Record<SearchResult['kind'], number> = { equipment: 0, product
 
 export const MAX_EACH = 6;
 export const MAX_TOTAL = 10;
+/** 한국어 화면에서 영문 사이트 전용 제품에 더하는 점수 (Fuse 점수 0~1, 낮을수록 위) */
+const EN_SITE_PENALTY = 0.2;
 /** 영숫자(모델명) 질의에서 기기 설명문 퍼지 매칭 잡음을 거르는 점수 상한 (0 = 완전 일치) */
 const ASCII_EQ_MAX_SCORE = 0.2;
 /** 정확 일치로 볼 점수 상한 — 이 무리는 맨 위에 두고, 기기 1줄은 그 바로 뒤에 보장 */
@@ -275,15 +277,21 @@ function rankCore(query: string, idx: SearchIndexes, optionIndex: readonly Optio
     if (hit) hit.score = Math.min(hit.score, a.score);
     else eqs.push({ kind: 'equipment', key: `e-${a.node.id}`, node: a.node, score: a.score });
   }
-  const prods: SearchResult[] = idx.products.search(q, { limit: MAX_EACH }).map((r) => ({
-    kind: 'product',
-    key: `p-${r.item.id}`,
-    id: r.item.id,
-    name: r.item.name,
-    path: r.item.categoryPath.join(' › '),
-    // 숫자가 든 모델 질의만: 제품명 모델 토큰이 정확히 같으면 정확 일치로 올림 (예: "GIPAM 1000" → GIPAM1000)
-    score: productNameExact(r.item.name, q) ? OPTION_SCORE.exact : (r.score ?? 1),
-  }));
+  // 한국어 화면에서는 영문 사이트 전용 제품(EN-…)을 같은 수준의 국문 제품 아래로 (2026-12-08 모바일 검토: "vcb"에 영문 제품이 먼저)
+  const enPenalty = (id: string) => (currentLang() === 'ko' && id.startsWith('EN-') ? EN_SITE_PENALTY : 0);
+  const prods: SearchResult[] = idx.products
+    .search(q, { limit: MAX_EACH * 2 })
+    .map((r): SearchResult => ({
+      kind: 'product',
+      key: `p-${r.item.id}`,
+      id: r.item.id,
+      name: r.item.name,
+      path: r.item.categoryPath.join(' › '),
+      // 숫자가 든 모델 질의만: 제품명 모델 토큰이 정확히 같으면 정확 일치로 올림 (예: "GIPAM 1000" → GIPAM1000)
+      score: productNameExact(r.item.name, q) ? OPTION_SCORE.exact : (r.score ?? 1) + enPenalty(r.item.id),
+    }))
+    .sort((a, b) => a.score - b.score)
+    .slice(0, MAX_EACH);
   const opts: SearchResult[] = searchOptions(optionIndex, q, MAX_EACH).map((h) => ({
     kind: 'option',
     key: `o-${h.doc.productId}-${h.doc.variantId}`,

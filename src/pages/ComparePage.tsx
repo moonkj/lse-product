@@ -650,7 +650,8 @@ function EmptyState({ type }: { type: CompareKind | null }) {
   );
   return (
     <section className="pg-card cmp-empty" data-testid="compare-empty">
-      <h2>{t('비교하려면 2개 이상 담으세요')}</h2>
+      {/* 이미 2개 이상 담았으면 그 비교를 먼저 권함 (2026-12-08 모바일 검토: 담아 놨는데 '2개 이상 담으세요'가 먼저 보임) */}
+      <h2>{ready.length > 0 ? t('담아 둔 목록을 바로 비교할 수 있습니다') : t('비교하려면 2개 이상 담으세요')}</h2>
       <p className="pg-muted">
         {t('계통도 상세 패널이나 기기·제품 페이지의 ')}
         <b>{type === 'product' ? t('제품 비교에 담기') : type === 'equipment' ? t('기기 비교에 담기') : t('비교에 담기')}</b>
@@ -659,17 +660,17 @@ function EmptyState({ type }: { type: CompareKind | null }) {
         })}
       </p>
       <div className="pg-actions">
-        <ButtonLink variant="primary" to="/products" testId="compare-empty-products">
+        {ready.map((k) => (
+          <ButtonLink key={k} variant="primary" to={compareHref(k, stored[k])} testId={`compare-empty-ready-${k}`}>
+            {k === 'equipment' ? t('담아 둔 기기 비교하기') : t('담아 둔 제품 비교하기')}
+          </ButtonLink>
+        ))}
+        <ButtonLink variant={ready.length > 0 ? 'secondary' : 'primary'} to="/products" testId="compare-empty-products">
           {t('제품 조회에서 담기')}
         </ButtonLink>
         <ButtonLink variant="secondary" to="/">
           {t('계통도로 가기')}
         </ButtonLink>
-        {ready.map((k) => (
-          <ButtonLink key={k} variant="secondary" to={compareHref(k, stored[k])}>
-            {k === 'equipment' ? t('담아 둔 기기 비교하기') : t('담아 둔 제품 비교하기')}
-          </ButtonLink>
-        ))}
       </div>
     </section>
   );

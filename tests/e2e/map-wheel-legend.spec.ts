@@ -47,3 +47,31 @@ test('범례(하단 떠 있는 상자)는 끌어서 옮기고, 새로고침해�
   await grip.dblclick();
   await expect.poll(async () => Math.round((await card.boundingBox())!.y)).toBe(Math.round(b0.y));
 });
+
+test('PC: 범례 항목(버튼) 위에서 눌러 끌어도 옮겨지고, 그 항목은 눌리지 않음 · 그냥 누르면 원래대로 강조', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/?view=map');
+  const card = page.getByTestId('legend-card');
+  const item = card.locator('.dlegend__btn').first();
+  await expect(item).toBeVisible();
+  const b0 = (await card.boundingBox())!;
+  const i = (await item.boundingBox())!;
+  await page.mouse.move(i.x + i.width / 2, i.y + i.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(i.x + 100, i.y - 180, { steps: 10 });
+  await page.mouse.up();
+  const b1 = (await card.boundingBox())!;
+  expect(b1.y).toBeLessThan(b0.y - 150);
+  await expect(card).not.toHaveAttribute('data-focus', /.+/);
+  await item.click();
+  await expect(card).toHaveAttribute('data-focus', /.+/);
+});
+
+test('휴대폰: 범례는 "범례" 버튼으로 접혀 있고 누르면 펼쳐짐', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/?view=map');
+  const toggle = page.getByTestId('legend-toggle');
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(page.getByTestId('legend')).toBeVisible();
+});

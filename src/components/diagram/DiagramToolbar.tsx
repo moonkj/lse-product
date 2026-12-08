@@ -1,6 +1,7 @@
 import { currentShareUrl } from '../../lib/share';
 import { t } from '../../lib/i18n';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useToolbarFit } from '../../lib/diagram/useToolbarFit';
 import { getDiagramController, useView } from '../../lib/diagram/view';
 import { layerTitle } from '../../lib/diagram/model';
 import type { ViewMode } from '../../lib/diagram/url';
@@ -110,9 +111,14 @@ function ZoomControls({ total }: { total: number }) {
         className="dtool__btn"
         data-testid="zoom-fit-width"
         title={t('계통도 폭을 화면 폭에 맞춤 (위쪽부터)')}
+        aria-label={t('폭 맞춤')}
         onClick={() => getDiagramController()?.fitWidth()}
       >
-        {t('폭 맞춤')}
+        {/* 휴대폰·좁은 도구줄에서는 아이콘만 (2026-12-08 사용자: 모바일에서도 폭 맞춤 버튼) */}
+        <svg className="dtool__fit-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" />
+        </svg>
+        <span className="dtool__fit-label">{t('폭 맞춤')}</span>
       </button>
     </>
   );
@@ -134,12 +140,8 @@ function CurrentHint() {
         <b>{layerTitle(focus)}</b> <span className="dtool__clear-label">{t('선택됨')}</span> <span className="dtool__clear-x">{t('해제 ✕')}</span>
       </button>
     );
-  return (
-    <span className="dtool__hint">
-      {layer ? `${layerTitle(layer)} · ` : ''}
-      {t('드래그로 이동, 휠로 위아래 이동 · 확대·축소는 위 % 칸')}
-    </span>
-  );
+  // 조작 안내 글은 뺌 (2026-12-08 사용자) — 지금 보는 계층 이름만
+  return layer ? <span className="dtool__hint">{layerTitle(layer)}</span> : null;
 }
 
 function CopyLink() {
@@ -194,8 +196,11 @@ function PrintButton() {
 export default function DiagramToolbar({ mode, total }: Props) {
   // 휴대폰(≤900px): 확대·축소·인쇄·흐름·보기 옵션 줄을 '도구'로 접어 계통도 높이 확보 (2026-11-23 UX 토론). 손가락으로 확대·이동은 그대로
   const [toolsOpen, setToolsOpen] = useState(false);
+  // 넘치면 글자부터 단계별로 줄임 (실시간 수급 알약·영문 포함, 2026-12-08)
+  const box = useRef<HTMLDivElement>(null);
+  useToolbarFit(box, true);
   return (
-    <div className={`dtool dtool--${mode}`} data-tools-open={toolsOpen || undefined}>
+    <div ref={box} className={`dtool dtool--${mode}`} data-tools-open={toolsOpen || undefined}>
       {mode === 'gap' && (
         <div className="dtool__row dtool__banner internal-only" role="status">
           <span className="dtool__pill">{t('보완 필요 · 미보유와 일부 보유만 강조 중')}</span>

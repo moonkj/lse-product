@@ -20,6 +20,8 @@ interface Step {
   target: string;
   title: string;
   body: string;
+  /** 휴대폰·좁은 화면(≤900px)용 본문 — 상세가 오른쪽이 아니라 아래 시트로 열릴 때 */
+  bodyNarrow?: string;
 }
 
 export type GuideRoute = 'home' | 'products' | 'gap' | 'builder' | 'counter' | 'other';
@@ -31,6 +33,7 @@ export const GUIDE_STEPS: Step[] = [
     target: '.dnode[data-coverage="owned"]:not([data-ref="true"]), .scard',
     title: '기기를 눌러 자사 제품을 확인하세요',
     body: '초록 ✓ 표시가 LS ELECTRIC 보유 기기입니다. 누르면 오른쪽에 자사 제품과 카탈로그·선정 포인트가 나옵니다. 아래 범례의 "보유"를 누르면 보유 기기만 또렷하게 보입니다.',
+    bodyNarrow: '초록 ✓ 표시가 LS ELECTRIC 보유 기기입니다. 누르면 아래에 자사 제품과 카탈로그·선정 포인트가 나옵니다.',
   },
   {
     target: '[data-testid="preset-trigger"]',
@@ -146,7 +149,15 @@ const POP_W = 320;
 
 function visible(el: Element): boolean {
   const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+  if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth)) return false;
+  // 계통도 안 타일은 계통도 칸(잘려 보이는 영역) 안에 온전히 있어야 함 — 휴대폰에서 칸 밖 타일을 가리켜
+  // 강조 테두리가 검색창 위에 그려지던 문제 (2026-12-08 모바일 검토)
+  const clip = el.closest('#diagram-viewport');
+  if (clip) {
+    const c = clip.getBoundingClientRect();
+    return r.left >= c.left && r.right <= c.right && r.top >= c.top && r.bottom <= c.bottom;
+  }
+  return true;
 }
 
 function findTarget(sel: string): Element | null {
@@ -260,7 +271,7 @@ export default function FirstGuide() {
           {t(s.title)}
         </h2>
         <p id="fguide-body" className="fguide__body">
-          {t(s.body)}
+          {t(s.bodyNarrow && window.innerWidth <= 900 ? s.bodyNarrow : s.body)}
         </p>
         <div className="fguide__actions">
           <button type="button" className="fguide__skip" onClick={close} data-testid="first-guide-close">

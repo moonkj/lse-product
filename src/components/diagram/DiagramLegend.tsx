@@ -49,7 +49,7 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
   const shown = cv ? COVERAGES.filter((c) => !isCustomerNeutral(c)) : COVERAGES;
   const label = (c: Coverage) => (cv ? (customerCoverageCaption(c) ?? COVERAGE_LABELS[c]) : COVERAGE_LABELS[c]);
   const linesId = useId();
-  // 끌어서 옮기기 (2026-12-08 사용자) — 데스크톱 펼친 범례
+  // 끌어서 옮기기 (2026-12-08 사용자) — 마우스는 끌기, 휴대폰은 '범례' 버튼으로 접혀 옮기지 않음
   const move = useDragMove<HTMLDivElement>('lse-legend-pos');
 
   // null = 사용자 조작 없음 → 화면 크기 기본값을 따름. 데스크톱 접힘만 저장값을 씀

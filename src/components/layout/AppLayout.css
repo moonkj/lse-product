@@ -1397,7 +1397,9 @@ h1[tabindex='-1']:focus:not(:focus-visible),
   .app-shell .dtool:not(.dtool--stage) .dtool__hint { display: none; }
 }
 @container dtool (max-width: 1100px) {
-  .app-shell .dtool:not(.dtool--stage) [data-testid='zoom-fit-width'] { display: none; }
+  /* 폭 맞춤은 모든 폭에서 보임 — 좁으면 아이콘만 (2026-12-08 사용자: 모바일·아이패드에도 폭 맞춤) */
+  .app-shell .dtool:not(.dtool--stage) .dtool__fit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .app-shell .dtool:not(.dtool--stage) [data-testid='zoom-fit-width'] { min-width: 44px; padding: 0; justify-content: center; }
   .app-shell .dtool:not(.dtool--stage) .dgrid__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @container dtool (max-width: 860px) {
@@ -1419,6 +1421,11 @@ h1[tabindex='-1']:focus:not(:focus-visible),
 }
 @container dtool (max-width: 700px) {
   .app-shell .dtool:not(.dtool--stage) .dgrid select { max-width: 140px; text-overflow: ellipsis; }
+}
+/* 작은 휴대폰: 폭 맞춤 아이콘(2026-12-08)까지 한 줄에 들도록 계통 예시 칸을 줄임 (펼치면 전체 이름) */
+@container dtool (max-width: 440px) {
+  .app-shell .dtool:not(.dtool--stage) .dgrid select { max-width: 102px; padding: 0 20px 0 6px; }
+  .app-shell .dtool:not(.dtool--stage) .vswitch__btn { min-width: 36px; padding: 0 6px; }
 }
 /* 왼쪽 아래 관리자 버튼(2026-12-03)에 가리지 않게 — 왼쪽 목록·필터 끝에 여유 */
 .drw-palette, .pfil { padding-bottom: 44px; }
@@ -1463,4 +1470,47 @@ html[data-audience='customer'] .drw-palette, html[data-audience='customer'] .pfi
 .mmenu__user .umenu__who { border-bottom: 0; padding: 4px 12px; margin: 0; }
 @media (max-width: 600px) {
   .umenu { display: none; }
+}
+
+/* ── 도구줄 넘침 단계 (useToolbarFit, 2026-12-08) — 실제로 넘칠 때만 차례로 줄임. 줄인 글자는 화면낭독기용으로 남김 ── */
+/* 1: 계통 예시 글자·수급 알약 글자(아이콘+예비율만)·전체 보기 보조 글자·폭 맞춤 글자 */
+.app-shell .dtool.dtool[data-fit~='1'] :is(.dgrid__label, .dtool__fit-label, .supply__label, .supply__time, .supply__sep, .supply__status, .dtool__btn-sub, .dtool__count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+.app-shell .dtool.dtool[data-fit~='1'] [data-testid='zoom-fit-width'] { min-width: 44px; padding: 0; justify-content: center; }
+.app-shell .dtool.dtool[data-fit~='1'] .supply__pill { padding: 0 10px; gap: 4px; }
+/* 2: 인쇄 숨김(넓은 화면에서), 간격 조임 */
+.app-shell .dtool.dtool[data-fit~='2'] [data-testid='diagram-print'] { display: none; }
+.app-shell .dtool.dtool[data-fit~='2'] .dtool__main { column-gap: 4px; }
+.app-shell .dtool.dtool[data-fit~='2'] .dtool__end { gap: 4px; }
+/* 3: [계통맵|단계별] 아이콘만 */
+.app-shell .dtool.dtool[data-fit~='3'] .vswitch__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+.app-shell .dtool.dtool[data-fit~='3'] .vswitch__btn { min-width: 44px; padding: 0 10px; justify-content: center; }
+/* 4: 사고 시뮬레이션 아이콘만, 배율 숫자 칸 숨김(± 버튼은 그대로) */
+.app-shell .dtool.dtool[data-fit~='4'] .dsim-toggle__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+.app-shell .dtool.dtool[data-fit~='4'] .dsim-toggle { min-width: 44px; padding: 0 8px; justify-content: center; }
+.app-shell .dtool.dtool[data-fit~='4'] .dtool__pct { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; min-width: 0; }
+/* 5: 계통 예시 칸 좁게, '전체' 숨김 */
+.app-shell .dtool.dtool[data-fit~='5'] .dgrid select { max-width: 110px; }
+.app-shell .dtool.dtool[data-fit~='5'] [data-testid='zoom-reset'] { display: none; }
+
+/* 휴대폰 검색 결과 (2026-12-08 사용자: "검색창도 이상함") — 검색칸 폭(약 200px)에 갇혀 제품 경로가 잘리던 것을
+   헤더 바로 아래 화면 폭 전체 목록으로. 경로는 두 줄까지 보여 줌, 항목 높이 44px 이상 */
+@media (max-width: 600px) {
+  .search__popup {
+    position: fixed;
+    top: calc(var(--header-h) + 6px);
+    left: 8px;
+    right: 8px;
+    max-height: calc(100dvh - var(--header-h) - 24px);
+    border-radius: var(--radius-lg, 12px);
+    box-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.22));
+  }
+  .search__opt { min-height: 48px; padding: 8px 10px; }
+  .search__main strong { font-size: 15px; }
+  .search__sub {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 12px;
+  }
 }

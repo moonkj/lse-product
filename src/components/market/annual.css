@@ -22,6 +22,7 @@
 .mai__sub { font-size: var(--fs-xs); color: var(--color-text-muted); }
 .mai__note { font-size: var(--fs-sm); color: var(--color-text-muted); line-height: var(--lh-normal); }
 .mai__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-xs); color: var(--color-text-muted); }
+.mai__item { white-space: nowrap; }
 .mai__key { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--color-link); margin-left: 6px; vertical-align: middle; }
 .mai__key--forecast { border-top: 2px dashed var(--band-accent-l1); }
 .mai__key--base { width: 8px; height: 8px; border: 1.5px solid var(--band-accent-l1); border-radius: 50%; }

@@ -588,6 +588,11 @@
   border-left: 1px solid var(--color-border);
 }
 
+/* 태블릿(터치): '상세' 버튼을 아래로 — 오른쪽 위 수급(예비율) 알약·팝오버를 가리지 않게 (2026-12-08 사용자: 아이패드) */
+@media (pointer: coarse) and (min-width: 901px) {
+  .detail-panel-rail { padding-top: 160px; }
+}
+
 .detail-panel-rail__btn {
   display: flex;
   flex-direction: column;

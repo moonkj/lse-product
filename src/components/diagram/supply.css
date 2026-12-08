@@ -94,6 +94,22 @@
   font-size: 10px;
 }
 
+/* 정상일 때 점은 초록으로 천천히 깜빡임 — 실시간으로 살아 있다는 표시 (2026-12-08 사용자: "예비율 정상일 때 녹색 점 느리게 점멸") */
+.supply { --grid-live: #1f9d55; }
+:root[data-theme='dark'] .supply { --grid-live: #4cc985; }
+.supply__badge[data-tone='normal'] > span:first-child { color: var(--grid-live); }
+.supply__pill[data-tone='normal'] .supply__icon {
+  color: var(--grid-live);
+  animation: supply-live 2.4s ease-in-out infinite;
+}
+@keyframes supply-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .supply__pill[data-tone='normal'] .supply__icon { animation: none; }
+}
+
 .supply__label {
   color: var(--color-text-muted, #5b6270);
 }

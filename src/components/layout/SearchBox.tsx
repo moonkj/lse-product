@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getData, loadSpecs, peekSpecs, type SpecsMap } from '../../data/load';
 import { COVERAGE_LABELS, abbrShown } from '../../lib/labels';
@@ -73,6 +73,16 @@ export default function SearchBox() {
   const customer = useCustomerView();
   const coverageText = (c: Coverage) =>
     customer && c !== 'owned' && c !== 'affiliate' ? '' : ` · ${COVERAGE_LABELS[c]}`;
+
+  // 화면을 옮기면 지난 검색어를 지움 (2026-12-08 모바일 검토: 다른 화면에도 '차단기'가 남아 있음)
+  const path = location.pathname;
+  const prevPath = useRef(path);
+  useEffect(() => {
+    if (prevPath.current === path) return;
+    prevPath.current = path;
+    setQuery('');
+    setOpen(false);
+  }, [path, setQuery]);
 
   const q = query.trim();
   const results = useMemo<Result[]>(() => rankSearch(q, idx, opt.index), [q, idx, opt.index]);

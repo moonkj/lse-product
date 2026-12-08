@@ -44,9 +44,10 @@ export default function AnnualIndicators({ data = annualData(), defaultOpen = fa
       </summary>
       <p className="mai__note">{data.note}</p>
       <p className="mai__legend" aria-hidden="true">
-        <span className="mai__key mai__key--actual" /> {t('실적(공식 통계)')}
-        <span className="mai__key mai__key--forecast" /> {t('전망(공식 계획)')}
-        <span className="mai__key mai__key--base" /> {t('계획 문서의 기준연도 값')}
+        {/* 표지와 글자를 한 덩어리로 — 휴대폰에서 ○ 만 줄 끝에 남던 문제 (2026-12-08 모바일 검토) */}
+        <span className="mai__item"><span className="mai__key mai__key--actual" /> {t('실적(공식 통계)')}</span>
+        <span className="mai__item"><span className="mai__key mai__key--forecast" /> {t('전망(공식 계획)')}</span>
+        <span className="mai__item"><span className="mai__key mai__key--base" /> {t('계획 문서의 기준연도 값')}</span>
       </p>
       <div className="mai__grid">
         {data.indicators.map((ind) => (

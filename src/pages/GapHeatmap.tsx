@@ -9,7 +9,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import CoverageBadge from '../components/common/CoverageBadge';
 import { resolveProducts } from '../data/load';
-import { COVERAGE_LABELS } from '../lib/labels';
+import { COVERAGE_LABELS, coverageReason, coverageReasonLabel } from '../lib/labels';
+import GapNoteText from '../components/common/GapNoteText';
 import { CATEGORY_LABELS, eqLabel, isMainLayer } from '../lib/labels';
 import { rivalsOf } from '../lib/counter/rivals';
 import lineupJson from '../data/competitor-lineup.json';
@@ -227,7 +228,16 @@ function HeatDetail({ layer, layerLabel, cat, items, ratio, onClose }: { layer: 
                 <li key={e.id}>
                   <Link to={`/equipment/${e.id}`}>{eqLabel(e)}</Link> <CoverageBadge coverage={e.coverage} />
                   <span className="gx-heat__products">
-                    {e.coverage === 'partial' ? t('라인업 일부만 보유 — 나머지 보완 필요') : t('{cov} — 자사 제품 확보 필요', { cov: COVERAGE_LABELS[e.coverage] })}
+                    {/* 무엇이 부족한지 (gapNote) 를 함께 — 2026-12-08 사용자: "일부만 보유"라고만 나와 부족한 부분을 알 수 없음 */}
+                    {coverageReason(e) ? (
+                      <>
+                        <b className="gx-heat__reason-label">{coverageReasonLabel(e.coverage)}</b> <GapNoteText text={coverageReason(e)!} />
+                      </>
+                    ) : e.coverage === 'partial' ? (
+                      t('라인업 일부만 보유 — 나머지 보완 필요')
+                    ) : (
+                      t('{cov} — 자사 제품 확보 필요', { cov: COVERAGE_LABELS[e.coverage] })
+                    )}
                   </span>
                   {rivalsOf(e.id).length > 0 && (
                     <span className="gx-heat__rivals" data-testid="gap-heat-rivals">
