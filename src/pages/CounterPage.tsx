@@ -24,6 +24,7 @@ import { copyText } from '../lib/copyText';
 import type { Coverage } from '../lib/schema';
 import './pages.css';
 import './CounterPage.css';
+import { useFeature } from '../lib/features';
 
 const SAMPLES = [
   'ABB Unveils Intelligent Motor to Accelerate Industrial AI Adoption',
@@ -67,6 +68,7 @@ const readDraft = () => {
 };
 
 export default function CounterPage() {
+  const specFinder = useFeature('specFinder');
   const [params, setParams] = useSearchParams();
   const [text, setText] = useState(params.get('q') ?? readDraft());
   // 입력은 바로, 판단(사전 매칭)은 한 박자 늦게 — 긴 글(2만 자 이상)을 칠 때 글자마다 화면이 멈추던 문제 (2026-12-03 성능 검토: 4배 느린 CPU 에서 376ms/글자)
@@ -537,7 +539,7 @@ export default function CounterPage() {
           {!cv && view.gaps.length > 0 && <GapSection gaps={view.gaps} />}
         </div>
       )}
-      <SpecFinder />
+      {specFinder && <SpecFinder />}
     </div>
   );
 }

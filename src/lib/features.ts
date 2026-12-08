@@ -14,6 +14,10 @@ export const FEATURE_INFO: Record<FeatureKey, { label: string; desc: string }> =
     label: '과제 진행 정보 (담당·일정)',
     desc: '기기·제품 화면의 담당·일정, 다음 마일스톤, 개발 일정, 담당자별 보기를 보여 줍니다. 끄면 사이트 어디에도 나오지 않습니다(관리자 화면의 담당·일정 탭은 그대로).',
   },
+  specFinder: {
+    label: '경쟁 대응 — 사양·파일로 자사 대응 제품 찾기',
+    desc: '경쟁 대응 화면 아래의 사양·파일로 찾기 영역과 그 길잡이 안내를 보여 줍니다.',
+  },
 };
 
 export const SITE_FEATURES: Record<FeatureKey, boolean> = { ...site };

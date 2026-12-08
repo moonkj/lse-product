@@ -112,3 +112,12 @@ test.describe('사양으로 자사 대응 제품 찾기', () => {
   });
 });
 
+
+test('관리자 기능 설정에서 사양·파일로 찾기를 끄면 경쟁 대응 화면에서 사라짐 (2026-12-08)', async ({ page }) => {
+  await page.goto('./#/counter');
+  await expect(page.getByTestId('spec-finder')).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('lse-features-preview', JSON.stringify({ specFinder: false })));
+  await page.reload();
+  await expect(page.getByTestId('counter-input')).toBeVisible();
+  await expect(page.getByTestId('spec-finder')).toHaveCount(0);
+});

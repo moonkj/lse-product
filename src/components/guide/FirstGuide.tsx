@@ -4,6 +4,7 @@ import { t } from '../../lib/i18n';
 import { useLocation } from 'react-router-dom';
 import { useHomeView } from '../../lib/diagram/url';
 import { useCustomerView } from '../../lib/audience';
+import { useFeature } from '../../lib/features';
 import './guide.css';
 
 
@@ -131,10 +132,12 @@ export function guideRouteOf(pathname: string): GuideRoute {
 }
 
 /** 화면별 단계 — 계통도는 3단계 + 다른 메뉴 소개, 그 밖의 화면(기기·제품 상세 등)은 다른 메뉴 소개만 */
-export function guideSteps(route: GuideRoute, customer = false): Step[] {
+export function guideSteps(route: GuideRoute, customer = false, specFinder = true): Step[] {
   const menu = customer ? MENU_STEP_CUSTOMER : MENU_STEP;
   if (route === 'home') return [...GUIDE_STEPS, menu];
   if (route === 'other') return [menu];
+  // 관리자 기능 설정에서 사양·파일로 찾기를 끄면 그 안내도 뺌 (2026-12-08)
+  if (!specFinder) return ROUTE_STEPS[route].filter((s) => s.target !== '[data-testid="spec-finder"]');
   return ROUTE_STEPS[route];
 }
 
@@ -171,7 +174,8 @@ export default function FirstGuide() {
   useHomeView(); // 계통맵 ↔ 카드 보기가 바뀌면 다시 재기
   const customer = useCustomerView();
   const route = guideRouteOf(pathname);
-  const steps = useMemo(() => guideSteps(route, customer), [route, customer]);
+  const specFinder = useFeature('specFinder');
+  const steps = useMemo(() => guideSteps(route, customer, specFinder), [route, customer, specFinder]);
   const [step, setStep] = useState(0);
   const [place, setPlace] = useState<Place | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
