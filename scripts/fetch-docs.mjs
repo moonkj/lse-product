@@ -10,6 +10,7 @@
  *   node scripts/fetch-docs.mjs --keep-missing             이번에 사이트가 안 돌려준 기존 자료도 유지 (월간 자동 갱신)
  *     → 손으로 넣은 자료(영문·미주판, 통합 카탈로그 등)가 사이트의 제품 연결이 빠져도 사라지지 않게 한다.
  *       같은 유형·같은 제목의 새 링크가 오면 그건 새 판이므로 옛 링크는 버린다. 유지한 목록: .cache/monthly/docs-kept.json
+ *  - scripts/docs-superseded.json 의 옛 판 주소는 사이트가 돌려줘도 받지 않음 (손으로 새 판으로 바꾼 자료)
  *
  * 출력 docs.json = { generatedAt, products: { [productId]: { source: 'www'|'ssq', deepLink, docs: DocRef[] } } }
  *  - 기존 docs.json 의 다른 제품 항목은 유지하고, 이번에 받은 제품만 교체(병합)
@@ -316,6 +317,15 @@ async function main() {
 
   // 기존 docs.json 과 병합 → 검증 → 원자적 저장
   const existing = await readJson(OUT_FILE, { generatedAt: '', products: {} });
+  // 손으로 새 판으로 바꿔 둔 자료의 옛 판은 사이트가 돌려줘도 받지 않음 (scripts/docs-superseded.json)
+  const superseded = (await readJson(resolve(ROOT, 'scripts/docs-superseded.json'), { superseded: [] })).superseded.map((x) => x.urlIncludes);
+  for (const [id, fresh] of Object.entries(partial.products)) {
+    const docs = fresh.docs.filter((d) => !superseded.some((frag) => d.url.includes(frag)));
+    if (docs.length !== fresh.docs.length) {
+      log(`  ${id}: 옛 판 자료 ${fresh.docs.length - docs.length}건 제외 (docs-superseded.json)`);
+      partial.products[id] = { ...fresh, docs };
+    }
+  }
   const kept = {};
   if (KEEP_MISSING) {
     for (const [id, fresh] of Object.entries(partial.products)) {
