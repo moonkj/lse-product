@@ -18,6 +18,8 @@ import {
   diagramHref,
   equipmentForProduct,
   fileBadge,
+  isLegacyDoc,
+  legacyLast,
   langLabel,
   layerStyle,
   neighborChain,
@@ -211,7 +213,7 @@ function RoleBox({ eq, productName }: { eq: EquipmentType; productName?: string 
 /** 자료 유형별 그룹 — 그룹 순서는 docs.json 에 처음 등장한 순서 */
 function groupDocs(docs: DocRef[]) {
   const groups = new Map<DocRef['type'], DocRef[]>();
-  for (const d of docs) {
+  for (const d of legacyLast(docs)) {
     const g = groups.get(d.type) ?? [];
     g.push(d);
     groups.set(d.type, g);
@@ -250,6 +252,11 @@ function DocGroups({ docs, entry, product }: { docs: DocRef[]; entry?: ProductDo
                     <span className="pd-doc__body">
                       <b className="pd-doc__title">{d.title}</b>
                       <span className="pd-doc__meta">
+                        {isLegacyDoc(d) && (
+                          <span className="doc-legacy" data-testid="doc-legacy">
+                            {t('구형(단종) 모델 자료')}
+                          </span>
+                        )}
                         {DOC_TYPE_LABELS[d.type]}
                         {d.lang && ` · ${langLabel(d.lang)}`}
                         {d.updatedAt && ` · ${d.updatedAt}`}

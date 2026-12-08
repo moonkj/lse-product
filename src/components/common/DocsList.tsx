@@ -1,6 +1,7 @@
 import { DOC_TYPE_LABELS, type Product } from '../../lib/schema';
 import { docsByProductId } from '../../data/load';
 import ExternalLink from './ExternalLink';
+import { isLegacyDoc, legacyLast } from '../../lib/pages/catalog';
 import { currentLang, langOf, t } from '../../lib/i18n';
 import './DocsList.css';
 
@@ -21,7 +22,8 @@ interface Props {
 export default function DocsList({ product, max, testIdPrefix = 'doc', fallbackLink = true }: Props) {
   const entry = docsByProductId(product.id);
   const docs = entry?.docs ?? [];
-  const shown = max === undefined ? docs : docs.slice(0, max);
+  const sorted = legacyLast(docs);
+  const shown = max === undefined ? sorted : sorted.slice(0, max);
 
   if (docs.length === 0) {
     return (
@@ -46,6 +48,7 @@ export default function DocsList({ product, max, testIdPrefix = 'doc', fallbackL
             <ExternalLink href={d.url} testId={`${testIdPrefix}-link`} data-doc-type={d.type} className="docs-list__link">
               <span className={`doc-type-badge doc-type-badge--${d.type}`}>{DOC_TYPE_LABELS[d.type]}</span>
               <span className="docs-list__title" data-i18n-keep lang={langOf(d.title)}>{d.title}</span>
+              {isLegacyDoc(d) && <span className="doc-legacy" data-testid={`${testIdPrefix}-legacy`}>{t('구형(단종) 모델 자료')}</span>}
               {d.lang && d.lang !== 'ko' && <span className="docs-list__meta">{d.lang.toUpperCase()}</span>}
               {/* 영어 화면에서 한국어 문서임을 표시 (2026-12-03 전문가 검토) */}
               {currentLang() === 'en' && (d.lang === 'ko' || (!d.lang && langOf(d.title))) && <span className="docs-list__meta">{t('한국어 문서')}</span>}

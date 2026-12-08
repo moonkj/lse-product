@@ -86,11 +86,18 @@ const docRef = ({ type, title, url, lang, updatedAt }) =>
   Object.fromEntries(Object.entries({ type, title, url, lang, updatedAt }).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 
 /** 유형별 최대 PER_TYPE 건, url 중복 제거 */
+/** 제목에 '단종' 이 들어간 옛 모델 문서 (화면의 isLegacyDoc 과 같은 기준) */
+function isLegacyTitle(title) {
+  return /단종|discontinued/i.test(String(title ?? ''));
+}
+
 function capPerType(docs) {
   const count = {};
   const seen = new Set();
   const out = [];
-  for (const d of docs) {
+  // 지금 모델 자료부터 칸을 채우고, 남는 칸에만 단종 모델 자료
+  const ordered = [...docs.filter((d) => !isLegacyTitle(d.title)), ...docs.filter((d) => isLegacyTitle(d.title))];
+  for (const d of ordered) {
     if (!KEEP_TYPES.includes(d.type) || seen.has(d.url)) continue;
     if ((count[d.type] ?? 0) >= PER_TYPE) continue;
     count[d.type] = (count[d.type] ?? 0) + 1;
@@ -147,7 +154,10 @@ async function fromWww(pid, cCode) {
   const own = rows
     // 카테고리형 제품은 그 분류에 직접 걸린 문서(d_c_code = 분류 코드, 제품 코드 없음)
     .filter((d) => (isCategoryProduct(pid) ? d.d_c_code === pid && !d.d_p_code : d.d_p_code === pid) && WWW_TYPE[d.d_dc_id])
-    .sort((a, b) => String(b.d_moddate || b.d_regdate).localeCompare(String(a.d_moddate || a.d_regdate)));
+    // 단종 모델 문서는 뒤로 — 같은 날 올린 문서가 많으면 목록 순서대로 구형 매뉴얼이 PER_TYPE 칸을 다 차지해
+    // 지금 모델 자료가 빠졌음 (2026-12-08 사용자: ALTS 는 2006·2016 단종 제품 매뉴얼만 등록됨)
+    .sort((a, b) => Number(isLegacyTitle(a.d_title)) - Number(isLegacyTitle(b.d_title))
+      || String(b.d_moddate || b.d_regdate).localeCompare(String(a.d_moddate || a.d_regdate)));
 
   // 유형별 최신 PER_TYPE 문서만 file_list 조회 (최대 9회)
   const picked = [];

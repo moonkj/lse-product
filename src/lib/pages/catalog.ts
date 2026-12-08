@@ -241,6 +241,13 @@ export function fileBadge(url: string): string {
   return m ? m[1].toUpperCase() : t('문서');
 }
 
+/**
+ * 구형(단종) 모델 자료 — 제품은 판매 중이어도 자료 제목에 '단종' 이 들어간 옛 모델 문서 (2026-12-08 사용자: ALTS 매뉴얼이 단종 제품용인데 판매 중으로 보여 헷갈림)
+ */
+export const isLegacyDoc = (d: { title: string }) => /단종|discontinued/i.test(d.title);
+/** 구형 모델 자료를 맨 아래로 (나머지 순서는 그대로) */
+export const legacyLast = <T extends { title: string }>(docs: T[]): T[] => [...docs.filter((d) => !isLegacyDoc(d)), ...docs.filter(isLegacyDoc)];
+
 /** 자료실 출처 라벨 */
 export const DOC_SOURCE_LABELS = tTable({ www: 'ls-electric.com 자료실', ssq: 'SSQ 기술자료실', us: 'LS ELECTRIC America 자료실' } as const);
 
