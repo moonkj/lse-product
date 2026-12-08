@@ -24,7 +24,7 @@
   "새 단선도를 만들었습니다": "Created a new diagram",
   "새 단선도": "New diagram",
   "예시로 시작": "Start from example",
-  "예시로 시작…": "Start from example…",
+  "예시로 시작…": "Examples…",
   "정격 불러오는 중…": "Loading ratings…",
   "쌓인 단선도를 한 번에 골라 지우기": "Select and delete several diagrams at once",
   "목록 정리": "Clean up list",
@@ -396,5 +396,6 @@
   "회로표@@filename": "Circuit_schedule",
   "자사 제품 없음@@sourced": "Third-party supply",
   "극수@@column": "Poles",
-  "더보기": "More"
+  "더보기": "More",
+  "아래 목록에서 전원·모선·반·기기를 눌러 넣으세요.": "Tap a source, bus, panel or equipment in the list below."
 }

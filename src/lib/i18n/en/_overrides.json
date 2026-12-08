@@ -16,7 +16,7 @@
   "계열사 제품으로 공급합니다.": "Supplied by an LS Group affiliate.",
   "수배전반 구성품으로 타사 제품을 넣어 공급합니다.": "Third-party component supplied within LS switchgear.",
   "자사 사업 범위 밖 기기입니다(다른 회사 제품).": "Outside LS ELECTRIC's product range (other manufacturers' products).",
-  "보완 {n}": "Not in lineup {n}",
+  "보완 {n}": "Gaps {n}",
   "해당 없음 {n}종 제외": "{n} N/A {n|type|types} excluded",
   "사양 불러오는 중…": "Loading specifications…",
   "사양 데이터를 불러오지 못했습니다": "Could not load specification data",
@@ -66,7 +66,7 @@
   "수요처 체크리스트 — {label}": "Application checklist — {label}",
   "필요하면 수요처를 골라 보세요": "Pick an application if you like",
   "꼭 고르지 않아도 됩니다. 데이터센터·반도체·병원 같은 수요처를 고르면 그 현장에 필요한 기기가 필수·이중화·선택으로 표시됩니다.": "This is optional. Choose an application such as data center, semiconductor fab or hospital to mark the equipment that site needs as required, redundant or optional.",
-  "보완 없음": "All in lineup",
+  "보완 없음": "No gaps",
   "보완": "not in lineup",
   "LS ELECTRIC 제품으로 전력계통 기기를 얼마나 갖췄는지, 무엇을 보완해야 하는지 봅니다.": "See the LS ELECTRIC lineup across the power system and what is not yet in it."
 }

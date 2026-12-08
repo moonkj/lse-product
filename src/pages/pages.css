@@ -200,3 +200,9 @@
   .pg-hero .pg-hero__media img,
   .pg-hero .pg-hero__media .eq-symbol { max-width: none; width: auto; height: 160px; aspect-ratio: auto; }
 }
+
+/* 휴대폰: 상세 화면 버튼들이 폭이 제각각이고 긴 영문 버튼이 카드 밖으로 넘침 → 한 줄에 하나, 꽉 차게 (페르소나 검토 2026-12-08) */
+@media (max-width: 600px) {
+  .pg-actions { flex-direction: column; align-items: stretch; }
+  .pg-actions > * { width: 100%; justify-content: center; white-space: normal; text-align: center; }
+}

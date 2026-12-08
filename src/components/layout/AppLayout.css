@@ -1349,7 +1349,9 @@ html[data-audience='customer'] .internal-only { display: none !important; }
    키보드로 옮겼을 때만 얇은 밑줄 표시 (2026-12-03: 화면마다 제목에 굵은 파란 테두리가 남아 보였음) */
 h1[tabindex='-1']:focus:not(:focus-visible),
 .app-main h1[tabindex='-1']:focus { outline: none; }
-.app-main h1[tabindex='-1']:focus-visible { box-shadow: 0 2px 0 var(--color-focus); }
+/* 화면 이동 때 제목으로 옮긴 포커스는 표시하지 않음 — 일부 화면에만 파란 밑줄이 남아 디자인 선처럼 보였음 (페르소나 검토 2026-12-08). 제목은 누를 수 있는 요소가 아님 */
+.app-main h1[tabindex='-1']:focus,
+.app-main h1[tabindex='-1']:focus-visible { outline: none; box-shadow: none; }
 
 /* 헤더 메뉴: 영어 이름이 길어져도(Competitive response · SLD builder) 901~1920px 한 줄 */
 @media (min-width: 901px) {

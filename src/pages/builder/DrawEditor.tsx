@@ -1039,7 +1039,9 @@ export default function DrawEditor() {
               {d.nodes.length === 0 && (
                 <div className="drw-empty" data-testid="draw-empty">
                   <b>{t('빈 단선도입니다')}</b>
-                  <span>{t('왼쪽 목록에서 전원·모선·반·기기를 끌어다 놓거나 누르세요.')}</span>
+                  <span className="m-hide">{t('왼쪽 목록에서 전원·모선·반·기기를 끌어다 놓거나 누르세요.')}</span>
+                  {/* 휴대폰은 목록이 그림 아래에 있음 (페르소나 검토 2026-12-08) */}
+                  <span className="m-only">{t('아래 목록에서 전원·모선·반·기기를 눌러 넣으세요.')}</span>
                   <span>
                     {t('처음이면 위')} <b>{t('예시로 시작…')}</b>
                     {t('에서 수전설비·데이터센터·전체 계통을 골라 보세요.')}

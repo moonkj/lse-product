@@ -196,7 +196,7 @@
 .dedge.is-selected {
   /* 멈춘 선택선 = 선택 링과 같은 색(라이트 네이비·다크 흰색), 움직이는 흐름 = 블루 (E1 P0-3) */
   stroke: var(--color-edge-selected, var(--color-node-selected-ring));
-  stroke-width: calc(var(--edge-w, var(--line-w-hv)) + 1px);
+  stroke-width: calc(var(--edge-w, var(--line-w-hv)) + 2px);
   opacity: 1;
 }
 

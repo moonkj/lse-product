@@ -682,7 +682,7 @@ export default function DiagramCanvas() {
           className="diagram__viewport"
           tabIndex={-1}
           role="group"
-          aria-label={t('계통도 — 드래그로 이동, 휠로 확대·축소. Tab 으로 기기 이동, Enter 로 선택')}
+          aria-label={t('계통도 — 드래그로 이동, 휠로 위아래 이동, 확대·축소는 위 % 칸. Tab 으로 기기 이동, Enter 로 선택')}
         >
           <div ref={sizerRef} className="diagram__sizer">
             {/* 도면 시트 틀 — 위치·크기는 PanZoom 이 배율에 맞춰 넣는다 (테두리·그림자는 배율과 무관하게 1px) */}

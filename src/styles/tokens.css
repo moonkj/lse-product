@@ -160,12 +160,12 @@
   --flow-glow-r: 3px;
   --color-edge-selected: #00337f;
   --color-line-bus: #2b4a7a;  /* 모선 = 채도 낮춘 남색 5px — 선택 표시(CI 네이비)와 구분 (디자이너 2라운드 E1·E3·E5) */
-  --bus-h: 5px;
+  --bus-h: 10px; /* 2026-12-08 사용자: 선 두께 2배 */
   /* 전력선 굵기 (E4 P1): 초고압 L1~L2 · 고압 L3~L5 · 저압 L6~L7 */
-  --line-w-ehv: 2.5px;
-  --line-w-hv: 2px;
-  --line-w-lv: 1.5px;
-  --line-w-signal: 1.25px;
+  --line-w-ehv: 5px;
+  --line-w-hv: 4px;
+  --line-w-lv: 3px;
+  --line-w-signal: 2.5px;
   --band-divider: rgb(0 51 127 / 0.08);
   --cov-owned-text: #146c33;
   --cov-partial-text: #6b5000;

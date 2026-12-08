@@ -14,7 +14,7 @@
   "심플 보기 — 라인업 공백·개발 필요·입찰·경쟁 비교 같은 내부 정보를 숨김": "Simple view — hide internal info such as lineup gaps, development needs, tenders and competitor comparisons",
   "고객 보기 끄기 — 라인업 공백·경쟁 비교 등 내부 정보 다시 보기": "Turn off customer view — show internal info such as lineup gaps and competitor comparisons",
   "고객 보기 — 라인업 공백·개발 필요·입찰·경쟁 비교 같은 내부 정보를 숨김": "Customer view — hide internal info such as lineup gaps, development needs, tenders and competitor comparisons",
-  "보완 필요 {n}": "Not in lineup {n}",
+  "보완 필요 {n}": "Gaps {n}",
   "단선도 그리기 — {name}": "SLD builder — {name}",
   "예시 단선도 점검": "Check example diagrams",
   "한국어 문서": "Korean",

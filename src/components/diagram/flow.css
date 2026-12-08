@@ -15,7 +15,7 @@
 .dflow__casing {
   fill: none;
   stroke: var(--flow-casing);
-  stroke-width: 8px;
+  stroke-width: 16px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -25,7 +25,7 @@
   fill: none;
   /* 연한 트랙(6px) 위로 진한 펄스가 움직임 — D2 색 재검토 */
   stroke: var(--flow-track);
-  stroke-width: 6px;
+  stroke-width: 12px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -33,7 +33,7 @@
 .dflow__path {
   fill: none;
   stroke: var(--flow-pulse);
-  stroke-width: 4px;
+  stroke-width: 8px;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: var(--flow-dash) var(--flow-gap);
@@ -189,15 +189,15 @@
 
 /* 모선 위 흐름: 모선(5px)보다 굵은 트랙(9px)으로 덮어 같은 경로로 보이게 + 바탕선 11px */
 .dflow__casing--bus {
-  stroke-width: 11px;
+  stroke-width: 22px;
   stroke-linecap: butt;
 }
 .dflow__track--bus {
-  stroke-width: 9px;
+  stroke-width: 18px;
   stroke-linecap: butt;
 }
 .dflow__path--bus {
-  stroke-width: 4px;
+  stroke-width: 8px;
 }
 
 /* ── 디자이너 2라운드 합의 ──────────────────────────────
@@ -210,7 +210,7 @@
 .dflow[data-scope='all'] .dflow__path {
   /* 반투명 대신 선보다 밝은 불투명 색 — 검은 선 위에서도 보임 (디자이너 3라운드 E1·E4) */
   stroke: var(--flow-pulse-idle);
-  stroke-width: 3px;
+  stroke-width: 6px;
   opacity: 1;
 }
 /* 아주 작게 축소하면 멈춤(전체 흐름 20% 미만·선택 경로 12% 미만, FlowLayer) — 작은 화면에서 수십 개 펄스가 떨림처럼 보임 */
@@ -274,9 +274,9 @@
    1) 차례 점등: 바탕선·트랙이 전원 쪽부터 차례로 그려짐 (pathLength=1, --ig 지연)
    2) 빛 입자: 꼬리 달린 빛 점(SMIL animateMotion) — 점등 뒤 출발
    3) 전압 굵기: --vw 배율(초고압 1.7 ~ 저압 0.8), 변압기 통과 시 테두리가 잠깐 빛남 */
-.dflow__casing { stroke-width: calc(8px * var(--vw, 1)); }
-.dflow__track { stroke-width: calc(6px * var(--vw, 1)); }
-.dflow__path { stroke-width: calc(4px * var(--vw, 1)); }
+.dflow__casing { stroke-width: calc(16px * var(--vw, 1)); }
+.dflow__track { stroke-width: calc(12px * var(--vw, 1)); }
+.dflow__path { stroke-width: calc(8px * var(--vw, 1)); }
 .dflow__ignite {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -304,9 +304,9 @@
 .dflow__comet--idle .dflow__drop-shine { opacity: 0.6; }
 .dflow[data-tiny='true'] .dflow__particles { display: none; }
 /* 모선 위 흐름 굵기는 그대로 (위 --vw 규칙이 덮지 않게) */
-.dflow__casing--bus { stroke-width: 11px; }
-.dflow__track--bus { stroke-width: 9px; }
-.dflow__path--bus { stroke-width: 4px; }
+.dflow__casing--bus { stroke-width: 22px; }
+.dflow__track--bus { stroke-width: 18px; }
+.dflow__path--bus { stroke-width: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .dflow__ignite { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
   .dflow__path, .dflow__path--rev { animation: none; }

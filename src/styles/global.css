@@ -19,6 +19,9 @@ body {
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
 }
+/* 한국어는 낱말(어절) 단위로 줄바꿈 — '차/단', '줍니/다' 처럼 글자 중간에서 끊기지 않게 (페르소나 검토 2026-12-08).
+   공백 없이 긴 글자(주소·형식명)는 break-word 로 넘치지 않게 */
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
 
 h1,
 h2,

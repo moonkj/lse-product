@@ -184,7 +184,8 @@ function DataTable({ caption, rows, digits }: { caption: string; rows: { label: 
 
 const W = 340;
 const H = 188;
-const M = { l: 46, r: 14, t: 14, b: 26 };
+// 오른쪽·위 여백: 마지막 연도·값 글자와 단위가 잘리던 문제 (페르소나 검토 2026-12-08)
+const M = { l: 46, r: 24, t: 24, b: 26 };
 
 function LineChart({ ind }: { ind: Indicator }) {
   const digits = digitsFor(ind.unit);
@@ -212,7 +213,7 @@ function LineChart({ ind }: { ind: Indicator }) {
   })}${lastFc ? t(', 계획 전망 {year}년 {v} {unit}', { year: lastFc.year, v: fmt(lastFc.value, digits), unit: ind.unit }) : ''}`;
   return (
     <svg className="mai-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} data-testid={`market-annual-chart-${ind.id}`}>
-      <text className="mai-svg__unit" x={M.l - 6} y={M.t - 4} textAnchor="end">
+      <text className="mai-svg__unit" x={2} y={11} textAnchor="start">
         {ind.unit}
       </text>
       {ticks.map((t) => (
@@ -224,7 +225,7 @@ function LineChart({ ind }: { ind: Indicator }) {
         </g>
       ))}
       {yearTicks.map((yr) => (
-        <text key={yr} className="mai-svg__tick" x={x(yr)} y={H - M.b + 15} textAnchor="middle">
+        <text key={yr} className="mai-svg__tick" x={x(yr)} y={H - M.b + 15} textAnchor={x(yr) > W - M.r - 12 ? 'end' : 'middle'}>
           {yr}
         </text>
       ))}
@@ -238,7 +239,7 @@ function LineChart({ ind }: { ind: Indicator }) {
       {ind.forecast.map((p) => (
         <circle key={p.year} className="mai-svg__fdot" cx={x(p.year)} cy={y(p.value)} r={3} />
       ))}
-      <text className="mai-svg__label" x={x(lastActual.year)} y={y(lastActual.value) - 7} textAnchor="middle">
+      <text className="mai-svg__label" x={x(lastActual.year)} y={y(lastActual.value) - 7} textAnchor={x(lastActual.year) > W - M.r - 20 ? 'end' : 'middle'}>
         {fmt(lastActual.value, digits)}
       </text>
       {lastFc && (

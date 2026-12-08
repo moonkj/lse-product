@@ -214,6 +214,10 @@
   color: var(--color-text-muted);
 }
 .drw-empty b { color: var(--color-text); }
+/* 휴대폰: 안내 상자가 좁은 그림 칸 오른쪽에서 잘림 → 양옆 12px 안쪽으로 (페르소나 검토 2026-12-08) */
+@media (max-width: 600px) {
+  .drw-empty { left: 12px; right: 12px; top: 12px; max-width: none; font-size: 13px; }
+}
 
 /* 오른쪽 패널 */
 .drw-panel {

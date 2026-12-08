@@ -219,8 +219,15 @@
 
 /* 휴대폰: 속성 열을 좁혀 제품 2개가 한 화면에 (2026-12-08) */
 @media (max-width: 600px) {
-  .cmp-table { min-width: calc(76px + var(--cmp-cols, 2) * 130px); font-size: 13px; }
-  .cmp-table th:first-child { width: 76px; word-break: keep-all; overflow-wrap: anywhere; }
+  /* 페르소나 검토 (2026-12-08): 속성 이름이 'Equipme/nt' 처럼 끊기고, 정격 사양이 짧은 안쪽 스크롤 상자에 갇힘
+     → 속성 열 96px·낱말 단위 줄바꿈, 안쪽 세로 스크롤 상자를 없애 본문 스크롤 하나로 (가로 스크롤·첫 열 고정은 유지) */
+  .cmp-scroll { max-height: none; overscroll-behavior: auto; }
+  .cmp-table { min-width: calc(96px + var(--cmp-cols, 2) * 120px); font-size: 13px; }
+  .cmp-table th,
+  .cmp-table td { word-break: keep-all; overflow-wrap: break-word; }
+  .cmp-table th:first-child { width: 96px; overflow-wrap: normal; hyphens: auto; }
+  .cmp-more { display: inline-flex; align-items: center; min-height: 44px; }
+  .cmp-colhead__remove { min-width: 44px; min-height: 44px; }
   .cmp-table th,
   .cmp-table td { padding: 6px; }
 }

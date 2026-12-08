@@ -25,3 +25,10 @@
 @media (max-width: 900px), (pointer: coarse) {
   .pg-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* 휴대폰: 경로가 두 줄로 꺾여 지금 화면 이름만 아랫줄에 남던 문제 → 한 줄, 마지막(지금 화면)만 말줄임 (페르소나 검토 2026-12-08) */
+@media (max-width: 600px) {
+  .pg-crumbs { flex-wrap: nowrap; overflow: hidden; }
+  .pg-crumbs li { flex: none; white-space: nowrap; }
+  .pg-crumbs li:last-child { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}

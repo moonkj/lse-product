@@ -137,7 +137,7 @@ function CurrentHint() {
   return (
     <span className="dtool__hint">
       {layer ? `${layerTitle(layer)} · ` : ''}
-      {t('드래그로 이동, 휠로 확대·축소')}
+      {t('드래그로 이동, 휠로 위아래 이동 · 확대·축소는 위 % 칸')}
     </span>
   );
 }

@@ -249,7 +249,7 @@ a.pcard__pic:hover img { transform: scale(1.04); }
   .pcard__pic { grid-area: pic; width: 64px; height: 64px; align-self: start; }
   .pcard__tags { grid-area: tags; }
   .pcard__name { grid-area: name; font-size: var(--fs-base); }
-  .pcard__cat { grid-area: cat; -webkit-line-clamp: 1; }
+  .pcard__cat { grid-area: cat; -webkit-line-clamp: 2; } /* 1줄이면 "Equipment:…" 로 기기 링크가 사라짐 (페르소나 검토 2026-12-08) */
   .pcard__specs, .pcard__nospec { display: none; }
   .pcard__foot { grid-area: foot; margin-top: var(--space-1); padding-top: var(--space-1); }
 }
