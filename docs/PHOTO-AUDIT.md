@@ -82,7 +82,7 @@ python scripts/fetch-product-images.py --only=ID --force
 | 순서 | 하는 일 | 스크립트 |
 |---|---|---|
 | 1 | 공식 메뉴에서 **새로 등록된 제품·분류만 덧붙임** (손질한 이름·메뉴 밖 SSQ·영문·미국·자료실 제품은 그대로, 지우지 않음, 단종 `p_status=close`·일람표·`scripts/product-exclusions.json` 제외) | `node scripts/fetch-products.mjs --merge` |
-| 2 | 전 제품 카탈로그·데이터시트·매뉴얼 링크 다시 수집 (실패한 제품은 기존 자료 유지) | `node scripts/fetch-docs.mjs` |
+| 2 | 전 제품 카탈로그·데이터시트·매뉴얼 링크 다시 수집 (실패한 제품은 기존 자료 유지, 사이트가 연결을 뺀 기존 자료도 유지) | `node scripts/fetch-docs.mjs --keep-missing` |
 | 3 | 사진 없는 기기 대표 사진 | `node scripts/fetch-images.mjs` |
 | 4 | 사진 없는 제품 사진 (제품 페이지 → 카탈로그), 못 찾으면 지정표에 '확인 필요' | `python scripts/fetch-product-images.py --record-missing` |
 | 5 | 안전 검사 + 한국어 요약 | `node scripts/monthly-update-report.mjs` |
@@ -99,6 +99,11 @@ python scripts/fetch-product-images.py --only=ID --force
 - 수집 규칙은 기존과 같음: UA `LSE-ProductMap/0.1`, 순차·요청 간 1.1~1.5초, 통계 API(hits·addDownloadCount·addClickCount) 호출 금지, lselectricamerica.com `/api/` 받지 않음. Secret 불필요.
 - **처음 한 번 설정**: 저장소 Settings → Actions → General → Workflow permissions 에서 "Read and write permissions" 와
   "Allow GitHub Actions to create and approve pull requests" 를 켠다(꺼져 있으면 마지막 PR 단계만 실패, 요약은 실행 결과의 artifact 로 남음).
+- **자료 유지(`--keep-missing`, 2026-12-08 첫 수동 실행 실패 후 추가)**: 첫 수동 실행(run 48012900235)이 "자료 있는 제품 311 → 282"로 멈췄다.
+  사이트가 바뀐 게 아니라 수집기 설계 문제였다 — 성공한 제품은 자료 목록을 통째로 새로 받은 것으로 바꾸는데, 공식 자료실 API 는 제품에 직접 연결된 문서만 돌려주므로
+  손으로 넣은 영문·미주판·통합 카탈로그([SPD] C01551-08, [MCB and CP] 분전반용, [EV CHARGER], for Americas 판 등)가 빠졌다.
+  사양 재검토 14건도 전부 이 때문(사양 출처 카탈로그가 바로 그 빠진 자료)이었다. 이제 이번에 안 돌아온 기존 자료는 남기고(같은 유형·같은 제목의 새 링크가 오면 새 판으로 보고 옛 링크만 버림),
+  PR 본문에 "사이트 연결이 빠졌지만 유지한 자료"로 따로 적어 사람이 폐기 여부를 고르게 한다. 안전 검사 기준은 그대로 두었다(유지 덕에 진짜 대량 소실일 때만 걸림).
 - GITHUB_TOKEN 으로 만든 PR 에는 다른 워크플로가 자동으로 돌지 않는다(배포는 main 푸시 때만이라 영향 없음).
 
 ### 관리자 모드에서 이력 보기
@@ -110,7 +115,7 @@ python scripts/fetch-product-images.py --only=ID --force
 ### 손으로 돌리기
 ```
 node scripts/fetch-products.mjs --merge
-node scripts/fetch-docs.mjs                 # 약 20~30분
+node scripts/fetch-docs.mjs --keep-missing  # 약 20~30분
 node scripts/fetch-images.mjs
 python scripts/fetch-product-images.py --record-missing
 node scripts/monthly-update-report.mjs      # 요약: .cache/monthly/summary.md, 검사 실패 시 종료 코드 1

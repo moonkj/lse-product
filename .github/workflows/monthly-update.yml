@@ -41,10 +41,11 @@ jobs:
         run: node scripts/fetch-products.mjs --merge
 
       # 2) 자료 링크: 전 제품 순차 (요청 간 1.1초, 통계 API 호출 금지). 일부 제품 실패는 기존 항목을 유지하고 계속
+      #    --keep-missing: 사이트가 제품 연결을 뺀 기존 자료(손으로 넣은 카탈로그 등)도 유지 → 요약에 '유지한 자료'로 표시
       - name: Documents
         timeout-minutes: 90
         run: |
-          node scripts/fetch-docs.mjs || echo "::warning title=fetch-docs::일부 제품 자료 수집 실패 — 그 제품은 기존 자료 유지 (로그 확인)"
+          node scripts/fetch-docs.mjs --keep-missing || echo "::warning title=fetch-docs::일부 제품 자료 수집 실패 — 그 제품은 기존 자료 유지 (로그 확인)"
 
       # 3) 기기 대표 사진: 사진 없는 기기만 (보통 할 일 없음)
       - name: Equipment images
