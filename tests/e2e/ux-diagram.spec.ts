@@ -40,7 +40,7 @@ async function gotoHome(page: Page, search = '') {
 
 /** 화면 % 배율 (툴바) */
 async function zoomPct(page: Page) {
-  return parseInt((await tid(page, 'zoom-pct').textContent()) ?? '0', 10);
+  return parseInt((await tid(page, 'zoom-pct').getAttribute('data-pct')) ?? '0', 10);
 }
 
 /** 타일이 계통도 viewport 안에 있고 상세 패널·비교 바와 겹치지 않는지 */
