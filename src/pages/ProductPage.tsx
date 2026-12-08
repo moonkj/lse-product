@@ -126,11 +126,6 @@ export default function ProductPage() {
         </div>
       </section>
 
-      {/* 담당·일정 (사내 정보) — 제품 정보가 없으면 기기 종류 정보 */}
-      <div className="pg-card">
-        <MgmtSection productId={product.id} equipmentId={eq?.id} showEmpty select={`products:${product.id}`} />
-      </div>
-
       <ProductSpecs product={product} />
 
       <div className="pg-split">
@@ -143,6 +138,11 @@ export default function ProductPage() {
           {node && eq && <PositionCard nodeId={node.id} eq={eq} />}
           {eq && <SiblingsCard eq={eq} productId={product.id} />}
         </aside>
+      </div>
+
+      {/* 담당·일정 (사내 정보) — 맨 아래로 (2026-12-08 사용자·모바일 검토: 자료가 사내 정보 아래 묻혀 휴대폰에서 2000px 아래) */}
+      <div className="pg-card">
+        <MgmtSection productId={product.id} equipmentId={eq?.id} showEmpty select={`products:${product.id}`} />
       </div>
     </div>
   );

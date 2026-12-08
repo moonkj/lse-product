@@ -153,6 +153,39 @@ function PanelDescription({ eq }: { eq: Parameters<typeof EquipmentOverview>[0][
 }
 
 /**
+ * 태블릿(터치)에서 '상세' 레일 버튼을 계통도 상자 위끝에 맞춘다 (2026-12-08 사용자: 아이패드 — 수급 알약을 가리지 않되 너무 내려오지 않게).
+ * 레일 위끝과 #diagram-viewport 위끝의 차이를 --rail-top 으로 넘기고, CSS 는 터치·넓은 화면에서만 이 값을 쓴다.
+ */
+function useRailTop(railRef: React.RefObject<HTMLDivElement | null>, open: boolean) {
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail || open) return;
+    const update = () => {
+      const vp = document.getElementById('diagram-viewport');
+      if (!vp) {
+        rail.style.removeProperty('--rail-top');
+        return;
+      }
+      const d = Math.round(vp.getBoundingClientRect().top - rail.getBoundingClientRect().top);
+      if (d > 0) rail.style.setProperty('--rail-top', `${d}px`);
+      else rail.style.removeProperty('--rail-top');
+    };
+    update();
+    window.addEventListener('resize', update);
+    const vp = document.getElementById('diagram-viewport');
+    const ro = typeof ResizeObserver !== 'undefined' && vp?.parentElement ? new ResizeObserver(update) : null;
+    if (ro && vp?.parentElement) ro.observe(vp.parentElement);
+    const mo = new MutationObserver(update);
+    mo.observe(document.getElementById('main') ?? document.body, { childList: true, subtree: true });
+    return () => {
+      window.removeEventListener('resize', update);
+      ro?.disconnect();
+      mo.disconnect();
+    };
+  }, [railRef, open]);
+}
+
+/**
  * 빈 상세 패널 (넓은 화면). 기본은 오른쪽 레일("‹ 상세") — 누르면 빈 안내 패널을 펼치고 제목으로 포커스,
  * 안내 패널의 "접기"는 레일로 되돌리고 포커스를 레일 버튼으로 (P0-8).
  */
@@ -160,6 +193,8 @@ function EmptyPanel() {
   const open = useUiStore((s) => s.emptyPanelOpen);
   const setOpen = useUiStore((s) => s.setEmptyPanelOpen);
   const pending = useRef<'title' | 'rail' | null>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  useRailTop(railRef, open);
   useLayoutEffect(() => {
     const target = pending.current;
     pending.current = null;
@@ -169,7 +204,7 @@ function EmptyPanel() {
 
   if (!open) {
     return (
-      <div className="detail-panel-rail" data-testid="panel-rail">
+      <div className="detail-panel-rail" data-testid="panel-rail" ref={railRef}>
         <button
           type="button"
           className="detail-panel-rail__btn"

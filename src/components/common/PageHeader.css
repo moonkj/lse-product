@@ -27,8 +27,9 @@
 }
 
 /* 휴대폰: 경로가 두 줄로 꺾여 지금 화면 이름만 아랫줄에 남던 문제 → 한 줄, 마지막(지금 화면)만 말줄임 (페르소나 검토 2026-12-08) */
+/* 휴대폰: 경로를 줄여 자르지 않고 줄바꿈 (2026-12-08 사용자: 마지막 항목이 "Sus…"처럼 잘림) — 각 항목은 한 덩어리로 */
 @media (max-width: 600px) {
-  .pg-crumbs { flex-wrap: nowrap; overflow: hidden; }
-  .pg-crumbs li { flex: none; white-space: nowrap; }
-  .pg-crumbs li:last-child { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pg-crumbs { flex-wrap: wrap; row-gap: 0; }
+  .pg-crumbs li { white-space: nowrap; }
+  .pg-crumbs li:last-child { white-space: normal; }
 }

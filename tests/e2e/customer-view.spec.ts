@@ -37,6 +37,8 @@ test.describe('고객 보기', () => {
     await expect(page.locator('.dnode__caption', { hasText: '보완 필요' })).toHaveCount(0);
     await expect(tid(page, 'layer-nav-gap')).toHaveCount(0);
     await expect(tid(page, 'layer-nav-summary')).toHaveCount(0);
+    // 계층 바로가기 창도 숨김 (2026-12-08 사용자)
+    await expect(page.getByRole('navigation', { name: '계층 바로가기' })).toHaveCount(0);
     if (nMissing > 0) {
       await expect(missing.first()).toHaveAttribute('data-cv', 'neutral');
       await expect(missing.first().locator('.dnode__caption')).toHaveText('별도 공급');

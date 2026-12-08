@@ -93,7 +93,9 @@ export default function AppLayout() {
   const homeView = useHomeView();
   // 계통 종류(?grid=) — 자식(계통도·사이드바·상세 패널)이 getDiagramModel 로 읽기 전에 맞춘다
   setActiveGrid(useGrid());
-  const showNav = onHome && homeView === 'map';
+  // 심플 보기(고객 보기)에서는 계층 바로가기도 숨김 (2026-12-08 사용자)
+  const customer = useCustomerView();
+  const showNav = onHome && homeView === 'map' && !customer;
   const navRow = showNav && (isMobile || compact);
   // 모바일은 패널이 고정 위치(시트/사이드)라 열 없음
   // 넓은 화면: 패널 열은 늘 있다 — 빈 패널은 약 28px 레일(P0-8), 기기를 고르면 마지막에 끌어 둔 폭. 밀도(압축)와 무관
@@ -136,7 +138,6 @@ export default function AppLayout() {
     setIntroDismissed(true);
   };
 
-  const customer = useCustomerView();
   // 로그인이 켜져 있으면 (2026-12-08) 3레벨 관리자에게만 늘 보이고, 그 밖의 레벨에는 숨김
   const level = useLevel();
   const showAdmin = !customer && (level === null ? adminButtonVisible(pathname) : level >= 3);

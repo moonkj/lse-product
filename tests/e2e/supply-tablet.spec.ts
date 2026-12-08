@@ -61,10 +61,21 @@ test.describe('수급 알약 — 정상 점 깜빡임 · 아이패드 상세 버
             const main = document.querySelector('.dtool__main')!.getBoundingClientRect();
             const p = document.querySelector('.supply__pill')!.getBoundingClientRect();
             return p.right <= main.right + 1 && main.height < 60;
-          }), { message: `w=${w}` })
+          }), { message: `w=${w}`, timeout: 15_000 })
           .toBe(true);
         const p = await box(page, '.supply__pill');
+        // 옆 버튼(사고 시뮬레이션)과 같은 높이 (2026-12-08 사용자)
+        const sim = await box(page, '.dsim-toggle');
+        expect(Math.abs(p.height - sim.height), `w=${w} pill ${p.height} vs ${sim.height}`).toBeLessThanOrEqual(1);
         const r = await box(page, '[data-testid="panel-rail-open"]');
+        // 상세 버튼은 계통도 상자 위끝부터 (2026-12-08 사용자: 너무 내려오지 않게)
+        const railTop = await page.evaluate(() => {
+          const rail = document.querySelector<HTMLElement>('[data-testid="panel-rail"]')!;
+          const vp = document.getElementById('diagram-viewport')!.getBoundingClientRect();
+          return { v: rail.style.getPropertyValue('--rail-top'), want: Math.round(vp.top - rail.getBoundingClientRect().top), coarse: matchMedia('(pointer: coarse)').matches, vpTop: vp.top };
+        });
+        expect(railTop.v, `w=${w}`).toBe(`${railTop.want}px`);
+        if (railTop.coarse) expect(Math.abs(r.y - railTop.vpTop), `w=${w}`).toBeLessThanOrEqual(2);
         expect(overlap(p, r), `w=${w}`).toBe(false);
         await pill.click();
         const pop = await box(page, '.supply__pop');

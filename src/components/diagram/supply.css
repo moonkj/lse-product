@@ -301,3 +301,7 @@
     display: none;
   }
 }
+
+/* 도구줄 안에서는 옆 버튼(흐름·사고 시뮬레이션·보기 옵션)과 같은 높이 (2026-12-08 사용자) — 데스크톱 34px · 터치 44px 를 따라감 */
+.dtool__end .supply { align-self: stretch; }
+.dtool__end .supply__pill { height: auto; min-height: 100%; font-size: 13px; }

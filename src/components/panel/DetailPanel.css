@@ -588,9 +588,10 @@
   border-left: 1px solid var(--color-border);
 }
 
-/* 태블릿(터치): '상세' 버튼을 아래로 — 오른쪽 위 수급(예비율) 알약·팝오버를 가리지 않게 (2026-12-08 사용자: 아이패드) */
+/* 태블릿(터치): '상세' 버튼을 계통도 상자 위끝부터 — 오른쪽 위 수급(예비율) 알약·팝오버를 가리지 않게, 너무 내려오지도 않게
+   (2026-12-08 사용자: 아이패드). --rail-top 은 DetailPanel 이 재서 넣음, 계통도가 없는 화면은 기본 여백 */
 @media (pointer: coarse) and (min-width: 901px) {
-  .detail-panel-rail { padding-top: 160px; }
+  .detail-panel-rail { padding-top: var(--rail-top, var(--space-3)); }
 }
 
 .detail-panel-rail__btn {

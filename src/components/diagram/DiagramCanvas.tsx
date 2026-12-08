@@ -47,10 +47,10 @@ export interface JumpState extends FocusState {
   jumpTo?: Layer;
 }
 
-/** 모바일 첫 화면: L4 수전설비 주회로(VCB 열) 확대 — 2026-11-19 좌표 변경(x ×1.3, L2·L3 여백 −150), 2026-12-07 타일 높이 140(y ×7/6) 뒤에도 같은 영역 */
-const INITIAL_MOBILE: Rect = { x: 930, y: 1738, w: 480, h: 490 };
-/** 미국(UL) 계통 모바일 첫 화면: 480Y/277V 주차단기(ACB)·모선·피더 MCCB (2026-12-07) */
-const INITIAL_MOBILE_US: Rect = { x: 300, y: 3440, w: 480, h: 490 };
+/** 모바일 첫 화면: L4 수전설비 주회로(VCB 열)와 왼쪽 열(LA·WHM·CT/PT) 두 열이 화면 폭에 다 들어오게 (2026-12-08 페르소나: 첫 화면에 온전한 타일이 적음) — 2026-11-19 좌표 변경(x ×1.3, L2·L3 여백 −150), 2026-12-07 타일 높이 140(y ×7/6) 뒤에도 같은 영역 */
+const INITIAL_MOBILE: Rect = { x: 827, y: 1738, w: 406, h: 490 };
+/** 미국(UL) 계통 모바일 첫 화면: 480Y/277V 주차단기(ACB)·모선·피더 MCCB·ATS — 오른쪽 열이 잘려 보이지 않게 폭을 좁힘 (2026-12-07, 2026-12-08) */
+const INITIAL_MOBILE_US: Rect = { x: 315, y: 3440, w: 370, h: 490 };
 /**
  * 데스크톱 첫 화면 (2026-11-19 사용자 승인): 맨 위(L1)부터.
  * 폭 맞춤 배율이 INITIAL_FIT_MIN 이상이면 폭 맞춤(가운데·맨 위), 아니면 INITIAL_SCALE 로 계통도 왼쪽 위를 화면 왼쪽 위(여백 INITIAL_MARGIN)에.
