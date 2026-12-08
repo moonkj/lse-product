@@ -9,8 +9,9 @@
  */
 import { BLOCKED_MSG, blocked, checkToken, codeKey, makeToken, noteFail, safeEqual } from '../admin/publish';
 import { checkCode } from './publish';
+import { authMode, currentUser, type AuthEnv } from '../../_lib/auth';
 
-interface Env {
+interface Env extends AuthEnv {
   ADMIN_PASSWORD?: string;
   ADMIN_GH_TOKEN?: string;
   MGMT_VIEW_PASSWORD?: string;
@@ -36,6 +37,15 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
   }
   const view = env.MGMT_VIEW_PASSWORD || null;
   if (await blocked(request)) return json({ error: BLOCKED_MSG }, 429);
+  // { account: true } — 로그인한 계정의 레벨로 (2026-12-08): 3레벨 → 관리자, 2레벨 → 과제 담당(연결된 담당자 id), 1레벨 → 거부
+  if ((body as { account?: unknown }).account === true) {
+    if (authMode(env) !== 'on') return json({ error: '로그인 기능이 꺼져 있습니다' }, 400);
+    const cur = await currentUser(env, request).catch(() => null);
+    if (!cur) return json({ error: '로그인이 필요합니다' }, 401);
+    if (cur.user.level >= 3) return json({ role: 'admin', ...(await makeToken(env)), view }, 200);
+    if (cur.user.level === 2) return json({ role: 'owner', editorId: cur.user.editorId, view }, 200);
+    return json({ error: '과제 정보는 과제 담당(2레벨) 이상만 볼 수 있습니다' }, 403);
+  }
   if (typeof body.password === 'string') {
     if (safeEqual(body.password, env.ADMIN_PASSWORD)) return json({ role: 'admin', ...(await makeToken(env)), view }, 200);
     await noteFail(request);

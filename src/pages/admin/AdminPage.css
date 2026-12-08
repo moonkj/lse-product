@@ -1723,3 +1723,24 @@
 .admin-mgmt__editors li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .admin-mgmt__editors code { font-size: 12px; padding: 2px 6px; background: var(--color-surface-2, #f3f4f6); border-radius: 4px; user-select: all; }
 [data-testid='owner-edit-page'] .admin-feat.admin-mgmt { min-height: 0; }
+
+/* 사용자 탭 (2026-12-08, UserAdmin.tsx) */
+.admin-users__ok,
+.admin-users__err { padding: 8px 12px; border-radius: 8px; margin: 8px 0; }
+.admin-users__ok { background: var(--cov-owned-bg); color: var(--cov-owned-text); }
+.admin-users__err { background: #fef3f2; color: #b42318; }
+.admin-users__ok code { font-size: 1.05em; padding: 1px 6px; background: var(--color-surface); border-radius: 4px; user-select: all; }
+.admin-users__add { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 14px 0 18px; padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; }
+.admin-users__add h3 { flex-basis: 100%; margin: 0; font-size: 15px; }
+.admin-users__add label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.admin-users__add input,
+.admin-users__add select,
+.admin-users__table select,
+.admin-users__table input { font: inherit; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: 6px; min-height: 34px; }
+.admin-users__wrap { overflow-x: auto; }
+.admin-users__table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-users__table th,
+.admin-users__table td { padding: 8px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: middle; white-space: nowrap; }
+.admin-users__table tr.is-off { opacity: 0.6; }
+.admin-users__me { color: var(--color-text-muted); font-weight: 400; }
+.admin-users__acts { display: flex; gap: 6px; }

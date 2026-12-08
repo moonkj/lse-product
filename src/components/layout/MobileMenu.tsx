@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { useUiStore } from '../../store/useUiStore';
 import { applyTheme, currentTheme, type Theme } from '../../lib/theme';
 import LangToggle from './LangToggle';
+import { UserMenuItems, UserSummary } from './UserMenu';
+import { useAuth } from '../../lib/auth';
 import { t } from '../../lib/i18n';
 import { useCustomerView } from '../../lib/audience';
 import { NAV, navSection } from './Header';
@@ -34,6 +36,8 @@ export default function MobileMenu() {
   const { pathname } = useLocation();
   const navHref = useNavHref();
   const customer = useCustomerView();
+  const authOn = useAuth((s) => s.status === 'on' && !!s.user);
+  const lowLevel = useAuth((s) => s.status === 'on' && (s.user?.level ?? 0) < 3);
   const section = navSection(pathname);
   const items = customer ? NAV.filter((m) => !m.internal) : NAV;
   const openGuide = useUiStore((s) => s.openGuide);
@@ -140,9 +144,15 @@ export default function MobileMenu() {
               </span>
               <LangToggle className="lang-toggle--menu" where="menu" />
             </li>
+            {authOn && (
+              <li className="mmenu__user" data-testid="mmenu-user">
+                <UserSummary />
+                <UserMenuItems className="mmenu__link mmenu__link--btn" />
+              </li>
+            )}
           </ul>
           {/* 관리자 — 주 목록에서 빼고 맨 아래 작은 링크 (운영 담당 전용, 고객 보기에서는 숨김) */}
-          {!customer && (
+          {!customer && !lowLevel && (
             <p className="mmenu__foot">
               <Link to="/admin" className="mmenu__admin" data-testid="mmenu-admin" onClick={() => setOpen(false)}>
                 {t('관리자')}

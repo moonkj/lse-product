@@ -21,7 +21,7 @@ export async function fetchLatest(base = MGMT_API): Promise<AnyEncFile | null | 
 }
 
 export async function publishMgmt(
-  auth: { password: string } | { token: string } | { code: string },
+  auth: { password: string } | { token: string } | { code: string } | { account: true },
   payload: { full: EncFileV2 } | { patch: MgmtPatch },
   message: string,
   base = MGMT_API,

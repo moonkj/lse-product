@@ -47,7 +47,8 @@ const MAX_PRODUCTS = 8;
 
 /** 패널 헤더 커버리지 문구 */
 function pillText(coverage: Coverage, productCount: number, confirmed: boolean, relatedCount = 0): string {
-  if (coverage === 'missing') return confirmed ? t('미보유 · 보완 확정') : t('미보유 · 보완 후보');
+  // 2026-12-08 사용자: 미보유는 '해당 없음/미보유' 한 가지로 (보완 확정·후보 구분 표시 안 함)
+  void confirmed;
   const base = COVERAGE_LABELS[coverage];
   if (coverage !== 'owned' && coverage !== 'partial') return base;
   if (productCount > 0) return `${base} · ${t('제품 {n}개', { n: productCount })}`;
@@ -107,7 +108,7 @@ function representative(products: Product[]): Product | undefined {
 type SheetSize = 'peek' | 'half' | 'full';
 type SheetHistoryState = Omit<PanelHistoryState, 'sheet'> & { sheet?: 'expanded' | 'half' };
 const SHEET_NEXT: Record<SheetSize, SheetSize> = { peek: 'half', half: 'full', full: 'peek' };
-const SHEET_TOGGLE_TEXT: Record<SheetSize, string> = tTable({ peek: '더 보기', half: '전체 보기', full: '시트 줄이기' });
+const SHEET_TOGGLE_TEXT: Record<SheetSize, string> = tTable({ peek: '더 보기@@sheet', half: '전체 보기', full: '시트 줄이기' }); // 영문은 버튼 줄 폭 때문에 짧게 (More)
 const SHEET_SIZE_NAME: Record<SheetSize, string> = tTable({ peek: '요약', half: '반', full: '전체' });
 
 /**
@@ -389,7 +390,7 @@ export default function DetailPanel() {
         <div className="dp-titlebox">
           <span className="dp-meta" data-testid="detail-meta">
             {layerTitle(node.layer)}
-            {placeVoltage ? ` · ${placeVoltage}` : ''} · {node.ref ? t('참조 타일') : CATEGORY_LABELS[eq.category]}
+            {placeVoltage ? ` · ${placeVoltage}` : ''} · {node.ref ? t('중복 표시') : CATEGORY_LABELS[eq.category]}
           </span>
           <h2 id={PANEL_TITLE_ID} className="dp-title" data-testid="detail-title" tabIndex={-1}>
             {eq.name}
@@ -434,8 +435,8 @@ export default function DetailPanel() {
           {node.ref && (
             <div className="dp-refnote" data-testid="detail-ref-note" role="note">
               <span>
-                <b>{t('참조 타일')}</b>
-                {node.refLabel ? ` · ${node.refLabel}` : ''} — {t('같은 기기가 계통에 다시 나오는 자리입니다.')}
+                <b>{t('중복 표시')}</b>
+                {node.refLabel ? ` · ${node.refLabel}` : ''} — {t('같은 기기가 계통에 한 번 더 나오는 자리라 개수에서는 뺍니다.')}
                 <br />
                 <span data-testid="detail-ref-origin">
                   {t('원래 위치:')} {layerTitle(eq.layer)}

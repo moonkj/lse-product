@@ -456,7 +456,7 @@
   "미국(UL) 시장 기준": "US (UL) market basis",
   "국내 기준": "Korea basis",
   "미국(UL) 시장 제품 기준 · 전체 기기": "Based on US (UL) market products · all equipment",
-  "미국 시장 제품이 없거나 일부만 있는 기기": "Equipment with no or only some US-market products",
+  "미국 시장 제품을 취급·개발하지 않거나 일부만 있는 기기": "Equipment with no US-market products handled or in development, or only some",
   "수전·변압": "Service & transformation",
   "13.8kV 수전 → 480Y/277V": "13.8 kV service → 480Y/277 V",
   "480Y/277V 배전 · 신재생 연계": "480Y/277 V distribution · renewables",
@@ -622,6 +622,12 @@
   "필터 모두 지우기": "Clear all filters",
   "더 보기 ({n}개 남음)": "Show more ({n} left)",
   "공식 제품 페이지": "Official product page",
-  "기기·제품 검색": "Search equipment & products",
-  "제품명·형식명 (예: Susol)": "Name or model (e.g. Susol)"
+  "기기·제품 검색": "Search",
+  "제품명·형식명 (예: Susol)": "Name or model (e.g. Susol)",
+  "비밀번호 바꾸기": "Change password",
+  "로그아웃": "Log out",
+  "내 계정": "My account",
+  "{n}레벨": "Level {n}",
+  "일반 사용자": "General user",
+  "과제 담당": "Project owner"
 }

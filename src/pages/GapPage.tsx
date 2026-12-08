@@ -114,13 +114,13 @@ export default function GapPage() {
     {
       id: 'priority',
       title: t('우선 검토'),
-      desc: t('정부 계획상 시장이 커지는데 자사 제품이 없거나 일부만 있는 기기'),
+      desc: t('정부 계획상 시장이 커지는데 자사에서 취급·개발하지 않거나 일부만 있는 기기'),
       items: visible.filter((e) => (e.coverage === 'missing' || e.coverage === 'partial') && isUp(e)).sort(order),
     },
     {
       id: 'review',
       title: t('검토'),
-      desc: us ? t('미국 시장 제품이 없거나 일부만 있는 기기') : t('자사 제품이 없거나 일부만 있는 기기 (시장 성장 근거는 아직 없음)'),
+      desc: us ? t('미국 시장 제품을 취급·개발하지 않거나 일부만 있는 기기') : t('자사에서 취급·개발하지 않거나 일부만 있는 기기 (시장 성장 근거는 아직 없음)'),
       items: visible.filter((e) => (e.coverage === 'missing' || e.coverage === 'partial') && !isUp(e)).sort(order),
     },
     {

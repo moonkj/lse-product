@@ -1,6 +1,6 @@
 import { currentShareUrl } from '../../lib/share';
 import { t } from '../../lib/i18n';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getDiagramController, useView } from '../../lib/diagram/view';
 import { layerTitle } from '../../lib/diagram/model';
 import type { ViewMode } from '../../lib/diagram/url';
@@ -32,6 +32,47 @@ function hasGapCandidate(): boolean {
   return getData().equipmentTypes.some((eq) => gapConfidence(eq) === 'candidate');
 }
 
+function PctInput({ pct }: { pct: number }) {
+  const [text, setText] = useState(String(pct));
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    if (!editing) setText(String(pct));
+  }, [pct, editing]);
+  const apply = () => {
+    const n = Number(text.replace(/[^\d.]/g, ''));
+    if (Number.isFinite(n) && n > 0) getDiagramController()?.zoomTo?.(n / 100);
+    setEditing(false);
+  };
+  return (
+    <label className="dtool__pct" data-testid="zoom-pct" data-pct={pct}>
+      <span className="visually-hidden">{t('배율 (%)')}</span>
+      <input
+        className="dtool__pctin"
+        type="text"
+        inputMode="numeric"
+        value={editing ? text : String(pct)}
+        onFocus={(e) => {
+          setEditing(true);
+          setText(String(pct));
+          e.currentTarget.select();
+        }}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={apply}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          else if (e.key === 'Escape') {
+            setEditing(false);
+            setText(String(pct));
+            e.currentTarget.blur();
+          }
+        }}
+        data-testid="zoom-pct-input"
+      />
+      <span aria-hidden="true">%</span>
+    </label>
+  );
+}
+
 function ZoomControls({ total }: { total: number }) {
   const scale = useView((s) => s.scale);
   const pct = Math.round(scale * 100);
@@ -47,10 +88,8 @@ function ZoomControls({ total }: { total: number }) {
         >
           −
         </button>
-        {/* 배율은 화면 표시만 — 팬·줌마다 읽히던 live 안내는 없앰 (B10: 안내는 앱 공용 announce 하나로) */}
-        <span className="dtool__pct" data-testid="zoom-pct">
-          {pct}%
-        </span>
+        {/* 배율 — 숫자를 넣어 바꿀 수 있음 (2026-12-08 사용자: 휠은 상하 이동, 확대·축소는 % 조정). Enter·칸을 벗어나면 적용 */}
+        <PctInput pct={pct} />
         <button
           type="button"
           className="dtool__zbtn"
@@ -176,10 +215,12 @@ export default function DiagramToolbar({ mode, total }: Props) {
           type="button"
           className="dtool__btn dtool__more"
           aria-expanded={toolsOpen}
+          aria-label={t('도구')}
           data-testid="dtool-more"
           onClick={() => setToolsOpen((o) => !o)}
         >
-          {t('도구')} <span aria-hidden="true">{toolsOpen ? '▴' : '▾'}</span>
+          {/* 영문 휴대폰은 글자가 길어 줄이 넘쳐 ⋯ 로 (2026-12-08) */}
+          <span className="dtool__more-label">{t('도구')}</span> <span aria-hidden="true">{toolsOpen ? '▴' : '▾'}</span>
         </button>
         <ZoomControls total={total} />
         <PrintButton />

@@ -5,6 +5,7 @@ import SearchBox from './SearchBox';
 import BrandLogo from '../common/BrandLogo';
 import { useUiStore } from '../../store/useUiStore';
 import ThemeToggle from './ThemeToggle';
+import UserMenu from './UserMenu';
 import LangToggle from './LangToggle';
 import CustomerToggle from './CustomerToggle';
 import QrButton from './QrButton';
@@ -170,6 +171,9 @@ export default function Header() {
       <CustomerToggle className="cust-toggle--hdr" />
 
       <ThemeToggle />
+
+      {/* 로그인한 사람 (2026-12-08) — 휴대폰에서는 ☰ 메뉴 안으로 */}
+      <UserMenu />
 
       {/* 사용법 = 지금 화면의 길잡이 (2026-12-03: 화면을 옮기지 않음 — 예전엔 계통도로 이동한 뒤 열어 하던 일을 잃었음) */}
       <button

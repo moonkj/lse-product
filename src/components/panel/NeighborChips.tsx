@@ -25,7 +25,7 @@ export default function NeighborChips({ node, onSelect }: { node: NodeItem; onSe
         <div className="dp-chips">
           {list.map((n) => {
             const name = n.node.eq.abbr ?? n.node.eq.name;
-            const refText = n.node.ref ? ` (${t('참조')}${n.node.refLabel ? ` · ${n.node.refLabel}` : ''})` : '';
+            const refText = n.node.ref ? ` (${t('중복 표시')}${n.node.refLabel ? ` · ${n.node.refLabel}` : ''})` : '';
             // 접근 이름은 화면 글자(약어·참조·연결 종류)로 시작 — label-content-name-mismatch 방지, 약어면 기기명을 덧붙인다
             const visible = `${name}${refText}${KIND_SUFFIX[n.kind]}`;
             return (

@@ -1,7 +1,7 @@
 /**
  * 계층 칩 강조 + 전체 계통도 한 장 인쇄
  *  - 칩(L1 등)을 누르면 그 계층에 상자(layer-focus)가 생기고, 전체 보기를 누르면 사라진다
- *  - 인쇄: 툴바 "인쇄" 버튼, beforeprint 에서 --print-scale(A4 세로 한 장 배율) 반영, PDF 1쪽
+ *  - 인쇄: 툴바 "인쇄" 버튼, beforeprint 에서 --print-scale(종이 폭에 맞춘 배율, 세로가 길면 긴 한 장) 반영, PDF 1쪽
  */
 import { expect, test } from '@playwright/test';
 
@@ -30,6 +30,10 @@ test('인쇄: 버튼이 있고, 인쇄 배율이 계통도를 A4 한 장에 맞�
   });
   expect(scale).toBeGreaterThan(0.1);
   expect(scale).toBeLessThan(0.5);
+  // 2026-12-08 사용자: 종이 폭에 딱 맞게 — 인쇄 폭(--print-w) = A4 폭 − 여백 (733px), 세로가 길면 용지를 길게 한 장
+  const w = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--print-w')));
+  expect(Math.abs(w - 733)).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(() => document.getElementById('print-page-size')?.textContent ?? '')).toMatch(/size: 210mm \d+mm/);
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
   expect(pages).toBe(1);

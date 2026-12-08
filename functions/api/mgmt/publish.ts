@@ -9,8 +9,9 @@
  *  - 커밋 메시지에 담당자 이름을 넣지 않음 (공개 저장소)
  */
 import { BLOCKED_MSG, blocked, codeKey, hmac, isAdmin, noteFail, safeEqual } from '../admin/publish';
+import { authMode, currentUser, type AuthEnv } from '../../_lib/auth';
 
-interface Env {
+interface Env extends AuthEnv {
   ADMIN_PASSWORD?: string;
   ADMIN_GH_TOKEN?: string;
   ADMIN_GH_REPO?: string;
@@ -205,7 +206,13 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
   }
   if (await blocked(request)) return json({ error: BLOCKED_MSG }, 429);
   let who: Who | null = null;
-  if (await isAdmin(env, body)) who = { admin: true };
+  // { account: true } — 로그인한 계정으로 (2026-12-08): 3레벨 = 관리자, 2레벨 = 연결된 담당자 id 로 맡은 항목만
+  if ((body as { account?: unknown }).account === true && authMode(env) === 'on') {
+    const cur = await currentUser(env, request).catch(() => null);
+    if (cur?.user.level === 3) who = { admin: true };
+    else if (cur?.user.level === 2 && cur.user.editorId) who = { editorId: cur.user.editorId };
+    else return json({ error: cur ? '이 계정에는 고칠 수 있는 과제가 연결돼 있지 않습니다 — 관리자에게 담당 연결을 요청하세요' : '로그인이 필요합니다' }, cur ? 403 : 401);
+  } else if (await isAdmin(env, body)) who = { admin: true };
   else if (typeof body.code === 'string') {
     const id = await checkCode(codeKey(env), body.code);
     if (id) who = { editorId: id };

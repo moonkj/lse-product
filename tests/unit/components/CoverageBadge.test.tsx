@@ -10,12 +10,14 @@ import { COVERAGES, COVERAGE_LABELS } from '../../../src/lib/schema';
 afterEach(cleanup);
 
 describe('CT-01 CoverageBadge', () => {
-  it('7개 상태(개선 R3 sourced, 2026-11-23 developing 추가) 아이콘·라벨이 서로 모두 다르다 (모양만으로 구분 가능)', () => {
+  // 2026-12-08 사용자: 미보유도 해당 없음(발전기)처럼 회색 – → 아이콘은 그 둘만 같고 라벨은 7개 모두 다름
+  it('7개 상태 라벨은 모두 다르고, 아이콘은 미보유·해당 없음만 같은 – (나머지는 모양으로 구분)', () => {
     expect(COVERAGES).toHaveLength(7);
     expect(COVERAGES).toContain('developing');
     expect(COVERAGES).toContain('sourced');
     expect(COVERAGES.every((c) => !!COVERAGE_ICONS[c]?.trim()), '아이콘 없는 상태').toBe(true);
-    expect(new Set(COVERAGES.map((c) => COVERAGE_ICONS[c])).size).toBe(7);
+    expect(new Set(COVERAGES.map((c) => COVERAGE_ICONS[c])).size).toBe(6);
+    expect(COVERAGE_ICONS.missing).toBe(COVERAGE_ICONS.na);
     expect(new Set(COVERAGES.map((c) => COVERAGE_LABELS[c])).size).toBe(7);
   });
 

@@ -32,9 +32,10 @@ const ICON_SVG: Record<Coverage, ReactNode> = {
       <path d="M8 3.8 12.4 11.6H3.6z" fill="currentColor" />
     </svg>
   ),
+  // 2026-12-08 사용자: 미보유도 해당 없음(발전기)처럼 회색 –
   missing: (
     <svg className="cov-badge__svg" viewBox="0 0 16 16">
-      <path d="M5 5l6 6M11 5l-6 6" {...S} />
+      <path d="M5 8h6" {...S} />
     </svg>
   ),
   na: (

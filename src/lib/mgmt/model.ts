@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { create } from 'zustand';
 import type { AnyEncFile } from './crypto';
 import { decryptAny } from './parts';
+import { authLevel, authReady, authView } from '../auth';
 
 export const PersonSchema = z.object({
   name: z.string().min(1),
@@ -243,6 +244,13 @@ export const useMgmt = create<MgmtState>((set, get) => ({
   data: null,
   check: async () => {
     if (get().status !== 'unknown') return;
+    // 로그인 켜짐 + 1레벨이면 열지 않음 (열람 비밀번호도 서버가 주지 않음)
+    await authReady();
+    const lv = authLevel();
+    if (lv !== null && lv < 2) {
+      set({ status: 'none' });
+      return;
+    }
     // 이 탭에서 이미 열었으면 그대로 (탭을 닫으면 사라짐)
     try {
       const cached = sessionStorage.getItem(SESSION_KEY);
@@ -263,6 +271,8 @@ export const useMgmt = create<MgmtState>((set, get) => ({
         // 관리자 입장한 탭이면 서버가 준 열람 비밀번호로 (2026-12-04 — src/lib/admin/session.ts 와 같은 저장 키)
         const s = JSON.parse(sessionStorage.getItem('lse-admin-session') ?? 'null') as { exp?: number; view?: string | null } | null;
         if (s?.view && (s.exp ?? 0) > Date.now()) pw = s.view;
+        // 2레벨 이상으로 로그인했으면 서버가 준 열람 비밀번호로 (2026-12-08)
+        pw = authView() ?? pw;
       } catch {
         /* 무시 */
       }

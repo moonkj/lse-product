@@ -240,6 +240,8 @@ button.gx-kpi:hover { box-shadow: var(--shadow-md); }
   }
   .gx-heat tbody th b { display: block; }
   .gx-heat__lname { display: block; white-space: nowrap; font-size: 11px; font-weight: 500; }
+  /* 영문 계층 이름은 길어 열이 넓어짐 — 낱말 단위로 두 줄까지 */
+  :root:lang(en) .gx-heat__lname { white-space: normal; max-width: 104px; }
   .gx-heat__cell { min-width: 56px; }
   /* 배지가 칸 오른쪽 밖으로 나가지 않게 (고정 열 밑으로 밀릴 때 틈으로 비치던 문제) */
   .gx-heat__rival { right: 2px; top: -9px; font-size: 9px; padding: 0 5px; }

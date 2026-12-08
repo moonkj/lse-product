@@ -440,6 +440,7 @@ export default function DiagramCanvas() {
         pinLayer(null); // 폭 맞춤 = 특정 계층 아님
       },
       zoomBy: (f) => pz.zoomBy(f),
+      zoomTo: (s) => pz.zoomTo(s),
       centerOn: (x, y) => pz.centerOn(x, y),
       revealNode: (id) => revealRef.current(id),
       focusLayer: (l) => pinLayer(l, true),

@@ -1,5 +1,6 @@
 import { t } from '../../lib/i18n';
 import { useId, useState } from 'react';
+import { useDragMove } from '../../lib/useDragMove';
 import { COVERAGES, type Coverage } from '../../lib/schema';
 import { COVERAGE_LABELS, isDimmedCoverage } from '../../lib/labels';
 import { getDiagramModel } from '../../lib/diagram/model';
@@ -48,6 +49,8 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
   const shown = cv ? COVERAGES.filter((c) => !isCustomerNeutral(c)) : COVERAGES;
   const label = (c: Coverage) => (cv ? (customerCoverageCaption(c) ?? COVERAGE_LABELS[c]) : COVERAGE_LABELS[c]);
   const linesId = useId();
+  // 끌어서 옮기기 (2026-12-08 사용자) — 데스크톱 펼친 범례
+  const move = useDragMove<HTMLDivElement>('lse-legend-pos');
 
   // null = 사용자 조작 없음 → 화면 크기 기본값을 따름. 데스크톱 접힘만 저장값을 씀
   // 데스크톱은 접기 버튼이 없어 늘 펼침(예전에 접어 둔 저장값도 무시). 모바일·압축 화면은 기본 접힘
@@ -85,7 +88,10 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
 
   return (
     <div
-      className="dlegend"
+      ref={move.ref}
+      style={move.style}
+      {...move.handlers}
+      className="dlegend dlegend--movable"
       data-testid="legend-card"
       data-focus={focus ?? undefined}
       data-diagram-obscures=""
@@ -93,6 +99,17 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
       aria-label={t('범례')}
     >
       <div className="dlegend__row">
+        <button
+          type="button"
+          className="dlegend__grip"
+          data-drag-handle=""
+          data-testid="legend-grip"
+          title={t('끌어서 옮기기 · 두 번 누르면 처음 자리로')}
+          aria-label={t('범례 처음 자리로')}
+          onClick={(e) => e.detail === 0 && move.reset()}
+        >
+          <span aria-hidden="true">⠿</span>
+        </button>
         <ul className="dlegend__list" aria-label={t('보유 상태 범례')} data-testid="legend">
           {shown.map((c) => {
             const faded = gap && isDimmedCoverage(c);
@@ -173,7 +190,7 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
               <span className="dlegend__ref" aria-hidden="true">
                 ↗
               </span>
-              {t('참조 타일 (같은 기기 재등장)')}
+              {t('중복 표시 — 같은 기기를 다른 자리에 한 번 더 그린 것 (개수에서 뺌)')}
             </li>
           </ul>
         </div>

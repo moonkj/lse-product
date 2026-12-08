@@ -50,6 +50,7 @@ import AdminCanvas, { type CanvasHandle, type PlaceTarget, type Tool } from './A
 import EquipmentForm from './EquipmentForm';
 import PublishDialog from './PublishDialog';
 import FeatureSettings from './FeatureSettings';
+import UserAdmin from './UserAdmin';
 import MgmtEditor from './MgmtEditor';
 import { ChangesPanel, CheckPanel, EquipmentList, SelectionPanel, equipmentLabel } from './AdminPanels';
 import './AdminPage.css';
@@ -57,7 +58,7 @@ import './AdminPage.css';
 type Selection = { type: 'node' | 'edge'; id: string } | null;
 type LeftView = { kind: 'list' } | { kind: 'new' } | { kind: 'edit'; id: string };
 type RightTab = 'selection' | 'changes' | 'check';
-type AdminView = 'diagram' | 'specs' | 'features' | 'mgmt';
+type AdminView = 'diagram' | 'specs' | 'features' | 'mgmt' | 'users';
 type PlaceKind = 'equipment' | 'ref' | 'bus' | 'endpoint';
 const PLACE_KIND_LABELS: Record<PlaceKind, string> = { equipment: '기기', ref: '참조 타일', bus: '모선', endpoint: '끝점' };
 
@@ -479,6 +480,7 @@ export default function AdminPage() {
                 ['specs', '사양 검수'],
                 ['features', '기능 설정'],
                 ['mgmt', '담당·일정'],
+                ['users', '사용자'],
               ] as [AdminView, string][]
             ).map(([k, label]) => (
               <button
@@ -602,6 +604,8 @@ export default function AdminPage() {
 
       {view === 'mgmt' ? (
         <MgmtEditor />
+      ) : view === 'users' ? (
+        <UserAdmin />
       ) : view === 'features' ? (
         <FeatureSettings onPublish={(files) => setPublishFiles(files)} />
       ) : view === 'specs' ? (

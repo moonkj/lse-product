@@ -9,7 +9,11 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(resolve(__dirname, '../../../src/styles/tokens.css'), 'utf8');
 const light = css.slice(0, css.indexOf('[data-theme=') > 0 ? css.indexOf('[data-theme=') : css.length);
-const tok = (name: string) => light.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+// var(--다른 토큰) 은 따라가서 색을 읽음 (2026-12-08 미보유 = 해당 없음 회색)
+const tok = (name: string): string | undefined => {
+  const ref = light.match(new RegExp(`--${name}:\\s*var\\(--([a-z0-9-]+)\\)`))?.[1];
+  return ref ? tok(ref) : light.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+};
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -49,7 +53,8 @@ describe('색 체계 (보유 상태·계층)', () => {
   it('보유 상태 색은 흰 아이콘과 대비 3 이상 (그래픽 요소)', () => {
     for (const c of COV) expect(contrast(tok(`cov-${c}`)!, '#ffffff'), c).toBeGreaterThanOrEqual(3);
   });
-  it('핵심 3색(보유·일부·미보유)은 정상 시각과 적록·청황 색각 이상 모두에서 ΔE ≥ 8', () => {
+  // 2026-12-08 사용자: 미보유는 해당 없음(발전기)과 같은 회색 – → 미보유 대신 회색(na)과 보유·일부를 비교
+  it('핵심 3색(보유·일부·회색 미보유/해당 없음)은 정상 시각과 적록·청황 색각 이상 모두에서 ΔE ≥ 8', () => {
     const key = ['owned', 'partial', 'missing'];
     const worst: string[] = [];
     for (const kind of [undefined, 'protan', 'deutan', 'tritan'])

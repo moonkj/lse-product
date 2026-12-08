@@ -17,6 +17,7 @@ import FirstGuide from '../guide/FirstGuide';
 import { useUiStore } from '../../store/useUiStore';
 import { t } from '../../lib/i18n';
 import { useCustomerView } from '../../lib/audience';
+import { useLevel } from '../../lib/auth';
 
 /** 지연 로딩되는 페이지 청크를 받는 동안 */
 function PageLoading() {
@@ -136,7 +137,9 @@ export default function AppLayout() {
   };
 
   const customer = useCustomerView();
-  const showAdmin = !customer && adminButtonVisible(pathname);
+  // 로그인이 켜져 있으면 (2026-12-08) 3레벨 관리자에게만 늘 보이고, 그 밖의 레벨에는 숨김
+  const level = useLevel();
+  const showAdmin = !customer && (level === null ? adminButtonVisible(pathname) : level >= 3);
 
   const skipToMain = (e: React.MouseEvent) => {
     // HashRouter 에서 href="#main" 은 라우트로 해석되므로 기본 동작을 막고 포커스만 이동

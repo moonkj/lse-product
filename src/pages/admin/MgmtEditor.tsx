@@ -15,7 +15,7 @@ import { encryptFull, encryptPatch, keysFor, partKey, type MgmtPatch } from '../
 import { editorIdOf, fetchLatest, makeCode, publishMgmt } from '../../lib/mgmt/remote';
 import type { PublishResult } from '../../lib/admin/publish';
 import PublishDialog from './PublishDialog';
-import { adminCodes, adminSession, ownerSession } from '../../lib/admin/session';
+import { accountEditorId, accountSession, adminCodes, adminSession, ownerSession } from '../../lib/admin/session';
 import {
   CUSTOM_KIND,
   CUSTOM_KIND_LABEL,
@@ -39,6 +39,7 @@ import {
   type Milestone,
 } from '../../lib/mgmt/model';
 import { EntryView } from '../../components/mgmt/MgmtSection';
+import { authReady, useAuth } from '../../lib/auth';
 import { forgetCode, forgetPassword, hasDraft, openWith, rememberCode, rememberPassword, rememberedCode, rememberedPassword, saveDraft } from '../../lib/mgmt/local';
 import { eqLabel, todayIso } from '../../lib/labels';
 import ProjectImport from './ProjectImport';
@@ -123,7 +124,10 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
   // 제품 담당자
   const [code, setCode] = useState(() => (owner ? (rememberedCode() ?? '') : ''));
   const [myKeys, setMyKeys] = useState<Set<string>>(new Set());
-  const myId = owner ? editorIdOf(code) : null;
+  // 로그인 켜짐 + 2레벨(과제 담당) + 담당자 연결 → 수정 코드 없이 계정으로 (2026-12-08)
+  const authUser = useAuth((st) => (st.status === 'on' ? st.user : null));
+  const acct = owner && authUser?.level === 2 && authUser.editorId ? authUser.editorId : null;
+  const myId = owner ? (acct ?? editorIdOf(code)) : null;
   const can = (k: 'equipment' | 'products' | 'custom', id: string) => !owner || myKeys.has(partKey(k, id));
   // 관리자: 담당자 관리
   const [newEditor, setNewEditor] = useState('');
@@ -157,8 +161,8 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
           setExists(false);
           return;
         }
-      } else if (editorIdOf(code)) {
-        const r = await ownerSession(code);
+      } else if ((await authReady(), accountEditorId()) || editorIdOf(code)) {
+        const r = accountEditorId() ? await accountSession() : await ownerSession(code);
         if (r.ok && r.view) [pw, fromServer] = [r.view, true];
         else if (r.ok) setNeedPw(true);
         else {
@@ -166,7 +170,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
           setError(r.error);
         }
       }
-      if (pw && (!owner || editorIdOf(code))) {
+      if (pw && (!owner || accountEditorId() || editorIdOf(code))) {
         try {
           const r = await openWith(pw, pub, slot);
           if (owner && !ownerReady(pub, r.file)) throw new Error('owner');
@@ -239,7 +243,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
 
   /** 제품 담당자: 새 형식 반영본에서 이 코드의 담당자에게 맡긴 항목이 있어야 열림 */
   function ownerReady(p: AnyEncFile | null, f: MgmtFile): boolean {
-    const id = editorIdOf(code);
+    const id = accountEditorId() ?? editorIdOf(code);
     setError('');
     if (!id) return (setError('수정 코드 형식이 맞지 않습니다 — 관리자에게 받은 코드를 그대로 붙여 넣으세요'), false);
     if (!p || p.v !== 2) return (setError('아직 제품 담당자 수정을 쓸 수 없습니다 — 관리자가 먼저 한 번 사이트에 반영해야 합니다'), false);
@@ -266,7 +270,9 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
         }
         payload = { patch };
       }
-      const r = await publishMgmt(owner ? { code: secret || code } : session ? { token: session.token } : { password: secret }, payload, message);
+      const r = acct
+        ? await publishMgmt({ account: true }, payload, message, '/api/mgmt')
+        : await publishMgmt(owner ? { code: secret || code } : session ? { token: session.token } : { password: secret }, payload, message);
       if (r.ok) {
         const now = new Date().toISOString();
         setPub('full' in payload ? payload.full : ({ ...(pub as AnyEncFile), updatedAt: now } as AnyEncFile));
@@ -274,7 +280,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
         setRekey(false);
         setDirty(false);
         setNotice('');
-        if (owner && secret !== code) setCode(secret);
+        if (owner && !acct && secret !== code) setCode(secret);
       }
       return r;
     } catch (err) {
@@ -394,7 +400,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
               try {
                 let pw = password;
                 if (owner) {
-                  const sr = await ownerSession(code);
+                  const sr = acct ? await accountSession() : await ownerSession(code);
                   if (!sr.ok) throw new Error(sr.error);
                   if (!pw && sr.view) pw = sr.view;
                   if (!pw) {
@@ -410,7 +416,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
                     setBusy(false);
                     return;
                   }
-                  if (owner && remember) rememberCode(code.trim());
+                  if (owner && !acct && remember) rememberCode(code.trim());
                   setPassword(pw);
                   setFile(r.file);
                   setBase(r.base);
@@ -435,7 +441,9 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
             }}
           >
             <p>
-              {owner
+              {acct
+                ? '로그인한 과제 담당 계정으로 맡은 항목을 엽니다.'
+                : owner
                 ? '수정 코드를 넣고 열기를 누르세요. 이 PC에서 기억하면 다음부터는 바로 열립니다.'
                 : exists
                   ? '등록된 정보가 있습니다. 사내 열람 비밀번호로 열어 편집합니다 — 한 번 넣고 이 PC에서 기억하면 다음부터는 바로 열립니다.'
@@ -447,7 +455,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
                 <input type="password" autoComplete="new-password" value={password} onChange={(ev) => setPassword(ev.target.value)} data-testid="admin-mgmt-password" />
               </label>
             )}
-            {owner && (
+            {owner && !acct && (
               <label>
                 수정 코드{' '}
                 <input type="password" autoComplete="off" value={code} onChange={(ev) => setCode(ev.target.value)} placeholder="관리자에게 받은 코드" data-testid="owner-code" />
@@ -462,7 +470,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
               <input type="checkbox" checked={remember} onChange={(ev) => setRemember(ev.target.checked)} data-testid="admin-mgmt-remember" /> 이 PC에서 기억
               {owner ? '(수정 코드)' : ''} — 다음부터 묻지 않음 (여럿이 쓰는 PC에서는 끄세요)
             </label>
-            <button type="submit" className="btn btn--primary" disabled={busy || (owner ? !code.trim() || (needPw && !password) : !password)} data-testid="admin-mgmt-open">
+            <button type="submit" className="btn btn--primary" disabled={busy || (owner ? (!acct && !code.trim()) || (needPw && !password) : !password)} data-testid="admin-mgmt-open">
               {exists ? '열기' : '새로 만들기'}
             </button>
             {error && (
@@ -619,7 +627,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
               defaultMessage={owner ? '담당·일정 갱신 (제품 담당자)' : '담당·일정 갱신 (암호화)'}
               passwordLabel={owner ? '수정 코드' : '관리자 비밀번호'}
               initialPassword={owner ? code : ''}
-              askSecret={owner ? !code.trim() : !adminSession()}
+              askSecret={owner ? !acct && !code.trim() : !adminSession()}
               hideMessage={owner}
               send={send}
               onClose={() => setPublishing(false)}
@@ -630,7 +638,7 @@ export default function MgmtEditor({ mode = 'admin' }: { mode?: 'admin' | 'owner
               {file?.editors.find((x) => x.id === myId)?.name ?? '제품 담당자'} · 맡은 항목 {myKeys.size}개
             </span>
           )}
-          {owner && (
+          {owner && !acct && (
             <button
               type="button"
               className="btn btn--secondary btn--sm"

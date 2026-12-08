@@ -47,7 +47,7 @@ export const COVERAGE_ICONS: Record<Coverage, string> = {
   affiliate: '◆',
   sourced: '⊡',
   developing: '▲',
-  missing: '✕',
+  missing: '–', // 2026-12-08 사용자: 해당 없음(발전기)처럼 회색 –
   na: '–',
 };
 

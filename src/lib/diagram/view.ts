@@ -60,6 +60,8 @@ export interface DiagramController {
   /** 폭 맞춤 — 계통도 폭을 화면 폭에 맞추고 위쪽부터 */
   fitWidth(): void;
   zoomBy(factor: number): void;
+  /** 배율을 정해서 (1 = 100%) — 상단 % 입력 (2026-12-08) */
+  zoomTo?(scale: number): void;
   /** diagram 좌표 지점을 화면 가운데로 */
   centerOn(x: number, y: number): void;
   /** 노드가 보이는 영역(패널·시트·미니맵·비교 바 제외) 밖이면 그 가운데로 팬 */

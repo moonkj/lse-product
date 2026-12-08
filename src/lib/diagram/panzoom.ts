@@ -261,6 +261,11 @@ export class PanZoom {
     this.zoomAt(this.scale * f, this.vw / 2, this.vh / 2);
   }
 
+  /** 배율을 정해서 (화면 가운데 기준) — 상단 % 입력 (2026-12-08) */
+  zoomTo(s: number) {
+    this.zoomAt(s, this.vw / 2, this.vh / 2);
+  }
+
   /** diagram 좌표 (x, y) 를 화면 가운데로 */
   centerOn(x: number, y: number, s?: number) {
     this.measure();
@@ -365,13 +370,16 @@ export class PanZoom {
   };
 
   /**
-   * 휠 = 커서 기준 확대·축소. 이벤트마다 그리면 한 프레임에 여러 번 레이아웃·스타일 계산이 생겨(4x 스로틀 9fps)
+   * Ctrl+휠(핀치) = 커서 기준 확대·축소. 이벤트마다 그리면 한 프레임에 여러 번 레이아웃·스타일 계산이 생겨(4x 스로틀 9fps)
    * 배율만 곱해 두고 다음 프레임에 한 번 적용한다 (성능 2026-12-03).
    */
   private onWheel = (e: WheelEvent) => {
+    // 2026-12-08 사용자: 휠은 상하 이동(브라우저 기본 스크롤, Shift+휠 = 좌우), 확대·축소는 상단 % 조정으로.
+    // Ctrl+휠·트랙패드 핀치(ctrlKey)만 확대·축소로 남긴다 (브라우저 전체 확대를 막으려고)
+    if (!e.ctrlKey) return;
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.vh : 1;
-    const k = e.ctrlKey ? 0.01 : 0.0015; // ctrl+휠 = 트랙패드 핀치
+    const k = 0.01;
     const f = Math.exp(-e.deltaY * unit * k);
     if (this.wheel) {
       this.wheel.f *= f;

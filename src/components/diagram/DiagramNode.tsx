@@ -49,7 +49,7 @@ function DiagramNode({ item, mode, selected, onActivate, sim, simStep }: Props) 
   const photo = item.imageUrl && !imgFailed ? item.imageUrl : undefined;
 
   let caption = item.subtitle;
-  if (ref) caption = item.refLabel ? t('참조 · {label}', { label: item.refLabel }) : t('참조');
+  if (ref) caption = item.refLabel ? t('중복 표시 · {label}', { label: item.refLabel }) : t('중복 표시');
   else if (cv) caption = customerCoverageCaption(coverage) ?? item.subtitle;
   // 미보유도 다른 타일처럼 기기 이름을 보인다 (2026-12-07 사용자: '자사 제품 없음' 대신 똑같이) — 미보유는 빨강 테두리·✕ 배지·aria-label 로 전달
   else if (missing && gapMode) caption = `${item.subtitle ? `${item.subtitle} · ` : ''}${t('보완 필요@@node')}`;

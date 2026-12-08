@@ -763,7 +763,7 @@ test.describe('E2E-6 계통도 개선 R3', () => {
     const main = diagram.nodes.find((n) => n.equipmentTypeId === eq.id)!;
     await page.goto(`./#/?node=${ref.id}`);
     await expect(panel(page)).toBeVisible();
-    await expect(tid(page, 'detail-meta')).toContainText('참조 타일');
+    await expect(tid(page, 'detail-meta')).toContainText('중복 표시');
     const note = tid(page, 'detail-ref-note');
     await expect(note).toBeVisible();
     if (ref.label) await expect(note).toContainText(ref.label);
@@ -772,7 +772,7 @@ test.describe('E2E-6 계통도 개선 R3', () => {
     await expect(origin).toContainText(eq.layer); // "L5 변압" 처럼 기기의 원래 계층
     await tid(page, 'detail-ref-go').click();
     await expect(page).toHaveURL(new RegExp(`node=${main.id}(&|$)`));
-    await expect(tid(page, 'detail-meta')).not.toContainText('참조 타일');
+    await expect(tid(page, 'detail-meta')).not.toContainText('중복 표시');
     await expect(tid(page, 'detail-ref-note')).toHaveCount(0);
   });
 

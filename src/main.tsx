@@ -7,7 +7,11 @@ import App, { prefetchPages } from './App';
 import { currentLang, useLang } from './lib/i18n';
 import { loadEnglish } from './lib/i18n/load';
 import RootErrorBoundary from './components/common/RootErrorBoundary';
+import { useAuth } from './lib/auth';
 // 배포 직후 페이지 조각 로드 실패는 PageErrorBoundary 가 새 버전으로 자동 새로고침 (사양·색인처럼 앱이 스스로 안내하는 실패는 그대로)
+
+// 로그인한 사람·레벨 (2026-12-08) — 그리기와 함께 묻는다 (기다리지 않음)
+void useAuth.getState().load();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root 요소가 없습니다');

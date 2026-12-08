@@ -689,4 +689,7 @@
 @media (max-width: 600px) {
   .drw:not(.is-more) .drw-opt,
   .drw:not(.is-more) .drw-bar__sep { display: none; }
+  /* 고르기·예시 select 를 줄여 되돌리기·다시가 한 줄에 (영문은 글자가 길어 넘침) */
+  .drw-bar__pick select { max-width: 112px; }
+  .drw-bar__preset select { max-width: 128px; }
 }
