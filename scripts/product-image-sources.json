@@ -1,0 +1,18 @@
+{
+  "_comment": "제품 사진 출처 지정표 (scripts/fetch-product-images.py 가 읽음). 자동 수집으로 맞는 사진을 못 찾는 제품만 적는다. pdf+page+xref(PDF 안 이미지 번호) 또는 pdf+page+clip(쪽 영역 [x0,y0,x1,y1] pt, 2배 렌더) 또는 none(사진 없음 사유). 카탈로그 판이 바뀌면 주소·쪽·xref 를 다시 확인할 것. 2026-12-08 사진 전수 점검.",
+  "D418200": { "pdf": "https://www.ls-electric.com/ko/cat/%5B%EB%B6%84%EC%A0%84%EB%B0%98%5D_%EC%A0%81%EC%B8%B5%ED%98%95_%EC%A1%B0%EB%A6%BD%EC%8B%9D_KO_C83091-04-202605.pdf", "page": 1, "xref": 1121, "note": "표지 분전반 외함·내부 사진" },
+  "D417547": { "pdf": "https://www.ls-electric.com/ko/cat/%5BSI_ELCB%5D_KO_C02041-03-202604.pdf", "page": 1, "xref": 714, "note": "표지 SI ELCB 사진" },
+  "D419483": { "pdf": "https://www.ls-electric.com/ko/cat/%5BRCBO%5D_RKJ-b_Leaflet_KO_C015W1-02-202504.pdf", "page": 1, "xref": 196, "note": "리플릿 표지 RKJ-b 사진" },
+  "D418205": { "pdf": "https://www.ls-electric.com/ko/cat/Beyond_X_CUBE_KO_C800%E2%85%A31-01-202406.pdf", "page": 1, "xref": 7713, "note": "플랫폼(소프트웨어) — 표지 대시보드 태블릿 이미지" },
+  "D418438": { "pdf": "https://www.ls-electric.com/ko/cat/Beyond_X_PowerONE_KO_C820J1-01-202404.pdf", "page": 1, "clip": [685, 445, 1150, 610], "note": "표지 PowerONE 외함 라인업(여러 조각 합성이라 영역 렌더)" },
+  "US-1727": { "pdf": "https://www.ls-electric.com/ko/cat/%5BSCADA%5D_EN_C87512-01-202112.pdf", "page": 1, "xref": 1079, "note": "Beyond X SCADA 카탈로그 표지 화면 이미지 (미국 사이트 사진은 /api/ 경로라 수집 안 함)" },
+  "US-1677": { "pdf": "https://www.ls-electric.com/ko/cat/%5BDevice%5D_Electric_Product_Leaflet_UL_EN_C19922-16-202507.pdf", "page": 27, "xref": 2014, "note": "UL 리플릿 'MT type Thermal Overload Relays' 쪽 MT-150 사진 (미국 사이트 사진은 /api/ 경로라 수집 안 함)" },
+  "SSQ-836": { "pdf": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf", "page": 2, "xref": 17, "note": "SSC Series(SSCe) 사진 — 제품 페이지 사진은 160px" },
+  "SSQ-290": { "pdf": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf", "page": 2, "xref": 25, "note": "SSM Series 사진 — 제품 페이지 사진은 153px" },
+  "P02055": { "pdf": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf", "page": 107, "xref": 1118, "note": "옵션모듈 각부 명칭 사진(옵션보드 공통 외형) — 이전 사진은 XGB 기본유닛이라 다른 제품" },
+  "P02056": { "pdf": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf", "page": 107, "xref": 1118, "note": "옵션보드 공통 외형 (P02055 와 같음)" },
+  "P02057": { "pdf": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf", "page": 107, "xref": 1118, "note": "옵션보드 공통 외형 (P02055 와 같음)" },
+  "P02058": { "pdf": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf", "page": 107, "xref": 1118, "note": "옵션보드 공통 외형 (P02055 와 같음)" },
+  "SSQ-167-SSR": { "none": "Solution Square 에 개별 페이지 없음(유성 감속기 분류 공용 사진뿐), FA 종합 카탈로그 p3 에 'SSS/SSO/SSR 시리즈' 이름만 있고 사진 없음" },
+  "SSQ-167-SAR": { "none": "Solution Square 에 개별 페이지 없음(유성 감속기 분류 공용 사진뿐), FA 종합 카탈로그 p3 에 'SAS/SAO/SAR 시리즈' 이름만 있고 사진 없음" }
+}

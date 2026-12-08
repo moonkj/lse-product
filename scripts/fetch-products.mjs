@@ -12,6 +12,11 @@
  * - 저장 전 src/lib/schema.ts 의 Zod 스키마로 검증 (Node 22.18+ type stripping 으로 .ts 직접 import).
  *   검증 실패 시 파일을 쓰지 않는다. 두 파일 모두 임시 파일에 쓴 뒤 rename 으로 교체(원자적).
  * - 기존 products.json 의 docs 는 보존 (자료는 별도 파일 docs.json — scripts/fetch-docs.mjs)
+ *
+ * --merge (월간 자동 갱신용, 2026-12-08): 기존 파일을 고치지 않고 **새로 등록된 제품·분류만 덧붙인다.**
+ *   손으로 다듬은 이름·메뉴 밖 제품(SSQ·영문·미국·자료실 D 코드)은 그대로 두고, 메뉴에서 사라진 제품도 지우지 않는다.
+ *   결과 요약(추가·메뉴에서 사라짐)은 .cache/monthly/products-merge.json 에 남긴다 (scripts/monthly-update-report.mjs 가 읽음).
+ *   옵션 없이 실행하면 예전처럼 메뉴로 두 파일을 새로 만든다 — 메뉴 밖 제품이 빠지므로 손으로 확인할 때만 쓸 것.
  */
 import { writeFile, mkdir, readFile, rename, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -228,6 +233,62 @@ async function writeAtomically(entries) {
   }
 }
 
+/** --merge: 기존 products·categories 는 그대로, 새 제품·분류만 덧붙임 */
+async function merge(fresh, freshCats) {
+  const prev = JSON.parse(await readFile(resolve(OUT_DIR, 'products.json'), 'utf8'));
+  const prevCats = JSON.parse(await readFile(resolve(OUT_DIR, 'categories.json'), 'utf8'));
+  const ids = new Set(prev.map((p) => p.id));
+  const exclusions = JSON.parse(await readFile(resolve(ROOT, 'scripts/product-exclusions.json'), 'utf8'));
+  const skipped = [];
+  const added = [];
+  for (const p of fresh.filter((x) => !ids.has(x.id))) {
+    let why = exclusions[p.id] ?? (p.name.includes('일람표') ? '제품이 아닌 일람표' : null);
+    if (!why && /\/ko\/product\/view\//.test(p.url)) {
+      // 새 후보만 제품 페이지를 한 번 읽어 단종 여부 확인 (요청 사이 1.2초)
+      try {
+        await new Promise((r) => setTimeout(r, 1200));
+        const res = await fetch(p.url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+        const m = (await res.text()).match(/id="hd_entity"[^>]*value="([^"]*)"/);
+        const ent = m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : null;
+        if (ent?.p_status === 'close') why = '단종(p_status=close)';
+      } catch (e) {
+        console.warn(`[merge] ${p.id} 단종 확인 실패 — 일단 추가: ${e.message}`);
+      }
+    }
+    if (why) skipped.push({ id: p.id, name: p.name, why });
+    else added.push({ source: 'ko', ...p });
+  }
+  // 메뉴 출처 제품(국문 제품·분류 페이지 주소) 중 이번 메뉴에 없는 것 — 지우지 않고 보고만
+  const freshIds = new Set(fresh.map((p) => p.id));
+  const menuMissing = prev.filter((p) => /^https:\/\/www\.ls-electric\.com\/ko\/product\/(view|category)\//.test(p.url) && !freshIds.has(p.id))
+    .map((p) => ({ id: p.id, name: p.name }));
+  const catByCode = new Map(prevCats.map((c) => [c.code, c]));
+  const addedCats = [];
+  for (const fc of freshCats) {
+    const cur = catByCode.get(fc.code);
+    if (!cur) {
+      const c = { ...fc, productIds: fc.productIds.filter((id) => ids.has(id) || added.some((a) => a.id === id)) };
+      prevCats.push(c);
+      catByCode.set(c.code, c);
+      addedCats.push({ code: c.code, name: c.name });
+    } else {
+      for (const id of fc.productIds) if (added.some((a) => a.id === id) && !cur.productIds.includes(id)) cur.productIds.push(id);
+    }
+  }
+  const products = [...prev, ...added];
+  await validate(products, prevCats);
+  if (added.length || addedCats.length) {
+    await writeAtomically([
+      ['products.json', products],
+      ['categories.json', prevCats],
+    ]);
+  }
+  const report = { added: added.map((p) => ({ id: p.id, name: p.name, categoryPath: p.categoryPath })), addedCategories: addedCats, skipped, menuMissing, menuProducts: fresh.length };
+  await mkdir(resolve(ROOT, '.cache/monthly'), { recursive: true });
+  await writeFile(resolve(ROOT, '.cache/monthly/products-merge.json'), JSON.stringify(report, null, 2) + '\n');
+  console.log(`merge: 메뉴 제품 ${fresh.length} · 새 제품 ${added.length} · 새 분류 ${addedCats.length} · 제외 ${skipped.length} · 메뉴에서 사라짐 ${menuMissing.length}(지우지 않음) → 전체 ${products.length}`);
+}
+
 async function main() {
   const res = await fetch(MENU_URL, {
     headers: { 'User-Agent': USER_AGENT },
@@ -240,6 +301,7 @@ async function main() {
   if (products.length === 0) throw new Error('제품이 0개입니다 — 메뉴 구조가 바뀌었는지 확인하세요');
 
   await mkdir(OUT_DIR, { recursive: true });
+  if (process.argv.includes('--merge')) return merge(products, categories);
   await preserveDocs(products);
   await validate(products, categories);
   await writeAtomically([

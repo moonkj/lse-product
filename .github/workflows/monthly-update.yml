@@ -1,0 +1,100 @@
+name: Monthly product data update
+
+# 한 달에 한 번 공식 사이트(www.ls-electric.com/ko · Solution Square)를 다시 훑어
+# 새로 등록된 제품·분류, 카탈로그·데이터시트·매뉴얼 링크, 제품 사진을 반영하고 PR 로 올린다 (main 에 직접 쓰지 않음).
+# 사양 값(specs.json)은 사람이 카탈로그와 대조해 넣는 자료라 자동으로 바꾸지 않고, 출처 카탈로그가 바뀐 제품을 PR 본문에 '재검토'로 적는다.
+# 자세한 설명: docs/PHOTO-AUDIT.md '월간 자동 갱신'.
+# 처음 한 번: 저장소 Settings → Actions → General → Workflow permissions 에서
+#   'Read and write permissions' 와 'Allow GitHub Actions to create and approve pull requests' 를 켜야 PR 이 만들어진다. Secret 은 필요 없음.
+on:
+  schedule:
+    - cron: '17 19 1 * *' # 매월 1일 19:17 UTC = 2일 04:17 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: monthly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install pymupdf pillow
+
+      # 1) 제품·분류: 공식 메뉴 → 새 제품만 덧붙임 (손질한 이름·메뉴 밖 제품은 그대로, 지우지 않음, 단종·일람표 제외)
+      - name: Products (merge)
+        timeout-minutes: 5
+        run: node scripts/fetch-products.mjs --merge
+
+      # 2) 자료 링크: 전 제품 순차 (요청 간 1.1초, 통계 API 호출 금지). 일부 제품 실패는 기존 항목을 유지하고 계속
+      - name: Documents
+        timeout-minutes: 90
+        run: |
+          node scripts/fetch-docs.mjs || echo "::warning title=fetch-docs::일부 제품 자료 수집 실패 — 그 제품은 기존 자료 유지 (로그 확인)"
+
+      # 3) 기기 대표 사진: 사진 없는 기기만 (보통 할 일 없음)
+      - name: Equipment images
+        timeout-minutes: 10
+        run: node scripts/fetch-images.mjs || echo "::warning title=fetch-images::기기 사진 수집 실패 — 기존 사진 유지"
+
+      # 4) 제품 사진: 사진 없는 제품만 (제품 페이지 → 카탈로그). 못 찾으면 지정표에 '확인 필요'로 기록
+      - name: Product images
+        timeout-minutes: 20
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python scripts/fetch-product-images.py --record-missing
+
+      # 5) 안전 검사 + 요약 (제품 수 5% 넘게 감소, 사진·자료 대량 소실이면 여기서 실패 → PR 없음)
+      - name: Safety check and summary
+        run: node scripts/monthly-update-report.mjs --out=.cache/monthly/summary.md
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npx vitest run
+      - name: Build
+        run: npm run build
+
+      # 6) 바뀐 것이 있으면 auto/monthly-update-YYYY-MM 브랜치에 커밋하고 PR 을 열거나 갱신
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- src/data public/images scripts/product-image-sources.json && [ -z "$(git ls-files --others --exclude-standard src/data public/images)" ]; then
+            echo "바뀐 것 없음 — PR 을 만들지 않음"; exit 0
+          fi
+          month=$(TZ=Asia/Seoul date +%Y-%m)
+          branch="auto/monthly-update-$month"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add src/data public/images scripts/product-image-sources.json
+          git commit -m "월간 자동 갱신 $month: 제품·자료·사진" -m "$(head -c 60000 .cache/monthly/summary.md)"
+          git push --force origin "$branch"
+          if gh pr view "$branch" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$branch" --body-file .cache/monthly/summary.md
+          else
+            gh pr create --base main --head "$branch" --title "월간 자동 갱신 $month (제품·자료·사진)" --body-file .cache/monthly/summary.md
+          fi
+
+      - name: Keep summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monthly-update-summary
+          path: .cache/monthly/
+          if-no-files-found: ignore

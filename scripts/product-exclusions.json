@@ -1,0 +1,10 @@
+{
+  "_comment": "fetch-products.mjs --merge 가 메뉴에 있어도 다시 넣지 않을 제품. 사유 필수. 단종(p_status=close)·이름에 '일람표'가 든 항목은 규칙으로도 거른다. (2026-12-08)",
+  "P01190": "iV5 — 단종(p_status=close), 2026-11-23 제품 재검수에서 삭제",
+  "P01187": "iG5A — 단종(p_status=close), 2026-11-23 삭제",
+  "P01189": "iP5A — 단종(p_status=close), 2026-11-23 삭제",
+  "P01173": "XP 시리즈 — 단종(p_status=close), 2026-11-23 삭제",
+  "P02220": "XGT 일람표 — 제품이 아닌 카탈로그 목록 페이지 (docs/research/product-coverage-audit.md)",
+  "P02221": "XGB 일람표 — 제품이 아닌 목록 페이지",
+  "P02222": "Smart I/O 일람표 — 제품이 아닌 목록 페이지"
+}

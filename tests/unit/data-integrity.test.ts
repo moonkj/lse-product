@@ -478,6 +478,14 @@ describe('제품 사진 product-images.json (DI-87 ~)', () => {
     softWarn('DI-88', images.filter(([id]) => !ids.has(id)).map(([id]) => `${id}: products.json 에 없음`));
   });
 
+  it('DI-88b 사진 없는 제품은 scripts/product-image-sources.json 에 사유(none)가 있어야 함 (2026-12-08 — 나중에 추가된 제품이 수집에서 빠져 "사진 없음"으로 남던 문제)', () => {
+    const products = asArray(readJson(FILES.products), 'products') as Product[];
+    const sources = JSON.parse(readFileSync(fileURLToPath(new URL('../../scripts/product-image-sources.json', import.meta.url)), 'utf8')) as Record<string, { none?: string }>;
+    const has = new Set(images.map(([id]) => id));
+    const unexplained = products.filter((p) => !has.has(p.id) && !sources[p.id]?.none).map((p) => `${p.id} ${p.name} — python scripts/fetch-product-images.py --only=${p.id}`);
+    expect(unexplained).toEqual([]);
+  });
+
   it('DI-89 (SOFT) 파일 크기가 bytes 와 다르거나 500KB 초과', () => {
     const warn: string[] = [];
     for (const [id, v] of images) {

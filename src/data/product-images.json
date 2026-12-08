@@ -2312,34 +2312,46 @@
   "P02055": {
     "file": "images/products/P02055.png",
     "thumb": "images/products/thumb/P02055.png",
-    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_th(0)(10).png",
-    "bytes": 167445,
-    "width": 424,
-    "origin": "product-page"
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
+    "bytes": 41823,
+    "width": 274,
+    "origin": "catalog",
+    "catalogUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
+    "catalogTitle": "XGB 시리즈 카탈로그",
+    "page": 107
   },
   "P02056": {
     "file": "images/products/P02056.png",
     "thumb": "images/products/thumb/P02056.png",
-    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_th(0)(8).png",
-    "bytes": 167445,
-    "width": 424,
-    "origin": "product-page"
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
+    "bytes": 41823,
+    "width": 274,
+    "origin": "catalog",
+    "catalogUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
+    "catalogTitle": "XGB 시리즈 카탈로그",
+    "page": 107
   },
   "P02057": {
     "file": "images/products/P02057.png",
     "thumb": "images/products/thumb/P02057.png",
-    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_th(0)(6).png",
-    "bytes": 167445,
-    "width": 424,
-    "origin": "product-page"
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
+    "bytes": 41823,
+    "width": 274,
+    "origin": "catalog",
+    "catalogUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
+    "catalogTitle": "XGB 시리즈 카탈로그",
+    "page": 107
   },
   "P02058": {
     "file": "images/products/P02058.png",
     "thumb": "images/products/thumb/P02058.png",
-    "sourceUrl": "https://www.ls-electric.com/ko/upload/images/product/xgb_th(0)(4).png",
-    "bytes": 167445,
-    "width": 424,
-    "origin": "product-page"
+    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
+    "bytes": 41823,
+    "width": 274,
+    "origin": "catalog",
+    "catalogUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/largefile/document/17936656563220/XGB%20Series_KO_202611.pdf",
+    "catalogTitle": "XGB 시리즈 카탈로그",
+    "page": 107
   },
   "P02201": {
     "file": "images/products/P02201.png",
@@ -2970,18 +2982,24 @@
   "SSQ-836": {
     "file": "images/products/SSQ-836.png",
     "thumb": "images/products/thumb/SSQ-836.png",
-    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/category/1743125809372",
-    "bytes": 15843,
-    "width": 160,
-    "origin": "product-page"
+    "sourceUrl": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf",
+    "bytes": 59108,
+    "width": 336,
+    "origin": "catalog",
+    "catalogUrl": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf",
+    "catalogTitle": "소프트스타터 (Soft Starter) 카탈로그",
+    "page": 2
   },
   "SSQ-290": {
     "file": "images/products/SSQ-290.png",
     "thumb": "images/products/thumb/SSQ-290.png",
-    "sourceUrl": "https://ssqfd-abhdhraad3gkgbcg.a03.azurefd.net/prod/category/1743125923327",
-    "bytes": 15516,
-    "width": 153,
-    "origin": "product-page"
+    "sourceUrl": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf",
+    "bytes": 74555,
+    "width": 475,
+    "origin": "catalog",
+    "catalogUrl": "https://ssq.ls-electric.com/uploads/document/16848919929770/Soft%20Starter_Catalog_KR_202305.pdf",
+    "catalogTitle": "소프트스타터 (Soft Starter) 카탈로그",
+    "page": 2
   },
   "D421195": {
     "file": "images/products/D421195.png",
@@ -3038,5 +3056,82 @@
     "bytes": 27998,
     "width": 210,
     "origin": "product-page"
+  },
+  "D418205": {
+    "file": "images/products/D418205.png",
+    "thumb": "images/products/thumb/D418205.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/Beyond_X_CUBE_KO_C800%E2%85%A31-01-202406.pdf",
+    "bytes": 330549,
+    "width": 600,
+    "origin": "catalog",
+    "catalogUrl": "https://www.ls-electric.com/ko/cat/Beyond_X_CUBE_KO_C800%E2%85%A31-01-202406.pdf",
+    "catalogTitle": "Beyond X CUBE",
+    "page": 1
+  },
+  "D419483": {
+    "file": "images/products/D419483.png",
+    "thumb": "images/products/thumb/D419483.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/%5BRCBO%5D_RKJ-b_Leaflet_KO_C015W1-02-202504.pdf",
+    "bytes": 207340,
+    "width": 600,
+    "origin": "catalog",
+    "catalogUrl": "https://www.ls-electric.com/ko/cat/%5BRCBO%5D_RKJ-b_Leaflet_KO_C015W1-02-202504.pdf",
+    "catalogTitle": "[RCBO] RKJ-b Leaflet",
+    "page": 1
+  },
+  "D417547": {
+    "file": "images/products/D417547.png",
+    "thumb": "images/products/thumb/D417547.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/%5BSI_ELCB%5D_KO_C02041-03-202604.pdf",
+    "bytes": 340432,
+    "width": 600,
+    "origin": "catalog",
+    "catalogUrl": "https://www.ls-electric.com/ko/cat/%5BSI_ELCB%5D_KO_C02041-03-202604.pdf",
+    "catalogTitle": "[SI ELCB]",
+    "page": 1
+  },
+  "D418200": {
+    "file": "images/products/D418200.png",
+    "thumb": "images/products/thumb/D418200.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/%5B%EB%B6%84%EC%A0%84%EB%B0%98%5D_%EC%A0%81%EC%B8%B5%ED%98%95_%EC%A1%B0%EB%A6%BD%EC%8B%9D_KO_C83091-04-202605.pdf",
+    "bytes": 210054,
+    "width": 600,
+    "origin": "catalog",
+    "catalogUrl": "https://www.ls-electric.com/ko/cat/%5B%EB%B6%84%EC%A0%84%EB%B0%98%5D_%EC%A0%81%EC%B8%B5%ED%98%95_%EC%A1%B0%EB%A6%BD%EC%8B%9D_KO_C83091-04-202605.pdf",
+    "catalogTitle": "[분전반] 적층형 조립식",
+    "page": 1
+  },
+  "D418438": {
+    "file": "images/products/D418438.png",
+    "thumb": "images/products/thumb/D418438.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/Beyond_X_PowerONE_KO_C820J1-01-202404.pdf",
+    "bytes": 131397,
+    "width": 600,
+    "origin": "catalog",
+    "catalogUrl": "https://www.ls-electric.com/ko/cat/Beyond_X_PowerONE_KO_C820J1-01-202404.pdf",
+    "catalogTitle": "Beyond X PowerONE",
+    "page": 1
+  },
+  "US-1677": {
+    "file": "images/products/US-1677.png",
+    "thumb": "images/products/thumb/US-1677.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/%5BDevice%5D_Electric_Product_Leaflet_UL_EN_C19922-16-202507.pdf",
+    "bytes": 99257,
+    "width": 336,
+    "origin": "catalog",
+    "catalogUrl": "https://www.ls-electric.com/ko/cat/%5BDevice%5D_Electric_Product_Leaflet_UL_EN_C19922-16-202507.pdf",
+    "catalogTitle": "[Device] Electric Product_UL type",
+    "page": 27
+  },
+  "US-1727": {
+    "file": "images/products/US-1727.png",
+    "thumb": "images/products/thumb/US-1727.png",
+    "sourceUrl": "https://www.ls-electric.com/ko/cat/%5BSCADA%5D_EN_C87512-01-202112.pdf",
+    "bytes": 234002,
+    "width": 600,
+    "origin": "catalog",
+    "catalogUrl": "https://www.ls-electric.com/ko/cat/%5BSCADA%5D_EN_C87512-01-202112.pdf",
+    "catalogTitle": "GridSol Care SCADA",
+    "page": 1
   }
 }
