@@ -41,6 +41,7 @@ const I1 = now('src/data/product-images.json');
 const S1 = now('src/data/specs.json').products ?? {};
 const merge = cache('products-merge.json');
 const photos = cache('photos.json');
+const keptDocs = cache('docs-kept.json') ?? {};
 
 const byId0 = new Map(P0.map((p) => [p.id, p]));
 const byId1 = new Map(P1.map((p) => [p.id, p]));
@@ -117,6 +118,13 @@ for (const c of docChanges.slice(0, 80)) {
   L.push(`- ${c.id} ${name(c.id)}: ${s.join(' · ')}`);
 }
 if (docChanges.length > 80) L.push(`- … 외 ${docChanges.length - 80}개`);
+const keptIds = Object.keys(keptDocs);
+if (keptIds.length) {
+  L.push('', `### 사이트 연결이 빠졌지만 유지한 자료 ${Object.values(keptDocs).flat().length}건 (${keptIds.length}개 제품)`,
+    '공식 자료실이 이 제품에 더 이상 연결해 주지 않는 링크입니다(손으로 넣은 영문·미주판·통합 카탈로그 등). 지우지 않고 두었으니, 정말 폐기된 자료면 docs.json 에서 직접 빼 주세요.');
+  for (const id of keptIds.slice(0, 60)) L.push(`- ${id} ${name(id)}: ${keptDocs[id].map((d) => `${d.type} ${d.title}`).join(' · ')}`);
+  if (keptIds.length > 60) L.push(`- … 외 ${keptIds.length - 60}개 제품`);
+}
 L.push('', `### 사진 추가 ${photoAdded.length} · 교체 ${photoChanged.length} · 사라짐 ${photoLost.length}`);
 for (const a of photos?.added ?? []) L.push(`- ${a.id} ${a.name} ← ${a.how}${a.review ? ' **← 눈으로 확인**' : ''}`);
 for (const f of photos?.failed ?? []) L.push(`- ${f.id} ${f.name}: 사진을 못 찾음 → scripts/product-image-sources.json 에 '확인 필요'로 기록`);

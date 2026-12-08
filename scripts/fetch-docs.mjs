@@ -7,6 +7,11 @@
  *   node scripts/fetch-docs.mjs --only=P01062,P01072      특정 제품만
  *   node scripts/fetch-docs.mjs --limit=10                 products.json 앞에서 10개
  *   node scripts/fetch-docs.mjs --resume                   중단된 실행 이어서 (이미 받은 제품 건너뜀)
+ *   node scripts/fetch-docs.mjs --keep-missing             이번에 사이트가 안 돌려준 기존 자료도 유지 (월간 자동 갱신)
+ *     → 손으로 넣은 자료(영문·미주판, 통합 카탈로그 등)가 사이트의 제품 연결이 빠져도 사라지지 않게 한다.
+ *       같은 유형·같은 제목의 새 링크가 오면 그건 새 판이므로 옛 링크는 버린다. 사이트가 아직 목록에 올리지만
+ *       유형별 3칸에서 밀려난 자료(구형 모델·오래된 판)도 되살리지 않는다. 유지한 목록: .cache/monthly/docs-kept.json
+ *  - scripts/docs-superseded.json 의 옛 판 주소는 사이트가 돌려줘도 받지 않음 (손으로 새 판으로 바꾼 자료)
  *
  * 출력 docs.json = { generatedAt, products: { [productId]: { source: 'www'|'ssq', deepLink, docs: DocRef[] } } }
  *  - 기존 docs.json 의 다른 제품 항목은 유지하고, 이번에 받은 제품만 교체(병합)
@@ -47,6 +52,8 @@ const argValue = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('
 const ONLY = argValue('only')?.split(',').map((s) => s.trim()).filter(Boolean);
 const LIMIT = argValue('limit') ? Number(argValue('limit')) : undefined;
 const RESUME = args.includes('--resume');
+const KEEP_MISSING = args.includes('--keep-missing');
+const KEPT_FILE = resolve(ROOT, '.cache/monthly/docs-kept.json');
 if (LIMIT !== undefined && !(LIMIT > 0)) throw new Error('--limit=N 은 1 이상의 정수');
 
 // ---------- HTTP (전역 1.1초 간격) ----------
@@ -187,7 +194,8 @@ async function fromWww(pid, cCode) {
     }
   }
   log(`  www: 목록 ${rows.length}건 → 제품 직접 연결(카탈로그·데이터시트·매뉴얼) ${own.length}건 → file_list ${picked.length}회`);
-  return { source: 'www', deepLink: `${WWW}/ko/download?c_code=${encodeURIComponent(cCode)}${isCategoryProduct(pid) ? '' : `&p_code=${encodeURIComponent(pid)}`}`, docs: capPerType(docs) };
+  return { source: 'www', deepLink: `${WWW}/ko/download?c_code=${encodeURIComponent(cCode)}${isCategoryProduct(pid) ? '' : `&p_code=${encodeURIComponent(pid)}`}`, docs: capPerType(docs),
+    listed: { titles: own.map((d) => String(d.d_title ?? '').trim()), urls: [] } };
 }
 function safeDecode(s) {
   try {
@@ -244,7 +252,8 @@ async function fromSsq(categoryId, productName) {
     }
   }
   log(`  ssq: 카테고리 ${categoryId} 목록 ${all.length}건 중 공개 ${pub.length}건 (제품명 일치 ${pub.filter(hit).length}건)`);
-  return { source: 'ssq', deepLink: `${SSQ}/kr/ko/product/category/${categoryId}`, docs: capPerType(docs) };
+  return { source: 'ssq', deepLink: `${SSQ}/kr/ko/product/category/${categoryId}`, docs: capPerType(docs),
+    listed: { titles: pub.map((d) => d.title), urls: docs.map((d) => d.url) } };
 }
 
 // ---------- 파일 I/O ----------
@@ -281,6 +290,8 @@ async function main() {
   if (!RESUME) await rm(PARTIAL_FILE, { force: true });
   const failed = {};
   const stats = [];
+  /** 제품별로 사이트가 목록에 올린 자료(유형별 3칸에 못 들어간 것 포함) — --keep-missing 판단용, 저장하지 않음 */
+  const listedById = {};
   const started = Date.now();
 
   for (const [i, p] of targets.entries()) {
@@ -295,6 +306,7 @@ async function main() {
       const ssqCat = ssqCategoryOf(entity);
       log(`(${i + 1}/${targets.length}) ${p.id} ${String(entity.p_name ?? p.name).trim()} c_code=${cCode} ssq=${ssqCat ?? '-'}`);
       const result = ssqCat ? await fromSsq(ssqCat, String(entity.p_name ?? p.name).trim()) : await fromWww(p.id, cCode);
+      listedById[p.id] = result.listed;
       const check = ProductDocsSchema.safeParse(result);
       if (!check.success) throw new Error(`스키마 불일치:\n${z.prettifyError(check.error)}`);
       partial.products[p.id] = check.data;
@@ -311,6 +323,34 @@ async function main() {
 
   // 기존 docs.json 과 병합 → 검증 → 원자적 저장
   const existing = await readJson(OUT_FILE, { generatedAt: '', products: {} });
+  // 손으로 새 판으로 바꿔 둔 자료의 옛 판은 사이트가 돌려줘도 받지 않음 (scripts/docs-superseded.json)
+  const superseded = (await readJson(resolve(ROOT, 'scripts/docs-superseded.json'), { superseded: [] })).superseded.map((x) => x.urlIncludes);
+  for (const [id, fresh] of Object.entries(partial.products)) {
+    const docs = fresh.docs.filter((d) => !superseded.some((frag) => d.url.includes(frag)));
+    if (docs.length !== fresh.docs.length) {
+      log(`  ${id}: 옛 판 자료 ${fresh.docs.length - docs.length}건 제외 (docs-superseded.json)`);
+      partial.products[id] = { ...fresh, docs };
+    }
+  }
+  const kept = {};
+  if (KEEP_MISSING) {
+    for (const [id, fresh] of Object.entries(partial.products)) {
+      const old = existing.products?.[id]?.docs ?? [];
+      const urls = new Set(fresh.docs.map((d) => d.url));
+      const titles = new Set(fresh.docs.map((d) => `${d.type}|${d.title}`));
+      // 사이트가 아직 목록에 올리지만 유형별 3칸(지금 모델 우선·최신순)에 밀려난 자료는 되살리지 않음
+      const listed = listedById[id] ?? { titles: [], urls: [] };
+      const isListed = (d) => listed.urls.includes(d.url) || listed.titles.some((t) => t && (d.title === t || d.title.startsWith(`${t} (`)));
+      const keep = old.filter((d) => !urls.has(d.url) && !titles.has(`${d.type}|${d.title}`) && !isListed(d));
+      if (keep.length) {
+        partial.products[id] = { ...fresh, docs: [...fresh.docs, ...keep] };
+        kept[id] = keep.map(({ type, title, url }) => ({ type, title, url }));
+      }
+    }
+    await mkdir(dirname(KEPT_FILE), { recursive: true });
+    await writeJsonAtomic(KEPT_FILE, kept);
+    log(`--keep-missing: 사이트 연결이 빠졌지만 유지한 자료 ${Object.values(kept).flat().length}건 (${Object.keys(kept).length}개 제품)`);
+  }
   const merged = {
     generatedAt: new Date().toISOString(),
     products: Object.fromEntries(
