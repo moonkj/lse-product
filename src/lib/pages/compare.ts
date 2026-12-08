@@ -391,3 +391,15 @@ export function withDiffParam(search: string, on: boolean): string {
   if (on) rest.push(`${DIFF_PARAM}=1`);
   return rest.length ? `?${rest.join('&')}` : '';
 }
+
+/**
+ * 화면 표시용 (2026-12-08 사용자: "정격전압 글이 아래로 잘림") — 숫자와 단위, 범위(a ~ b)가 줄바꿈으로 갈라지지 않게
+ * 그 사이 공백을 줄바꿈 없는 공백으로. 값 비교·CSV 에는 specValueText 원문을 쓴다.
+ *  "2.2 ~ 230 V" → 한 덩어리, "1.2 A" → 한 덩어리. 목록 구분(" / ", ", ")은 그대로 줄바꿈 가능.
+ */
+const NB = ' ';
+export function specDisplay(text: string): string {
+  return text
+    .replace(/(\d)\s*~\s*(?=[\d.])/g, `$1${NB}~${NB}`)
+    .replace(/(\d)\s+(?=(?:[kMGmµ]?(?:VA|var|Hz|V|A|W|Ω)|kA|mA|mm|kg|%|°C|P|AF|AT|ms|sec|s)\b|%)/g, `$1${NB}`);
+}

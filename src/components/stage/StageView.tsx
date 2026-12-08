@@ -204,17 +204,18 @@ export default function StageView() {
           <ViewSwitch />
           <GridSelect />
           <PresetPicker />
-          <span className="stage__total" aria-live="polite" data-testid="stage-total">
+          <span className="stage__total m-hide" aria-live="polite" data-testid="stage-total">
             {t('카드 {n}개', { n: total })}
           </span>
-          <div className="dtool__end">
+          {/* 휴대폰: 시장 지표는 메뉴에서 (도구줄 한 줄로, 2026-12-08) */}
+          <div className="dtool__end m-hide">
             <MarketButton />
           </div>
         </div>
       </div>
 
       <div className="stage__scroll">
-        <p className="stage__lead">
+        <p className="stage__lead m-hide">
           {t('계통맵과 같은 층으로 기기를 나눠 카드로 보여 줍니다. 카드를 누르면 계통맵과 같은 상세 정보가 열립니다.')}
         </p>
 

@@ -621,5 +621,7 @@
   "조건에 맞는 제품이 없습니다.": "No products match the filters.",
   "필터 모두 지우기": "Clear all filters",
   "더 보기 ({n}개 남음)": "Show more ({n} left)",
-  "공식 제품 페이지": "Official product page"
+  "공식 제품 페이지": "Official product page",
+  "기기·제품 검색": "Search equipment & products",
+  "제품명·형식명 (예: Susol)": "Name or model (e.g. Susol)"
 }

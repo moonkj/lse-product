@@ -96,3 +96,10 @@ img.eq-photo {
 
 /* 공백 메모의 미대응 구절 — 진하게 (2026-12-07 사용자) */
 .gap-miss { color: var(--color-text); font-weight: 700; }
+
+/* 휴대폰 단순화 (2026-12-08 사용자: "모바일은 좀 심플하게") — 600px 이하에서 설명문·보조 요소를 줄임 */
+.m-only { display: none !important; }
+@media (max-width: 600px) {
+  .m-hide { display: none !important; }
+  .m-only { display: revert !important; }
+}

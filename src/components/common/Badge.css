@@ -21,6 +21,13 @@
   border-radius: 50%;
   background: currentColor;
 }
+/* 판매 중: 전원 켜진 듯한 녹색 점 (2026-12-08 사용자) — 단종은 회색 그대로 */
+.tag--live .tag__dot {
+  width: 7px;
+  height: 7px;
+  background: var(--cov-owned);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cov-owned) 25%, transparent), 0 0 6px color-mix(in srgb, var(--cov-owned) 70%, transparent);
+}
 .tag--layer { background: var(--layer-bg, var(--band-l4)); color: var(--band-label); font-weight: var(--fw-bold); }
 .tag--warn { background: var(--cov-partial-bg); color: var(--cov-partial-text); font-weight: var(--fw-bold); }
 /* 공백 후보(점선)·확정(실선) — 계통도 타일 테두리 규칙과 같은 모양 */

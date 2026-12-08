@@ -314,7 +314,10 @@ export default function CounterPage() {
             </button>
           ))}
         </div>
-        <p className="cnt-note" role="note">
+        <p className="cnt-note m-only" role="note">
+          {t('참고 결과입니다 — 실제 대응 여부·사양은 카탈로그와 사업부 확인이 필요합니다.')}
+        </p>
+        <p className="cnt-note m-hide" role="note">
           {t('제목에서 찾은 말을 가장 크게, 본문에서만 찾은 말은 낮은 비중으로 봅니다 (본문에서만 한 번 스친 일반어는 뺌). 키워드·경쟁사 시리즈명 사전으로 자동 연결한 참고 결과입니다. 실제 대응 가능 여부와 사양 비교는 제품 카탈로그와 사업부 확인이 필요합니다.')}
         </p>
       </section>

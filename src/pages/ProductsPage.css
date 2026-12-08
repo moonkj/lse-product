@@ -233,3 +233,23 @@ a.pcard__pic:hover img { transform: scale(1.04); }
 @media (max-width: 900px) {
   .pres__rating { order: 1; }
 }
+
+/* 휴대폰: 한 줄 목록 — 왼쪽 작은 사진, 오른쪽 이름·분류, 아래 비교·카탈로그 (2026-12-08 사용자: "모바일은 좀 심플하게")
+   대표 사양은 제품 화면에서 (카드 높이를 절반 이하로) */
+@media (max-width: 600px) {
+  .pgrid { grid-template-columns: 1fr; gap: var(--space-2); }
+  .pcard {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-areas: 'pic tags' 'pic name' 'pic cat' 'foot foot';
+    column-gap: var(--space-3);
+    row-gap: 2px;
+    padding: var(--space-2) var(--space-3);
+  }
+  .pcard__pic { grid-area: pic; width: 64px; height: 64px; align-self: start; }
+  .pcard__tags { grid-area: tags; }
+  .pcard__name { grid-area: name; font-size: var(--fs-base); }
+  .pcard__cat { grid-area: cat; -webkit-line-clamp: 1; }
+  .pcard__specs, .pcard__nospec { display: none; }
+  .pcard__foot { grid-area: foot; margin-top: var(--space-1); padding-top: var(--space-1); }
+}

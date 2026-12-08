@@ -212,7 +212,7 @@ describe('CT-07 제품 비교 (/compare?type=product)', () => {
     renderAt('type=product&ids=P90001,P90002');
     expect(rowKeys('basic')).toEqual(['equipment', 'category-path', 'business', 'status', 'docs']);
     expect(rowKeys('specs')).toEqual(['spec-ratedVoltage', 'spec-ratedCurrent', 'spec-breakingCapacity', 'spec-poles', 'spec-ipRating']);
-    expect(cells('spec-ratedCurrent').map((c) => c.textContent?.trim())).toEqual([expect.stringContaining('630 A'), expect.stringContaining('—')]);
+    expect(cells('spec-ratedCurrent').map((c) => c.textContent?.trim())).toEqual([expect.stringContaining('630 A') /* 숫자·단위는 줄바꿈 없는 공백 (specDisplay) */, expect.stringContaining('—')]);
     expect(cells('spec-breakingCapacity')[0]).toHaveTextContent('—');
     // 한 제품 같은 key 2개 → 한 칸에 둘 다
     expect(within(cells('spec-poles')[0]).getAllByRole('listitem')).toHaveLength(2);

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Product, ProductSpecs as Specs } from '../../lib/schema';
-import { hasVariants, pageHref, specLabel, specValueText, variantDisplayName, variantSpecRows, type SpecEntry } from '../../lib/pages/compare';
+import { hasVariants, pageHref, specDisplay, specLabel, specValueText, variantDisplayName, variantSpecRows, type SpecEntry } from '../../lib/pages/compare';
 import { joinCompareId } from '../../store/useCompareStore';
 import { SPECS_ERROR_TEXT, useSpecs } from '../compare/useSpecs';
 import CompareToggle from '../compare/CompareToggle';
@@ -101,7 +101,7 @@ function Values({ entries, specs, base }: { entries: SpecEntry[]; specs: Specs; 
     <ul className="ps-values">
       {entries.map((e, i) => (
         <li key={i}>
-          <span className="ps-value">{specValueText(e.item)}</span>
+          <span className="ps-value">{specDisplay(specValueText(e.item))}</span>
           <PageLink specs={specs} page={e.page} base={base} />
         </li>
       ))}
@@ -152,7 +152,7 @@ function SpecsBody({ product, specs }: { product: Product; specs: Specs }) {
               <div key={`${it.key}-${i}`} className="ps-common__row">
                 <dt>{specLabel(it.key, it.label)}</dt>
                 <dd>
-                  <span className="ps-value">{specValueText(it)}</span>
+                  <span className="ps-value">{specDisplay(specValueText(it))}</span>
                   <PageLink specs={specs} page={it.page} base={commonShown} />
                 </dd>
               </div>

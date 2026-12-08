@@ -4,6 +4,7 @@ import { getData, loadSpecs, peekSpecs, type SpecsMap } from '../../data/load';
 import { COVERAGE_LABELS, abbrShown } from '../../lib/labels';
 import { layerTitle } from '../../lib/diagram/model';
 import { useGrid } from '../../lib/diagram/grid';
+import { useMediaQuery } from '../../lib/diagram/url';
 import { homeSearchWithNode, type FocusState } from '../../lib/diagram/url';
 import { buildOptionIndex, optionHref } from '../../lib/search';
 import { buildSearchIndexes, rankSearch, type SearchResult as Result } from '../../lib/searchRank';
@@ -63,6 +64,8 @@ export default function SearchBox() {
   const navigate = useNavigate();
   const location = useLocation();
   const grid = useGrid();
+  // 휴대폰: 안내 문구가 잘리지 않게 짧게 (2026-12-08)
+  const narrow = useMediaQuery('(max-width: 600px)');
   const idx = useMemo(() => buildSearchIndexes(grid), [grid]);
   const opt = useOptionIndex();
   const listId = useId();
@@ -125,7 +128,7 @@ export default function SearchBox() {
         id="global-search"
         type="search"
         autoComplete="off"
-        placeholder={t('기기·모델명 검색 (예: VCB, iS7)')}
+        placeholder={narrow ? t('기기·제품 검색') : t('기기·모델명 검색 (예: VCB, iS7)')}
         value={query}
         role="combobox"
         aria-expanded={showPopup && results.length > 0}

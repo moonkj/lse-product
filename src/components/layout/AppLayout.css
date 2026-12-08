@@ -84,6 +84,7 @@
   width: auto;
 }
 
+.app-header__searchwrap { display: contents; }
 .app-header__search {
   flex: 1 1 280px;
   max-width: 520px;

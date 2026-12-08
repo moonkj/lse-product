@@ -123,7 +123,7 @@ export default function SpecFinder() {
     >
       <h2 id="cnt-spec-h" className="cnt-spec__h">{t('사양·파일로 자사 대응 제품 찾기')}</h2>
       <p className="cnt-spec__lead">{cv ? t('제품 종류와 사양을 쓰거나 사양서·견적 파일을 넣으면, 그 사양을 충족하는 LS ELECTRIC 제품·옵션을 찾습니다.') : t('경쟁사 제품의 종류와 사양을 쓰거나 사양서·견적 파일을 넣으면, 그 사양을 충족하는 자사 제품·옵션을 찾습니다. 충족하는 제품이 없으면 개발이 필요하다고 알려 드립니다.')}</p>
-      <ol className="cnt-spec__how" aria-label={t('분석 방법')} data-testid="spec-how">
+      <ol className="cnt-spec__how m-hide" aria-label={t('분석 방법')} data-testid="spec-how">
         <li>
           <b>{t('① 제품 종류')}</b> {t('글에서 제품 종류를 찾습니다 (ACB·MCCB·VCB·인버터·소프트 스타터 등 경쟁 대응 사전).')}
         </li>

@@ -32,6 +32,7 @@ import {
   specLabel,
   specProductCount,
   specValueText,
+  specDisplay,
   compareKey,
   columnSpecEntries,
   hasVariants,
@@ -350,7 +351,7 @@ function equipmentSections(list: EquipmentType[], specsState: SpecsState): { sec
                         <Link to={`/product/${product.id}`} className="cmp-specs__name">
                           {variantDisplayName(product.name, variant?.label)}
                         </Link>
-                        : <span className="cmp-specs__value">{specValueText(item)}</span>
+                        : <span className="cmp-specs__value">{specDisplay(specValueText(item))}</span>
                         {SHOW_SOURCES && src && (
                           <ExternalLink href={pageHref(src.source.url, page)} className="cmp-page" title={src.source.title}>
                             {page ? `p.${page}` : t('출처')}
@@ -408,7 +409,7 @@ function SpecEntryList({ entries, specs, series }: { entries: SpecEntry[]; specs
         node: (
           <>
             {series && e.variant && <span className="cmp-specs__name">{e.variant.label}: </span>}
-            <span className="cmp-specs__value">{specValueText(e.item)}</span>
+            <span className="cmp-specs__value">{specDisplay(specValueText(e.item))}</span>
             {SHOW_SOURCES && e.page && (
               <ExternalLink href={pageHref(specs.source.url, e.page)} className="cmp-page" title={specs.source.title}>
                 p.{e.page}
@@ -432,7 +433,7 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
   const base: Row[] = [
     {
       key: 'equipment',
-      label: t('소속 기기'),
+      label: t('기기'),
       cells: eqs.map((e) => {
         const main = mainEquipment(e, common);
         if (!main) return { text: '', node: <None why="연결된 기기 없음" /> };
@@ -466,7 +467,7 @@ function productSections(cols: ProductCol[], specsState: SpecsState): { sections
       cells: list.map((p) => ({
         text: String(p.discontinued),
         node: (
-          <Tag dot className="cmp-badge">
+          <Tag dot className={`cmp-badge${p.discontinued ? '' : ' tag--live'}`}>
             {p.discontinued ? t('단종') : t('판매 중')}
           </Tag>
         ),
@@ -799,7 +800,7 @@ export default function ComparePage() {
     const r = productSections(productCols, specsState);
     sections = r.sections;
     anyUnreviewed = r.anyUnreviewed;
-    if (r.mixed) notices.push(t('서로 다른 기기의 제품을 함께 비교하고 있습니다 — "소속 기기" 행으로 구분하세요.'));
+    if (r.mixed) notices.push(t('서로 다른 기기의 제품을 함께 비교하고 있습니다 — "기기" 행으로 구분하세요.'));
   }
   /** 옵션 선택 칸이 있는 열이 하나라도 있으면 없는 열에도 같은 높이의 빈 자리 (머리 정렬) */
   const anyVariantCol = columns.some((c) => c.product && hasVariants(c.specs));
@@ -831,6 +832,7 @@ export default function ComparePage() {
     <div className="pg pg--wide cmp" data-testid="compare-page">
       <PageHeader
         className="cmp-head"
+        keepLeadOnMobile
         crumbs={[{ label: t('제품 조회'), to: '/products' }, { label: title }]}
         title={title}
         lead={

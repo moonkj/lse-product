@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useMediaQuery } from '../lib/diagram/url';
 import { Link, useSearchParams } from 'react-router-dom';
 import { docsByProductId, equipmentThumbUrl, productImageUrl, useData } from '../data/load';
 import { pageTitle } from '../lib/labels';
 import { announce } from '../lib/announce';
-import { specLabel, specValueText } from '../lib/pages/compare';
+import { specDisplay, specLabel, specValueText } from '../lib/pages/compare';
 import {
   BUSINESS_LABELS,
   SORT_LABELS,
@@ -105,7 +106,7 @@ function ProductCard({ row, specs, ratingOk }: { row: ProductRow; specs?: SpecsM
           {items.map((it) => (
             <div key={it.key} className="pcard__spec">
               <dt>{specLabel(it.key, it.label)}</dt>
-              <dd title={specValueText(it)}>{specValueText(it)}</dd>
+              <dd title={specValueText(it)}>{specDisplay(specValueText(it))}</dd>
             </div>
           ))}
         </dl>
@@ -128,6 +129,7 @@ function ProductCard({ row, specs, ratingOk }: { row: ProductRow; specs?: SpecsM
  */
 export default function ProductsPage() {
   const data = useData();
+  const narrow = useMediaQuery('(max-width: 600px)'); // 휴대폰: 검색 안내 짧게 (2026-12-08)
   const specsState = useSpecs('products');
   const specs = specsState.status === 'ready' ? specsState.map : undefined;
   const rows = useMemo(() => buildProductRows(data, specs), [data, specs]);
@@ -239,7 +241,7 @@ export default function ProductsPage() {
               <input
                 type="search"
                 value={qDraft}
-                placeholder={t('제품명·형식명·옵션명 (예: Susol, AH-06D, MCCB)')}
+                placeholder={narrow ? t('제품명·형식명 (예: Susol)') : t('제품명·형식명·옵션명 (예: Susol, AH-06D, MCCB)')}
                 onChange={(e) => setQDraft(e.target.value)}
                 data-testid="products-search"
               />

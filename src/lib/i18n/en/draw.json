@@ -395,5 +395,6 @@
   "단선도@@filename": "SLD",
   "회로표@@filename": "Circuit_schedule",
   "자사 제품 없음@@sourced": "Third-party supply",
-  "극수@@column": "Poles"
+  "극수@@column": "Poles",
+  "더보기": "More"
 }

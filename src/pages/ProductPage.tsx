@@ -86,7 +86,7 @@ export default function ProductPage() {
           </h1>
           <div className="pg-badges">
             {/* 판매 상태는 중립 Tag + 점 — ✓ 원 아이콘은 커버리지 '보유' 전용 */}
-            <Tag dot>{product.discontinued ? t('단종') : t('판매 중')}</Tag>
+            <Tag dot className={product.discontinued ? undefined : 'tag--live'}>{product.discontinued ? t('단종') : t('판매 중')}</Tag>
             <Tag>{product.business === 'power' ? t('전력 사업') : t('자동화 사업')}</Tag>
           </div>
           <JumpChips productId={product.id} docs={docs} />

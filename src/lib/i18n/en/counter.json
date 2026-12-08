@@ -247,5 +247,6 @@
   "극수": "Number of poles",
   "전동기 출력": "Motor output",
   "용량": "Capacity",
-  "정격감도전류": "Rated residual operating current (IΔn)"
+  "정격감도전류": "Rated residual operating current (IΔn)",
+  "참고 결과입니다 — 실제 대응 여부·사양은 카탈로그와 사업부 확인이 필요합니다.": "Reference results — confirm actual fit and specs with the catalog and the business unit."
 }

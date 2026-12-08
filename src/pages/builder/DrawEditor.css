@@ -684,3 +684,9 @@
   .drw-menu__list { display: none !important; }
 }
 .drw-review__mark.is-na { color: var(--color-text-muted); }
+
+/* 휴대폰: 도구줄 단순화 — 고르기·예시·되돌리기·검토·제품 목록만, 나머지는 더보기 (2026-12-08) */
+@media (max-width: 600px) {
+  .drw:not(.is-more) .drw-opt,
+  .drw:not(.is-more) .drw-bar__sep { display: none; }
+}

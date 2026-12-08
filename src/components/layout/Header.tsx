@@ -144,7 +144,10 @@ export default function Header() {
         })}
       </nav>
 
-      <SearchBox />
+      {/* 제품 조회 화면은 자체 검색창이 있어 휴대폰에선 상단 검색을 숨김 (2026-12-08) */}
+      <div className={`app-header__searchwrap${pathname.startsWith('/products') ? ' m-hide' : ''}`}>
+        <SearchBox />
+      </div>
 
       {/* 넓게 보기 (C1): 압축 화면을 손으로 켜는 토글. 디자이너 토론 P0-5: 아이콘 버튼(글자는 화면낭독기용) */}
       <button

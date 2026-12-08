@@ -708,8 +708,11 @@ export default function BuilderPage() {
             : tr('템플릿을 고르고 칸마다 자사 기기·제품을 넣어 계통을 구성해 봅니다. 잘못 넣은 곳은 이유와 함께 고치는 방법을 알려 줍니다.')
         }
       />
-      <p className="bld-disclaimer" role="note">
+      <p className="bld-disclaimer m-hide" role="note">
         {tr(DISCLAIMER)}
+      </p>
+      <p className="bld-disclaimer m-only" role="note">
+        {tr('참고용 도구입니다 — 실제 정격·보호협조는 KEC 기준과 제품 카탈로그로 확인하세요.')}
       </p>
       <div className="bld-modes" role="tablist" aria-label={tr('단선도 그리기 방식')}>
         {tabs.map((t) => (

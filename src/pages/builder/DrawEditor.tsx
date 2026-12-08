@@ -692,6 +692,7 @@ export default function DrawEditor() {
   const openPanel = useCallback((id: string | null) => setPanelOpen(id), []);
   const closePanel = useCallback(() => setPanelOpen(null), []);
   const closeReview = useCallback(() => setShowReview(false), []);
+  const [moreTools, setMoreTools] = useState(false);
   const paletteRef = useRef(addFromPalette);
   paletteRef.current = addFromPalette;
   const pickPalette = useCallback((c: string) => paletteRef.current(c), []);
@@ -699,7 +700,7 @@ export default function DrawEditor() {
   const review = useMemo(() => (showReview ? buildReview(d, dv === d ? issues : validateDiagram(d, specs)) : null), [showReview, d, dv, issues, specs]);
 
   return (
-    <div className="drw" data-testid="draw-editor">
+    <div className={`drw${moreTools ? ' is-more' : ''}`} data-testid="draw-editor">
       {/* 단선도 고르기·관리 */}
       <div className="drw-bar" role="toolbar" aria-label={t('단선도')}>
         <label className="drw-bar__pick">
@@ -712,8 +713,10 @@ export default function DrawEditor() {
             ))}
           </select>
         </label>
-        <NameField key={d.id} name={d.name} onRename={st.rename} />
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => (st.create(), announce(t('새 단선도를 만들었습니다')))} data-testid="draw-new">
+        <span className="drw-opt">
+          <NameField key={d.id} name={d.name} onRename={st.rename} />
+        </span>
+        <button type="button" className="btn btn--secondary btn--sm drw-opt" onClick={() => (st.create(), announce(t('새 단선도를 만들었습니다')))} data-testid="draw-new">
           ＋ {t('새 단선도')}
         </button>
         <label className="drw-bar__preset">
@@ -736,7 +739,7 @@ export default function DrawEditor() {
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => setManaging(true)} disabled={st.order.length < 2} title={st.order.length < 2 ? t('단선도가 2개 이상일 때 쓸 수 있습니다') : t('쌓인 단선도를 한 번에 골라 지우기')} data-testid="draw-manage">
+        <button type="button" className="btn btn--secondary btn--sm drw-opt" onClick={() => setManaging(true)} disabled={st.order.length < 2} title={st.order.length < 2 ? t('단선도가 2개 이상일 때 쓸 수 있습니다') : t('쌓인 단선도를 한 번에 골라 지우기')} data-testid="draw-manage">
           {t('목록 정리')}
         </button>
         {managing && (
@@ -747,12 +750,12 @@ export default function DrawEditor() {
             }}
           />
         )}
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => (st.duplicate(), announce(t('단선도를 복제했습니다')))} data-testid="draw-dup">
+        <button type="button" className="btn btn--secondary btn--sm drw-opt" onClick={() => (st.duplicate(), announce(t('단선도를 복제했습니다')))} data-testid="draw-dup">
           {t('복제')}
         </button>
         <button
           type="button"
-          className="btn btn--secondary btn--sm"
+          className="btn btn--secondary btn--sm drw-opt"
           onClick={() => {
             if (window.confirm(t("'{name}' 단선도를 지울까요? 이 브라우저에서 없어지며 되돌릴 수 없습니다.", { name: d.name }))) {
               st.remove(d.id);
@@ -782,16 +785,16 @@ export default function DrawEditor() {
           ⚠ {t('사고 시뮬레이션')}
         </button>
         )}
-        <button type="button" className="btn btn--secondary btn--sm" onClick={st.undo} disabled={!st.past.length} title={st.past.length ? 'Ctrl+Z' : t('되돌릴 작업이 없습니다')} data-testid="draw-undo">
-          ↶ {t('되돌리기')}
+        <button type="button" className="btn btn--secondary btn--sm" onClick={st.undo} disabled={!st.past.length} title={st.past.length ? 'Ctrl+Z' : t('되돌릴 작업이 없습니다')} aria-label={t('되돌리기')} data-testid="draw-undo">
+          ↶ <span className="m-hide">{t('되돌리기')}</span>
         </button>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={st.redo} disabled={!st.future.length} title={st.future.length ? 'Ctrl+Shift+Z' : t('다시 할 작업이 없습니다')} data-testid="draw-redo">
-          ↷ {t('다시')}
+        <button type="button" className="btn btn--secondary btn--sm" onClick={st.redo} disabled={!st.future.length} title={st.future.length ? 'Ctrl+Shift+Z' : t('다시 할 작업이 없습니다')} aria-label={t('다시')} data-testid="draw-redo">
+          ↷ <span className="m-hide">{t('다시')}</span>
         </button>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => commit(fillProducts(d, specs), t('비어 있는 제품을 정격이 맞는 자사 제품으로 채웠습니다'))} disabled={!specs} data-testid="draw-fill">
+        <button type="button" className="btn btn--secondary btn--sm drw-opt" onClick={() => commit(fillProducts(d, specs), t('비어 있는 제품을 정격이 맞는 자사 제품으로 채웠습니다'))} disabled={!specs} data-testid="draw-fill">
           {specs ? t('제품 채우기') : t('정격 불러오는 중…')}
         </button>
-        <span className="drw-bar__zoom" role="group" aria-label={t('확대·축소')}>
+        <span className="drw-bar__zoom drw-opt" role="group" aria-label={t('확대·축소')}>
           <button type="button" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(1)))} aria-label={t('축소')} data-testid="draw-zoom-out">
             −
           </button>
@@ -806,7 +809,7 @@ export default function DrawEditor() {
       </div>
       {/* 파일·내보내기는 메뉴로 묶음 — 처음 화면에 꺼진 버튼이 줄줄이 보이지 않게 (2026-12-03 IA 검토). 꺼진 항목은 이유를 title 로 */}
       <div className="drw-bar drw-bar--out" role="toolbar" aria-label={t('파일·내보내기·검토')} ref={menusRef}>
-        <details className="drw-menu" data-testid="draw-menu-file">
+        <details className="drw-menu drw-opt" data-testid="draw-menu-file">
           <summary className="btn btn--secondary btn--sm">{t('파일')}</summary>
           <div className="drw-menu__list" role="group" aria-label={t('파일')}>
             <button
@@ -849,7 +852,7 @@ export default function DrawEditor() {
             </button>
           </div>
         </details>
-        <details className="drw-menu" data-testid="draw-menu-export">
+        <details className="drw-menu drw-opt" data-testid="draw-menu-export">
           <summary className="btn btn--secondary btn--sm">{t('내보내기')}</summary>
           <div className="drw-menu__list" role="group" aria-label={t('내보내기')}>
             <button type="button" className="drw-menu__item" onClick={() => (closeMenus(), void downloadPng())} disabled={!d.nodes.length} title={emptyReason} data-testid="draw-png">
@@ -872,6 +875,10 @@ export default function DrawEditor() {
             {t('제품 목록')}
           </button>
         </span>
+        {/* 휴대폰: 자주 쓰는 버튼만 보이고 나머지는 더보기로 (2026-12-08 사용자: "모바일은 좀 심플하게") */}
+        <button type="button" className="btn btn--secondary btn--sm m-only" aria-expanded={moreTools} onClick={() => setMoreTools((v) => !v)} data-testid="draw-more">
+          {moreTools ? t('접기') : t('더보기')}
+        </button>
       </div>
       {note && (
         <div className={`bld-share-note${note.kind === 'bad' ? ' is-bad' : ''}`} role="status" data-testid="draw-share-note">

@@ -87,7 +87,7 @@
   z-index: 2;
   background: var(--color-surface);
 }
-.cmp-table thead .cmp-corner { z-index: 3; left: 0; vertical-align: bottom; }
+.cmp-table thead .cmp-corner { z-index: 3; left: 0; vertical-align: middle; text-align: center; }
 .cmp-table tr.is-diff > th:first-child { color: var(--color-text); box-shadow: inset 3px 0 0 var(--color-brand); }
 
 .cmp-section th {
@@ -216,3 +216,11 @@
 
 /* 스크롤하면 고정 머리글의 사진을 접음 (2026-11-23) */
 .cmp-scroll[data-scrolled] .cmp-colhead__media { display: none; }
+
+/* 휴대폰: 속성 열을 좁혀 제품 2개가 한 화면에 (2026-12-08) */
+@media (max-width: 600px) {
+  .cmp-table { min-width: calc(76px + var(--cmp-cols, 2) * 130px); font-size: 13px; }
+  .cmp-table th:first-child { width: 76px; word-break: keep-all; overflow-wrap: anywhere; }
+  .cmp-table th,
+  .cmp-table td { padding: 6px; }
+}

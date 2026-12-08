@@ -24,7 +24,7 @@ import { t } from '../lib/i18n';
 import './pages.css';
 import './EquipmentPage.css';
 import { useSpecs } from '../components/compare/useSpecs';
-import { specLabel, specValueText } from '../lib/pages/compare';
+import { specDisplay, specLabel, specValueText } from '../lib/pages/compare';
 
 /** 자료 목록을 보일 제품 수 / 제품당 자료 수 */
 const DOC_PRODUCTS_MAX = 5;
@@ -136,7 +136,7 @@ export default function EquipmentPage() {
                         <b className="eqp-product__name">{p.name}</b>
                         {/* 같은 기기 안이라 분류 경로는 반복 정보 — 대표 정격 2개로 바꿈 (2026-11-23 UX 토론). 사양이 없으면 마지막 분류만 */}
                         <span className="eqp-product__meta">
-                          {(specs?.get(p.id)?.items ?? []).slice(0, 2).map((it) => `${specLabel(it.key, it.label)} ${specValueText(it)}`).join(' · ') ||
+                          {(specs?.get(p.id)?.items ?? []).slice(0, 2).map((it) => `${specLabel(it.key, it.label)} ${specDisplay(specValueText(it))}`).join(' · ') ||
                             p.categoryPath[p.categoryPath.length - 1]}
                         </span>
                         {p.discontinued && (

@@ -191,3 +191,12 @@
   font-size: 12px;
   text-align: center;
 }
+
+/* 휴대폰: 사진을 작게 해 제목이 첫 화면에 바로 보이게 (2026-12-08) */
+@media (max-width: 600px) {
+  .pg-hero { gap: var(--space-3); padding: var(--space-4); }
+  .pg-hero .pg-hero__media,
+  .pg-hero--compact .pg-hero__media { flex: 1 1 100%; min-width: 0; max-height: none; padding: var(--space-2); }
+  .pg-hero .pg-hero__media img,
+  .pg-hero .pg-hero__media .eq-symbol { max-width: none; width: auto; height: 160px; aspect-ratio: auto; }
+}

@@ -119,7 +119,7 @@ export default function GapHeatmap({
             {rows.map((l) => (
               <tr key={l} className={active === l ? 'is-active' : undefined}>
                 <th scope="row">
-                  {isMainLayer(l) && <b>{l}</b>} {nameOf(l)}
+                  {isMainLayer(l) && <b>{l}</b>} <span className="gx-heat__lname">{nameOf(l)}</span>
                 </th>
                 {cats.map((c) => {
                   const v = grid.get(`${l}|${c}`);

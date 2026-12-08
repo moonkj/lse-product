@@ -56,13 +56,15 @@ interface Props {
   /** 오른쪽 액션 슬롯 (버튼·KPI 등) */
   actions?: ReactNode;
   className?: string;
+  /** 휴대폰에서도 보조문을 보임 (기본: 숨김) */
+  keepLeadOnMobile?: boolean;
 }
 
 /**
  * 페이지 머리말 1종 (디자인 토론 P1) — 브레드크럼 → 제목(--fs-xl) → 보조문, 오른쪽 액션 슬롯.
  * 기기·제품·비교·공백 표 페이지 공용.
  */
-export default function PageHeader({ crumbs, title, titleId, titleTestId, lead, actions, className }: Props) {
+export default function PageHeader({ crumbs, title, titleId, titleTestId, lead, actions, className, keepLeadOnMobile = false }: Props) {
   return (
     <div className={`pghead${className ? ` ${className}` : ''}`}>
       <Breadcrumbs items={crumbs} />
@@ -74,7 +76,8 @@ export default function PageHeader({ crumbs, title, titleId, titleTestId, lead, 
                 {title}
               </h1>
             )}
-            {lead && <div className="pghead__lead">{lead}</div>}
+            {/* 휴대폰에선 설명문을 숨김 (2026-12-08) — 링크 등 꼭 필요한 내용이 있으면 keepLeadOnMobile */}
+            {lead && <div className={`pghead__lead${keepLeadOnMobile ? '' : ' m-hide'}`}>{lead}</div>}
           </div>
           {actions && <div className="pghead__actions">{actions}</div>}
         </div>

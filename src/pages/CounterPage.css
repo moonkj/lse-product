@@ -132,3 +132,8 @@
 @media print {
   .cnt-input .cnt-samples, .cnt-input .cnt-note, .cnt-linkbtn, .cnt-hit__more { display: none !important; }
 }
+
+/* 휴대폰: 예시 기사는 3개만 (2026-12-08 사용자: "모바일은 좀 심플하게") */
+@media (max-width: 600px) {
+  .cnt-samples .cnt-chip:nth-of-type(n + 4) { display: none; }
+}
