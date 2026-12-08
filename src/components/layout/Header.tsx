@@ -11,6 +11,7 @@ import QrButton from './QrButton';
 import MobileMenu from './MobileMenu';
 import { t } from '../../lib/i18n';
 import { useCustomerView } from '../../lib/audience';
+import { useNavHref } from '../../lib/diagram/grid';
 
 /**
  * 지금 화면이 어느 메뉴에 속하는가 (2026-12-03 정보 구조 검토) — 기기 상세·전력시장 지표는 계통도에서 들어가므로 계통도,
@@ -103,6 +104,7 @@ export const NAV: NavItem[] = [
 
 export default function Header() {
   const { pathname } = useLocation();
+  const navHref = useNavHref();
   const present = useUiStore((s) => s.present);
   const togglePresent = useUiStore((s) => s.togglePresent);
   const openGuide = useUiStore((s) => s.openGuide);
@@ -132,7 +134,7 @@ export default function Header() {
         {items.map((m) => {
           const current = section === m.to;
           return (
-            <Link key={m.to} to={m.to} className="app-nav__link" data-testid={m.testId} aria-current={current ? 'page' : undefined} title={t(m.desc)}>
+            <Link key={m.to} to={navHref(m.to)} className="app-nav__link" data-testid={m.testId} aria-current={current ? 'page' : undefined} title={t(m.desc)}>
               <svg className="app-nav__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 {m.icon}
               </svg>

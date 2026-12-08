@@ -53,3 +53,13 @@ export function diagramOf(data: { diagram: Diagram; diagramDc: Diagram; diagramU
   if (g === 'us' && data.diagramUs) return data.diagramUs;
   return data.diagram;
 }
+
+/**
+ * 상단·모바일 메뉴 링크 (2026-12-08): 미국 계통도를 보고 있으면 라인업 현황도 미국 기준(market=us)으로 연다.
+ * 이미 미국 기준 라인업 화면이면 그대로 유지.
+ */
+export function useNavHref(): (to: string) => string {
+  const [params] = useSearchParams();
+  const us = params.get('grid') === 'us' || params.get('market') === 'us';
+  return (to) => (to === '/gap' && us ? '/gap?market=us' : to);
+}

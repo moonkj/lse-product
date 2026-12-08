@@ -207,6 +207,17 @@ test.describe('라인업 현황 시장 기준: 국내 / 미국(UL) (2026-12-07)'
     await page.goto('./#/?grid=us');
     await page.getByTestId('layer-nav-gap-table-link').click();
     await expect(page).toHaveURL(/gap\?market=us/);
+    // 상단 메뉴 라인업도 미국 계통도에서는 미국 기준, 국내 계통도에서는 국내 기준 (2026-12-08)
+    await page.goto('./#/?grid=us');
+    await expect(page.getByTestId('gap-table-link')).toHaveAttribute('href', '#/gap?market=us');
+    await page.getByTestId('gap-table-link').click();
+    await expect(page).toHaveURL(/gap\?market=us/);
+    await expect(page.getByTestId('gap-market-us')).toHaveAttribute('aria-pressed', 'true');
+    await page.goto('./#/');
+    await expect(page.getByTestId('diagram-canvas').or(page.locator('.dnode').first()).first()).toBeVisible();
+    await expect(page.getByTestId('gap-table-link')).toHaveAttribute('href', '#/gap');
+    await page.getByTestId('gap-table-link').click();
+    await expect(page).not.toHaveURL(/market=/);
   });
 });
 

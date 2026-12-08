@@ -6,6 +6,7 @@ import LangToggle from './LangToggle';
 import { t } from '../../lib/i18n';
 import { useCustomerView } from '../../lib/audience';
 import { NAV, navSection } from './Header';
+import { useNavHref } from '../../lib/diagram/grid';
 
 /**
  * 휴대폰 헤더 ☰ 메뉴 (2026-11-23 UX 토론 P0) — 900px 이하에서는 헤더 화면 메뉴가 숨겨져 제품 조회·라인업 현황으로 갈 길이 없었다.
@@ -31,6 +32,7 @@ const descOnly = (s: string) => {
 
 export default function MobileMenu() {
   const { pathname } = useLocation();
+  const navHref = useNavHref();
   const customer = useCustomerView();
   const section = navSection(pathname);
   const items = customer ? NAV.filter((m) => !m.internal) : NAV;
@@ -85,7 +87,7 @@ export default function MobileMenu() {
           <ul className="mmenu__list">
             {items.map((l) => (
               <li key={l.to}>
-                <Link to={l.to} className="mmenu__link mmenu__link--2" aria-current={section === l.to ? 'page' : undefined} data-testid={TEST_IDS[l.to]} onClick={() => setOpen(false)}>
+                <Link to={navHref(l.to)} className="mmenu__link mmenu__link--2" aria-current={section === l.to ? 'page' : undefined} data-testid={TEST_IDS[l.to]} onClick={() => setOpen(false)}>
                   <span className="mmenu__name">{t(`${l.label}@@nav`)}</span>
                   <span className="mmenu__desc">{descOnly(t(l.desc))}</span>
                 </Link>
