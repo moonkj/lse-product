@@ -91,6 +91,13 @@ jobs:
             gh pr create --base main --head "$branch" --title "월간 자동 갱신 $month (제품·자료·사진)" --body-file .cache/monthly/summary.md
           fi
 
+      # 실행 화면 Summary 에 요약 표시 (관리자 '자동 갱신' 화면의 '실행 #N 보기' 링크) — 변경 없음·실패여도 남김
+      - name: Run summary
+        if: always()
+        run: |
+          if [ -f .cache/monthly/summary.md ]; then cat .cache/monthly/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else echo "요약 없음 — 요약 단계 전에 멈춤 (위 단계 로그 확인)" >> "$GITHUB_STEP_SUMMARY"; fi
+
       - name: Keep summary
         if: always()
         uses: actions/upload-artifact@v4

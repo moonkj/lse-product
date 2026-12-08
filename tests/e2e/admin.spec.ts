@@ -348,3 +348,25 @@ test.describe('E2E-ADM-SPEC 사양 검수 (v1.2)', () => {
     });
   });
 });
+
+test.describe('자동 갱신 이력 (2026-12-08)', () => {
+  test('관리자 "자동 갱신" 탭: GitHub 실행 이력 표 — 결과·PR·실행 링크, 마지막 확인', async ({ page }) => {
+    await page.route('https://api.github.com/**', (route) => {
+      const url = route.request().url();
+      const body = url.includes('/actions/workflows/')
+        ? { workflow_runs: [
+            { id: 2, run_number: 2, event: 'workflow_dispatch', status: 'completed', conclusion: 'success', created_at: '2026-12-08T07:00:00Z', run_started_at: '2026-12-08T07:00:00Z', updated_at: '2026-12-08T07:41:00Z', html_url: 'https://github.com/moonkj/lse-product/actions/runs/2' },
+            { id: 1, run_number: 1, event: 'schedule', status: 'completed', conclusion: 'failure', created_at: '2026-11-01T19:17:00Z', run_started_at: '2026-11-01T19:17:00Z', updated_at: '2026-11-01T19:30:00Z', html_url: 'https://github.com/moonkj/lse-product/actions/runs/1' },
+          ] }
+        : [{ number: 7, state: 'open', merged_at: null, html_url: 'https://github.com/moonkj/lse-product/pull/7', head: { ref: 'auto/monthly-update-2026-12' } }];
+      return route.fulfill({ json: body });
+    });
+    await gotoAdmin(page);
+    await tid(page, 'admin-tab-updates').click();
+    const table = tid(page, 'admin-updates-table');
+    await expect(table.locator('tbody tr')).toHaveCount(2);
+    await expect(table.locator('tr[data-result="changed"]')).toContainText('#7 (열림)');
+    await expect(table.locator('tr[data-result="failed"]')).toContainText('실패');
+    await expect(tid(page, 'admin-updates-last')).toContainText('변경 있음');
+  });
+});

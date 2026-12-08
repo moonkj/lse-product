@@ -101,6 +101,12 @@ python scripts/fetch-product-images.py --only=ID --force
   "Allow GitHub Actions to create and approve pull requests" 를 켠다(꺼져 있으면 마지막 PR 단계만 실패, 요약은 실행 결과의 artifact 로 남음).
 - GITHUB_TOKEN 으로 만든 PR 에는 다른 워크플로가 자동으로 돌지 않는다(배포는 main 푸시 때만이라 영향 없음).
 
+### 관리자 모드에서 이력 보기
+관리자 모드(`/#/admin`) → **자동 갱신** 탭. 화면을 열 때 GitHub Actions 실행 기록을 읽어 보여 준다(저장소에 따로 쌓지 않아 변경 없는 달도 남음).
+- 실행 시각(한국 시간) · 방식(예약/수동) · 결과(진행 중 / 확인 완료·변경 없음 / 변경 있음 → PR / 실패 / 취소됨) · 걸린 시간 · 그 달 PR(열림·병합됨·닫힘) · 실행 화면 링크
+- '마지막 확인'과 지금 사이트 자료 수집 시각(docs.json generatedAt)을 위에 표시. 실행 화면 Summary 에 그 회차 요약(추가·삭제 제품, 자료·사진, 사양 재검토)이 남는다.
+- 공개 저장소라 키 없이 읽는다(IP 당 시간 60회 한도 — 넘으면 안내 문구). 코드: `src/lib/updateHistory.ts`, `src/pages/admin/UpdateHistory.tsx`.
+
 ### 손으로 돌리기
 ```
 node scripts/fetch-products.mjs --merge
