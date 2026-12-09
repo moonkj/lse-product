@@ -1,5 +1,5 @@
 {
   "drawSim": false,
-  "mgmtInfo": true,
+  "mgmtInfo": false,
   "specFinder": true
 }
