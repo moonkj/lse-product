@@ -41,6 +41,7 @@ const GH = 'https://api.github.com';
 const KEY_RE = /^(meta|(equipment|products|custom):[A-Za-z0-9_.-]{1,80})$/;
 const ID_RE = /^[a-z0-9]{6,32}$/;
 const B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$/;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -91,14 +92,19 @@ export function checkFull(f: unknown): FileV2 | string {
   const k = x.kdf;
   if (!k || k.alg !== 'PBKDF2' || k.hash !== 'SHA-256' || typeof k.iter !== 'number' || k.iter < 100_000 || typeof k.salt !== 'string' || !B64_RE.test(k.salt))
     return '암호 설정이 잘못됐습니다';
-  if (!x.parts || typeof x.parts !== 'object') return '파일 형식이 잘못됐습니다';
+  if (!x.parts || typeof x.parts !== 'object' || Array.isArray(x.parts)) return '파일 형식이 잘못됐습니다';
+  // 조각마다 iv·ct 만 남겨 새로 만든다 — 조각 안에 평문 필드를 끼워 공개 저장소에 올리는 길을 막음 (검토 2026-12-09)
+  const parts: Record<string, Blob> = {};
   for (const [key, b] of Object.entries(x.parts)) {
     if (!KEY_RE.test(key)) return `항목 이름이 잘못됐습니다: ${key}`;
     if (!isBlob(b)) return `암호문 형식이 잘못됐습니다: ${key}`;
+    parts[key] = { iv: b.iv, ct: b.ct };
   }
+  // 갱신 시각은 ISO 날짜만 (평문을 끼워 넣지 못하게, 검토 2026-12-09)
+  if (x.updatedAt !== undefined && x.updatedAt !== '' && !(typeof x.updatedAt === 'string' && ISO_RE.test(x.updatedAt))) return '갱신 시각 형식이 잘못됐습니다';
   const ed = checkEditors(x.editors ?? {});
   if (typeof ed === 'string') return ed;
-  return { v: 2, kdf: { alg: 'PBKDF2', hash: 'SHA-256', iter: k.iter, salt: k.salt }, updatedAt: String(x.updatedAt ?? ''), parts: x.parts, editors: ed };
+  return { v: 2, kdf: { alg: 'PBKDF2', hash: 'SHA-256', iter: k.iter, salt: k.salt }, updatedAt: String(x.updatedAt ?? ''), parts, editors: ed };
 }
 
 /** 지금 파일 + 조각 → 새 파일 (오류면 [상태, 문구]) */

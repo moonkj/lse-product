@@ -1,6 +1,8 @@
 /** 관리자 "사이트에 반영" POST /api/admin/publish (functions/api/admin/publish.ts) — GitHub API 는 가짜 fetch */
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_FILE_BYTES, checkFiles, onRequest, safeEqual } from '../../../functions/api/admin/publish';
+import { checkFull } from '../../../functions/api/mgmt/publish';
 
 const env = { ADMIN_PASSWORD: 'pw-123', ADMIN_GH_TOKEN: 'ghp_secret' };
 const req = (body: unknown, method = 'POST') =>
@@ -81,5 +83,49 @@ describe('/api/admin/publish', () => {
     expect(o.status).toBe(204);
     expect(o.headers.get('Access-Control-Allow-Methods')).toContain('POST');
     expect((await onRequest({ request: req(null, 'GET'), env })).status).toBe(405);
+  });
+});
+
+describe('담당·일정 파일도 형식 검사 (코드 리뷰 2026-12-09)', () => {
+  const real = readFileSync('src/data/product-mgmt.enc.json', 'utf-8');
+  const realObj = JSON.parse(real) as Record<string, unknown>;
+  const mg = (o: unknown) => ({ 'product-mgmt.enc.json': JSON.stringify(o) });
+
+  it('엉터리 JSON·예전 형식·암호 설정·항목 이름·담당자 표가 잘못되면 거절', () => {
+    expect(checkFiles({ 'product-mgmt.enc.json': '{"a":1}' })).toMatch(/^product-mgmt\.enc\.json: 파일 형식이 잘못됐습니다/);
+    expect(checkFiles(mg({ v: 1, kdf: realObj.kdf, iv: 'AAAA', ct: 'AAAA' }))).toMatch(/파일 형식이 잘못됐습니다/);
+    expect(checkFiles(mg({ ...realObj, kdf: { ...(realObj.kdf as object), iter: 99_999 } }))).toMatch(/암호 설정이 잘못됐습니다/);
+    expect(checkFiles(mg({ ...realObj, kdf: { ...(realObj.kdf as object), salt: '***' } }))).toMatch(/암호 설정이 잘못됐습니다/);
+    expect(checkFiles(mg({ ...realObj, parts: { 'Bad Key!': { iv: 'AAAA', ct: 'AAAA' } } }))).toMatch(/항목 이름이 잘못됐습니다/);
+    expect(typeof checkFiles(mg({ ...realObj, editors: { x: [1] } }))).toBe('string');
+  });
+
+  it('실제 파일은 통과, 올라가는 내용은 검사로 정리한 것 (모르는 최상위 필드는 버림)', () => {
+    const r = checkFiles({ 'product-mgmt.enc.json': real });
+    expect(Array.isArray(r)).toBe(true);
+    const want = JSON.stringify(checkFull(realObj), null, 2) + '\n';
+    expect((r as { content: string }[])[0]).toEqual({ path: 'src/data/product-mgmt.enc.json', content: want });
+    const sneaky = checkFiles(mg({ ...realObj, plain: { 비밀: '평문' } })) as { content: string }[];
+    expect(Array.isArray(sneaky)).toBe(true);
+    expect(sneaky[0].content).not.toContain('평문');
+    expect(sneaky[0].content).toBe(want);
+  });
+
+  it('조각 안의 다른 필드·평문 갱신 시각도 못 끼워 넣음, 조각 목록이 배열이면 거절 (검토 2026-12-09)', () => {
+    const parts = realObj.parts as Record<string, Record<string, unknown>>;
+    const [k0] = Object.keys(parts);
+    const inner = checkFiles(mg({ ...realObj, parts: { ...parts, [k0]: { ...parts[k0], note: 'PLAIN_B' } } })) as { content: string }[];
+    expect(Array.isArray(inner)).toBe(true);
+    expect(inner[0].content).not.toContain('PLAIN_B');
+    expect(JSON.parse(inner[0].content).parts[k0]).toEqual({ iv: parts[k0].iv, ct: parts[k0].ct });
+    expect(checkFiles(mg({ ...realObj, updatedAt: 'PLAIN_A' }))).toMatch(/갱신 시각 형식이 잘못됐습니다/);
+    expect(checkFiles(mg({ ...realObj, parts: [] }))).toMatch(/파일 형식이 잘못됐습니다/);
+  });
+
+  it('정상 계통도 + 잘못된 담당 파일을 함께 보내면 전체 400, GitHub 호출 없음', async () => {
+    const res = await onRequest({ request: req({ password: 'pw-123', files: { 'diagram.json': '{"n":1}', 'product-mgmt.enc.json': '{"a":1}' } }), env });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/product-mgmt\.enc\.json/);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

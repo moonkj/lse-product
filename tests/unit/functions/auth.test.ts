@@ -6,7 +6,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import {
-  authMode, createUser, hashPassword, makeTicket, passwordProblem, readTicket, safeNext, verifyPassword, type AuthEnv, type D1Like,
+  authMode, createUser, failCount, hashPassword, makeTicket, passwordProblem, readTicket, safeNext, verifyPassword, type AuthEnv, type D1Like,
 } from '../../../functions/_lib/auth';
 import * as login from '../../../functions/auth/login';
 import * as setup from '../../../functions/auth/setup';
@@ -430,5 +430,95 @@ describe('보안 보강 (코드 리뷰 2026-12-09)', () => {
     await logout.onRequestPost({ request: form('/auth/logout', {}, cookie2), env });
     resetStaticSessionCache();
     expect((await mw(env, get('/assets/load-abc.js', cookie2))).status).toBe(401);
+  });
+});
+
+describe('사용 중지 계정·자동 로그인 막힘 (코드 리뷰 2026-12-09)', () => {
+  const loginIp = (env: AuthEnv, id: string, pw: string, ip = '203.0.113.50') =>
+    login.onRequestPost({
+      request: new Request(ORIGIN + '/auth/login', {
+        method: 'POST',
+        headers: { Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': ip },
+        body: new URLSearchParams({ id, password: pw, next: '/' }).toString(),
+      }),
+      env,
+    });
+
+  it('중지 계정이 맞는 비밀번호를 여러 번 넣어도 아이디·IP 실패로 세지 않음, 문구 그대로, 쿠키 없음', async () => {
+    const env = mkEnv();
+    await createUser(env.AUTH_DB!, { id: 'off2', name: '', level: 1, password: 'Passw0rd!x', mustChange: false });
+    await createUser(env.AUTH_DB!, { id: 'on2', name: '', level: 1, password: 'Passw0rd!x', mustChange: false });
+    await env.AUTH_DB!.prepare('UPDATE users SET active = 0 WHERE id = ?').bind('off2').run();
+    for (let i = 0; i < 21; i++) {
+      const r = await loginIp(env, 'off2', 'Passw0rd!x');
+      expect(r.status).toBe(403);
+      const t = await r.text();
+      expect(t).toContain('사용이 중지된 계정입니다. 관리자에게 문의하세요.');
+      expect(t).not.toContain('번 더 틀리면');
+      expect(r.headers.get('Set-Cookie')).toBeNull();
+    }
+    expect(await failCount(env.AUTH_DB!, 'id:off2')).toBe(0);
+    // 같은 IP 의 다른 정상 계정은 막히지 않음
+    expect((await loginIp(env, 'on2', 'Passw0rd!x')).status).toBe(303); // 로그인 성공은 303 (redirectRes 기본)
+    // 다시 켜면 바로 로그인
+    await env.AUTH_DB!.prepare('UPDATE users SET active = 1 WHERE id = ?').bind('off2').run();
+    const back = await loginIp(env, 'off2', 'Passw0rd!x');
+    expect(back.status).toBe(303);
+    expect(back.headers.get('Set-Cookie')).toMatch(/__Host-lse_s=/);
+  }, 60_000);
+
+  it('중지 계정이라도 틀린 비밀번호는 계속 세어 5번 뒤 막힘', async () => {
+    const env = mkEnv();
+    await createUser(env.AUTH_DB!, { id: 'off3', name: '', level: 1, password: 'Passw0rd!x', mustChange: false });
+    await env.AUTH_DB!.prepare('UPDATE users SET active = 0 WHERE id = ?').bind('off3').run();
+    for (let i = 0; i < 5; i++) expect((await loginIp(env, 'off3', 'wrong-pass1')).status).toBe(401);
+    expect((await loginIp(env, 'off3', 'Passw0rd!x')).status).toBe(429);
+  }, 60_000);
+
+  describe('자동 로그인 허브가 이 사이트를 거부해도 갇히지 않음', () => {
+    const NEWS = 'https://lse-market-news.pages.dev';
+    const mapEnv = (): AuthEnv => ({ AUTH_DB: d1(), SESSION_SECRET: SECRET, SSO_HUB: NEWS });
+
+    it('허브로 보낼 때 짧은 표시 쿠키를 남기고, 그 쿠키로 다시 오면 허브로 또 보내지 않고 이 사이트 로그인 화면', async () => {
+      const env = mapEnv();
+      const first = await login.onRequestGet({ request: get('/auth/login'), env });
+      expect(first.status).toBe(302);
+      expect(first.headers.get('Location')).toContain(`${NEWS}/auth/bridge`);
+      const sc = first.headers.get('Set-Cookie') ?? '';
+      expect(sc).toMatch(/^__Host-lse_sso_try=1;/);
+      expect(sc).toMatch(/Max-Age=(\d+)/);
+      const age = Number(sc.match(/Max-Age=(\d+)/)![1]);
+      expect(age).toBeGreaterThan(0);
+      expect(age).toBeLessThanOrEqual(300);
+      expect(sc).toMatch(/Secure/);
+      expect(sc).toMatch(/HttpOnly/);
+      expect(sc).toMatch(/SameSite=Lax/); // Strict 면 허브 화면에서 '뒤로' 때 쿠키가 안 실려 다시 갇힘
+      expect(sc).toMatch(/Path=\//);
+      // 허브 오류 화면에서 '뒤로' → 같은 주소로 다시 와도 로그인 화면
+      const again = await login.onRequestGet({ request: get('/auth/login', '__Host-lse_sso_try=1'), env });
+      expect(again.status).toBe(200);
+      expect(await again.text()).toContain('name="password"');
+      // 다른 쿠키와 같이 와도 마찬가지
+      expect((await login.onRequestGet({ request: get('/auth/login', 'a=b; __Host-lse_sso_try=1'), env })).status).toBe(200);
+      // 쿠키 이름이 비슷한 다른 값은 해당 없음
+      expect((await login.onRequestGet({ request: get('/auth/login', 'x__Host-lse_sso_try=1'), env })).status).toBe(302);
+    });
+
+    it('허브 쪽 bridge 는 여전히 등록 안 된 주소로는 아무 데도 보내지 않음 (열린 리다이렉트 없음)', async () => {
+      const db = d1();
+      await createUser(db, { id: 'hubu', name: '', level: 1, password: 'Passw0rd!x', mustChange: false });
+      const news: AuthEnv = { AUTH_DB: db, SESSION_SECRET: SECRET, SSO_PEERS: ORIGIN };
+      const nl = await login.onRequestPost({
+        request: new Request(NEWS + '/auth/login', { method: 'POST', headers: { Origin: NEWS, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'id=hubu&password=Passw0rd!x' }),
+        env: news,
+      });
+      const cookie = cookieOf(nl);
+      const bad = ['https://evil.example/auth/login', 'https://evil.example/auth/sso', 'http://lse-grid-map.pages.dev/auth/sso', 'javascript:alert(1)', '//evil.example/auth/sso', 'https://user@evil.example/auth/sso', `${ORIGIN}/auth/sso?x=1`, `${ORIGIN}/auth/login`];
+      for (const ret of bad) {
+        const r = await bridge.onRequestGet({ request: new Request(`${NEWS}/auth/bridge?prompt=none&return=${encodeURIComponent(ret)}`, { headers: { Cookie: cookie } }), env: news });
+        expect(r.status, ret).toBe(400);
+        expect(r.headers.get('Location'), ret).toBeNull();
+      }
+    });
   });
 });

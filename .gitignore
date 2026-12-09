@@ -7,3 +7,9 @@ coverage/
 playwright-report/
 test-results/
 .cache/
+
+# verify-loop (로컬 검증 설정·기록)
+.verify-loop.json
+.verify-loop/
+.claude/launch.json
+scripts/__pycache__/

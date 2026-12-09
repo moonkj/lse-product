@@ -5,11 +5,17 @@
  */
 import {
   authMode, clearFails, countUsers, createSession, currentUser, getUserRow, hubOrigin, idKey, ipKey, lockedReason, noteFail, redirectRes,
-  safeNext, sameOrigin, verifyPassword, cleanId, ID_MAX_FAILS, failCount, type AuthEnv,
+  safeNext, sameOrigin, verifyPassword, cleanId, ID_MAX_FAILS, failCount, readCookie, type AuthEnv,
 } from '../_lib/auth';
 import { htmlPage, loginBody, messageBody, newNonce } from '../_lib/pages';
 
 interface Ctx { request: Request; env: AuthEnv }
+/**
+ * 자동 로그인 창구로 보낸 직후라는 표시 (2분). 창구가 이 사이트를 등록하지 않았거나 멈춰 오류 화면이 나와도
+ * '뒤로'로 돌아오면 다시 창구로 보내지 않고 이 사이트 로그인 화면을 보여 준다 (코드 리뷰 2026-12-09 — 오류 화면에 갇히던 문제).
+ */
+export const SSO_TRY_COOKIE = '__Host-lse_sso_try';
+const SSO_TRY_MAX_AGE_S = 120;
 // 없는 아이디도 비밀번호 확인과 같은 시간이 걸리게 (아이디가 있는지 알아내지 못하게)
 const DUMMY = 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
@@ -27,9 +33,11 @@ export async function onRequestGet({ request, env }: Ctx): Promise<Response> {
     const cur = await currentUser(env, request);
     if (cur) return redirectRes(cur.user.mustChange ? `/auth/password?next=${encodeURIComponent(next)}` : next);
     const hub = hubOrigin(env);
-    if (hub && hub !== url.origin && url.searchParams.get('sso') !== 'none') {
+    if (hub && hub !== url.origin && url.searchParams.get('sso') !== 'none' && !readCookie(request, SSO_TRY_COOKIE)) {
       const ret = `${url.origin}/auth/sso`;
-      return redirectRes(`${hub}/auth/bridge?prompt=none&return=${encodeURIComponent(ret)}&next=${encodeURIComponent(next)}`, {}, 302);
+      return redirectRes(`${hub}/auth/bridge?prompt=none&return=${encodeURIComponent(ret)}&next=${encodeURIComponent(next)}`, {
+        'Set-Cookie': `${SSO_TRY_COOKIE}=1; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${SSO_TRY_MAX_AGE_S}`,
+      }, 302);
     }
     const setup = (await countUsers(env.AUTH_DB!)) === 0;
     const ok = url.searchParams.get('bye') ? '로그아웃했습니다.' : undefined;
@@ -63,11 +71,12 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     if (locked) return show(429, locked);
     const row = await getUserRow(db, id);
     const good = await verifyPassword(password, row?.pw ?? DUMMY);
+    // 사용 중지 계정 + 맞는 비밀번호는 추측이 아니므로 실패로 세지 않음 (코드 리뷰 2026-12-09 — 다시 켜도 잠겨 있던 문제)
+    if (row && good && !row.active) return show(403, '사용이 중지된 계정입니다. 관리자에게 문의하세요.');
     if (!row || !good || !row.active) {
       await noteFail(db, ipKey(request));
       await noteFail(db, idKey(id));
       const left = ID_MAX_FAILS - (await failCount(db, idKey(id)));
-      if (row && good && !row.active) return show(403, '사용이 중지된 계정입니다. 관리자에게 문의하세요.');
       return show(401, left > 0 ? `아이디나 비밀번호가 맞지 않습니다. ${left}번 더 틀리면 15분 동안 막힙니다.` : '여러 번 틀려 15분 동안 막았습니다.');
     }
     await clearFails(db, idKey(id));

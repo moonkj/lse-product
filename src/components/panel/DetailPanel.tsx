@@ -42,6 +42,7 @@ import ProductVisual, { hasProductPhoto } from '../pages/ProductVisual';
 import { useCustomerView } from '../../lib/audience';
 import { customerCoverageCaption, isCustomerNeutral } from '../../lib/audienceLabels';
 import './DetailPanel.css';
+import { watchRailTop } from '../../lib/ui/railTop';
 
 const MAX_PRODUCTS = 8;
 
@@ -160,28 +161,7 @@ function useRailTop(railRef: React.RefObject<HTMLDivElement | null>, open: boole
   useLayoutEffect(() => {
     const rail = railRef.current;
     if (!rail || open) return;
-    const update = () => {
-      const vp = document.getElementById('diagram-viewport');
-      if (!vp) {
-        rail.style.removeProperty('--rail-top');
-        return;
-      }
-      const d = Math.round(vp.getBoundingClientRect().top - rail.getBoundingClientRect().top);
-      if (d > 0) rail.style.setProperty('--rail-top', `${d}px`);
-      else rail.style.removeProperty('--rail-top');
-    };
-    update();
-    window.addEventListener('resize', update);
-    const vp = document.getElementById('diagram-viewport');
-    const ro = typeof ResizeObserver !== 'undefined' && vp?.parentElement ? new ResizeObserver(update) : null;
-    if (ro && vp?.parentElement) ro.observe(vp.parentElement);
-    const mo = new MutationObserver(update);
-    mo.observe(document.getElementById('main') ?? document.body, { childList: true, subtree: true });
-    return () => {
-      window.removeEventListener('resize', update);
-      ro?.disconnect();
-      mo.disconnect();
-    };
+    return watchRailTop(rail);
   }, [railRef, open]);
 }
 

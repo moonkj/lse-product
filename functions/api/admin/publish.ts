@@ -11,6 +11,7 @@
  */
 
 import { authMode, currentUser, failCount, noteFail as noteDbFail, type AuthEnv as LoginEnv } from '../../_lib/auth';
+import { checkFull } from '../mgmt/publish';
 
 interface Env extends LoginEnv {
   ADMIN_PASSWORD?: string;
@@ -159,11 +160,19 @@ export function checkFiles(files: unknown): { path: string; content: string }[] 
     if (!(ALLOWED as readonly string[]).includes(name)) return `올릴 수 없는 파일: ${name}`;
     if (typeof content !== 'string') return `${name}: 내용이 문자열이 아닙니다`;
     if (new TextEncoder().encode(content).length > MAX_FILE_BYTES) return `${name}: 2MB를 넘습니다`;
+    let v: unknown;
     try {
-      const v = JSON.parse(content);
-      if (v === null || typeof v !== 'object') return `${name}: JSON 객체·배열이 아닙니다`;
+      v = JSON.parse(content);
     } catch {
       return `${name}: JSON 형식이 아닙니다`;
+    }
+    if (v === null || typeof v !== 'object') return `${name}: JSON 객체·배열이 아닙니다`;
+    if (name === 'product-mgmt.enc.json') {
+      // 담당·일정 파일은 /api/mgmt/publish 와 같은 형식 검사를 거치고, 검사로 정리한 내용만 올린다 (코드 리뷰 2026-12-09)
+      const full = checkFull(v);
+      if (typeof full === 'string') return `${name}: ${full}`;
+      out.push({ path: DATA_DIR + name, content: JSON.stringify(full, null, 2) + '\n' });
+      continue;
     }
     out.push({ path: DATA_DIR + name, content });
   }
