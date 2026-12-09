@@ -204,7 +204,7 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
   } catch {
     return json({ error: '요청 형식이 잘못됐습니다' }, 400);
   }
-  if (await blocked(request)) return json({ error: BLOCKED_MSG }, 429);
+  if (await blocked(request, env)) return json({ error: BLOCKED_MSG }, 429);
   let who: Who | null = null;
   // { account: true } — 로그인한 계정으로 (2026-12-08): 3레벨 = 관리자, 2레벨 = 연결된 담당자 id 로 맡은 항목만
   if ((body as { account?: unknown }).account === true && authMode(env) === 'on') {
@@ -212,13 +212,13 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
     if (cur?.user.level === 3) who = { admin: true };
     else if (cur?.user.level === 2 && cur.user.editorId) who = { editorId: cur.user.editorId };
     else return json({ error: cur ? '이 계정에는 고칠 수 있는 과제가 연결돼 있지 않습니다 — 관리자에게 담당 연결을 요청하세요' : '로그인이 필요합니다' }, cur ? 403 : 401);
-  } else if (await isAdmin(env, body)) who = { admin: true };
+  } else if (await isAdmin(env, body, request)) who = { admin: true };
   else if (typeof body.code === 'string') {
     const id = await checkCode(codeKey(env), body.code);
     if (id) who = { editorId: id };
   }
   if (!who) {
-    await noteFail(request);
+    await noteFail(request, env);
     return json(
       { error: typeof body.code === 'string' ? '수정 코드가 맞지 않습니다' : '관리자 입장이 만료됐거나 비밀번호가 맞지 않습니다 — 관리자 화면에 다시 들어와 주세요' },
       401,

@@ -10,7 +10,9 @@
  * - 관리자 화면은 로컬 개발 서버에서도 쓰므로 CORS 는 * (비밀번호가 보호).
  */
 
-interface Env {
+import { authMode, currentUser, failCount, noteFail as noteDbFail, type AuthEnv as LoginEnv } from '../../_lib/auth';
+
+interface Env extends LoginEnv {
   ADMIN_PASSWORD?: string;
   ADMIN_GH_TOKEN?: string;
   /** owner/name (기본 moonkj/lse-product) */
@@ -68,7 +70,7 @@ export async function hmac(secret: string, msg: string): Promise<string> {
   return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg))));
 }
 
-interface AuthEnv {
+interface AuthEnv extends LoginEnv {
   ADMIN_PASSWORD?: string;
   ADMIN_GH_TOKEN?: string;
 }
@@ -87,31 +89,58 @@ export async function checkToken(env: AuthEnv, token: unknown, now = Date.now())
   if (i < 1 || !Number.isFinite(exp) || exp < now) return false;
   return safeEqual(token, `${exp}.${await hmac(signKey(env, 'session'), `lse-admin:${exp}`)}`);
 }
-/** { password } 또는 { token } 이 맞으면 관리자 */
-export async function isAdmin(env: AuthEnv, body: { password?: unknown; token?: unknown }): Promise<boolean> {
+/** 로그인 기능이 켜져 있으면: 지금 이 요청의 계정이 살아 있는 3레벨인지 (코드 리뷰 2026-12-09 — 낮추거나 멈춘 관리자의 표가 12시간 동안 통하던 문제) */
+export async function accountIsAdmin(env: AuthEnv, request: Request | undefined): Promise<boolean> {
+  if (!request) return false;
+  const cur = await currentUser(env, request).catch(() => null);
+  return !!cur && cur.user.level >= 3 && !cur.user.mustChange;
+}
+/**
+ * { password } 또는 { token } 이 맞으면 관리자.
+ * 로그인 기능이 켜져 있으면 예전 입장 비밀번호는 받지 않고(레벨 체계를 건너뛰지 않게), 표도 "지금 3레벨 계정"일 때만 통한다.
+ * 비상용 ADMIN_PASSWORD 는 /auth/setup(관리자 계정 되살리기)에서만 쓴다.
+ */
+export async function isAdmin(env: AuthEnv, body: { password?: unknown; token?: unknown }, request?: Request): Promise<boolean> {
   if (!env.ADMIN_PASSWORD) return false;
+  if (authMode(env) === 'on') return (await checkToken(env, body.token)) && (await accountIsAdmin(env, request));
   if (typeof body.password === 'string' && safeEqual(body.password, env.ADMIN_PASSWORD)) return true;
   return checkToken(env, body.token);
 }
+/** 로그인이 켜져 있을 때 예전 입장 비밀번호로 들어오려 하면 보이는 안내 */
+export const ACCOUNT_ONLY_MSG = '로그인 기능이 켜져 있어 입장 비밀번호로는 들어올 수 없습니다 — 3레벨(관리자) 계정으로 로그인해 주세요';
 
-// 같은 IP 가 계속 틀리면 잠시 막기 (Cloudflare 캐시를 메모로 — 지역별·대략적, 없으면 건너뜀)
+// 같은 IP 가 계속 틀리면 잠시 막기.
+// 로그인 기능이 켜져 있으면 D1 auth_fails 표에 센다 — pages.dev 주소에서는 Cloudflare 캐시(caches.default)에 저장이 안 돼
+// 캐시만으로는 막히지 않았음 (코드 리뷰 2026-12-09). 표를 못 읽으면 막는다(fail-closed). 로그인이 꺼져 있으면 예전처럼 캐시(있으면).
+const dbFailKey = (request: Request) => `admin-ip:${request.headers.get('CF-Connecting-IP') ?? 'unknown'}`;
 const failKey = (request: Request) => `https://lse-ratelimit.invalid/fail/${encodeURIComponent(request.headers.get('CF-Connecting-IP') ?? 'unknown')}`;
 const cacheStore = (): Cache | undefined => (typeof caches !== 'undefined' ? (caches as unknown as { default?: Cache }).default : undefined);
-export async function blocked(request: Request): Promise<boolean> {
+export async function blocked(request: Request, env?: LoginEnv): Promise<boolean> {
+  if (env && authMode(env) === 'on') {
+    try {
+      return (await failCount(env.AUTH_DB!, dbFailKey(request))) >= FAIL_LIMIT;
+    } catch {
+      return true;
+    }
+  }
   const c = cacheStore();
   if (!c) return false;
   const r = await c.match(failKey(request)).catch(() => undefined);
   return !!r && Number(await r.text()) >= FAIL_LIMIT;
 }
-export async function noteFail(request: Request): Promise<void> {
+export async function noteFail(request: Request, env?: LoginEnv): Promise<void> {
   await new Promise((r) => setTimeout(r, WRONG_PASSWORD_DELAY_MS));
+  if (env && authMode(env) === 'on') {
+    await noteDbFail(env.AUTH_DB!, dbFailKey(request)).catch(() => undefined);
+    return;
+  }
   const c = cacheStore();
   if (!c) return;
   const r = await c.match(failKey(request)).catch(() => undefined);
   const n = (r ? Number(await r.text()) : 0) + 1;
   await c.put(failKey(request), new Response(String(n), { headers: { 'Cache-Control': `max-age=${FAIL_WINDOW_S}` } })).catch(() => undefined);
 }
-export const BLOCKED_MSG = '여러 번 틀려 잠시 막았습니다 — 10분 뒤 다시 해 주세요';
+export const BLOCKED_MSG = '여러 번 틀려 잠시 막았습니다 — 10~15분 뒤 다시 해 주세요';
 
 interface Body {
   password?: unknown;
@@ -196,9 +225,10 @@ export async function onRequest(ctx: PublishContext): Promise<Response> {
   } catch {
     return json({ error: '요청 형식이 잘못됐습니다' }, 400);
   }
-  if (await blocked(request)) return json({ error: BLOCKED_MSG }, 429);
-  if (!(await isAdmin(env, body))) {
-    await noteFail(request);
+  if (await blocked(request, env)) return json({ error: BLOCKED_MSG }, 429);
+  if (authMode(env) === 'on' && typeof body.password === 'string' && body.token === undefined) return json({ error: ACCOUNT_ONLY_MSG }, 403);
+  if (!(await isAdmin(env, body, request))) {
+    await noteFail(request, env);
     return json(
       { error: body.token !== undefined && body.password === undefined ? '관리자 입장이 만료됐습니다 — 관리자 화면에 다시 들어와 주세요' : '관리자 비밀번호가 맞지 않습니다' },
       401,

@@ -4,7 +4,9 @@
  *  - 하나만 있으면 모두 막는다 (설정 실수로 열리지 않게).
  *  - 로그인 없이 열리는 곳: /auth/* (로그인 화면), /api/auth/* (스스로 확인), /counter-index.json (시장 뉴스 대시보드가 빌드 때 받는 공개 파일),
  *    /robots.txt, /favicon.ico
- *  - 화면 열기와 /api/* 는 D1 에서 세션·계정까지 확인, 그 밖의 정적 파일은 쿠키 서명·만료만 (빠르게).
+ *  - 화면 열기와 /api/* 는 매번 D1 에서 세션·계정까지 확인. 그 밖의 정적 파일(앱 조각·데이터)도 D1 로 확인하되,
+ *    같은 세션은 이 작업자(isolate) 안에서 60초 동안 결과를 기억해 D1 부르는 횟수를 줄인다
+ *    (코드 리뷰 2026-12-09: 서명만 보던 때는 로그아웃·사용 중지 뒤에도 쿠키가 있으면 7일 동안 데이터 파일을 받을 수 있었음).
  *  - 비밀번호를 바꿔야 하는 사람은 화면을 열면 비밀번호 바꾸기로, API 는 403.
  */
 import { authMode, cookieSession, currentUser, jsonRes, redirectRes, type AuthEnv } from './_lib/auth';
@@ -24,6 +26,28 @@ export const isDocument = (request: Request) => {
   if (dest) return dest === 'document' || dest === 'iframe';
   return request.method === 'GET' && (request.headers.get('Accept') ?? '').includes('text/html');
 };
+
+/** 정적 파일용 세션 확인 결과 기억 (세션 id → 유효 여부, 기억 만료 시각). 작업자마다 따로라 최대 60초 늦게 반영 */
+export const STATIC_TTL_MS = 60_000;
+const staticSeen = new Map<string, { ok: boolean; until: number }>();
+export function resetStaticSessionCache() {
+  staticSeen.clear();
+}
+async function staticSessionOk(env: AuthEnv, request: Request, now = Date.now()): Promise<boolean> {
+  // 서명·만료는 매번 확인(빠름), D1 확인 결과만 세션 id 로 기억
+  const cs = await cookieSession(env, request, now).catch(() => null);
+  if (!cs) return false;
+  const raw = cs.sid;
+  const hit = staticSeen.get(raw);
+  if (hit && hit.until > now) return hit.ok;
+  const ok = await currentUser(env, request, now)
+    .then((c) => !!c && !c.user.mustChange)
+    .catch(() => null);
+  if (ok === null) return false; // 계정 저장소 오류 — 막되 기억하지 않음
+  if (staticSeen.size > 5000) staticSeen.clear();
+  staticSeen.set(raw, { ok, until: now + STATIC_TTL_MS });
+  return ok;
+}
 
 function privatize(res: Response, doc: boolean): Response {
   const r = new Response(res.body, res);
@@ -60,7 +84,6 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
     ctx.data.user = cur.user;
     return privatize(await ctx.next(), doc);
   }
-  const cs = await cookieSession(env, request).catch(() => null);
-  if (!cs) return new Response('로그인이 필요합니다', { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  if (!(await staticSessionOk(env, request))) return new Response('로그인이 필요합니다', { status: 401, headers: { 'Cache-Control': 'no-store' } });
   return privatize(await ctx.next(), false);
 }

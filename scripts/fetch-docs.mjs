@@ -287,11 +287,13 @@ async function main() {
   if (LIMIT) targets = targets.slice(0, LIMIT);
 
   const partial = RESUME ? await readJson(PARTIAL_FILE, { products: {} }) : { products: {} };
+  // 사이트 목록(listed)도 중간 파일에 함께 저장 — --resume 으로 이어 돌려도 --keep-missing 이 밀려난 자료를 되살리지 않게 (코드 리뷰 2026-12-09)
+  partial.listed ??= {};
   if (!RESUME) await rm(PARTIAL_FILE, { force: true });
   const failed = {};
   const stats = [];
-  /** 제품별로 사이트가 목록에 올린 자료(유형별 3칸에 못 들어간 것 포함) — --keep-missing 판단용, 저장하지 않음 */
-  const listedById = {};
+  /** 제품별로 사이트가 목록에 올린 자료(유형별 3칸에 못 들어간 것 포함) — --keep-missing 판단용, 중간 파일에만 저장(docs.json 에는 안 씀) */
+  const listedById = partial.listed;
   const started = Date.now();
 
   for (const [i, p] of targets.entries()) {
@@ -324,9 +326,12 @@ async function main() {
   // 기존 docs.json 과 병합 → 검증 → 원자적 저장
   const existing = await readJson(OUT_FILE, { generatedAt: '', products: {} });
   // 손으로 새 판으로 바꿔 둔 자료의 옛 판은 사이트가 돌려줘도 받지 않음 (scripts/docs-superseded.json)
-  const superseded = (await readJson(resolve(ROOT, 'scripts/docs-superseded.json'), { superseded: [] })).superseded.map((x) => x.urlIncludes);
+  const superseded = ((await readJson(resolve(ROOT, 'scripts/docs-superseded.json'), { superseded: [] })).superseded ?? [])
+    .map((x) => String(x?.urlIncludes ?? '').trim())
+    .filter(Boolean); // 빈 조각은 모든 주소에 걸리므로 버림
+  const isSuperseded = (d) => superseded.some((frag) => d.url.includes(frag));
   for (const [id, fresh] of Object.entries(partial.products)) {
-    const docs = fresh.docs.filter((d) => !superseded.some((frag) => d.url.includes(frag)));
+    const docs = fresh.docs.filter((d) => !isSuperseded(d));
     if (docs.length !== fresh.docs.length) {
       log(`  ${id}: 옛 판 자료 ${fresh.docs.length - docs.length}건 제외 (docs-superseded.json)`);
       partial.products[id] = { ...fresh, docs };
@@ -339,12 +344,20 @@ async function main() {
       const urls = new Set(fresh.docs.map((d) => d.url));
       const titles = new Set(fresh.docs.map((d) => `${d.type}|${d.title}`));
       // 사이트가 아직 목록에 올리지만 유형별 3칸(지금 모델 우선·최신순)에 밀려난 자료는 되살리지 않음
-      const listed = listedById[id] ?? { titles: [], urls: [] };
-      const isListed = (d) => listed.urls.includes(d.url) || listed.titles.some((t) => t && (d.title === t || d.title.startsWith(`${t} (`)));
-      const keep = old.filter((d) => !urls.has(d.url) && !titles.has(`${d.type}|${d.title}`) && !isListed(d));
+      const listed = listedById[id];
+      // 예전 중간 파일로 이어 돌려 목록 정보가 없으면, 밀려난 자료인지 알 수 없으므로 단종 모델 자료는 남기지 않음
+      if (!listed) log(`  ${id}: 사이트 목록 정보 없음(예전 중간 파일) — 단종 모델 자료는 유지하지 않음`);
+      const isListed = (d) =>
+        listed ? listed.urls.includes(d.url) || listed.titles.some((t) => t && (d.title === t || d.title.startsWith(`${t} (`))) : isLegacyTitle(d.title);
+      // 옛 판 목록(docs-superseded.json)에 든 주소는 기존 자료에 남아 있어도 유지하지 않음
+      const keep = old.filter((d) => !urls.has(d.url) && !titles.has(`${d.type}|${d.title}`) && !isListed(d) && !isSuperseded(d));
       if (keep.length) {
-        partial.products[id] = { ...fresh, docs: [...fresh.docs, ...keep] };
-        kept[id] = keep.map(({ type, title, url }) => ({ type, title, url }));
+        // 유형별 3칸 제한을 다시 적용 — 새로 받은 자료가 먼저, 남는 칸에만 유지 자료(지금 모델 우선)
+        // (카탈로그·데이터시트·매뉴얼 밖의 유형을 손으로 넣어 둔 자료는 칸 제한 없이 그대로 둠)
+        const docs = [...capPerType([...fresh.docs, ...keep]), ...keep.filter((d) => !KEEP_TYPES.includes(d.type))];
+        const keptNow = keep.filter((d) => docs.includes(d));
+        partial.products[id] = { ...fresh, docs };
+        if (keptNow.length) kept[id] = keptNow.map(({ type, title, url }) => ({ type, title, url }));
       }
     }
     await mkdir(dirname(KEPT_FILE), { recursive: true });

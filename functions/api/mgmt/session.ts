@@ -7,7 +7,7 @@
  *  view = 사내 열람 비밀번호(Pages Secret MGMT_VIEW_PASSWORD) — 담당·일정 암호 파일을 브라우저에서 풀 때 씀. 미등록이면 null (화면이 직접 물음).
  *  확인은 서버에서만 — 공개 저장소의 화면 코드에는 비밀번호도 해시도 두지 않는다.
  */
-import { BLOCKED_MSG, blocked, checkToken, codeKey, makeToken, noteFail, safeEqual } from '../admin/publish';
+import { ACCOUNT_ONLY_MSG, BLOCKED_MSG, accountIsAdmin, blocked, checkToken, codeKey, makeToken, noteFail, safeEqual } from '../admin/publish';
 import { checkCode } from './publish';
 import { authMode, currentUser, type AuthEnv } from '../../_lib/auth';
 
@@ -36,7 +36,8 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     return json({ error: '요청 형식이 잘못됐습니다' }, 400);
   }
   const view = env.MGMT_VIEW_PASSWORD || null;
-  if (await blocked(request)) return json({ error: BLOCKED_MSG }, 429);
+  if (await blocked(request, env)) return json({ error: BLOCKED_MSG }, 429);
+  const accountMode = authMode(env) === 'on';
   // { account: true } — 로그인한 계정의 레벨로 (2026-12-08): 3레벨 → 관리자, 2레벨 → 과제 담당(연결된 담당자 id), 1레벨 → 거부
   if ((body as { account?: unknown }).account === true) {
     if (authMode(env) !== 'on') return json({ error: '로그인 기능이 꺼져 있습니다' }, 400);
@@ -47,18 +48,21 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     return json({ error: '과제 정보는 과제 담당(2레벨) 이상만 볼 수 있습니다' }, 403);
   }
   if (typeof body.password === 'string') {
+    // 로그인 기능이 켜져 있으면 예전 입장 비밀번호로 관리자가 되지 않음 — 레벨 체계를 건너뛰지 않게 (코드 리뷰 2026-12-09)
+    if (accountMode) return json({ error: ACCOUNT_ONLY_MSG }, 403);
     if (safeEqual(body.password, env.ADMIN_PASSWORD)) return json({ role: 'admin', ...(await makeToken(env)), view }, 200);
-    await noteFail(request);
+    await noteFail(request, env);
     return json({ error: '비밀번호가 맞지 않습니다' }, 401);
   }
   if (body.token !== undefined) {
-    if (await checkToken(env, body.token)) return json({ role: 'admin', view }, 200);
+    // 로그인 기능이 켜져 있으면 표만으로는 안 되고 지금 3레벨 계정이어야 함 (낮추거나 멈춘 관리자의 표 무효)
+    if ((await checkToken(env, body.token)) && (!accountMode || (await accountIsAdmin(env, request)))) return json({ role: 'admin', view }, 200);
     return json({ error: '관리자 입장이 만료됐습니다 — 다시 들어와 주세요' }, 401);
   }
   if (typeof body.code === 'string') {
     const id = await checkCode(codeKey(env), body.code);
     if (id) return json({ role: 'owner', editorId: id, view }, 200);
-    await noteFail(request);
+    await noteFail(request, env);
     return json({ error: '수정 코드가 맞지 않습니다 — 관리자에게 받은 코드를 그대로 붙여 넣으세요' }, 401);
   }
   return json({ error: '비밀번호나 수정 코드가 없습니다' }, 400);

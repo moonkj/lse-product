@@ -17,7 +17,9 @@ import * as sso from '../../../functions/auth/sso';
 import * as me from '../../../functions/api/auth/me';
 import * as users from '../../../functions/api/auth/users';
 import * as mgmtSession from '../../../functions/api/mgmt/session';
-import { onRequest as middleware } from '../../../functions/_middleware';
+import * as mgmtCode from '../../../functions/api/mgmt/code';
+import * as adminPublish from '../../../functions/api/admin/publish';
+import { onRequest as middleware, resetStaticSessionCache } from '../../../functions/_middleware';
 
 function d1(): D1Like {
   const db = new DatabaseSync(':memory:');
@@ -365,5 +367,68 @@ describe('두 사이트 자동 로그인 (lse-market-news ↔ 제품맵)', () =>
     expect(await readTicket(map, good, ORIGIN, now + 61_000)).toBeNull();
     expect(await readTicket(map, 'x' + good, ORIGIN, now)).toBeNull();
     expect(await readTicket({ ...map, SESSION_SECRET: 'different-secret-123456' }, good, ORIGIN, now)).toBeNull();
+  });
+});
+
+describe('보안 보강 (코드 리뷰 2026-12-09)', () => {
+  const gh = (env: AuthEnv) => ({ ...env, ADMIN_GH_TOKEN: 'gh-token' });
+  const postIp = (path: string, body: unknown, cookie?: string, ip = '203.0.113.7') =>
+    new Request(ORIGIN + path, {
+      method: 'POST',
+      headers: { Origin: ORIGIN, 'Content-Type': 'application/json', 'CF-Connecting-IP': ip, ...(cookie ? { Cookie: cookie } : {}) },
+      body: JSON.stringify(body),
+    });
+
+  it('로그인이 켜져 있으면 예전 입장 비밀번호로는 관리자가 되지 않음 (1레벨이 알아도)', async () => {
+    const env = gh(mkEnv());
+    const cookie = await withUser(env, 'plain1', 1);
+    const s = await mgmtSession.onRequest({ request: postIp('/api/mgmt/session', { password: 'break-glass-1' }, cookie), env });
+    expect(s.status).toBe(403);
+    expect((await s.json()).token).toBeUndefined();
+    const c = await mgmtCode.onRequest({ request: postIp('/api/mgmt/code', { password: 'break-glass-1', editorId: 'abc123def' }, cookie), env });
+    expect(c.status).toBe(401);
+    const p = await adminPublish.onRequest({ request: postIp('/api/admin/publish', { password: 'break-glass-1', files: { 'specs.json': '{}' } }, cookie), env });
+    expect(p.status).toBe(403);
+  });
+
+  it('관리자 표는 지금 3레벨 계정일 때만 — 낮추면 바로 무효', async () => {
+    const env = gh(mkEnv());
+    const cookie = await withUser(env, 'boss3', 3);
+    const { token } = await (await mgmtSession.onRequest({ request: postIp('/api/mgmt/session', { account: true }, cookie), env })).json();
+    expect((await mgmtSession.onRequest({ request: postIp('/api/mgmt/session', { token }, cookie), env })).status).toBe(200);
+    expect((await mgmtCode.onRequest({ request: postIp('/api/mgmt/code', { token, editorId: 'abc123def' }, cookie), env })).status).toBe(200);
+    // 다른 1레벨 계정이 표를 손에 넣어도 안 됨
+    const other = await withUser(env, 'plain2', 1);
+    expect((await mgmtCode.onRequest({ request: postIp('/api/mgmt/code', { token, editorId: 'abc123def' }, other), env })).status).toBe(401);
+    // 낮추면 (세션이 남아 있다고 해도) 같은 표가 통하지 않음
+    await env.AUTH_DB!.prepare('UPDATE users SET level = 1 WHERE id = ?').bind('boss3').run();
+    expect((await mgmtSession.onRequest({ request: postIp('/api/mgmt/session', { token }, cookie), env })).status).toBe(401);
+    expect((await mgmtCode.onRequest({ request: postIp('/api/mgmt/code', { token, editorId: 'abc123def' }, cookie), env })).status).toBe(401);
+  });
+
+  it('틀린 수정 코드·표는 D1 에 세어 같은 IP 10번이면 막힘 (캐시가 없어도)', async () => {
+    const env = gh(mkEnv());
+    const cookie = await withUser(env, 'guess1', 1);
+    for (let i = 0; i < 10; i++) {
+      const r = await mgmtSession.onRequest({ request: postIp('/api/mgmt/session', { code: `abc123def-wrong${i}` }, cookie), env });
+      expect(r.status).toBe(401);
+    }
+    expect((await mgmtSession.onRequest({ request: postIp('/api/mgmt/session', { code: 'abc123def-x' }, cookie), env })).status).toBe(429);
+    // 다른 IP 는 영향 없음
+    expect((await mgmtSession.onRequest({ request: postIp('/api/mgmt/session', { code: 'abc123def-x' }, cookie, '198.51.100.9'), env })).status).toBe(401);
+  }, 30_000);
+
+  it('정적 파일도 D1 로 확인 — 사용 중지·로그아웃하면 (기억 시간이 지난 뒤) 쿠키가 있어도 막힘', async () => {
+    resetStaticSessionCache();
+    const env = mkEnv();
+    const cookie = await withUser(env, 'stat1', 1);
+    expect(await (await mw(env, get('/assets/load-abc.js', cookie))).text()).toBe('APP');
+    await env.AUTH_DB!.prepare('UPDATE users SET active = 0 WHERE id = ?').bind('stat1').run();
+    resetStaticSessionCache(); // 60초 기억이 지난 것과 같음
+    expect((await mw(env, get('/assets/load-abc.js', cookie))).status).toBe(401);
+    const cookie2 = await withUser(env, 'stat2', 1);
+    await logout.onRequestPost({ request: form('/auth/logout', {}, cookie2), env });
+    resetStaticSessionCache();
+    expect((await mw(env, get('/assets/load-abc.js', cookie2))).status).toBe(401);
   });
 });
