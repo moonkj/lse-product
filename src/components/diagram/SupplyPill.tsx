@@ -38,10 +38,6 @@ export function supplyUrls(host: string = typeof location === 'undefined' ? '' :
   if (!host || host.endsWith('.github.io')) return [SUPPLY_API_URL, SUPPLY_FILE_URL];
   return [SUPPLY_API_SAME_ORIGIN, SUPPLY_FILE_URL];
 }
-/** @deprecated 지금 주소에 맞는 목록은 supplyUrls() */
-export const SUPPLY_URLS: readonly string[] = [SUPPLY_API_URL, SUPPLY_FILE_URL];
-/** @deprecated 호환용 — 대체 파일 주소 */
-export const SUPPLY_URL = SUPPLY_FILE_URL;
 
 interface SupplyState {
   data: SupplyData | null;

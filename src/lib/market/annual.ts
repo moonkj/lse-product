@@ -14,7 +14,6 @@ export const YearPointSchema = SourcedValueSchema.extend({ year: Year });
 export type YearPoint = z.infer<typeof YearPointSchema>;
 
 export const INDICATOR_IDS = ['consumption', 'generation', 'capacity', 'smp'] as const;
-export type IndicatorId = (typeof INDICATOR_IDS)[number];
 
 export const IndicatorSchema = z.object({
   id: z.enum(INDICATOR_IDS),
@@ -86,7 +85,6 @@ export const GrowthBasisSchema = YearPointSchema.extend({
   /** base=기준 물량, target=계획 물량, context=보조 수치 */
   role: z.enum(['base', 'target', 'context']),
 });
-export type GrowthBasis = z.infer<typeof GrowthBasisSchema>;
 
 export const GrowthItemSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),

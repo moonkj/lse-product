@@ -190,15 +190,6 @@ export function coverageRows(ids: readonly string[], types: readonly EquipmentTy
   return rows.sort((a, b) => rank(a.coverage) - rank(b.coverage));
 }
 
-/** 밴드 안 항목·사업의 기기 합집합 (중복 제거, 순서 유지) */
-export function layerEquipment(layer: PlanLayer, file: PlansFile): string[] {
-  const out: string[] = [];
-  const add = (ids: readonly string[]) => ids.forEach((id) => !out.includes(id) && out.push(id));
-  file.items.filter((i) => i.layer === layer).forEach((i) => add(i.equipment));
-  file.projects.filter((p) => p.layer === layer).forEach((p) => add(p.equipment));
-  return out;
-}
-
 function round1(n: number) {
   return Math.round(n * 10) / 10;
 }

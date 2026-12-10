@@ -79,7 +79,6 @@ export const ADIABATIC_K_XLPE_CU = 143;
 export function shortCircuitMinMM2(iscKA: number, tSec = 0.1, k = ADIABATIC_K_XLPE_CU): number {
   return (iscKA * 1000 * Math.sqrt(tSec)) / k;
 }
-export const VDROP_INFO = 3;
 export const VDROP_WARN = 5;
 
 /** 허용전류 (A) — grouping = 집합 보정계수 (기본 1.0, IEC 60364-5-52 표 B.52.17) */

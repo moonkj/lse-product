@@ -48,11 +48,6 @@ export function useView<T extends string | number | boolean | null>(select: (s: 
   return useSyncExternalStore(viewStore.subscribe, () => select(viewStore.get()));
 }
 
-/** 뷰 상태 전체 (미니맵용 — set 할 때마다 새 객체) */
-export function useViewState(): ViewState {
-  return useSyncExternalStore(viewStore.subscribe, viewStore.get);
-}
-
 /** 계통도 밖(좌측 내비·검색·미니맵)에서 뷰를 움직이는 명령 — DiagramCanvas 가 등록 */
 export interface DiagramController {
   jumpToLayer(layer: Layer): void;

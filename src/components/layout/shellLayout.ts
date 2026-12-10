@@ -67,9 +67,6 @@ export function shellGrid({ navSide, navRow, panelCol, notice }: ShellOptions) {
   return { cols, rows, areas };
 }
 
-/** 오른쪽 레일 폭 — 셸 클래스 `.app-shell--panel-rail` 이 --panel-w 를 이 값으로 덮는다 (AppLayout.css) */
-export const PANEL_RAIL_W = 28;
-
 /**
  * 상세 패널 열 상태 (P0-8, 넓은 화면 전용 — 모바일은 하단 시트라 열 없음).
  *  - 'rail': 기기를 고르지 않았고 빈 안내도 펼치지 않음 → 약 28px 레일("‹ 상세")만

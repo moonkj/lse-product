@@ -37,7 +37,6 @@ const RuleSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('minCount'), eq: z.string(), count: z.number().int().positive(), fixSlot: z.string(), message: z.string() }),
   z.object({ type: z.literal('oneOf'), slots: z.array(z.string()).min(2), message: z.string() }),
 ]);
-export type TemplateRule = z.infer<typeof RuleSchema>;
 
 const TemplateSchema = z.object({
   id: z.string().min(1),

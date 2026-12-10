@@ -149,7 +149,6 @@ export type CustomItem = z.infer<typeof CustomItemSchema>;
 
 /** 제품 담당자 (2026-12-04 사용자: 관리자도 되고 제품 담당자도 수정) — 관리자가 만들고 '수정 코드'를 전달. 이름은 암호화된 부분에만 */
 export const EditorSchema = z.object({ id: z.string().regex(/^[a-z0-9]{6,32}$/), name: z.string().min(1) });
-export type Editor = z.infer<typeof EditorSchema>;
 
 export const MgmtFileSchema = z.object({
   v: z.literal(1),
@@ -173,9 +172,6 @@ export function weightedProgress(e: MgmtEntry | undefined, now = new Date()): nu
   if (live.some((m) => m.progress !== undefined)) return live.reduce((s, m) => s + (m.status === 'done' ? 100 : (m.progress ?? 0)), 0) / (live.length * 100);
   return live.filter((m) => m.status === 'done').length / live.length;
 }
-
-/** 개발 중 기기의 기본 마일스톤 틀 (날짜 없이 '예정') */
-export const MILESTONE_TEMPLATE = ['개발 착수', '시제품', '인증·시험', '양산·출시'];
 
 // ── 계산 ──
 /** 기간의 시작·끝 시각 (YYYY-MM 은 그 달 1일 0시 ~ 말일 끝, YYYY-MM-DD 는 그 날) */

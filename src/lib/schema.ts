@@ -278,7 +278,6 @@ export type Diagram = z.infer<typeof DiagramSchema>;
  * products.json 의 docs 필드와 별개 파일 (fetch-products 재실행 시 지워지지 않도록 분리).
  */
 export const DocSourceSchema = z.enum(['www', 'ssq', 'us']);
-export type DocSource = z.infer<typeof DocSourceSchema>;
 
 export const ProductDocsSchema = z.object({
   source: DocSourceSchema,
@@ -318,7 +317,6 @@ export const SPEC_KEYS_RAW = {
 } as const;
 /** 화면 표시용 (영어판이면 번역) */
 export const SPEC_KEYS: Record<keyof typeof SPEC_KEYS_RAW, string> = labelTable({ ...SPEC_KEYS_RAW });
-export type StandardSpecKey = keyof typeof SPEC_KEYS_RAW;
 
 export const SpecItemSchema = z.object({
   key: z.string().min(1),

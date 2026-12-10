@@ -28,7 +28,6 @@ export const MarketKeywordsSchema = z.object({
   match: z.string().optional(),
   rules: z.array(KeywordRuleSchema).min(1),
 });
-export type MarketKeywords = z.infer<typeof MarketKeywordsSchema>;
 
 export const FeedBidSchema = z.object({
   kind: z.string().min(1),
