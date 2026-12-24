@@ -699,28 +699,30 @@ export default function BuilderPage() {
   ];
   return (
     <div className={`pg pg--wide bld${mode === 'draw' ? ' bld--draw' : ''}`} data-testid="builder-page">
+      {/* 2026-12-24 리디자인: 제목 · 방식 탭 · 짧은 안내를 한 줄로 (경로·긴 설명 없음, 긴 안내는 마우스를 올리면) */}
       <PageHeader
-        crumbs={[{ label: tr('계통도'), to: '/' }, { label: tr('단선도 그리기@@nav') }]}
+        crumbs={[]}
+        className="pghead--inline"
         title={tr('단선도 그리기@@nav')}
-        lead={
-          mode === 'draw'
-            ? tr('전원·모선·반·기기 상자를 캔버스에 놓고 선으로 이어 단선도를 그립니다. 반을 누르면 안에 들어갈 차단기·계측기 등을 구성할 수 있고, 잘못 이은 곳은 이유와 함께 고치는 방법을 알려 줍니다.')
-            : tr('템플릿을 고르고 칸마다 자사 기기·제품을 넣어 계통을 구성해 봅니다. 잘못 넣은 곳은 이유와 함께 고치는 방법을 알려 줍니다.')
+        actions={
+          <>
+            <div className="bld-modes" role="tablist" aria-label={tr('단선도 그리기 방식')}>
+              {tabs.map((t) => (
+                <button key={t.id} type="button" role="tab" aria-selected={mode === t.id} aria-controls={`bld-mode-${t.id}`} id={`bld-tab-${t.id}`} onClick={() => setMode(t.id)} data-testid={`builder-mode-${t.id}`}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <p className="bld-disclaimer" role="note" title={tr(DISCLAIMER)}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v5M12 16.5v.5" />
+              </svg>
+              {tr('참고용 구성 도구입니다. 실제 설계 검토나 적합성 판정이 아닙니다.')}
+            </p>
+          </>
         }
       />
-      <p className="bld-disclaimer m-hide" role="note">
-        {tr(DISCLAIMER)}
-      </p>
-      <p className="bld-disclaimer m-only" role="note">
-        {tr('참고용 도구입니다 — 실제 정격·보호협조는 KEC 기준과 제품 카탈로그로 확인하세요.')}
-      </p>
-      <div className="bld-modes" role="tablist" aria-label={tr('단선도 그리기 방식')}>
-        {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={mode === t.id} aria-controls={`bld-mode-${t.id}`} id={`bld-tab-${t.id}`} onClick={() => setMode(t.id)} data-testid={`builder-mode-${t.id}`}>
-            {t.label}
-          </button>
-        ))}
-      </div>
       <div role="tabpanel" id={`bld-mode-${mode}`} aria-labelledby={`bld-tab-${mode}`}>
         {mode === 'draw' ? <DrawEditor /> : <TemplateBuilder />}
       </div>

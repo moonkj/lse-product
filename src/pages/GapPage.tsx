@@ -167,22 +167,23 @@ export default function GapPage() {
   const otherCount = totals.affiliate + totals.sourced;
 
   return (
-    <div className="pg pg--wide" data-testid="gap-page">
+    <div className="pg pg--wide gx-page" data-testid="gap-page">
       <PageHeader
-        crumbs={[{ label: t('계통도'), to: '/' }, { label: t('라인업 현황') }]}
+        crumbs={[]}
         title={t('라인업 현황')}
         lead={t('LS ELECTRIC 제품으로 전력계통 기기를 얼마나 갖췄는지, 무엇을 보완해야 하는지 봅니다.')}
+        actions={
+          <div className="gx-market" role="group" aria-label={t('시장 기준')} data-testid="gap-market">
+            <span className="gx-market__label">{t('시장 기준')}</span>
+            <FilterChip pressed={!us} testId="gap-market-ko" onClick={() => setMarket('ko')}>
+              {t('국내')}
+            </FilterChip>
+            <FilterChip pressed={us} testId="gap-market-us" onClick={() => setMarket('us')}>
+              {t('미국(UL)')}
+            </FilterChip>
+          </div>
+        }
       />
-
-      <div className="gx-market" role="group" aria-label={t('시장 기준')} data-testid="gap-market">
-        <span className="gx-market__label">{t('시장 기준')}</span>
-        <FilterChip pressed={!us} testId="gap-market-ko" onClick={() => setMarket('ko')}>
-          {t('국내')}
-        </FilterChip>
-        <FilterChip pressed={us} testId="gap-market-us" onClick={() => setMarket('us')}>
-          {t('미국(UL)')}
-        </FilterChip>
-      </div>
 
       {/* ① 한눈에 */}
       <section className="gx-kpis" aria-label={t('한눈에 보기')}>
@@ -195,6 +196,9 @@ export default function GapPage() {
           <p className="gx-kpi__sub">
             {t('{total}종 중 {owned}종 보유', { total: rate.total, owned: rate.owned })}
           </p>
+          <span className="gx-kpi__bar" aria-hidden="true">
+            <span style={{ width: `${rate.pct}%` }} />
+          </span>
           <p className="gx-kpi__basis" data-testid="gap-basis">
             {us ? t('미국(UL) 시장 제품 기준 · 전체 기기') : t('전체 기기 기준 (데이터센터 포함)')}
             {totals.na > 0 && <span data-testid="gap-na-excluded"> · {t('해당 없음 {n}종 제외', { n: totals.na })}</span>}

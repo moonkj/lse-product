@@ -117,7 +117,7 @@ const ROUTE_STEPS: Record<Exclude<GuideRoute, 'home' | 'other'>, Step[]> = {
       body: '읽은 기기마다 맞설 수 있는 자사 제품과 대응 가능 여부가 나옵니다. 예시 기사를 눌러 먼저 살펴봐도 됩니다.',
     },
     {
-      target: '[data-testid="spec-finder"]',
+      target: '[data-testid="counter-mode-spec"]',
       title: '사양·파일로도 찾아보세요',
       body: '경쟁사 형식명이나 사양(정격 전류·차단 용량 등), 사양서 파일로 비슷한 자사 제품을 찾습니다.',
     },
@@ -140,7 +140,7 @@ export function guideSteps(route: GuideRoute, customer = false, specFinder = tru
   if (route === 'home') return [...GUIDE_STEPS, menu];
   if (route === 'other') return [menu];
   // 관리자 기능 설정에서 사양·파일로 찾기를 끄면 그 안내도 뺌 (2026-12-08)
-  if (!specFinder) return ROUTE_STEPS[route].filter((s) => s.target !== '[data-testid="spec-finder"]');
+  if (!specFinder) return ROUTE_STEPS[route].filter((s) => s.target !== '[data-testid="counter-mode-spec"]');
   return ROUTE_STEPS[route];
 }
 

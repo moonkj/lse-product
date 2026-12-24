@@ -67,7 +67,7 @@ interface Props {
 export default function PageHeader({ crumbs, title, titleId, titleTestId, lead, actions, className, keepLeadOnMobile = false }: Props) {
   return (
     <div className={`pghead${className ? ` ${className}` : ''}`}>
-      <Breadcrumbs items={crumbs} />
+      {crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
       {(title || actions) && (
         <div className="pghead__row">
           <div className="pghead__text">

@@ -45,6 +45,7 @@ const SAMPLES_EN = [
 ];
 /** 언어를 바꾸면 화면을 다시 그리므로, 쓰던 글을 이 탭에 잠깐 보관 (주소 반영 전에 바꿔도 남게) */
 const DRAFT_KEY = 'lse-counter-draft';
+const MODE_KEY = 'lse-counter-mode';
 /** 주소(?q=)에 담는 글 길이 상한 — 긴 기사 본문은 주소가 너무 길어져 링크가 깨지거나 메신저에서 잘림 (2026-12-03 영업 검토) */
 export const MAX_Q_IN_URL = 300;
 /** 주소에 담을 수 있는 글인가 (기사 주소는 길어도 담음) */
@@ -75,6 +76,23 @@ export default function CounterPage() {
   const deferredText = useDeferredValue(text);
   const cv = useCustomerView();
   const [copyMsg, setCopyMsg] = useState('');
+  // 입력 방식 탭 (2026-12-24 리디자인): 뉴스·경쟁사 제품명 / 사양·견적 파일 — 이 탭에서 고른 값 유지
+  const [mode, setModeState] = useState<'news' | 'spec'>(() => {
+    try {
+      return sessionStorage.getItem(MODE_KEY) === 'spec' ? 'spec' : 'news';
+    } catch {
+      return 'news';
+    }
+  });
+  const setMode = (m: 'news' | 'spec') => {
+    setModeState(m);
+    try {
+      sessionStorage.setItem(MODE_KEY, m);
+    } catch {
+      /* 무시 */
+    }
+  };
+  const showSpec = specFinder && mode === 'spec';
   useEffect(() => {
     try {
       sessionStorage.setItem(DRAFT_KEY, text);
@@ -288,10 +306,28 @@ export default function CounterPage() {
   return (
     <div className="pg cnt" data-testid="counter-page">
       <PageHeader
-        crumbs={[{ label: t('계통도'), to: '/' }, { label: t('경쟁 대응') }]}
+        crumbs={[]}
+        className="pghead--center"
         title={t('경쟁 대응')}
-        lead={cv ? t('뉴스 기사 주소나 제목·본문, 제품명을 넣으면 그 제품군에 맞는 LS ELECTRIC 제품을 보여 줍니다.') : t('경쟁사 뉴스 기사 주소(본문까지 읽음)나 제목·본문, 경쟁사 제품명을 넣으면, 그 제품군에 대응하는 자사 기기와 제품을 보유 상태와 함께 보여 줍니다. 프로젝트성 기사면 그 계통의 대응 제품 묶음도 보여 줍니다.')}
+        lead={cv ? t('기사나 제품 사양을 넣으면, 맞는 LS ELECTRIC 제품을 찾아 드립니다.') : t('경쟁사 기사나 제품 사양을 넣으면, 대응할 자사 제품을 찾아 드립니다.')}
       />
+
+      {specFinder && (
+        <div className="cnt-modes" role="tablist" aria-label={t('입력 방식')}>
+          <button type="button" role="tab" id="cnt-tab-news" aria-selected={mode === 'news'} aria-controls="cnt-panel" className="cnt-modes__btn" onClick={() => setMode('news')} data-testid="counter-mode-news">
+            {t('뉴스·경쟁사 제품명')}
+          </button>
+          <button type="button" role="tab" id="cnt-tab-spec" aria-selected={mode === 'spec'} aria-controls="cnt-panel" className="cnt-modes__btn" onClick={() => setMode('spec')} data-testid="counter-mode-spec">
+            {t('사양·견적 파일')}
+          </button>
+        </div>
+      )}
+
+      <div id="cnt-panel" className="cnt-panel" role={specFinder ? 'tabpanel' : undefined} aria-labelledby={specFinder ? (showSpec ? 'cnt-tab-spec' : 'cnt-tab-news') : undefined}>
+      {showSpec ? (
+        <SpecFinder />
+      ) : (
+      <>
 
       <section className="pg-card cnt-input" aria-labelledby="cnt-q-label">
         <label id="cnt-q-label" htmlFor="cnt-q" className="cnt-input__label">
@@ -542,7 +578,9 @@ export default function CounterPage() {
           {!cv && view.gaps.length > 0 && <GapSection gaps={view.gaps} />}
         </div>
       )}
-      {specFinder && <SpecFinder />}
+      </>
+      )}
+      </div>
     </div>
   );
 }

@@ -290,3 +290,188 @@ html[data-audience='customer'] #root .app-header { box-shadow: inset 0 3px 0 #00
 @media (max-width: 900px) {
   #root .app-header .theme-toggle { width: 44px; height: 44px; border-radius: 22px; }
 }
+
+/* ════ 2차 적용 (2026-12-24, 배포 화면이 시안과 달랐던 부분) ════ */
+
+/* 계층 강조색: 계층마다 다른 색 대신 네이비 하나 (시안: 'L1' 네이비 글자, 색 띠 없음) — 라이트 테마만 */
+:root:not([data-theme='dark']) {
+  --band-accent-l1: #00337f;
+  --band-accent-l2: #00337f;
+  --band-accent-l3: #00337f;
+  --band-accent-l4: #00337f;
+  --band-accent-l5: #00337f;
+  --band-accent-l6: #00337f;
+  --band-accent-l7: #00337f;
+  --band-accent-ren: #00337f;
+  --band-accent-mon: #00337f;
+}
+
+/* 계층 사이드바: 상자·왼쪽 색 띠 없이 줄 목록, 지금 계층만 흰 카드 */
+#root .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__btn {
+  padding-left: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+}
+#root .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__btn:hover { background: rgb(0 0 0 / 0.04); }
+#root .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__btn.is-current {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+#root .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__btn::after { display: none; }
+#root .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__code {
+  width: 24px;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: 13px;
+}
+#root .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__icon {
+  background: #eef2f8;
+  color: var(--color-brand);
+}
+:root[data-theme='dark'] #root .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__btn:hover { background: rgb(255 255 255 / 0.06); }
+:root[data-theme='dark'] #root .app-shell:not(.app-shell--navrow) .layer-nav .layer-nav__icon { background: #1f2a3d; }
+
+/* 계통도 기기 카드: 모두 1px 회색 테두리 (보유 상태는 모양 배지가 전달) */
+#root .dnode--partial { --node-border: var(--color-node-border); --node-bw: 1px; }
+#root .dnode--partial .dnode__plate::after { display: none; }
+#root .dnode { box-shadow: none; }
+#root .dnode:hover { box-shadow: 0 4px 16px rgb(0 0 0 / 0.08); }
+
+/* 공통 화면 틀: 흰 카드 18 + 옅은 선, 강조용 위쪽 네이비 띠 없음 */
+#root .pg { gap: 20px; padding: 28px 32px 56px; }
+#root .pg-card,
+#root .pg-hero { border: 0; border-top: 0; box-shadow: var(--shadow-card); border-radius: var(--radius-lg); }
+#root .pg-card { padding: 24px 28px; }
+#root .pg-card h2 { font-size: 20px; font-weight: 700; }
+@media (max-width: 600px) {
+  #root .pg { padding: 16px 16px 40px; }
+  #root .pg-card { padding: 18px; }
+}
+
+/* 경쟁 대응: 가운데 한 열, 큰 입력 상자 + 알약 예시 */
+#root .cnt { max-width: 1040px; }
+#root .cnt-input__box { padding: 14px 16px; border-color: var(--color-border-strong); border-radius: 14px; font-size: 17px; }
+#root .cnt-input__box:focus { border-color: var(--color-focus); outline: none; box-shadow: 0 0 0 3px rgb(0 104 183 / 0.18); }
+#root .cnt-chip { padding: 7px 14px; border: 0; background: #e8e8ed; font-size: 13px; }
+#root .cnt-chip:hover { background: #dcdce1; }
+:root[data-theme='dark'] #root .cnt-chip { background: #2c2c2f; }
+#root .cnt-spec__go { min-height: 40px; padding: 0 22px; }
+
+/* 페이지 머리말: 제목 28px, 설명 16px 진회색 */
+#root .pghead__title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+#root .pghead__lead { font-size: 16px; color: var(--color-text-soft); }
+/* 가운데 정렬 (경쟁 대응) */
+#root .pghead--center .pghead__row { justify-content: center; text-align: center; }
+#root .pghead--center .pghead__text { align-items: center; flex: 0 1 auto; }
+/* 한 줄 (단선도 그리기): 제목 · 탭 · 안내 */
+#root .pghead--inline .pghead__row { justify-content: flex-start; align-items: center; gap: 12px 16px; }
+#root .pghead--inline .pghead__text { flex: 0 0 auto; }
+#root .pghead--inline .pghead__actions { gap: 12px 16px; }
+
+/* 회색 바탕 + 흰 선택 세그먼트 — 공통 모양 */
+#root .cnt-modes,
+#root .gx-market {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 2px;
+  border-radius: 10px;
+  background: #e8e8ed;
+}
+#root .cnt-modes { align-self: center; }
+#root .cnt-modes__btn,
+#root .gx-market .fchip {
+  min-height: 36px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+#root .cnt-modes__btn[aria-selected='true'],
+#root .gx-market .fchip[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  color: var(--color-text);
+  font-weight: 600;
+}
+#root .gx-market__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+:root[data-theme='dark'] #root .cnt-modes,
+:root[data-theme='dark'] #root .gx-market { background: #2c2c2f; }
+:root[data-theme='dark'] #root .cnt-modes__btn[aria-selected='true'],
+:root[data-theme='dark'] #root .gx-market .fchip[aria-pressed='true'] { background: #48484c; }
+
+/* 경쟁 대응: 탭 아래 입력 카드 */
+#root .cnt { gap: 24px; padding-top: 40px; }
+#root .cnt-panel { display: flex; flex-direction: column; gap: 20px; }
+#root .cnt-input { border-radius: 22px; box-shadow: 0 0 0 1px var(--color-border-strong); padding: 8px 8px 16px; gap: 10px; }
+#root .cnt-input__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#root .cnt-input__box { border: 0; background: transparent; resize: vertical; }
+#root .cnt-input__box:focus { box-shadow: none; }
+#root .cnt-input:focus-within { box-shadow: 0 0 0 2px var(--color-focus); }
+#root .cnt-samples { justify-content: center; padding: 0 8px; }
+#root .cnt-samples__label { display: none; }
+#root .cnt-note { padding: 0 16px; text-align: center; }
+
+/* 라인업 현황: 가운데 1200px, 보유율 카드 넓게 + 진행 막대 */
+#root .gx-page { max-width: 1200px; gap: 28px; }
+#root .gx-kpis { grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; }
+#root .gx-kpi { padding: 28px 24px; border: 0; border-radius: var(--radius-lg); }
+#root .gx-kpi__label { font-weight: 400; color: var(--color-text-soft); }
+#root .gx-kpi__num small { font-size: 18px; font-weight: 600; }
+#root .gx-kpi--owned { padding: 28px; }
+#root .gx-kpi__bar {
+  display: block;
+  width: min(320px, 100%);
+  height: 12px;
+  margin: 10px 0 4px;
+  border-radius: 6px;
+  background: #e8e8ed;
+  overflow: hidden;
+}
+#root .gx-kpi__bar > span { display: block; height: 100%; background: var(--color-brand); }
+:root[data-theme='dark'] #root .gx-kpi__bar { background: #2c2c2f; }
+#root .gx-bar { height: 12px; border-radius: 6px; }
+@media (max-width: 900px) {
+  #root .gx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #root .gx-kpi--owned { grid-column: 1 / -1; }
+}
+
+/* 단선도 그리기: 안내는 테두리 없는 작은 글, 도구줄 버튼은 글자 버튼 */
+#root .bld-disclaimer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-soft);
+  font-size: 13px;
+}
+#root .bld-disclaimer svg { flex: none; }
+#root .drw-bar .btn--secondary {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 400;
+}
+#root .drw-bar .btn--secondary:hover:not(:disabled) { background: var(--color-surface-2); }
+#root .drw-bar .btn--secondary[aria-pressed='true'] { background: #e8e8ed; }
+#root .drw-bar__zoom button { border-radius: 16px; }
+#root .drw-bar__zoom button { border: 0; background: var(--color-surface-2); }
+#root .drw-bar [data-testid='draw-fill'] { border: 1px solid var(--color-link); border-radius: 18px; color: var(--color-link); }

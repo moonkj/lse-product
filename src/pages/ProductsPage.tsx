@@ -170,7 +170,7 @@ export default function ProductsPage() {
   return (
     <div className="pg pg--products">
       <PageHeader
-        crumbs={[{ label: t('계통도'), to: '/' }, { label: t('제품 조회') }]}
+        crumbs={[]}
         title={t('제품 조회')}
         titleTestId="products-title"
         lead={t('이름·형식명·옵션명으로 찾고, 필터로 좁힌 뒤 최대 4개까지 나란히 비교합니다.')}

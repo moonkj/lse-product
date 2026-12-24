@@ -4,6 +4,26 @@ import AxeBuilder from '@axe-core/playwright';
 
 const SHOT = 'C:/Users/kjmoon/AppData/Local/Temp/claude/692784dc4ab60723/d18e3653-3fd9-4f20-94d1-21c5c8f01a5e/scratchpad/ux/';
 
+// 2026-12-24 리디자인: 경쟁 대응은 '뉴스·경쟁사 제품명 / 사양·견적 파일' 탭 — 이 파일은 사양 탭을 연 상태로 검사
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('lse-counter-mode')) sessionStorage.setItem('lse-counter-mode', 'spec');
+  });
+});
+
+test('입력 방식 탭: 뉴스 ↔ 사양 전환, 고른 탭만 보임', async ({ page }) => {
+  await page.goto('./#/counter');
+  await page.getByTestId('counter-mode-news').click();
+  await expect(page.getByTestId('counter-mode-news')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('counter-input')).toBeVisible();
+  await expect(page.getByTestId('spec-finder')).toHaveCount(0);
+  await page.getByTestId('counter-mode-spec').click();
+  await expect(page.getByTestId('spec-finder')).toBeVisible();
+  await expect(page.getByTestId('counter-input')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('spec-finder')).toBeVisible(); // 이 탭에서 고른 값 유지
+});
+
 test.describe('사양으로 자사 대응 제품 찾기', () => {
   test('ACB 4000A 100kA → 대응 가능 제품·충족 옵션, 제품 링크', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -120,4 +140,5 @@ test('관리자 기능 설정에서 사양·파일로 찾기를 끄면 경쟁 �
   await page.reload();
   await expect(page.getByTestId('counter-input')).toBeVisible();
   await expect(page.getByTestId('spec-finder')).toHaveCount(0);
+  await expect(page.getByTestId('counter-mode-spec')).toHaveCount(0);
 });
