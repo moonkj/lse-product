@@ -64,6 +64,7 @@ test.describe('UX-U 계통도 (T1-A)', () => {
     test.skip(!searchTarget, '대상 기기 없음');
     const { node, eq } = searchTarget!;
     await gotoHome(page);
+    await tid(page, 'view-options').click(); // 전체 보기는 ☰ 보기 옵션 메뉴 안 (2026-12-24)
     await tid(page, 'zoom-reset').click();
     expect(await zoomPct(page)).toBeLessThan(40);
     await tid(page, 'search-input').fill(eq.name);
@@ -81,6 +82,7 @@ test.describe('UX-U 계통도 (T1-A)', () => {
     await expect(tid(page, 'layer-nav-L2')).not.toHaveAttribute('aria-current', 'true');
     await tid(page, 'layer-nav-L7').click();
     await expect(tid(page, 'layer-nav-L7')).toHaveAttribute('aria-current', 'true');
+    await tid(page, 'view-options').click(); // 전체 보기는 ☰ 보기 옵션 메뉴 안 (2026-12-24)
     await tid(page, 'zoom-reset').click();
     await expect(page.locator('[data-testid^="layer-nav-"][aria-current="true"]')).toHaveCount(0);
   });

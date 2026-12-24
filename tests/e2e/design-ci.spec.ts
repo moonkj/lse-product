@@ -50,7 +50,7 @@ test.describe('테마 (기본 라이트 고정 + 메뉴 토글)', () => {
     expect(style.bg).toBe('rgba(251, 251, 253, 0.8)');
     expect(style.line).toBe('rgb(210, 210, 215)');
     expect(style.lineW).toBe('1px');
-    expect(Math.round(style.h)).toBe(52);
+    expect(Math.round(style.h)).toBe(64); // 2026-12-24 로고 2배 → 헤더 64px
     for (const id of ['search-input', 'customer-toggle', 'mobile-menu-toggle', 'products-link']) await expect(tid(page, id)).toBeVisible();
     for (const id of ['present-toggle', 'theme-toggle', 'help-toggle']) await expect(tid(page, id)).toBeHidden();
     // 선택 탭 = 네이비 굵게 + 2px 밑줄

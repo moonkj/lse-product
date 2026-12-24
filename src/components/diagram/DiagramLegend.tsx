@@ -113,10 +113,12 @@ export default function DiagramLegend({ mode }: { mode: ViewMode }) {
         <ul className="dlegend__list" aria-label={t('보유 상태 범례')} data-testid="legend">
           {shown.map((c) => {
             const faded = gap && isDimmedCoverage(c);
+            // 개수 0 인 칸은 흐리게 (2026-12-24 전문가 토론: 8칸은 두되 읽을 칸만 또렷하게)
+            const zero = !cv && counts[c] === 0;
             return (
               <li
                 key={c}
-                className={`dlegend__item${faded ? ' dlegend__item--faded' : ''}`}
+                className={`dlegend__item${faded ? ' dlegend__item--faded' : ''}${zero ? ' dlegend__item--zero' : ''}`}
                 data-testid={`legend-item-${c}`}
               >
                 <button

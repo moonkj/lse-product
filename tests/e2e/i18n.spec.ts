@@ -89,7 +89,7 @@ test.describe('한국어 / 영어', () => {
             empty: [...document.querySelectorAll('.app-nav__link')].filter((a) => (a as HTMLElement).innerText.trim() === '').length,
           };
         });
-        expect(r, `${lang} ${w}`).toEqual({ over: 0, h: 52, empty: 0 });
+        expect(r, `${lang} ${w}`).toEqual({ over: 0, h: 64, empty: 0 }); // 2026-12-24 로고 2배 → 헤더 64px
       }
   });
 

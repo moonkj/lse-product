@@ -28,7 +28,7 @@ import {
 import { isMainLayer, pageTitle } from '../../lib/labels';
 import DiagramNode from './DiagramNode';
 import { AltBadges, BusNodes, EndpointNodes } from './DiagramExtras';
-import DiagramToolbar from './DiagramToolbar';
+import DiagramToolbar, { ZoomFloat } from './DiagramToolbar';
 import DiagramLegend from './DiagramLegend';
 import FlowLayer from './FlowLayer';
 import SimPanel from './SimPanel';
@@ -676,6 +676,7 @@ export default function DiagramCanvas() {
       </div>
       <DiagramToolbar mode={mode} total={model.nodes.length} review={diagramOf(data, getActiveGrid()).review} />
       <div className="diagram__stage">
+        <ZoomFloat />
         <div
           ref={vpRef}
           id="diagram-viewport"

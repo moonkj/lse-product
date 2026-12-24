@@ -281,10 +281,6 @@ export default function GapPage() {
         </ul>
       </section>
 
-      {/* ②-2 보유율 히트맵 (2026-12-01) */}
-      {/* 히트맵 칸을 누르면 상세는 히트맵 바로 아래 — 전체 목록은 그 계층으로만 거르고 스크롤하지 않음 */}
-      <GapHeatmap equipment={equipment} onPick={(l) => setLayer(l)} active={layer} layerName={layerName} />
-
       {/* ③ 무엇을 볼까 */}
       <section className="pg-card gx-card" aria-labelledby="gx-list-h" ref={listRef}>
         <div className="gx-card__head">
@@ -362,6 +358,9 @@ export default function GapPage() {
         </div>
       </section>
 
+      {/* ④ 보유율 히트맵 (2026-12-01) — 2026-12-24 전문가 토론 5:0: 할 일(보완 대상) 목록을 먼저, 히트맵은 그 아래 */}
+      {/* 히트맵 칸을 누르면 상세는 히트맵 바로 아래 — 전체 목록은 그 계층으로만 거르고 스크롤하지 않음 */}
+      <GapHeatmap equipment={equipment} onPick={(l) => setLayer(l)} active={layer} layerName={layerName} />
     </div>
   );
 }

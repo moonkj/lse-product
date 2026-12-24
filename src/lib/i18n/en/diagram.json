@@ -292,5 +292,6 @@
   "더 보기@@sheet": "More",
   "배율 (%)": "Zoom (%)",
   "끌어서 옮기기 · 두 번 누르면 처음 자리로": "Drag to move \u00b7 double-click to reset",
-  "범례 처음 자리로": "Reset legend position"
+  "범례 처음 자리로": "Reset legend position",
+  "계통도 전체를 한 화면에 ({n}종)": "Fit the whole diagram on screen ({n} types)"
 }

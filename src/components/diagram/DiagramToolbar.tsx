@@ -74,7 +74,16 @@ function PctInput({ pct }: { pct: number }) {
   );
 }
 
-function ZoomControls({ total }: { total: number }) {
+/** 확대·축소 — 캔버스 오른쪽 아래 떠 있는 알약 (2026-12-24 전문가 토론 5:0 — 지도 화면 문법). DiagramCanvas 의 무대 안에 놓인다 */
+export function ZoomFloat() {
+  return (
+    <div className="dtool__float" data-diagram-obscures="">
+      <ZoomControls />
+    </div>
+  );
+}
+
+function ZoomControls() {
   const scale = useView((s) => s.scale);
   const pct = Math.round(scale * 100);
   return (
@@ -101,11 +110,6 @@ function ZoomControls({ total }: { total: number }) {
           +
         </button>
       </div>
-      <button type="button" className="dtool__btn" data-testid="zoom-reset" onClick={() => getDiagramController()?.fitAll()}>
-        {t('전체')}
-        <span className="dtool__btn-sub">{t(' 보기')}</span>
-        <span className="dtool__count"> ({t('{n}종', { n: total })})</span>
-      </button>
       <button
         type="button"
         className="dtool__btn"
@@ -165,6 +169,19 @@ function CopyLink() {
   );
 }
 
+/** 전체 보기 — ⋯ 메뉴 항목 (2026-12-24 전문가 토론: 도구줄 정리) */
+function FitAllItem({ total }: { total: number }) {
+  return (
+    <button type="button" className="dopts__item" data-testid="zoom-reset" onClick={() => getDiagramController()?.fitAll()}>
+      <span className="dopts__icon" aria-hidden="true">⤢</span>
+      <span className="dopts__text">
+        {t('전체 보기')}
+        <small>{t('계통도 전체를 한 화면에 ({n}종)', { n: total })}</small>
+      </span>
+    </button>
+  );
+}
+
 /** 전체 계통도 한 장 인쇄 — 사진을 모두 받은 뒤 인쇄 대화상자 */
 function PrintButton() {
   const [busy, setBusy] = useState(false);
@@ -181,13 +198,17 @@ function PrintButton() {
   return (
     <button
       type="button"
-      className="dtool__btn"
+      className="dopts__item"
       data-testid="diagram-print"
       title={t('전체 계통도를 A4 한 장으로 인쇄')}
       onClick={run}
       disabled={busy}
     >
-      {busy ? t('인쇄 준비 중…') : t('인쇄')}
+      <span className="dopts__icon" aria-hidden="true">⎙</span>
+      <span className="dopts__text">
+        {busy ? t('인쇄 준비 중…') : t('인쇄')}
+        <small>{t('전체 계통도를 A4 한 장으로 인쇄')}</small>
+      </span>
     </button>
   );
 }
@@ -227,8 +248,6 @@ export default function DiagramToolbar({ mode, total }: Props) {
           {/* 영문 휴대폰은 글자가 길어 줄이 넘쳐 ⋯ 로 (2026-12-08) */}
           <span className="dtool__more-label">{t('도구')}</span> <span aria-hidden="true">{toolsOpen ? '▴' : '▾'}</span>
         </button>
-        <ZoomControls total={total} />
-        <PrintButton />
         {/* 계통 검수 상태 "초안" 배지는 두지 않음 (2026-12-04 사용자) — 검수 상태는 관리자 화면에서 */}
         <CurrentHint />
         {/* 오른쪽 끝 슬롯 — 리더 통합 시 <FlowToggle />(D 담당, ⚡ 흐름)·<SupplyPill />(E 담당, 수급 알약)을 이 안에 넣는다 */}
@@ -237,7 +256,14 @@ export default function DiagramToolbar({ mode, total }: Props) {
           {/* 사고 시뮬레이션 (2026-11-27) */}
           <SimToggle />
           {/* 계획·시장 지표는 '보기 옵션'으로 묶음 (2026-11-23 UX 토론) */}
-          <ViewOptions />
+          <ViewOptions
+            tools={
+              <>
+                <FitAllItem total={total} />
+                <PrintButton />
+              </>
+            }
+          />
           <SupplyPill />
         </div>
       </div>

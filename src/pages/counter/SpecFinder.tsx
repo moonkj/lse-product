@@ -123,7 +123,9 @@ export default function SpecFinder() {
     >
       <h2 id="cnt-spec-h" className="cnt-spec__h">{t('사양·파일로 자사 대응 제품 찾기')}</h2>
       <p className="cnt-spec__lead">{cv ? t('제품 종류와 사양을 쓰거나 사양서·견적 파일을 넣으면, 그 사양을 충족하는 LS ELECTRIC 제품·옵션을 찾습니다.') : t('경쟁사 제품의 종류와 사양을 쓰거나 사양서·견적 파일을 넣으면, 그 사양을 충족하는 자사 제품·옵션을 찾습니다. 충족하는 제품이 없으면 개발이 필요하다고 알려 드립니다.')}</p>
-      <ol className="cnt-spec__how m-hide" aria-label={t('분석 방법')} data-testid="spec-how">
+      <details className="cnt-spec__howbox m-hide">
+      <summary>{t('분석 방법 보기')}</summary>
+      <ol className="cnt-spec__how" aria-label={t('분석 방법')} data-testid="spec-how">
         <li>
           <b>{t('① 제품 종류')}</b> {t('글에서 제품 종류를 찾습니다 (ACB·MCCB·VCB·인버터·소프트 스타터 등 경쟁 대응 사전).')}
         </li>
@@ -137,6 +139,7 @@ export default function SpecFinder() {
           <b>{t('여러 줄·파일')}</b> {t('줄마다 제품 종류와 숫자가 함께 있으면 견적 목록으로 보고 줄마다, 아니면 사양서·카탈로그 한 부로 보고 가장 많이 나온 제품 종류와 문서에 나온 최대 정격으로 판단합니다. 파일은 이 브라우저 안에서만 읽습니다.')}
         </li>
       </ol>
+      </details>
       <form
         className="cnt-spec__form"
         onSubmit={(e) => {
@@ -160,9 +163,6 @@ export default function SpecFinder() {
           data-testid="spec-input"
         />
         <div className="cnt-spec__actions">
-          <button type="submit" className="cnt-spec__go" data-testid="spec-go">
-            {t('분석')}
-          </button>
           <button type="button" className="cnt-spec__file" onClick={() => fileRef.current?.click()} onFocus={warmSpecFileReader} onPointerEnter={warmSpecFileReader} data-testid="spec-file-btn">
             {t('파일 넣기')}
           </button>
@@ -177,9 +177,12 @@ export default function SpecFinder() {
             }}
             data-testid="spec-file"
           />
+          <span className="cnt-spec__filehint">{t('PDF · Excel(.xlsx) · Word(.docx) · CSV · TXT — 이 상자에 끌어다 놓아도 됩니다. 스캔 이미지 PDF는 글자를 읽을 수 없습니다.')}</span>
+          <button type="submit" className="cnt-spec__go" data-testid="spec-go">
+            {t('분석')}
+          </button>
         </div>
       </form>
-      <p className="cnt-spec__filehint">{t('PDF · Excel(.xlsx) · Word(.docx) · CSV · TXT — 이 상자에 끌어다 놓아도 됩니다. 스캔 이미지 PDF는 글자를 읽을 수 없습니다.')}</p>
       {file && (
         <p className={`cnt-spec__filestate cnt-spec__filestate--${file.status}`} role="status" data-testid="spec-file-state">
           {file.status === 'reading'
@@ -453,17 +456,28 @@ function SpecDetail({ s, verdict, own }: { s: SpecSearch; verdict: ItemVerdict; 
   return (
     <div className="cnt-spec__detail" data-testid="spec-detail">
       <dl className="cnt-spec__read" data-testid="spec-read">
+        <div className="cnt-spec__readcard">
         <dt>{t('읽은 제품 종류')}</dt>
         <dd>
           {s.equipment.map((e) => (
             <span key={e.id}>
               <b>{eqLabel(e)}</b>
-              {s.found[e.id]?.length ? <span className="cnt-muted"> ({t('찾은 말:')} {s.found[e.id].slice(0, 3).map((w) => `'${w}'`).join(', ')})</span> : null}{' '}
+              {s.found[e.id]?.length ? <span className="cnt-muted cnt-spec__found"> ({t('찾은 말:')} {s.found[e.id].slice(0, 3).map((w) => `'${w}'`).join(', ')})</span> : null}{' '}
             </span>
           ))}
         </dd>
+        </div>
+        <div className="cnt-spec__readcard">
         <dt>{t('읽은 사양')}</dt>
-        <dd>{s.requests.map((r) => `${FIELD_LABEL[r.field]} ${r.text}`).join(' · ')}</dd>
+        <dd className="cnt-spec__pairs">
+          {/* 항목 이름과 값을 짝으로 — 값만 늘어놓으면 어느 값이 무엇인지 모름 */}
+          {s.requests.map((r, i) => (
+            <span key={i} className="cnt-spec__pair">
+              <small>{FIELD_LABEL[r.field]}</small> {r.text}
+            </span>
+          ))}
+        </dd>
+        </div>
       </dl>
       {own ? (
         <OwnCatalogBlock
@@ -492,8 +506,23 @@ function SpecDetail({ s, verdict, own }: { s: SpecSearch; verdict: ItemVerdict; 
         </div>
       ) : verdict === 'ok' ? (
         <div className="cnt-spec__verdict cnt-spec__verdict--ok" role="status" data-testid="spec-ok">
-          <b>{t('자사 대응 가능 제품 {n}개', { n: ok.length })}</b>
-          <span>{t('카탈로그 대표 정격 기준입니다. 세부 사양(인증·외형·부속)은 사업부 확인이 필요합니다.')}</span>
+          <span className="cnt-spec__kpi">
+            <span>{t('자사 대응 가능')}</span>
+            <b>
+              {ok.length}
+              <small>{t('개 제품')}</small>
+            </b>
+          </span>
+          {fail.length > 0 && (
+            <span className="cnt-spec__kpi cnt-spec__kpi--fail">
+              <span>{t('사양 미충족')}</span>
+              <b>
+                {fail.length}
+                <small>{t('개 제품')}</small>
+              </b>
+            </span>
+          )}
+          <span className="cnt-spec__kpinote">{t('카탈로그 대표 정격 기준입니다. 세부 사양(인증·외형·부속)은 사업부 확인이 필요합니다.')}</span>
         </div>
       ) : (
         <div className="cnt-spec__verdict cnt-spec__verdict--unknown" role="status" data-testid="spec-unknown">
@@ -605,7 +634,13 @@ function SpecRow({ r, requests }: { r: ProductResult; requests: SpecRequest[] })
         </span>
       )}
       {!okOpts.length && best.variantLabel && <span className="cnt-spec__opts">{t('가장 가까운 옵션:')} {best.variantLabel}</span>}
-      <span className="cnt-spec__checks">{best.checks.map((c, i) => checkText(c, requests[i])).join(' · ')}</span>
+      <span className="cnt-spec__checks">
+        {best.checks.map((c, i) => (
+          <span key={i} className={`cnt-spec__check is-${c.verdict}`}>
+            {checkText(c, requests[i])}
+          </span>
+        ))}
+      </span>
     </li>
   );
 }

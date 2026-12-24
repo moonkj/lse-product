@@ -1,5 +1,5 @@
 import { t } from '../../lib/i18n';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { usePlanStore } from '../../lib/market/planStore';
 import { announce } from '../../lib/announce';
@@ -12,7 +12,7 @@ import { useCustomerView } from '../../lib/audience';
  * 흐름(⚡)은 영업 미팅에서 자주 눌러 밖에 둔다. 계획이 켜져 있으면 버튼에 점 표시.
  * 열면 첫 항목으로 포커스, Esc·바깥 누르기로 닫힘 (포커스는 버튼으로 돌아옴).
  */
-export default function ViewOptions() {
+export default function ViewOptions({ tools }: { tools?: ReactNode } = {}) {
   const planOn = usePlanStore((s) => s.on);
   const setPlanOn = usePlanStore((s) => s.setOn);
   const [open, setOpen] = useState(false);
@@ -72,6 +72,11 @@ export default function ViewOptions() {
       </button>
       {open && (
         <div id={panelId} className="dopts__panel" data-testid="view-options-panel">
+          {tools && (
+            <div className="dopts__tools" onClick={() => setOpen(false)}>
+              {tools}
+            </div>
+          )}
           {!cv && (
           <button
             ref={firstRef}

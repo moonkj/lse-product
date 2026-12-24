@@ -15,6 +15,7 @@ test('계층 칩을 누르면 그 계층에 상자 표시, 전체 보기면 해�
   await expect(page.getByTestId('layer-band-L1')).toHaveAttribute('data-active', 'true');
   await page.getByRole('button', { name: /^L4/ }).first().click();
   await expect(focus).toHaveAttribute('data-layer', 'L4');
+  await page.getByTestId('view-options').click(); // 전체 보기는 ☰ 보기 옵션 메뉴 안 (2026-12-24)
   await page.getByTestId('zoom-reset').click();
   await expect(page.getByTestId('layer-focus')).toHaveCount(0);
 });
@@ -23,7 +24,9 @@ test('인쇄: 버튼이 있고, 인쇄 배율이 계통도를 A4 한 장에 맞�
   test.skip(browserName !== 'chromium', 'PDF 는 Chromium 만');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
+  await page.getByTestId('view-options').click(); // 인쇄는 ☰ 보기 옵션 메뉴 안 (2026-12-24)
   await expect(page.getByTestId('diagram-print')).toBeVisible();
+  await page.keyboard.press('Escape');
   const scale = await page.evaluate(() => {
     window.dispatchEvent(new Event('beforeprint'));
     return Number(getComputedStyle(document.documentElement).getPropertyValue('--print-scale'));
@@ -70,6 +73,7 @@ test('계통도 안 영역을 누르거나 기기를 고르면 그 계층이 선
   await expect(page.getByTestId('layer-band-L4')).toHaveAttribute('data-active', 'true');
   // 이름표 근처 빈 곳을 누름(끌기 아님)
   await page.getByTestId('layer-nav-L5').click();
+  await page.getByTestId('view-options').click(); // 전체 보기는 ☰ 보기 옵션 메뉴 안 (2026-12-24)
   await page.getByTestId('zoom-reset').click();
   await expect(page.getByTestId('layer-focus')).toHaveCount(0);
   const band = page.getByTestId('layer-band-L5');
