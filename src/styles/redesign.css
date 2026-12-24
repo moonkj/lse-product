@@ -882,3 +882,85 @@ html[data-audience='customer'] #root .app-header { box-shadow: inset 0 3px 0 #00
   #root .app-header__brand img,
   #root .app-shell--compact .app-header__brand img { height: 18px; }
 }
+
+/* ════════ 단선도 그리기 — 애플 스타일 정리 (2026-12-24 사용자) ════════ */
+/* 회색 바탕 위에 흰 둥근 면 4개: 도구줄 · 상자 목록 · 그림판 · 확인할 점. 테두리 대신 옅은 그림자 */
+@media (min-width: 901px) {
+  #root .drw { padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+  #root .drw > .drw-tools {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-bottom: 0;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.05);
+  }
+}
+#root .drw-grid { gap: 12px; }
+#root .drw-palette,
+#root .drw-panel,
+#root .drw-wrap {
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.05);
+}
+/* 그림판 점 격자는 한 단계 옅게 */
+#root .drw-wrap { background-image: radial-gradient(circle, rgb(0 0 0 / 0.12) 1px, transparent 1px); }
+:root[data-theme='dark'] #root .drw-wrap { background-image: radial-gradient(circle, rgb(255 255 255 / 0.12) 1px, transparent 1px); }
+
+/* 상자 목록: 설정 앱 목록처럼 — 제목 크게, 소제목은 작은 회색, 항목은 둥근 줄 */
+#root .drw-palette { padding: 16px 10px; }
+#root .drw-palette__title { font-size: 17px; font-weight: 700; padding: 0 8px; }
+#root .drw-palette__hint { padding: 0 8px; font-size: 12px; color: var(--color-text-muted); }
+#root .drw-palette__h { padding: 0 8px; margin-top: 14px; font-size: 12px; font-weight: 700; color: var(--color-text-muted); letter-spacing: 0; }
+#root .drw-pal-item { min-height: 36px; border: 0; border-radius: 10px; font-size: 14px; }
+#root .drw-pal-item:hover { background: rgb(0 0 0 / 0.04); }
+:root[data-theme='dark'] #root .drw-pal-item:hover { background: rgb(255 255 255 / 0.06); }
+#root .drw-palette__search { min-height: 36px; margin: 12px 0 4px; border: 0; border-radius: 10px; background: var(--color-surface-2); }
+
+/* 확인할 점 */
+#root .drw-panel { padding: 18px; }
+#root .drw-panel__title { font-size: 17px; font-weight: 700; }
+
+/* 빈 단선도 안내: 그림판 한가운데, 상자 없이 글자만 (만장일치) */
+@media (min-width: 601px) {
+  #root .drw-wrap { container-type: size; }
+  #root .drw-empty {
+    left: 50cqw;
+    top: 45cqh;
+    transform: translate(-50%, -50%);
+    width: min(440px, 80cqw);
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+    align-items: center;
+    font-size: 14px;
+    color: var(--color-text-muted);
+  }
+  #root .drw-empty > b:first-child { font-size: 22px; letter-spacing: -0.02em; margin-bottom: 4px; }
+}
+
+/* 검토하기 꺼진 상태 대비 (만장일치): 옅은 회색 면 + 진회색 글자 */
+#root .drw-bar [data-testid='draw-review']:disabled { opacity: 1; background: #e8e8ed; border-color: #e8e8ed; color: #6e6e73; }
+:root[data-theme='dark'] #root .drw-bar [data-testid='draw-review']:disabled { background: #2c2c2e; border-color: #2c2c2e; color: #a1a1a6; }
+
+/* 아래 요약 줄: 떠 있는 흰 둥근 띠 */
+#root .bld-summary {
+  margin-top: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 4px 14px rgb(0 0 0 / 0.08);
+}
+#root .bld-summary__btn { border: 0; border-radius: 999px; background: var(--color-surface-2); }
+/* 단선도 상자: 계통도 기기 카드와 같이 기본 테두리 대신 옅은 그림자 (주의·오류·선택 테두리는 그대로) */
+#root .drw-node__body { border-radius: 12px; }
+#root .drw-node:not(.drw-node--warn):not(.drw-node--error):not(.is-selected):not(.is-target) .drw-node__body {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 4px rgb(0 0 0 / 0.08);
+}
+/* 관리자 버튼(왼쪽 아래 구석)이 요약 줄 첫 항목을 가리지 않게 */
+#root .app-shell:has(.admin-corner) .bld-summary { padding-left: 104px; }
