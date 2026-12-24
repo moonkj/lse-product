@@ -964,3 +964,58 @@ html[data-audience='customer'] #root .app-header { box-shadow: inset 0 3px 0 #00
 }
 /* 관리자 버튼(왼쪽 아래 구석)이 요약 줄 첫 항목을 가리지 않게 */
 #root .app-shell:has(.admin-corner) .bld-summary { padding-left: 104px; }
+
+/* ════════ 계통도 단계별 보기 — 애플 스타일 (2026-12-24 사용자) ════════ */
+/* 열: 네이비·계층색 채운 머리 띠 → 흰 둥근 면 + 네이비 제목 (계층 색은 제목 앞 점으로 남김) */
+#root .stage__scroll { gap: 28px; padding: 20px 24px 32px; }
+#root .stage__row-title { font-size: 24px; letter-spacing: -0.02em; }
+#root .stage__row-code { background: transparent; color: var(--color-text-muted); padding: 0; font-size: 14px; }
+#root .stage__row-gaps { color: var(--color-text-soft); font-weight: 400; }
+#root .stage__grid { gap: 16px; }
+#root .scol {
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 10px rgb(0 0 0 / 0.05);
+}
+#root .scol__head {
+  padding: 18px 18px 8px;
+  background: transparent;
+  color: var(--color-text);
+}
+#root .scol__title { font-size: 19px; letter-spacing: -0.01em; color: #00337f; align-items: center; }
+:root[data-theme='dark'] #root .scol__title { color: #f5f5f7; }
+#root .scol__title::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--stage-color, #00337f);
+}
+#root .scol__code { background: transparent; color: var(--color-text-muted); padding: 0; font-size: 13px; }
+#root .scol__count, #root .scol__volt { color: var(--color-text-muted); font-weight: 400; background: transparent; padding: 0; }
+#root .scol__gaps { background: transparent; color: var(--color-text-soft); font-weight: 400; padding: 0; }
+
+/* 카드: 왼쪽 색 막대·테두리 없는 목록 줄, 줄 사이 얇은 선. 상태는 배지(모양·색·글자)가 맡음 */
+#root .scol__body { padding: 4px 8px 10px; gap: 4px; }
+#root .scol__group { gap: 0; }
+#root .scol__group-title { margin: 10px 10px 4px; border-bottom: 0; }
+#root .scol__list { gap: 0; }
+#root .scard {
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+}
+#root .scol__list > li + li .scard { box-shadow: inset 0 1px 0 var(--color-border); border-radius: 0; }
+#root .scard:hover, #root .scol__list > li + li .scard:hover { background: rgb(0 0 0 / 0.035); border-radius: 12px; box-shadow: none; }
+:root[data-theme='dark'] #root .scard:hover { background: rgb(255 255 255 / 0.06); }
+#root .scard[data-cov='missing'] { border: 0; }
+#root .scard[aria-pressed='true'] { background: #eef3fa; outline: 2px solid #00337f; outline-offset: -2px; border-radius: 12px; }
+#root .scard__pic { border-radius: 8px; background: #f5f5f7; }
+#root .scard__name { font-size: 14px; }
+#root .scard[data-preset-tier='required'] { box-shadow: inset 0 0 0 2px var(--color-brand); border-radius: 12px; }
+
+/* 감시·제어 띠 */
+#root .stage__mon { border: 0; border-radius: 18px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 10px rgb(0 0 0 / 0.05); }
