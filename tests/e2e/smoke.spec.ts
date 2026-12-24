@@ -66,9 +66,9 @@ test.describe('브랜드 로고 (v1.2)', () => {
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
       const src = await img.evaluate((el: HTMLImageElement) => el.currentSrc);
       expect(src.endsWith(LOGO), src).toBe(true);
-      // 로고 상자는 테마와 무관하게 흰색
+      // 로고 바탕: 라이트는 흰 헤더 그대로(상자 없음), 다크는 흰 상자 (2026-12-24 리디자인)
       const boxBg = await img.evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor);
-      expect(boxBg).toBe('rgb(255, 255, 255)');
+      expect(boxBg).toBe(scheme === 'dark' ? 'rgb(255, 255, 255)' : 'rgba(0, 0, 0, 0)');
       const box = await img.boundingBox();
       expect(box!.height).toBeGreaterThan(0);
       expect(box!.height).toBeLessThanOrEqual(48); // 헤더 안에 맞는 크기 (원본 56px 그대로 늘어나지 않음)

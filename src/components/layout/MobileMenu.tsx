@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useUiStore } from '../../store/useUiStore';
 import { applyTheme, currentTheme, type Theme } from '../../lib/theme';
 import LangToggle from './LangToggle';
+import QrButton from './QrButton';
 import { UserMenuItems, UserSummary } from './UserMenu';
 import { useAuth } from '../../lib/auth';
 import { t } from '../../lib/i18n';
@@ -41,6 +42,8 @@ export default function MobileMenu() {
   const section = navSection(pathname);
   const items = customer ? NAV.filter((m) => !m.internal) : NAV;
   const openGuide = useUiStore((s) => s.openGuide);
+  const present = useUiStore((s) => s.present);
+  const togglePresent = useUiStore((s) => s.togglePresent);
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(currentTheme);
@@ -109,13 +112,27 @@ export default function MobileMenu() {
                 <span className="mmenu__desc">{t('연간 전력 수요·설비·전원 구성 추이')}</span>
               </Link>
             </li>
+            <li className="mmenu__sep" aria-hidden="true" />
+            <li className="mmenu__present">
+              {/* 넓게 보기 (C1) — 2026-12-24 리디자인으로 헤더에서 메뉴 안으로. 휴대폰 세로에서는 숨김(M2) */}
+              <button
+                type="button"
+                className="mmenu__link mmenu__link--btn mmenu__toggle"
+                aria-pressed={present}
+                data-testid="present-toggle"
+                title={present ? t('넓게 보기 끄기 — 사이드바·상세 패널 다시 펼치기') : t('넓게 보기 — 사이드바·빈 상세 패널을 접어 계통도를 넓게')}
+                onClick={togglePresent}
+              >
+                <span>{t('넓게 보기')}</span>
+                <span className="mmenu__state">{present ? t('켜짐') : t('꺼짐')}</span>
+              </button>
+            </li>
             <li>
               <button
                 type="button"
                 className="mmenu__link mmenu__link--btn"
-                data-testid="mmenu-guide"
+                data-testid="help-toggle"
                 onClick={() => {
-                  // 지금 화면의 길잡이 — 화면을 옮기지 않음 (2026-12-03). 메뉴가 닫힌 뒤 대상 위치를 잰다
                   setOpen(false);
                   window.setTimeout(openGuide, 120);
                 }}
@@ -123,18 +140,22 @@ export default function MobileMenu() {
                 {t('이 화면 사용법 보기')}
               </button>
             </li>
+            <li className="mmenu__qr">
+              <span className="mmenu__langlabel">{t('휴대폰으로 열기')}</span>
+              <QrButton />
+            </li>
             <li>
-              {/* 휴대폰 헤더에서 뺀 다크 모드 전환 */}
+              {/* 다크 모드 전환 — 버튼 글자 = 누르면 바뀔 모드 (WCAG 2.5.3) */}
               <button
                 type="button"
                 className="mmenu__link mmenu__link--btn"
-                data-testid="mmenu-theme"
+                data-testid="theme-toggle"
                 onClick={() => {
                   applyTheme(nextTheme);
                   setTheme(nextTheme);
                 }}
               >
-                {nextTheme === 'dark' ? t('다크 모드로 보기') : t('라이트 모드로 보기')}
+                {nextTheme === 'dark' ? t('다크 모드') : t('라이트 모드')}
               </button>
             </li>
             <li className="mmenu__lang">

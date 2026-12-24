@@ -36,9 +36,11 @@ test.describe('한국어 / 영어', () => {
   test('KO / EN 버튼: 누르면 영어, html lang=en, 새로 고쳐도 유지, KO 로 되돌림', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./#/');
-    const hdr = page.locator('header .lang-toggle--hdr');
-    const ko = hdr.getByTestId('lang-ko');
-    const en = hdr.getByTestId('lang-en');
+    // 2026-12-24 리디자인: KO / EN 은 ☰ 메뉴 안
+    const menu = tid(page, 'mobile-menu');
+    await tid(page, 'mobile-menu-toggle').click();
+    const ko = menu.getByTestId('lang-ko');
+    const en = menu.getByTestId('lang-en');
     await expect(ko).toHaveText('KO');
     await expect(en).toHaveText('EN');
     await expect(ko).toHaveAttribute('aria-pressed', 'true');
@@ -47,13 +49,14 @@ test.describe('한국어 / 영어', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(tid(page, 'counter-link')).toContainText(/Competitive response/i);
     await page.reload();
-    await expect(en).toHaveAttribute('aria-pressed', 'true');
     await expect(tid(page, 'counter-link')).toContainText(/Competitive response/i);
     const over = await page.evaluate(() => document.querySelector('header')!.scrollWidth - document.querySelector('header')!.clientWidth);
     expect(over).toBeLessThanOrEqual(0);
     const axe = await new AxeBuilder({ page }).include('header').analyze();
     expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
     await page.screenshot({ path: SHOT + 'en-home.png' });
+    await tid(page, 'mobile-menu-toggle').click();
+    await expect(en).toHaveAttribute('aria-pressed', 'true');
     await ko.click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
     await expect(tid(page, 'counter-link')).toContainText('경쟁 대응');
@@ -70,7 +73,7 @@ test.describe('한국어 / 영어', () => {
   });
 
   // 2026-12-02 페르소나 검토: 헤더가 두 줄로 넘치거나(144px) 영어 메뉴가 빈칸이 되던 문제
-  test('헤더: 901~1920px 두 언어 모두 한 줄(88px)·넘침 없음·메뉴 글자 보임', async ({ page }) => {
+  test('헤더: 901~1920px 두 언어 모두 한 줄(52px)·넘침 없음·메뉴 글자 보임', async ({ page }) => {
     for (const lang of ['ko', 'en'])
       for (const w of [901, 1000, 1180, 1240, 1281, 1366, 1440, 1501, 1600, 1920]) {
         await page.setViewportSize({ width: w, height: 800 });
@@ -86,20 +89,20 @@ test.describe('한국어 / 영어', () => {
             empty: [...document.querySelectorAll('.app-nav__link')].filter((a) => (a as HTMLElement).innerText.trim() === '').length,
           };
         });
-        expect(r, `${lang} ${w}`).toEqual({ over: 0, h: 88, empty: 0 });
+        expect(r, `${lang} ${w}`).toEqual({ over: 0, h: 52, empty: 0 });
       }
   });
 
-  test('언어를 바꿔도 초점은 KO/EN 버튼에, 경쟁 대응에 쓰던 글은 남음', async ({ page }) => {
+  test('언어를 바꿔도 초점은 메뉴 버튼에(메뉴는 다시 그리면 닫힘), 경쟁 대응에 쓰던 글은 남음', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./#/counter');
     await tid(page, 'counter-input').fill('Siemens wins GIS order for substation');
-    const hdr = page.locator('header .lang-toggle--hdr');
-    await hdr.getByTestId('lang-en').focus();
+    await tid(page, 'mobile-menu-toggle').click();
+    await tid(page, 'mobile-menu').getByTestId('lang-en').focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(tid(page, 'counter-input')).toHaveValue('Siemens wins GIS order for substation');
-    await expect(page.locator('header .lang-toggle--hdr').getByTestId('lang-en')).toBeFocused();
+    await expect(tid(page, 'mobile-menu-toggle')).toBeFocused();
     // 영어 화면 예시는 영어
     await expect(tid(page, 'counter-sample').filter({ hasText: /[가-힣]/ })).toHaveCount(0);
   });

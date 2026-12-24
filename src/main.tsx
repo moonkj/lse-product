@@ -4,6 +4,8 @@ import { HashRouter } from 'react-router-dom';
 import './styles/tokens.css';
 import './styles/global.css';
 import App, { prefetchPages } from './App';
+// 2026-12-24 애플 스타일 리디자인 — 토큰·헤더를 덮으므로 다른 스타일보다 뒤에
+import './styles/redesign.css';
 import { currentLang, useLang } from './lib/i18n';
 import { loadEnglish } from './lib/i18n/load';
 import RootErrorBoundary from './components/common/RootErrorBoundary';

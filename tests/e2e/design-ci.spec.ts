@@ -6,32 +6,40 @@ import { test, expect, type Page } from '@playwright/test';
 
 const tid = (page: Page, id: string) => page.getByTestId(id);
 
-test.describe('테마 (기본 라이트 고정 + 헤더 토글)', () => {
+/** 2026-12-24 리디자인: 다크 모드·언어·넓게 보기는 ☰ 메뉴 안 */
+const openMenu = async (page: Page) => {
+  await tid(page, 'mobile-menu-toggle').click();
+  await expect(tid(page, 'mobile-menu')).toBeVisible();
+};
+
+test.describe('테마 (기본 라이트 고정 + 메뉴 토글)', () => {
   test('시스템이 다크여도 처음엔 라이트, 토글 → data-theme=dark·저장, 새로고침 유지, 다시 누르면 라이트', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('./#/');
     const html = page.locator('html');
+    await openMenu(page);
     const toggle = tid(page, 'theme-toggle');
     await expect(toggle).toBeVisible();
     expect(await html.getAttribute('data-theme')).toBeNull();
     const bodyBg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(await bodyBg()).toBe('rgb(244, 246, 249)'); // --color-bg 라이트
+    expect(await bodyBg()).toBe('rgb(245, 245, 247)'); // --color-bg 라이트 (애플 #f5f5f7)
     await expect(toggle).toHaveAccessibleName('다크 모드');
 
     await toggle.click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
     await expect(toggle).toHaveAccessibleName('라이트 모드');
     expect(await page.evaluate(() => localStorage.getItem('lse-theme'))).toBe('dark');
-    expect(await bodyBg()).toBe('rgb(15, 18, 23)');
+    expect(await bodyBg()).toBe('rgb(0, 0, 0)');
 
     await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'dark');
+    await openMenu(page);
     await tid(page, 'theme-toggle').click();
     expect(await html.getAttribute('data-theme')).toBeNull();
     expect(await page.evaluate(() => localStorage.getItem('lse-theme'))).toBeNull();
   });
 
-  test('헤더: CI 네이비 띠 + 레드 강조선 4px, 데스크톱 총높이 88px = 마켓뉴스 헤더와 같음 (2026-11-19)', async ({ page }) => {
+  test('헤더: 흰 반투명 52px + 1px 옅은 선, 밖에는 검색·심플 보기·메뉴만 (2026-12-24 리디자인)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./#/');
     const header = page.locator('.app-header');
@@ -39,10 +47,20 @@ test.describe('테마 (기본 라이트 고정 + 헤더 토글)', () => {
       const s = getComputedStyle(el);
       return { bg: s.backgroundColor, line: s.borderBottomColor, lineW: s.borderBottomWidth, h: el.getBoundingClientRect().height };
     });
-    expect(style.bg).toBe('rgb(0, 51, 127)');
-    expect(style.line).toBe('rgb(230, 0, 51)');
-    expect(style.lineW).toBe('4px');
-    expect(Math.round(style.h)).toBe(88);
+    expect(style.bg).toBe('rgba(251, 251, 253, 0.8)');
+    expect(style.line).toBe('rgb(210, 210, 215)');
+    expect(style.lineW).toBe('1px');
+    expect(Math.round(style.h)).toBe(52);
+    for (const id of ['search-input', 'customer-toggle', 'mobile-menu-toggle', 'products-link']) await expect(tid(page, id)).toBeVisible();
+    for (const id of ['present-toggle', 'theme-toggle', 'help-toggle']) await expect(tid(page, id)).toBeHidden();
+    // 선택 탭 = 네이비 굵게 + 2px 밑줄
+    const cur = await page.locator('.app-nav__link[aria-current="page"]').evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { c: s.color, w: s.fontWeight, sh: s.boxShadow };
+    });
+    expect(cur.c).toBe('rgb(0, 51, 127)');
+    expect(cur.w).toBe('700');
+    expect(cur.sh).toContain('-2px');
   });
 });
 

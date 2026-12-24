@@ -260,6 +260,7 @@ test.describe('첫 화면 길잡이 (말풍선 3단계, 2026-11-23)', () => {
     await page.waitForTimeout(1200);
     await expect(g).toHaveCount(0);
 
+    await tid(page, 'mobile-menu-toggle').click(); // 2026-12-24 리디자인: 사용법은 ☰ 메뉴 안
     await tid(page, 'help-toggle').click();
     await expect(g).toBeVisible();
     await page.keyboard.press('Escape');
@@ -294,10 +295,10 @@ test.describe('UX 1차 묶음 (2026-11-23)', () => {
     await expect(m).not.toBeVisible();
   });
 
-  test('데스크톱에서는 ☰ 메뉴가 없고 헤더 메뉴만', async ({ page }) => {
+  test('데스크톱: 헤더 화면 메뉴 + ☰ 메뉴(넓게 보기·사용법·QR·다크·언어) 함께 (2026-12-24 리디자인)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./#/');
-    await expect(tid(page, 'mobile-menu-toggle')).toBeHidden();
+    await expect(tid(page, 'mobile-menu-toggle')).toBeVisible();
     await expect(tid(page, 'products-link')).toBeVisible();
   });
 

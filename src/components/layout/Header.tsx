@@ -3,12 +3,7 @@ import { useLiquidPill } from '../../lib/useLiquidPill';
 import { Link, useLocation } from 'react-router-dom';
 import SearchBox from './SearchBox';
 import BrandLogo from '../common/BrandLogo';
-import { useUiStore } from '../../store/useUiStore';
-import ThemeToggle from './ThemeToggle';
-import UserMenu from './UserMenu';
-import LangToggle from './LangToggle';
 import CustomerToggle from './CustomerToggle';
-import QrButton from './QrButton';
 import MobileMenu from './MobileMenu';
 import { t } from '../../lib/i18n';
 import { useCustomerView } from '../../lib/audience';
@@ -106,9 +101,6 @@ export const NAV: NavItem[] = [
 export default function Header() {
   const { pathname } = useLocation();
   const navHref = useNavHref();
-  const present = useUiStore((s) => s.present);
-  const togglePresent = useUiStore((s) => s.togglePresent);
-  const openGuide = useUiStore((s) => s.openGuide);
   const customer = useCustomerView();
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
@@ -150,52 +142,11 @@ export default function Header() {
         <SearchBox />
       </div>
 
-      {/* 넓게 보기 (C1): 압축 화면을 손으로 켜는 토글. 디자이너 토론 P0-5: 아이콘 버튼(글자는 화면낭독기용) */}
-      <button
-        type="button"
-        className="present-toggle"
-        aria-pressed={present}
-        data-testid="present-toggle"
-        title={present ? t('넓게 보기 끄기 — 사이드바·상세 패널 다시 펼치기') : t('넓게 보기 — 사이드바·빈 상세 패널을 접어 계통도를 넓게')}
-        onClick={togglePresent}
-      >
-        <svg className="present-toggle__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="12" rx="1.5" />
-          <path d="M12 16v4M8 20h8" />
-        </svg>
-        <span className="present-toggle__label">{t('넓게 보기')}</span>
-      </button>
-
-      <LangToggle className="lang-toggle--hdr" />
-
+      {/* 2026-12-24 리디자인(전문가 5인 합의): 헤더 밖에는 검색·심플 보기·메뉴 3개만.
+          넓게 보기·언어·다크·사용법·휴대폰으로 열기(QR)·내 계정은 ☰ 메뉴 안에 글자와 함께 */}
       <CustomerToggle className="cust-toggle--hdr" />
 
-      <ThemeToggle />
-
-      {/* 로그인한 사람 (2026-12-08) — 휴대폰에서는 ☰ 메뉴 안으로 */}
-      <UserMenu />
-
-      {/* 사용법 = 지금 화면의 길잡이 (2026-12-03: 화면을 옮기지 않음 — 예전엔 계통도로 이동한 뒤 열어 하던 일을 잃었음) */}
-      <button
-        type="button"
-        className="theme-toggle help-toggle"
-        data-testid="help-toggle"
-        title={t('이 화면 사용법 보기')}
-        onClick={openGuide}
-      >
-        <svg className="theme-toggle__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" />
-          <path d="M12 17h.01" />
-        </svg>
-        <span className="theme-toggle__label">{t('사용법')}</span>
-      </button>
-
-      {/* 휴대폰·태블릿(≤900px) ☰ 메뉴 — 위 화면 메뉴가 숨겨지는 폭 */}
       <MobileMenu />
-
-      {/* QR — 헤더 맨 오른쪽 (2026-11-19 사용자) */}
-      <QrButton />
     </header>
   );
 }

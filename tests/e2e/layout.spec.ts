@@ -52,8 +52,10 @@ test.describe('C1 압축 화면 · 넓게 보기', () => {
     const before = (await visibleDiagram(page)).w;
     expect(before).toBeLessThan(820); // 사이드바 + 48 상세 탭 (빈 패널은 레일로 접힘)
 
+    await tid(page, 'mobile-menu-toggle').click(); // 2026-12-24 리디자인: 넓게 보기는 ☰ 메뉴 안
     await tid(page, 'present-toggle').click();
     await expect(tid(page, 'present-toggle')).toHaveAttribute('aria-pressed', 'true');
+    await tid(page, 'mobile-menu-close').click();
     await expect(tid(page, 'app-shell')).toHaveAttribute('data-density', 'compact');
     await expect(page.locator('.detail-panel--empty')).toBeHidden();
     await expect(tid(page, 'legend')).toBeHidden();
@@ -69,7 +71,9 @@ test.describe('C1 압축 화면 · 넓게 보기', () => {
     await expect(tid(page, 'detail-panel')).toBeVisible();
     await expect(tid(page, 'detail-title')).toContainText('진공차단기');
 
+    await tid(page, 'mobile-menu-toggle').click();
     await tid(page, 'present-toggle').click();
+    await tid(page, 'mobile-menu-close').click();
     await expect(tid(page, 'app-shell')).toHaveAttribute('data-density', 'default');
     await expect(tid(page, 'legend')).toBeVisible();
   });
@@ -97,6 +101,8 @@ test.describe('C1 압축 화면 · 넓게 보기', () => {
       if (id === 'gap-table-link-mobile') await tid(page, id).scrollIntoViewIfNeeded();
       expect((await tid(page, id).boundingBox())!.height, id).toBeGreaterThanOrEqual(44);
     }
+    await tid(page, 'mobile-menu-toggle').click();
+    await expect(tid(page, 'mobile-menu')).toBeVisible();
     await expect(tid(page, 'present-toggle')).toBeHidden();
   });
 });
@@ -113,7 +119,9 @@ test.describe('M2 휴대폰 세로 + 저장된 넓게 보기', () => {
         await page.addInitScript(() => localStorage.setItem('lse-present-v1', '1'));
         await gotoHome(page, '?node=n-vcb');
         await expect(tid(page, 'app-shell')).toHaveAttribute('data-density', 'default');
+        await tid(page, 'mobile-menu-toggle').click();
         await expect(tid(page, 'present-toggle')).toBeHidden();
+        await tid(page, 'mobile-menu-close').click();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
         expect((await tid(page, 'search-input').boundingBox())!.width).toBeGreaterThanOrEqual(120);
         const panel = tid(page, 'detail-panel');
@@ -136,7 +144,9 @@ test.describe('M2 휴대폰 세로 + 저장된 넓게 보기', () => {
       await page.addInitScript(() => localStorage.setItem('lse-present-v1', '1'));
       await gotoHome(page, '?node=n-vcb');
       await expect(tid(page, 'app-shell')).toHaveAttribute('data-density', 'compact');
+      await tid(page, 'mobile-menu-toggle').click();
       await expect(tid(page, 'present-toggle')).toBeVisible();
+      await tid(page, 'mobile-menu-close').click();
       await expect(tid(page, 'detail-panel')).toHaveAttribute('data-sheet', 'side');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(844);
     });

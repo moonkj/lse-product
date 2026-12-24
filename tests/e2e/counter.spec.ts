@@ -94,7 +94,7 @@ test.describe('경쟁 대응', () => {
       expect(r.over, `w=${w}`).toBeLessThanOrEqual(0);
       expect(r.doc, `w=${w}`).toBeLessThanOrEqual(0);
       expect(r.right, `w=${w}`).toBe(true);
-      expect(r.h, `w=${w} 한 줄`).toBeLessThan(48);
+      expect(r.h, `w=${w} 한 줄`).toBeLessThanOrEqual(52); // 2026-12-24: 탭이 52px 헤더 높이를 채움(밑줄 표시)
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('./#/');

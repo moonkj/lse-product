@@ -28,6 +28,7 @@ test.describe('정보 구조 (2026-12-03)', () => {
   test('사용법: 화면을 옮기지 않고 그 화면 길잡이 (제품 조회 2단계, 라인업 3단계)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./#/products');
+    await tid(page, 'mobile-menu-toggle').click(); // 2026-12-24 리디자인: 사용법은 ☰ 메뉴 안
     await tid(page, 'help-toggle').click();
     const g = tid(page, 'first-guide');
     await expect(g).toBeVisible();
@@ -38,6 +39,7 @@ test.describe('정보 구조 (2026-12-03)', () => {
     await expect(g).toHaveCount(0);
     await page.goto('./#/gap');
     await expect(tid(page, 'gap-page')).toBeVisible();
+    await tid(page, 'mobile-menu-toggle').click();
     await tid(page, 'help-toggle').click();
     await expect(g).toHaveAttribute('data-route', 'gap');
     await expect(g).toContainText('1/3');
@@ -70,6 +72,7 @@ test.describe('정보 구조 (2026-12-03)', () => {
   test('QR: 지금 화면 주소(언어 포함)를 담음', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./#/gap');
+    await tid(page, 'mobile-menu-toggle').click(); // QR 은 ☰ 메뉴 안
     await tid(page, 'qr').locator('summary').click();
     const live = tid(page, 'qr-live');
     await expect(live).toBeVisible();

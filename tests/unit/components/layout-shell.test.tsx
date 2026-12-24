@@ -95,7 +95,7 @@ describe('shellGrid — 압축 화면 규칙', () => {
 });
 
 describe('교육 탭 제거 (2026-11-18 사용자 결정)', () => {
-  it('헤더에는 보기 모드 토글이 없고 화면 메뉴(계통도·제품 조회·라인업 현황)와 아이콘 버튼 2개', () => {
+  it('헤더에는 보기 모드 토글이 없고 화면 메뉴 + 심플 보기·☰ 메뉴 (넓게 보기·다크는 메뉴 안, 2026-12-24 리디자인)', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <Header />
@@ -109,10 +109,14 @@ describe('교육 탭 제거 (2026-11-18 사용자 결정)', () => {
     expect(screen.getByTestId('products-link')).toHaveAttribute('href', '/products');
     expect(links[0]).toHaveAttribute('aria-current', 'page');
     expect(screen.getByTestId('gap-table-link')).toHaveAttribute('href', '/gap');
-    // 아이콘 버튼: 화면낭독기 이름 + title
-    expect(screen.getByTestId('present-toggle')).toHaveAccessibleName('넓게 보기');
+    // 헤더 밖 버튼은 심플 보기·메뉴, 넓게 보기·다크 모드는 ☰ 메뉴 안 (글자 이름 + 넓게 보기는 title)
+    expect(screen.getByTestId('customer-toggle')).toHaveAccessibleName('심플 보기');
+    expect(screen.getByTestId('mobile-menu-toggle')).toHaveAccessibleName('메뉴');
+    const menu = screen.getByTestId('mobile-menu');
+    expect(menu).toContainElement(screen.getByTestId('present-toggle'));
+    expect(screen.getByTestId('present-toggle')).toHaveAccessibleName(/넓게 보기/);
     expect(screen.getByTestId('present-toggle')).toHaveAttribute('title');
-    expect(screen.getByTestId('theme-toggle')).toHaveAttribute('title');
+    expect(menu).toContainElement(screen.getByTestId('theme-toggle'));
     expect(screen.queryByText(/교육/)).toBeNull();
   });
 
