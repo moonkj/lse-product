@@ -475,3 +475,97 @@ html[data-audience='customer'] #root .app-header { box-shadow: inset 0 3px 0 #00
 #root .drw-bar__zoom button { border-radius: 16px; }
 #root .drw-bar__zoom button { border: 0; background: var(--color-surface-2); }
 #root .drw-bar [data-testid='draw-fill'] { border: 1px solid var(--color-link); border-radius: 18px; color: var(--color-link); }
+
+/* ════ 3차 (2026-12-24): 헤더 검색 = 돋보기 아이콘, 누르면 펼쳐짐 (시안) — 넓은 화면만 ════ */
+@media (min-width: 901px) {
+  #root .app-header__search {
+    flex: 0 0 auto;
+    width: 44px;
+    min-width: 0;
+    height: 44px;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 22px;
+    background: transparent;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+  #root .app-header__search .search__icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    stroke: var(--color-text);
+    stroke-width: 1.8;
+    pointer-events: none;
+  }
+  #root .app-header__search input {
+    width: 100%;
+    padding: 0 12px 0 42px;
+    border-radius: 22px;
+    color: transparent;
+    cursor: pointer;
+  }
+  #root .app-header__search input::placeholder { color: transparent; }
+  #root .app-header__search:hover { background: rgb(0 0 0 / 0.05); }
+  :root[data-theme='dark'] #root .app-header__search:hover { background: rgb(255 255 255 / 0.08); }
+  /* 펼친 상태: 누르거나(포커스) 검색어가 있을 때 */
+  #root .app-header__search:focus-within,
+  #root .app-header__search:has(input:not(:placeholder-shown)) {
+    width: 300px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--color-surface-2);
+  }
+  #root .app-header__search:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 3px rgb(0 104 183 / 0.18); background: var(--color-surface); }
+  #root .app-header__search:focus-within input,
+  #root .app-header__search:has(input:not(:placeholder-shown)) input { color: var(--color-text); cursor: text; }
+  #root .app-header__search:focus-within input::placeholder { color: var(--color-text-muted); }
+  #root .app-header__search .search__popup { left: auto; right: 0; width: max(100%, 360px); }
+}
+
+/* ════ 3차: 단선도 그리기 — 도구줄 한 줄 + 흰 카드로 감싸기 (시안) ════ */
+#root .drw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#root .drw-tools > .drw-bar { gap: 4px; }
+#root .drw-tools > .drw-bar:first-child { flex: 1 1 auto; }
+#root .drw-tools .drw-bar--out { margin-top: 0; }
+#root .drw-bar select,
+#root .drw-bar input { min-height: 36px; border: 0; border-radius: 10px; background: var(--color-surface-2); }
+#root .drw-bar__pick select { max-width: 180px; }
+#root .drw-bar__name input { width: 140px; }
+#root .drw-bar__preset select { max-width: 130px; }
+#root .drw-bar__sep { height: 22px; margin: 0 6px; background: var(--color-border); }
+#root .drw-bar__zoom button:not(.drw-bar__fit) { width: 32px; height: 32px; border: 0; border-radius: 16px; background: var(--color-surface-2); }
+#root .drw-bar__zoom .drw-bar__fit { height: 36px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; color: var(--color-text); }
+#root .drw-bar__zoom .drw-bar__fit:hover { background: var(--color-surface-2); }
+#root .drw-bar [data-testid='draw-review'] { min-height: 36px; padding: 0 18px; }
+#root .drw-menu > summary.btn--secondary { border: 0; border-radius: 10px; background: transparent; color: var(--color-text); font-weight: 400; }
+#root .drw-menu > summary.btn--secondary:hover { background: var(--color-surface-2); }
+@media (min-width: 901px) {
+  /* 되돌리기·다시는 아이콘만 (이름은 aria-label·title) */
+  #root .drw-bar [data-testid='draw-undo'] .m-hide,
+  #root .drw-bar [data-testid='draw-redo'] .m-hide { display: none; }
+  #root .drw-bar [data-testid='draw-undo'],
+  #root .drw-bar [data-testid='draw-redo'] { width: 36px; padding: 0; justify-content: center; font-size: 18px; }
+  #root .drw {
+    gap: 0;
+    padding: 0 12px 12px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  #root .drw > .drw-tools {
+    min-height: 52px;
+    margin: 0 -12px 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  #root .drw > * + * { margin-top: 12px; }
+  #root .drw > .drw-tools + * { margin-top: 0; }
+}

@@ -701,7 +701,8 @@ export default function DrawEditor() {
 
   return (
     <div className={`drw${moreTools ? ' is-more' : ''}`} data-testid="draw-editor">
-      {/* 단선도 고르기·관리 */}
+      {/* 도구줄 한 줄 (2026-12-24 리디자인) — 단선도 고르기·편집 + 파일·검토 */}
+      <div className="drw-tools">
       <div className="drw-bar" role="toolbar" aria-label={t('단선도')}>
         <label className="drw-bar__pick">
           <span className="visually-hidden">{t('단선도 고르기')}</span>
@@ -739,9 +740,6 @@ export default function DrawEditor() {
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn--secondary btn--sm drw-opt" onClick={() => setManaging(true)} disabled={st.order.length < 2} title={st.order.length < 2 ? t('단선도가 2개 이상일 때 쓸 수 있습니다') : t('쌓인 단선도를 한 번에 골라 지우기')} data-testid="draw-manage">
-          {t('목록 정리')}
-        </button>
         {managing && (
           <DiagramManager
             onClose={(n) => {
@@ -750,9 +748,6 @@ export default function DrawEditor() {
             }}
           />
         )}
-        <button type="button" className="btn btn--secondary btn--sm drw-opt" onClick={() => (st.duplicate(), announce(t('단선도를 복제했습니다')))} data-testid="draw-dup">
-          {t('복제')}
-        </button>
         <button
           type="button"
           className="btn btn--secondary btn--sm drw-opt"
@@ -850,6 +845,12 @@ export default function DrawEditor() {
             <button type="button" className="drw-menu__item" onClick={() => (closeMenus(), void copyShare())} disabled={!d.nodes.length} title={emptyReason} data-testid="draw-share">
               {t('공유 링크 복사')}
             </button>
+            <button type="button" className="drw-menu__item" onClick={() => (closeMenus(), st.duplicate(), announce(t('단선도를 복제했습니다')))} data-testid="draw-dup">
+              {t('복제')}
+            </button>
+            <button type="button" className="drw-menu__item" onClick={() => (closeMenus(), setManaging(true))} disabled={st.order.length < 2} title={st.order.length < 2 ? t('단선도가 2개 이상일 때 쓸 수 있습니다') : t('쌓인 단선도를 한 번에 골라 지우기')} data-testid="draw-manage">
+              {t('목록 정리')}
+            </button>
           </div>
         </details>
         <details className="drw-menu drw-opt" data-testid="draw-menu-export">
@@ -879,6 +880,7 @@ export default function DrawEditor() {
         <button type="button" className="btn btn--secondary btn--sm m-only" aria-expanded={moreTools} onClick={() => setMoreTools((v) => !v)} data-testid="draw-more">
           {moreTools ? t('접기') : t('더보기')}
         </button>
+      </div>
       </div>
       {note && (
         <div className={`bld-share-note${note.kind === 'bad' ? ' is-bad' : ''}`} role="status" data-testid="draw-share-note">

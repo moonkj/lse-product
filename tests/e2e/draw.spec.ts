@@ -440,6 +440,7 @@ test.describe('단선도 그리기', () => {
     });
     await page.goto('./#/builder');
     await page.reload();
+    await tid(page, 'draw-menu-file').locator('summary').click(); // 목록 정리는 파일 메뉴 안 (2026-12-24)
     await tid(page, 'draw-manage').click();
     const dlg = tid(page, 'draw-manager');
     await expect(dlg).toBeVisible();
