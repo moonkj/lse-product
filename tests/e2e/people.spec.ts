@@ -34,6 +34,14 @@ const DATA = {
 };
 const open = (page: Page) => page.addInitScript((d) => sessionStorage.setItem('lse-mgmt-open', JSON.stringify(d)), DATA);
 
+// 사이트 기능 설정(src/data/features.json)은 관리자가 바꾸는 값 — 2026-12-09 과제 진행 정보(mgmtInfo)를 끔.
+// 이 파일은 켜진 상태의 화면을 검사하므로 '이 브라우저에서만 미리 보기'로 켠다. 테스트가 직접 값을 넣으면(끄기 검사) 그대로 둔다
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('lse-features-preview')) localStorage.setItem('lse-features-preview', JSON.stringify({ mgmtInfo: true }));
+  });
+});
+
 test('잠겨 있으면 이름 없이 사내 정보 열기만', async ({ page }) => {
   await page.goto('./#/people');
   await expect(page.getByTestId('people-page')).toBeVisible();
