@@ -1109,3 +1109,57 @@ html[data-audience='customer'] #root .app-header { box-shadow: inset 0 3px 0 #00
 :root[data-theme='dark'] #root .pres__more,
 :root[data-theme='dark'] #root .pfil__toggle,
 :root[data-theme='dark'] #root .pcard__foot .cmp-toggle--full:not([aria-pressed='true']) { background: #3a3a3c; color: #f5f5f7; }
+
+/* ════════ 라인업 현황 — 애플 스타일 (2026-12-24) ════════
+   그룹 제목 왼쪽 색 막대·밑줄 링크·알약 꼬리표·테두리 버튼 제거, 히트맵 빗금 → 옅은 회색 */
+#root .gx-group__title::before { content: none !important; display: none; }
+#root .gx-group__title { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: #1d1d1f; }
+#root .gx-group__title .gx-count, #root .gx-group__title small { color: #6e6e73; font-weight: 500; }
+#root .gx-group__desc { font-size: 14px; color: #6e6e73; margin-bottom: 10px; }
+#root .gx-groups { gap: 36px; }
+#root .gx-items { border-top: 1px solid rgb(0 0 0 / 0.08); }
+#root .gx-item { padding: 14px 4px; border-bottom: 1px solid rgb(0 0 0 / 0.08); }
+#root .gx-item:hover { background: #f5f5f7; }
+#root .gx-item__name { font-size: 16px; gap: 4px 6px; }
+#root .gx-item__name a { color: #1d1d1f; font-weight: 600; text-decoration: none; }
+#root .gx-item__name a:hover { color: #0066cc; text-decoration: underline; }
+#root .gx-item__abbr { color: #6e6e73; font-size: 14px; }
+#root .gx-item__layer,
+#root .gx-item__growth { padding: 0; background: transparent; border-radius: 0; color: #6e6e73; font-size: 13px; font-weight: 500; }
+#root .gx-item__layer::before,
+#root .gx-item__growth::before { content: '·'; margin-right: 6px; color: #6e6e73; }
+#root .gx-item__memo { font-size: 14px; color: #6e6e73; }
+#root .gx-item .btn--ghost { color: #0066cc; font-weight: 500; }
+#root .gx-item .cov-chip { font-size: 13px; }
+
+#root .gx-filters { gap: 8px; margin-bottom: 24px; }
+#root .gx-filters .fchip { min-height: 36px; padding: 0 16px; border: 0; background: #e8e8ed; color: #1d1d1f; font-weight: 500; }
+#root .gx-filters .fchip:hover { background: #dcdce1; }
+#root .gx-filters .fchip[aria-pressed='true'] { background: #1d1d1f; color: #fff; font-weight: 600; }
+#root .gx-layer-chip { min-height: 36px; border: 0; background: #e8e8ed; }
+#root .gx-csv { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #e8e8ed; color: #1d1d1f; font-weight: 500; }
+#root .gx-csv:hover { background: #dcdce1; }
+
+#root .gx-heat { border-spacing: 6px; }
+#root .gx-heat th { color: #6e6e73; font-weight: 500; }
+#root .gx-heat tbody th { color: #1d1d1f; font-weight: 600; }
+#root .gx-heat__cell { border-radius: 10px; }
+#root .gx-heat__cell:hover { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+#root .gx-heat__empty { background: #f5f5f7; border-radius: 10px; }
+#root .gx-heat__cell.has-rival { box-shadow: inset 0 0 0 2px #1d1d1f; }
+#root .gx-heat__rival, #root .gx-heat__rival-key, #root .gx-heat__rival--inline { background: #1d1d1f; font-weight: 600; }
+#root .gx-heat__detail { border: 0; border-radius: 14px; background: #f5f5f7; }
+#root .gx-heat__detail-close { border: 0; border-radius: 999px; background: #e8e8ed; }
+
+:root[data-theme='dark'] #root .gx-group__title,
+:root[data-theme='dark'] #root .gx-item__name a,
+:root[data-theme='dark'] #root .gx-heat tbody th { color: #f5f5f7; }
+:root[data-theme='dark'] #root .gx-item:hover,
+:root[data-theme='dark'] #root .gx-heat__empty,
+:root[data-theme='dark'] #root .gx-heat__detail { background: #2c2c2e; }
+:root[data-theme='dark'] #root .gx-items,
+:root[data-theme='dark'] #root .gx-item { border-color: rgb(255 255 255 / 0.1); }
+:root[data-theme='dark'] #root .gx-filters .fchip:not([aria-pressed='true']),
+:root[data-theme='dark'] #root .gx-csv,
+:root[data-theme='dark'] #root .gx-layer-chip { background: #3a3a3c; color: #f5f5f7; }
+:root[data-theme='dark'] #root .gx-filters .fchip[aria-pressed='true'] { background: #f5f5f7; color: #1d1d1f; }
